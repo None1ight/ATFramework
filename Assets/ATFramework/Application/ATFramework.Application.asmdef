@@ -1,0 +1,6 @@
+{
+  "name": "ATFramework.Application",
+  "rootNamespace": "ATFramework.Application",
+  "references": ["QFramework"],
+  "noEngineReferences": true
+}

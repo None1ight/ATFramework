@@ -4,6 +4,9 @@
 
 已初始化 Unity 3D URP 空白工程，战斗核心尚未实现。
 
+已接入 QFramework `v1.0.246` 官方工具集，提供应用入口与资源、UI、音频等基础能力。
+使用方式、版本来源和兼容修改见 [QFramework 接入指南](docs/qframework-integration.md)。
+
 ## 开发环境与打开方法
 
 - Unity：`6000.6.6f1`（Unity 6.6）
@@ -12,6 +15,9 @@
 - 工程目录：本仓库根目录（包含 `Assets/`、`Packages/`、`ProjectSettings/`）
 
 在 Unity Hub 中选择“添加磁盘中的项目”，选中仓库根目录，并使用对应版本的编辑器打开。首次打开需等待包解析和资源导入，然后打开 `Assets/Scenes/SampleScene.unity`。
+
+点击 Play 后会自动创建 `ATFramework.Application`，Console 输出
+`[ATFramework] QFramework application ready.`。当前要求 Play 时启用 Domain Reload；项目设置已配置。
 
 提交项目资源、`.meta`、包清单与锁文件以及项目设置；`Library/`、`Temp/`、`Logs/` 和个人 IDE 设置由 `.gitignore` 忽略。
 

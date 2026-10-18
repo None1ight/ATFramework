@@ -1,0 +1,6 @@
+{
+  "name": "ATFramework.Application.Tests",
+  "references": ["ATFramework.Application", "QFramework", "ResKit", "QFramework.CoreKit"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

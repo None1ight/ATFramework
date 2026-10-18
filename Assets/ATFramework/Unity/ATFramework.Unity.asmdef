@@ -1,0 +1,5 @@
+{
+  "name": "ATFramework.Unity",
+  "rootNamespace": "ATFramework.Unity",
+  "references": ["ATFramework.Application", "QFramework", "QFramework.CoreKit", "ResKit"]
+}
