@@ -2,7 +2,8 @@
   "name": "ATFramework.Integration.Tests",
   "references": [
     "ATFramework.Application", "ATFramework.Unity", "QFramework", "QFramework.CoreKit",
-    "ResKit", "UIKit", "Unity.InputSystem", "Unity.ugui"
+    "ResKit", "UIKit", "Unity.InputSystem", "Unity.ugui",
+    "ATFramework.Presentation", "Spine36.CSharp", "Spine36.Unity"
   ],
   "optionalUnityReferences": ["TestAssemblies"]
 }

@@ -1,0 +1,4 @@
+{
+  "name": "Spine36.Unity",
+  "references": ["Spine36.CSharp"]
+}

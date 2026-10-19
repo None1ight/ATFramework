@@ -1,0 +1,50 @@
+{
+  "archive": "公主合集 spine文件.7z",
+  "archiveSha256": "fa46c35edbb56cf232499aa603e47a166d7033c0a0f78db660e9ebf07fb35426",
+  "runtime": {
+    "repository": "https://github.com/EsotericSoftware/spine-runtimes",
+    "branch": "3.6",
+    "commit": "654c20e5b0e523040b6366bbd1042510d2645134"
+  },
+  "characters": [
+    {
+      "id": "100361",
+      "name": "怜",
+      "spineVersion": "3.6.39",
+      "files": [
+        {
+          "path": "Assets/Load/Characters/PrincessConnect/100361/100361.skel.bytes",
+          "sha256": "c6a5099dbb92bc4dd83ead24fb6a0384a788956cd5315f24cb0132d4b1c4c052"
+        },
+        {
+          "path": "Assets/Load/Characters/PrincessConnect/100361/100361.atlas.txt",
+          "sha256": "5b9eded3bde17fd493bcd75a061062bc0b19d9c1d6f7faecf924fb06c27192f9"
+        },
+        {
+          "path": "Assets/Load/Characters/PrincessConnect/100361/100361.png",
+          "sha256": "830245513e4bd614d057b46448d52612c85f6f831946b5cf9756551f40303c9a"
+        }
+      ]
+    },
+    {
+      "id": "100261",
+      "name": "优衣",
+      "spineVersion": "3.6.39",
+      "files": [
+        {
+          "path": "Assets/Load/Characters/PrincessConnect/100261/100261.skel.bytes",
+          "sha256": "840e1956f913f871dc968bc68932014ff9fda300a369285154782aa6436fbdb5"
+        },
+        {
+          "path": "Assets/Load/Characters/PrincessConnect/100261/100261.atlas.txt",
+          "sha256": "d8a010778258e3390dae8ca5b37d0b39b70d21abb4dd23a43e165ba5ada86ab4"
+        },
+        {
+          "path": "Assets/Load/Characters/PrincessConnect/100261/100261.png",
+          "sha256": "b559882a0b819ec86fc971ab36caabb8491cf0f7000031c2fdb7017ab4d71449"
+        }
+      ]
+    }
+  ],
+  "archiveSha256Note": "SHA-256 of the supplied local Spine archive; runtime assets copied without changing bytes except Unity-compatible file extensions."
+}

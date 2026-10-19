@@ -1,6 +1,6 @@
 {
   "name": "ATFramework.Application.Tests",
-  "references": ["ATFramework.Application", "QFramework", "ResKit", "QFramework.CoreKit"],
+  "references": ["ATFramework.Application", "QFramework", "ResKit", "QFramework.CoreKit", "ATFramework.Presentation", "Spine36.CSharp", "Spine36.Unity"],
   "includePlatforms": ["Editor"],
   "optionalUnityReferences": ["TestAssemblies"]
 }

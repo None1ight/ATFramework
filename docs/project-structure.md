@@ -16,14 +16,16 @@ ATFramework/                           Unity 工程和 Git 仓库根目录
 │   │   └── Configs/
 │   │       ├── Input/                 Input System Actions
 │   │       └── Rendering/             URP、Renderer、Volume Profile
-│   ├── Load/                          后续按需加载的发布资源，当前为空
+│   ├── Load/                          发布资源；已接入 Characters/PrincessConnect
 │   ├── unPack/                        开发内容；不作为整目录资源包入口
 │   │   ├── Script/
 │   │   │   ├── Application/           QF 应用状态、命令、查询、事件
 │   │   │   ├── Unity/                 基础包启动与反射入口
-│   │   │   └── HotUpdate/             热更新业务与后续业务流程
+│   │   │   ├── HotUpdate/             热更新业务与后续业务流程
+│   │   │   └── Presentation/          Spine 角色表现及 URP Shader
 │   │   ├── Editor/                    自有编辑器程序集和 HybridCLR 工具
 │   │   ├── Tests/                     EditMode、PlayMode 集成检查
+│   │   ├── Scene/                     公主连结角色独立预览场景
 │   │   └── ThirdParty/
 │   │       ├── QFramework/            官方 QF 源码、工具与许可证
 │   │       └── UnityTemplate/         官方模板附带说明、图标、样式
@@ -39,7 +41,7 @@ ATFramework/                           Unity 工程和 Git 仓库根目录
 | 层 | 主要放什么 | 当前实际行为 |
 |---|---|---|
 | `BasePack` | 启动必需场景、配置；后续可放首屏 UI、加载提示等基础资源 | SampleScene 已在 Build Settings；配置通过项目与场景引用进入 Player |
-| `Load` | 按关卡、战斗等需要加载的 Prefab、模型、贴图、音频等发布资源 | 仅保留目录，尚无资源包或加载实现 |
+| `Load` | 按关卡、战斗等需要加载的 Prefab、模型、贴图、音频等发布资源 | 已有两名公主连结角色资产，仍未构建按需资源包 |
 | `unPack` | 源码、编辑器、测试、外部库，后续可加源表与开发素材 | C# 仍由 `.asmdef` 决定编译与热更新归属 |
 | `QFrameworkData` | QF 自动配置 | 遵循工具原有路径，避免改动多个工具的生成约定 |
 
@@ -134,5 +136,6 @@ HybridCLR 的本机输出继续使用包约定路径，现有 `.gitignore` 对 `
 |---|---|
 | [QFramework 接入指南](qframework-integration.md) | 应用入口、资源/UI 工具和兼容修改 |
 | [HybridCLR 接入指南](hybridclr-integration.md) | 预接入流程、程序集边界与原生运行条件 |
+| [角色素材接入指南](princess-connect-integration.md) | Spine 角色、动作配置、URP 与预览验证 |
 | [Demo 需求](demo-requirements-v0.1.md) | 首版玩法与验收范围 |
 | [初版框架设计](continuous-space-at-battle-framework-design-v0.1.md) | 战斗框架设计参考 |

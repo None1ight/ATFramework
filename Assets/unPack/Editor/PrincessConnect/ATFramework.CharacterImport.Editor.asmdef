@@ -1,0 +1,5 @@
+{
+  "name": "ATFramework.CharacterImport.Editor",
+  "references": ["ATFramework.Presentation", "Spine36.CSharp", "Spine36.Unity"],
+  "includePlatforms": ["Editor"]
+}

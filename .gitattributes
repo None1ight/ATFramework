@@ -1,0 +1,4 @@
+# 保留导入素材和固定版本运行库的原始字节，便于 SHA-256 溯源。
+Assets/Load/Characters/PrincessConnect/**/*.atlas.txt -text
+Assets/Load/Characters/PrincessConnect/**/*.skel.bytes binary
+Assets/unPack/ThirdParty/Spine36/** -text

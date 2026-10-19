@@ -1,0 +1,5 @@
+{
+  "name": "ATFramework.Presentation",
+  "rootNamespace": "ATFramework.Presentation",
+  "references": ["Spine36.CSharp", "Spine36.Unity"]
+}

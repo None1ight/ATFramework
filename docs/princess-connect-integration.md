@@ -1,0 +1,150 @@
+# 公主连结 Spine 角色接入指南
+
+## 概述
+
+已接入用户提供的怜 `100361`、优衣 `100261`：两名角色的骨骼、图集、PMA 纹理、URP 材质、动作配置及 Prefab，并提供独立预览场景。当前是角色表现接入，不包含探索移动或战斗逻辑。
+
+| 项目 | 配置 |
+|---|---|
+| Unity | `6000.6.6f1`，URP 17.6 |
+| 素材 | 本地 `公主合集 spine文件.7z`，骨骼导出版本 `3.6.39` |
+| Spine 官方源码 | [EsotericSoftware/spine-runtimes，3.6 分支](https://github.com/EsotericSoftware/spine-runtimes/tree/3.6)，固定 Commit `654c20e5b0e523040b6366bbd1042510d2645134` |
+| 运行库位置 | `Assets/unPack/ThirdParty/Spine36/` |
+| 资源位置 | `Assets/Load/Characters/PrincessConnect/<角色ID>/` |
+| 来源校验 | [素材清单与 SHA-256](princess-connect-assets.json) |
+
+Spine 二进制需要对应版本运行库，不能只修改文件中的版本号升级。见[官方兼容说明](https://esotericsoftware.com/spine-unity-download#Compatibility)。本项目将 `.skel`、`.atlas` 分别改为 Unity 可识别的 `.skel.bytes`、`.atlas.txt`，文件内容保持不变。
+
+官方运行库的许可证保存在 `Spine36/LICENSE` 及各运行库子目录，源码保留原始声明。角色素材来自用户提供的资源包；本次接入未取得或声明商业发行授权。
+
+## 架构
+
+```text
+Assets/
+├── Load/Characters/PrincessConnect/
+│   ├── 100361/                         怜
+│   └── 100261/                         优衣
+│       ├── <ID>.skel.bytes             原始骨骼二进制
+│       ├── <ID>.atlas.txt / <ID>.png    原始图集与纹理
+│       ├── <ID>.mat                    URP PMA 材质
+│       ├── <ID>_Atlas.asset            Spine 图集绑定
+│       ├── <ID>_SkeletonData.asset     骨骼解析配置
+│       ├── <ID>_Motion.asset           语义动作映射
+│       └── <ID>.prefab                 根对象 + Visual 子对象
+└── unPack/
+    ├── Script/Presentation/            表现程序集和 URP Shader
+    ├── Editor/PrincessConnect/         资源生成与验证截图工具
+    ├── Scene/PrincessConnectPreview.unity
+    └── ThirdParty/Spine36/             固定版本官方运行库
+```
+
+```mermaid
+flowchart LR
+    Logic[后续探索 / 战斗表现适配] -->|语义动作与朝向| View[SpineCharacterView]
+    Profile[CharacterAnimationProfile] --> View
+    View --> Renderer[Visual / SkeletonAnimation]
+    Data[SkeletonData + Atlas + Material] --> Renderer
+    Logic -->|权威位置| Root[角色根 Transform]
+    Root --> Renderer
+```
+
+`ATFramework.Presentation` 仅依赖 Spine 运行库和 Unity，没有引用 QF、应用状态或战斗程序集。根对象由外部逻辑定位；`SetFacing` 仅翻转骨骼，内部动作不会修改根 Transform。动画事件与播放完成都不执行伤害或 AT 结算。
+
+## 使用预览场景
+
+### Step 1: 打开并运行
+
+执行菜单 `ATFramework > 美术 > 打开公主连结预览场景`，点击 Play。
+
+就绪后 Console 输出：
+
+```text
+[ATFramework] Princess Connect preview ready.
+```
+
+场景循环展示 8 个动作，每个动作先右向、再左向，各展示 1.5 秒。行走和跑步保持原地，目的是检查素材播放与翻转。
+
+预览场景位于 `unPack/Scene`，没有加入正式 Build Settings。原入口场景和应用启动方式保持可用。
+
+### Step 2: 在自己的场景复用角色
+
+从 `Load/Characters/PrincessConnect/<ID>/<ID>.prefab` 拖入场景。调用程序集引用 `ATFramework.Presentation`；直接操作 Spine 类型时再引用 `Spine36.Unity` 和 `Spine36.CSharp`。
+
+```csharp
+using ATFramework.Presentation;
+
+// 由自己的组件持有实例上的 SpineCharacterView。
+view.Play(CharacterMotion.Run);
+view.SetFacing(left: true);
+view.Play(CharacterMotion.Attack);
+```
+
+`Play` 遇到缺失映射或不存在的动画会明确抛出异常，避免静默显示待机。当前一次性动作播完后保持其结束姿态；调用者负责决定下一动作。暂无防御、吟唱等业务状态优先级控制器。
+
+### Step 3: 修改动作配置
+
+选中 `<ID>_Motion.asset`，修改动画名、Loop、Speed 和混合时间。角色动作映射不能通过素材 ID 拼接推断：怜基础动作前缀为 `04`，优衣为 `07`，技能又使用另一套 ID。
+
+| 语义 | 怜 | 优衣 |
+|---|---|---|
+| Idle | `04_idle` | `07_idle` |
+| Walk / Run | `04_walk` / `04_run` | `07_walk` / `07_run` |
+| Attack | `04_attack` | `07_attack` |
+| Hurt / Down | `04_damage` / `04_die` | `07_damage` / `07_die` |
+| Victory | `100301_joyResult` | `100201_joyResult` |
+| Skill，素材预览候选 | `100301_skill1` | `100201_skill1` |
+
+Skill 仅用于展示骨骼自带动作，不代表已接入火球、伤害或独立特效。Idle / Walk / Run 循环，其余不循环。默认骨骼缩放 `0.004`、混合 `0.1s`，属于本次预览参数。
+
+### Step 4: 重新生成和采集验证图
+
+菜单 `ATFramework > 美术 > 生成公主连结角色与预览场景` 会更新两名角色的导入配置、生成资产及预览场景，保留已有资产 GUID。该命令会覆盖对这些生成内容的手工调整，定制参数应同步修改生成工具。
+
+Play 中执行 `ATFramework > 美术 > 截取公主连结动作验证图`，工具仅在预览组件就绪后运行，采集 8 动作 × 2 朝向，共 16 张 Game View 图；遇到新增 Error 会终止。输出目录为忽略的 `work/princess-connect/visual/`，结束后角色保持右向待机；退出并重新进入 Play 可恢复自动轮播。
+
+## 材质、脚底与运行库速查
+
+| 项目 | 当前处理 |
+|---|---|
+| 透明混合 | 原始 PMA 纹理，`Blend One OneMinusSrcAlpha`，网格 PMA 顶点色 |
+| URP | 项目 Shader `ATFramework/Spine36 Unlit URP`，双面、透明、关闭 ZWrite，当前无灯光、投影或黑色双重染色支持 |
+| 纹理 | 无压缩、Clamp、Bilinear、无 Mipmap、sRGB；关闭 Unity 透明扩色 |
+| 脚底 | 用待机姿态的可见脚部附件确定 Visual 固定偏移；排除透明附件和 1×1 占位图块 |
+| 内部位移 | 保留素材的骨骼运动，不逐帧强行归零；逻辑根与网格内部运动分开 |
+| 官方运行库范围 | 导入 spine-csharp 与世界骨骼所需 Unity 核心目录；未导入旧 Editor、Examples 和可选 Modules |
+| 程序集 | `Spine36.CSharp` 无 Unity 引用；通过 `InternalsVisibleTo` 允许 `Spine36.Unity` 使用官方内部优化字段 |
+| Unity 6.6 兼容 | `SkeletonAnimator.AnimationClipEqualityComparer` 在新版本使用 EntityId，旧版本保留原分支 |
+
+本次没有导入原 `.spine` 工程、散件图、MP4、全部 129 个骨骼或 15,253 张图片。完整素材包仍保留在原下载目录；后续角色应按同样流程逐个验收，特殊图集复用关系需单独配置。
+
+## 验证
+
+| 检查 | 覆盖 |
+|---|---|
+| `PrincessConnectAssetTests` | 两个角色真实骨骼与图集绑定、版本、全部语义动作、材质引用 |
+| `PrincessConnectPlaybackTests` | 两角色全部动作按完整时长采样、混合、翻转、重新启用、网格有限值、逻辑根固定 |
+| 原有回归 | QF、资源加载、启动生命周期与 HybridCLR 程序集边界 |
+| macOS Preview Player | 独立构建角色预览场景并确认运行到预览就绪 |
+
+命令行构建预览 Player，先关闭工程 Editor：
+
+```sh
+UNITY_EDITOR='/Users/wepie/Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/MacOS/Unity'
+"$UNITY_EDITOR" -batchmode -quit -projectPath "$PWD" \
+  -executeMethod ATFramework.Editor.PrincessConnectAssets.BuildPreviewPlayer \
+  -logFile "$PWD/Logs/PrincessConnect-build.log"
+```
+
+输出 `Builds/PrincessConnectPreview/ATFramework.app`。测试和编译日志均在忽略的 `Logs/` 目录。
+
+2026-10-20 本机验证：EditMode 7/7、PlayMode 4/4 通过，包含原有回归；macOS Mono 预览 Player 构建并启动到角色预览就绪，无异常。交互式 Editor 两次进入并退出 Play，最终采集 16 张 `1501×989` Game View 动作图；检查角色、透明材质、脚底、左右翻转和代表动作画面，未出现新增 Error。怜的技能仍含较大内部位移，已扩大预览取景；未来接入战斗时还需按技能处理表现位移和命中时标。
+
+其他角色、地图、独立特效、真实探索走位、移动设备和 IL2CPP 均未在本次验证。
+
+## 最佳实践
+
+1. 修改骨骼数据前保留原文件与校验值，升级运行库时同步验证二进制兼容性。
+2. 将逻辑根、左右翻转与内部动画位移分开管理。
+3. 用战斗结果驱动动作，命中和 AT 结算留在战斗逻辑中。
+4. 按角色配置语义映射，技能动作、脚底与位移需要逐个确认。
+5. 将防御、吟唱、受击和死亡的优先级留给后续业务表现控制器，避免当作本次已实现功能。
