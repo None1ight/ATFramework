@@ -56,10 +56,10 @@ Editor 和当前 Mono Player 均由 Unity 加载包内程序集。`HotUpdateEntr
 [ATFramework] QFramework application ready.
 ```
 
-当前入口在 `Assets/ATFramework/HotUpdate/GameEntry.cs`。修改该程序集内代码后，按 Unity 的正常编辑器工作流编译运行。
+当前入口在 `Assets/unPack/Script/HotUpdate/GameEntry.cs`。修改该程序集内代码后，按 Unity 的正常编辑器工作流编译运行。
 
 ```csharp
-// 文件：Assets/ATFramework/HotUpdate/GameEntry.cs
+// 文件：Assets/unPack/Script/HotUpdate/GameEntry.cs
 public static void Start()
 {
     GameArchitecture.Interface.SendCommand(new CompleteApplicationStartupCommand());
@@ -136,7 +136,7 @@ UNITY_EDITOR='/Users/wepie/Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Co
 |---|---|
 | `Packages/manifest.json` | 固定 HybridCLR 官方包 Commit |
 | `ProjectSettings/HybridCLRSettings.asset` | 预接入开关与业务程序集名单 |
-| `Assets/ATFramework/Editor/HybridCLRIntegration.cs` | 配置与 DLL 编译菜单 / 命令行入口 |
-| `Assets/ATFramework/Unity/HotUpdateEntryPoint.cs` | 反射进入已加载程序集 |
-| `Assets/ATFramework/HotUpdate/ATFramework.HotUpdate.asmdef` | 业务程序集依赖边界 |
-| `Assets/ATFramework/HotUpdate/GameEntry.cs` | 业务启动入口 |
+| `Assets/unPack/Editor/HybridCLRIntegration.cs` | 配置与 DLL 编译菜单 / 命令行入口 |
+| `Assets/unPack/Script/Unity/HotUpdateEntryPoint.cs` | 反射进入已加载程序集 |
+| `Assets/unPack/Script/HotUpdate/ATFramework.HotUpdate.asmdef` | 业务程序集依赖边界 |
+| `Assets/unPack/Script/HotUpdate/GameEntry.cs` | 业务启动入口 |

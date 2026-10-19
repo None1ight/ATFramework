@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEditor;
 using System.IO;
 using Unity.Scripting.LifecycleManagement;
@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 sealed partial class ReadmeEditor : Editor
 {
     const string k_ShowedReadmeSessionStateName = "ReadmeEditor.showedReadme";
-    const string k_ReadmeSourceDirectory = "Assets/TutorialInfo";
+    const string k_ReadmeSourceDirectory = "Assets/unPack/ThirdParty/UnityTemplate";
 
     [OnCodeLoaded]
     static void OnCodeLoaded()

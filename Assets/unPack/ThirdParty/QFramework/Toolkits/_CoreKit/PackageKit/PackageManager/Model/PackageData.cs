@@ -266,7 +266,7 @@ namespace QFramework
 
         public string DownloadUrl;
 
-        public string InstallPath = "Assets/QFramework/Framework/";
+        public string InstallPath = "Assets/unPack/ThirdParty/QFramework/Framework/";
         
         public List<string> IncludeFileOrFolders = new List<string>();
 

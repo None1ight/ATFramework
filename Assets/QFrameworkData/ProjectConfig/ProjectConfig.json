@@ -1,0 +1,6 @@
+{
+  "Namespace": "ATFramework.HotUpdate",
+  "UIScriptDir": "/unPack/Script/HotUpdate/UI",
+  "UIPrefabDir": "/Load/Prefabs/UI",
+  "AssemblyNamesToSearch": ["ATFramework.HotUpdate"]
+}

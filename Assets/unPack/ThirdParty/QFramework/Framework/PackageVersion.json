@@ -5,10 +5,10 @@
     "AccessRight": 0,
     "Status": 30,
     "DownloadUrl": "",
-    "InstallPath": "Assets/QFramework/Framework/",
+    "InstallPath": "Assets/unPack/ThirdParty/QFramework/Framework/",
     "IncludeFileOrFolders": [
-        "Assets/QFramework/Framework",
-        "Assets/QFramework/Toolkits"
+        "Assets/unPack/ThirdParty/QFramework/Framework",
+        "Assets/unPack/ThirdParty/QFramework/Toolkits"
     ],
     "DocUrl": "https://liangxiegame.com",
     "Readme": {

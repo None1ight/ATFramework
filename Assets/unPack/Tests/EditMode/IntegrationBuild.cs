@@ -11,7 +11,7 @@ namespace ATFramework.Tests
         {
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
-                scenes = new[] { "Assets/Scenes/SampleScene.unity" },
+                scenes = new[] { "Assets/BasePack/Scene/SampleScene.unity" },
                 locationPathName = "Builds/QFrameworkSmoke/ATFramework.app",
                 target = BuildTarget.StandaloneOSX,
                 options = BuildOptions.Development

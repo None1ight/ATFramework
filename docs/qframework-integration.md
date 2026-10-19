@@ -11,9 +11,9 @@ QFramework 负责本项目的应用组织与 Unity 外围工具。当前接入�
 | 固定版本 | [`v1.0.246-Unity2018Compatible`](https://github.com/liangxiegame/QFramework/tree/v1.0.246-Unity2018Compatible) |
 | Commit | `64cb5397c3a4497d99f1c82a5730e7444ba3d992` |
 | 安装方式 | 官方 `QFramework.Unity2018+/Assets/QFramework` 源码及原始 `.meta` 随仓库管理 |
-| 许可证 | MIT，保留于 `Assets/QFramework/LICENSE`，各模块保留原始声明 |
+| 许可证 | MIT，保留于 `Assets/unPack/ThirdParty/QFramework/LICENSE`，各模块保留原始声明 |
 
-导入 Framework 与 Toolkits，包含 UIKit、ResKit、AudioKit、ActionKit、FSMKit、PoolKit 等。没有展开上游示例和测试 `.unitypackage`，也没有导入上游示例工程的 `QFrameworkData` 配置。工程打开后，QF 按需创建本项目的配置目录。
+导入 Framework 与 Toolkits，包含 UIKit、ResKit、AudioKit、ActionKit、FSMKit、PoolKit 等。没有展开上游示例和测试 `.unitypackage`，也没有导入上游示例工程的 `QFrameworkData` 配置。本项目的 CodeGenKit / UIKit 生成配置已指向 `unPack/Script/HotUpdate` 和 `Load/Prefabs`；其他 QF 配置按需创建。
 
 ## 架构
 
@@ -45,7 +45,7 @@ flowchart TD
 
 ### Step 1: 启动
 
-打开 `Assets/Scenes/SampleScene.unity` 并点击 Play。无需手动挂载组件。
+打开 `Assets/BasePack/Scene/SampleScene.unity` 并点击 Play。无需手动挂载组件。
 
 Hierarchy 的 `DontDestroyOnLoad` 场景出现 `ATFramework.Application`；Console 输出：
 
@@ -92,7 +92,7 @@ public sealed class ApplicationReadyObserver : MonoBehaviour
 ### Step 3: 使用 ResKit / UIKit
 
 ```csharp
-// 文件参考：Assets/Tests/PlayMode/QFrameworkIntegrationTests.cs
+// 文件参考：Assets/unPack/Tests/PlayMode/QFrameworkIntegrationTests.cs
 var loader = QFramework.ResLoader.Allocate();
 try
 {
@@ -160,12 +160,13 @@ UNITY_EDITOR='/Users/wepie/Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Co
 | `GraphKit/.../IMGUIGraphWindow.cs` | Unity 6.6 起使用 `EntityIdToObject` 与新资产打开回调参数 |
 | `UIKit/Scripts/Resources/UIRoot.prefab` | 用 Input System UI 模块替换旧 StandaloneInputModule；启用时由包自动提供默认 UI Actions |
 | `ResKit/.../AssetBundlePathHelper.cs` | 扫描前检查目录存在，允许没有 StreamingAssets 的 Resources 空工程在 Player 启动 |
+| `Framework/PackageVersion.json`、`PackageKit/.../PackageData.cs` | 安装与打包路径改为 `Assets/unPack/ThirdParty/QFramework`，匹配工程目录 |
 | `ProjectSettings/EditorSettings.asset` | 恢复 Play 时的域重载，避免 QF 各工具的静态池、资源状态和单例跨 Play 残留 |
 | `Packages/manifest.json` | 显式依赖 Test Framework `1.8.0`，固定本项目测试入口 |
 
 Unity 6.6 的 API 变更见 [AssetCreationEndAction.Action](https://docs.unity.com/en-us/engine/6000.6/script-reference/unityeditor/projectwindowcallback/assetcreationendaction/action)。QF 仍存在可编译的旧 API 警告，本次只修改阻塞接入的代码。
 
-升级时先替换固定版本的官方源码，再逐项审查上述四处 vendor 修改；保留项目 `Assets/ATFramework`、`Assets/Tests`、本项目配置和 `.meta`，重新跑测试与构建。不要从 QF PackageKit 直接覆盖升级后跳过验证。
+升级时先替换固定版本的官方源码，再逐项审查上述六处 vendor 文件修改；保留项目 `Assets/unPack/Script`、`Assets/unPack/Editor`、`Assets/unPack/Tests`、本项目配置和 `.meta`，重新跑测试与构建。不要从 QF PackageKit 直接覆盖升级后跳过验证。
 
 ## 最佳实践
 
@@ -183,11 +184,11 @@ Unity 6.6 的 API 变更见 [AssetCreationEndAction.Action](https://docs.unity.c
 
 | 文件 | 用途 |
 |---|---|
-| `Assets/ATFramework/Application/GameArchitecture.cs` | 模块注册和应用清理 |
-| `Assets/ATFramework/Application/ApplicationModel.cs` | 当前应用就绪状态 |
-| `Assets/ATFramework/Application/CompleteApplicationStartupCommand.cs` | 就绪命令、查询和事件 |
-| `Assets/ATFramework/Unity/ApplicationBootstrap.cs` | Unity 自动入口与资源初始化 |
-| `Assets/ATFramework/Unity/HotUpdateEntryPoint.cs` | 已加载业务程序集的反射调用入口 |
-| `Assets/ATFramework/HotUpdate/GameEntry.cs` | 当前业务启动与应用就绪命令 |
-| `Assets/Tests/EditMode/IntegrationBuild.cs` | macOS 构建检查入口 |
-| `Assets/QFramework/Framework/PackageVersion.json` | 上游模块版本声明 |
+| `Assets/unPack/Script/Application/GameArchitecture.cs` | 模块注册和应用清理 |
+| `Assets/unPack/Script/Application/ApplicationModel.cs` | 当前应用就绪状态 |
+| `Assets/unPack/Script/Application/CompleteApplicationStartupCommand.cs` | 就绪命令、查询和事件 |
+| `Assets/unPack/Script/Unity/ApplicationBootstrap.cs` | Unity 自动入口与资源初始化 |
+| `Assets/unPack/Script/Unity/HotUpdateEntryPoint.cs` | 已加载业务程序集的反射调用入口 |
+| `Assets/unPack/Script/HotUpdate/GameEntry.cs` | 当前业务启动与应用就绪命令 |
+| `Assets/unPack/Tests/EditMode/IntegrationBuild.cs` | macOS 构建检查入口 |
+| `Assets/unPack/ThirdParty/QFramework/Framework/PackageVersion.json` | 上游模块版本声明 |

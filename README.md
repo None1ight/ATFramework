@@ -18,12 +18,26 @@
 - 渲染管线：Universal Render Pipeline（URP）
 - 工程目录：本仓库根目录（包含 `Assets/`、`Packages/`、`ProjectSettings/`）
 
-在 Unity Hub 中选择“添加磁盘中的项目”，选中仓库根目录，并使用对应版本的编辑器打开。首次打开需等待包解析和资源导入，然后打开 `Assets/Scenes/SampleScene.unity`。
+在 Unity Hub 中选择“添加磁盘中的项目”，选中仓库根目录，并使用对应版本的编辑器打开。首次打开需等待包解析和资源导入，然后打开 `Assets/BasePack/Scene/SampleScene.unity`。
 
 点击 Play 后会自动创建 `ATFramework.Application`，Console 输出
 `[ATFramework] QFramework application ready.`。当前要求 Play 时启用 Domain Reload；项目设置已配置。
 
 提交项目资源、`.meta`、包清单与锁文件以及项目设置；`Library/`、`Temp/`、`Logs/` 和个人 IDE 设置由 `.gitignore` 忽略。
+
+## 工程目录
+
+本工程以 `Assets` 作为单游戏根目录，参考捣蛋鹅游戏目录内按用途分类的方式。
+
+```text
+Assets/
+├── BasePack/         基础包内容：入口场景、Input 与 Rendering 配置
+├── Load/             后续运行时按需加载的发布资源
+├── unPack/           Script、Editor、Tests、ThirdParty 等开发内容
+└── QFrameworkData/   QF 工具约定的自动配置目录
+```
+
+新增文件的放置规则与目录迁移说明见 [工程目录指南](docs/project-structure.md)。
 
 ## 设计文档
 
