@@ -1,0 +1,6 @@
+{
+  "name": "ATFramework.Editor",
+  "rootNamespace": "ATFramework.Editor",
+  "references": ["HybridCLR.Editor"],
+  "includePlatforms": ["Editor"]
+}

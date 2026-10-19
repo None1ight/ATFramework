@@ -13,6 +13,28 @@ namespace ATFramework.Tests
     public sealed class QFrameworkIntegrationTests
     {
         [UnityTest]
+        public IEnumerator HotUpdateEntryInvokesQFrameworkThroughReflection()
+        {
+            yield return null;
+            GameArchitecture.ShutdownIfInitialized();
+            var architecture = GameArchitecture.Interface;
+            var readyEvents = 0;
+            var subscription = architecture.RegisterEvent<ApplicationReadyEvent>(_ => readyEvents++);
+            try
+            {
+                HotUpdateEntryPoint.Run();
+                Assert.That(architecture.SendQuery(new IsApplicationReadyQuery()), Is.True);
+                Assert.That(readyEvents, Is.EqualTo(1));
+                HotUpdateEntryPoint.Run();
+                Assert.That(readyEvents, Is.EqualTo(1));
+            }
+            finally
+            {
+                subscription.UnRegister();
+            }
+        }
+
+        [UnityTest]
         public IEnumerator BootstrapIsReadyAndSurvivesSceneChange()
         {
             yield return null;

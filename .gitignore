@@ -3,6 +3,14 @@
 ._*
 /work/
 
+# HybridCLR 本机运行时、按平台编译与生成的热更新产物
+/HybridCLRData/
+/HybridCLRData.meta
+/Assets/HybridCLR/
+/Assets/HybridCLR.meta
+/Assets/StreamingAssets/HotUpdate/
+/Assets/StreamingAssets/HotUpdate.meta
+
 # Unity 自动生成的缓存、构建结果和本机设置
 /[Ll]ibrary/
 /[Tt]emp/

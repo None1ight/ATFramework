@@ -40,10 +40,10 @@ namespace ATFramework.Unity
         {
             if (s_Instance != this) return;
 
-            var architecture = GameArchitecture.Interface;
+            GameArchitecture.InitArchitecture();
             // 当前使用内置 Resources；接入外部 AssetBundle 后再增加异步就绪门槛。
             ResKit.Init();
-            architecture.SendCommand(new CompleteApplicationStartupCommand());
+            HotUpdateEntryPoint.Run();
             Debug.Log(ReadyLog);
         }
 

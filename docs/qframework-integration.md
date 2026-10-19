@@ -22,7 +22,8 @@ flowchart TD
     Play[任意场景进入 Play] --> Bootstrap[ApplicationBootstrap\nUnity 生命周期]
     Bootstrap --> Architecture[GameArchitecture\n注册应用模块]
     Bootstrap --> Resources[ResKit.Init\n当前使用内置 Resources]
-    Resources --> Command[CompleteApplicationStartupCommand]
+    Resources --> HotUpdate[HotUpdateEntryPoint\n反射调用 GameEntry.Start]
+    HotUpdate --> Command[CompleteApplicationStartupCommand]
     Command --> Model[ApplicationModel.IsReady = true]
     Model --> Event[ApplicationReadyEvent]
     View[后续 Unity 界面] -.查询 / 订阅.-> Architecture
@@ -34,6 +35,7 @@ flowchart TD
 |---|---|
 | `ATFramework.Application` | 应用模型、命令、查询、事件；依赖 QF 核心，禁止直接使用 UnityEngine |
 | `ATFramework.Unity` | 自动启动、跨场景保留、退出清理；依赖应用层与 ResKit |
+| `ATFramework.HotUpdate` | 业务入口，通过反射调用；当前是 Editor / Mono 预接入，见 HybridCLR 指南 |
 | QF 官方程序集 | Framework、CoreKit、UIKit、ResKit、AudioKit 与编辑器工具 |
 | 后续战斗程序集 | 暂未创建；预期只依赖自己的领域类型，由应用服务持有 |
 
@@ -51,7 +53,7 @@ Hierarchy 的 `DontDestroyOnLoad` 场景出现 `ATFramework.Application`；Conso
 [ATFramework] QFramework application ready.
 ```
 
-`BeforeSceneLoad` 创建入口，`Start` 初始化资源模块并标记应用就绪。退出 Play、退出 Player 或销毁入口会清理应用 Architecture。
+`BeforeSceneLoad` 创建入口，`Start` 初始化资源模块，通过反射调用已加载的 `GameEntry.Start()`，由业务入口发送应用就绪命令。退出 Play、退出 Player 或销毁入口会清理应用 Architecture。
 
 > `GameArchitecture.Interface` 只保证模块已注册和初始化。当前启动资源是同步的；后续增加外部资源下载或异步加载时，必须在完成后再发送就绪命令。
 
@@ -185,5 +187,7 @@ Unity 6.6 的 API 变更见 [AssetCreationEndAction.Action](https://docs.unity.c
 | `Assets/ATFramework/Application/ApplicationModel.cs` | 当前应用就绪状态 |
 | `Assets/ATFramework/Application/CompleteApplicationStartupCommand.cs` | 就绪命令、查询和事件 |
 | `Assets/ATFramework/Unity/ApplicationBootstrap.cs` | Unity 自动入口与资源初始化 |
+| `Assets/ATFramework/Unity/HotUpdateEntryPoint.cs` | 已加载业务程序集的反射调用入口 |
+| `Assets/ATFramework/HotUpdate/GameEntry.cs` | 当前业务启动与应用就绪命令 |
 | `Assets/Tests/EditMode/IntegrationBuild.cs` | macOS 构建检查入口 |
 | `Assets/QFramework/Framework/PackageVersion.json` | 上游模块版本声明 |
