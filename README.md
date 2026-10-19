@@ -7,6 +7,8 @@
 已接入 QFramework `v1.0.246` 官方工具集，提供应用入口与资源、UI、音频等基础能力。
 使用方式、版本来源和兼容修改见 [QFramework 接入指南](docs/qframework-integration.md)。
 
+已接入开发期 Hot Reload `1.13.25`，支持 Play 中修改已有方法并保留运行状态；使用范围、实测结果与 Debug 配置见 [开发期热重载指南](docs/hot-reload-development.md)。
+
 已预接入 HybridCLR `9.0.3`，建立独立业务程序集与反射入口，可在 Editor / Mono 下开发和编译 DLL。
 当前 Unity `6000.6.6f1` 不在该版本原生安装器支持列表中，IL2CPP 热更新尚未启用。
 配置、边界和剩余条件见 [HybridCLR 接入指南](docs/hybridclr-integration.md)。

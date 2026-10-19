@@ -7,6 +7,16 @@
       "dependencies": {},
       "hash": "6cadd24d101f4cbd00cd80190106f6621132d24d"
     },
+    "com.singularitygroup.hotreload": {
+      "version": "https://gitlab.hotreload.net/root/hot-reload-releases.git#c28f1b725d26c4b59f5c6606a0c0e91aa52c50a8",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.unity.ugui": "1.0.0",
+        "com.unity.modules.unitywebrequest": "1.0.0"
+      },
+      "hash": "c28f1b725d26c4b59f5c6606a0c0e91aa52c50a8"
+    },
     "com.unity.burst": {
       "version": "2.0.0",
       "depth": 2,
