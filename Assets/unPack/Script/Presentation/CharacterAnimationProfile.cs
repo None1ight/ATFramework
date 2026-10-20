@@ -19,6 +19,7 @@ namespace ATFramework.Presentation
     public sealed class CharacterAnimationProfile : ScriptableObject
     {
         public string CharacterId;
+        public string DisplayName;
         public SkeletonDataAsset SkeletonData;
         [Min(0)] public float MixDuration = 0.1f;
         public CharacterMotionBinding[] Motions = Array.Empty<CharacterMotionBinding>();

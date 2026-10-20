@@ -21,10 +21,15 @@ namespace ATFramework.Tests
             var instances = new List<GameObject>();
             try
             {
-                foreach (var id in new[] { "100361", "100261", "109731", "109831", "109931", "107531", "107631", "107831", "112031" })
+                var profiles = AssetDatabase.FindAssets("t:CharacterAnimationProfile",
+                    new[] { "Assets/Load/Characters/PrincessConnect" });
+                Assert.That(profiles.Length, Is.EqualTo(9));
+                foreach (var guid in profiles)
                 {
+                    var profilePath = AssetDatabase.GUIDToAssetPath(guid);
+                    var profile = AssetDatabase.LoadAssetAtPath<CharacterAnimationProfile>(profilePath);
                     var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
-                        "Assets/Load/Characters/PrincessConnect/" + id + "/" + id + ".prefab");
+                        System.IO.Path.GetDirectoryName(profilePath).Replace('\\', '/') + "/" + profile.DisplayName + ".prefab");
                     var instance = UnityEngine.Object.Instantiate(prefab, new Vector3(4, 0, 3), Quaternion.identity);
                     instances.Add(instance);
                     yield return null;

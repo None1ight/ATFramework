@@ -13,8 +13,8 @@
 | 爱蜜莉雅 | `109931` | `23` | `109901` |
 | 夏日佩可 | `107531` | `05` | `107501` |
 | 夏日可可萝 | `107631` | `06` | `107601` |
-| 夏日黑猫 | `107831` | `07` | `107801` |
-| 春黑（新年黑猫） | `112031` | `21` | `112001` |
+| 凯露（夏日），夏日黑猫 | `107831` | `07` | `107801` |
+| 凯露（新年），春黑 | `112031` | `21` | `112001` |
 
 **爱梅斯待素材：** 现有骨骼包目录未找到该角色，尚未接入。包内 `106831 晶` 是独立条目，未将其作为爱梅斯替代。
 
@@ -24,7 +24,7 @@
 | 素材 | 本地 `公主合集 spine文件.7z`，骨骼导出版本 `3.6.39` |
 | Spine 官方源码 | [EsotericSoftware/spine-runtimes，3.6 分支](https://github.com/EsotericSoftware/spine-runtimes/tree/3.6)，固定 Commit `654c20e5b0e523040b6366bbd1042510d2645134` |
 | 运行库位置 | `Assets/unPack/ThirdParty/Spine36/` |
-| 资源位置 | `Assets/Load/Characters/PrincessConnect/<角色ID>/` |
+| 资源位置 | `Assets/Load/Characters/PrincessConnect/<角色名>_<素材ID>/` |
 | 来源校验 | [素材清单与 SHA-256](princess-connect-assets.json) |
 
 Spine 二进制需要对应版本运行库，不能只修改文件中的版本号升级。见[官方兼容说明](https://esotericsoftware.com/spine-unity-download#Compatibility)。本项目将 `.skel`、`.atlas` 分别改为 Unity 可识别的 `.skel.bytes`、`.atlas.txt`，文件内容保持不变。
@@ -36,18 +36,19 @@ Spine 二进制需要对应版本运行库，不能只修改文件中的版本�
 ```text
 Assets/
 ├── Load/Characters/PrincessConnect/
-│   ├── 100361/                         怜
-│   ├── 100261/                         优衣
-│   ├── 109731/、109831/、109931/       蕾姆、拉姆、爱蜜莉雅
-│   ├── 107531/、107631/、107831/       夏日佩可、可可萝、黑猫
-│   └── 112031/                         春黑（新年黑猫）
+│   ├── 怜_100361/
+│   ├── 优衣_100261/
+│   ├── 蕾姆_109731/、拉姆_109831/、爱蜜莉雅_109931/
+│   ├── 佩可（夏日）_107531/、可可萝（夏日）_107631/
+│   ├── 凯露（夏日）_107831/
+│   └── 凯露（新年）_112031/
 │       ├── <ID>.skel.bytes             原始骨骼二进制
 │       ├── <ID>.atlas.txt / <ID>.png    原始图集与纹理
-│       ├── <ID>.mat                    URP PMA 材质
-│       ├── <ID>_Atlas.asset            Spine 图集绑定
-│       ├── <ID>_SkeletonData.asset     骨骼解析配置
-│       ├── <ID>_Motion.asset           语义动作映射
-│       └── <ID>.prefab                 根对象 + Visual 子对象
+│       ├── <角色名>_Material.mat        URP PMA 材质
+│       ├── <角色名>_Atlas.asset         Spine 图集绑定
+│       ├── <角色名>_SkeletonData.asset  骨骼解析配置
+│       ├── <角色名>_Motion.asset        语义动作映射
+│       └── <角色名>.prefab             根对象 + Visual 子对象
 └── unPack/
     ├── Script/Presentation/            表现程序集和 URP Shader
     ├── Editor/PrincessConnect/         资源生成与验证截图工具
@@ -87,7 +88,13 @@ flowchart LR
 
 ### Step 2: 在自己的场景复用角色
 
-从 `Load/Characters/PrincessConnect/<ID>/<ID>.prefab` 拖入场景。调用程序集引用 `ATFramework.Presentation`；直接操作 Spine 类型时再引用 `Spine36.Unity` 和 `Spine36.CSharp`。
+从 `Load/Characters/PrincessConnect/<角色名>_<ID>/<角色名>.prefab` 拖入场景，例如 `蕾姆_109731/蕾姆.prefab`。调用程序集引用 `ATFramework.Presentation`；直接操作 Spine 类型时再引用 `Spine36.Unity` 和 `Spine36.CSharp`。
+
+目录使用“角色名＋素材 ID”；Prefab、Hierarchy 和生成配置资产使用角色名。`CharacterAnimationProfile.DisplayName` 保存显示名，`CharacterId` 保留稳定素材 ID。原始骨骼、图集、纹理及骨骼内动画名保留来源编号，方便图集匹配与校验。文件迁移保留原 `.meta` 和 GUID。
+
+角色名使用中文，资源类型后缀统一使用英文：`蕾姆.prefab`、`蕾姆_Motion.asset`、`蕾姆_SkeletonData.asset`、`蕾姆_Atlas.asset`、`蕾姆_Material.mat`。夏日黑猫显示为“凯露（夏日）”，春黑显示为“凯露（新年）”；素材 ID 保持 `107831`、`112031`。
+
+命名迁移验证：9 项角色资源检查及 1 项覆盖九名角色全部动作的 PlayMode 检查通过。原 GUID、Prefab 内部对象 ID 与源文件校验值保留；场景仅更新角色显示名。
 
 ```csharp
 using ATFramework.Presentation;
@@ -102,7 +109,7 @@ view.Play(CharacterMotion.Attack);
 
 ### Step 3: 修改动作配置
 
-选中 `<ID>_Motion.asset`，修改动画名、Loop、Speed 和混合时间。角色动作映射不能通过素材 ID 拼接推断：怜基础动作前缀为 `04`，优衣为 `07`，技能又使用另一套 ID。
+选中 `<角色名>_Motion.asset`，修改动画名、Loop、Speed 和混合时间。角色动作映射不能通过素材 ID 拼接推断：怜基础动作前缀为 `04`，优衣为 `07`，技能又使用另一套 ID。
 
 | 语义 | 怜 | 优衣 |
 |---|---|---|

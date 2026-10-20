@@ -25,15 +25,15 @@ namespace ATFramework.Editor
             AssetDatabase.Refresh();
             var prefabs = new[]
             {
-                CreateCharacter("100361", "04", "100301_joyResult", "100301_skill1"),
-                CreateCharacter("100261", "07", "100201_joyResult", "100201_skill1"),
-                CreateCharacter("109731", "24", "109701_joyResult", "109701_skill1"),
-                CreateCharacter("109831", "24", "109801_joyResult", "109801_skill1"),
-                CreateCharacter("109931", "23", "109901_joyResult", "109901_skill1"),
-                CreateCharacter("107531", "05", "107501_joyResult", "107501_skill1"),
-                CreateCharacter("107631", "06", "107601_joyResult", "107601_skill1"),
-                CreateCharacter("107831", "07", "107801_joyResult", "107801_skill1"),
-                CreateCharacter("112031", "21", "112001_joyResult", "112001_skill1")
+                CreateCharacter("100361", "怜", "04", "100301_joyResult", "100301_skill1"),
+                CreateCharacter("100261", "优衣", "07", "100201_joyResult", "100201_skill1"),
+                CreateCharacter("109731", "蕾姆", "24", "109701_joyResult", "109701_skill1"),
+                CreateCharacter("109831", "拉姆", "24", "109801_joyResult", "109801_skill1"),
+                CreateCharacter("109931", "爱蜜莉雅", "23", "109901_joyResult", "109901_skill1"),
+                CreateCharacter("107531", "佩可（夏日）", "05", "107501_joyResult", "107501_skill1"),
+                CreateCharacter("107631", "可可萝（夏日）", "06", "107601_joyResult", "107601_skill1"),
+                CreateCharacter("107831", "凯露（夏日）", "07", "107801_joyResult", "107801_skill1"),
+                CreateCharacter("112031", "凯露（新年）", "21", "112001_joyResult", "112001_skill1")
             };
             CreatePreview(prefabs);
             AssetDatabase.SaveAssets();
@@ -60,9 +60,9 @@ namespace ATFramework.Editor
                 throw new InvalidOperationException("公主连结预览 Player 构建失败");
         }
 
-        private static GameObject CreateCharacter(string id, string prefix, string victory, string skill)
+        private static GameObject CreateCharacter(string id, string displayName, string prefix, string victory, string skill)
         {
-            var folder = Root + "/" + id;
+            var folder = Root + "/" + displayName + "_" + id;
             var texturePath = folder + "/" + id + ".png";
             var importer = (TextureImporter)AssetImporter.GetAtPath(texturePath);
             importer.textureType = TextureImporterType.Default;
@@ -79,19 +79,22 @@ namespace ATFramework.Editor
 
             var shader = Shader.Find("ATFramework/Spine36 Unlit URP");
             if (!shader) throw new InvalidOperationException("缺少 Spine 3.6 URP 着色器");
-            var material = LoadOrCreate<Material>(folder + "/" + id + ".mat", () => new Material(shader));
+            var material = LoadOrCreate<Material>(folder + "/" + displayName + "_Material.mat", () => new Material(shader));
+            material.name = displayName + "_Material";
             material.shader = shader;
             material.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
             EditorUtility.SetDirty(material);
 
-            var atlas = LoadOrCreate<AtlasAsset>(folder + "/" + id + "_Atlas.asset");
+            var atlas = LoadOrCreate<AtlasAsset>(folder + "/" + displayName + "_Atlas.asset");
+            atlas.name = displayName + "_Atlas";
             atlas.atlasFile = AssetDatabase.LoadAssetAtPath<TextAsset>(folder + "/" + id + ".atlas.txt");
             atlas.materials = new[] { material };
             atlas.Clear();
             if (atlas.GetAtlas() == null) throw new InvalidOperationException(id + " 图集绑定失败");
             EditorUtility.SetDirty(atlas);
 
-            var data = LoadOrCreate<SkeletonDataAsset>(folder + "/" + id + "_SkeletonData.asset");
+            var data = LoadOrCreate<SkeletonDataAsset>(folder + "/" + displayName + "_SkeletonData.asset");
+            data.name = displayName + "_SkeletonData";
             data.atlasAssets = new[] { atlas };
             data.skeletonJSON = AssetDatabase.LoadAssetAtPath<TextAsset>(folder + "/" + id + ".skel.bytes");
             data.scale = 0.004f;
@@ -102,8 +105,10 @@ namespace ATFramework.Editor
             if (skeletonData.Version != "3.6.39") throw new InvalidOperationException(id + " 非预期骨骼版本");
             EditorUtility.SetDirty(data);
 
-            var profile = LoadOrCreate<CharacterAnimationProfile>(folder + "/" + id + "_Motion.asset");
+            var profile = LoadOrCreate<CharacterAnimationProfile>(folder + "/" + displayName + "_Motion.asset");
+            profile.name = displayName + "_Motion";
             profile.CharacterId = id;
+            profile.DisplayName = displayName;
             profile.SkeletonData = data;
             profile.MixDuration = 0.1f;
             profile.Motions = new[]
@@ -122,7 +127,7 @@ namespace ATFramework.Editor
                     throw new InvalidOperationException(id + " 缺少 " + binding.Animation);
             EditorUtility.SetDirty(profile);
 
-            var root = new GameObject(id);
+            var root = new GameObject(displayName);
             try
             {
                 var visual = new GameObject("Visual");
@@ -138,7 +143,7 @@ namespace ATFramework.Editor
                 // 用待机姿态确定脚底，后续动作不逐帧重置内部骨骼位移。
                 visual.transform.localPosition = new Vector3(0, -feet.y, 0);
                 root.AddComponent<SpineCharacterView>().Configure(profile, animation);
-                var prefab = PrefabUtility.SaveAsPrefabAsset(root, folder + "/" + id + ".prefab");
+                var prefab = PrefabUtility.SaveAsPrefabAsset(root, folder + "/" + displayName + ".prefab");
                 Directory.CreateDirectory("Logs");
                 File.WriteAllText("Logs/PrincessConnect-" + id + ".json", JsonUtility.ToJson(new AssetReport
                 {

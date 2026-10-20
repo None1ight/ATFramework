@@ -33,9 +33,9 @@ namespace ATFramework.Presentation
             EnsureInitialized();
             var binding = profile.Find(motion);
             if (binding == null)
-                throw new InvalidOperationException($"{profile.CharacterId} 未配置动作 {motion}");
+                throw new InvalidOperationException($"{profile.DisplayName} ({profile.CharacterId}) 未配置动作 {motion}");
             if (skeletonAnimation.Skeleton.Data.FindAnimation(binding.Animation) == null)
-                throw new InvalidOperationException($"{profile.CharacterId} 缺少动画 {binding.Animation}");
+                throw new InvalidOperationException($"{profile.DisplayName} ({profile.CharacterId}) 缺少动画 {binding.Animation}");
 
             var entry = skeletonAnimation.AnimationState.SetAnimation(0, binding.Animation, binding.Loop);
             entry.MixDuration = profile.MixDuration;
@@ -48,7 +48,7 @@ namespace ATFramework.Presentation
                 throw new InvalidOperationException("SpineCharacterView 需要动作配置和 SkeletonAnimation 子对象");
             skeletonAnimation.Initialize(false);
             if (skeletonAnimation.AnimationState == null)
-                throw new InvalidOperationException($"{profile.CharacterId} 骨骼初始化失败");
+                throw new InvalidOperationException($"{profile.DisplayName} ({profile.CharacterId}) 骨骼初始化失败");
         }
     }
 }
