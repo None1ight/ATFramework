@@ -1,0 +1,7 @@
+{
+  "name": "ATFramework.DevelopmentTools.PlayMode.Tests",
+  "references": ["DOTween.Modules"],
+  "overrideReferences": true,
+  "precompiledReferences": ["DOTween.dll", "nunit.framework.dll"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

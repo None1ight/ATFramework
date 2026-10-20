@@ -1,0 +1,5 @@
+{
+  "name": "ATFramework.DevelopmentTools.Editor",
+  "rootNamespace": "ATFramework.Editor.DevelopmentTools",
+  "includePlatforms": ["Editor"]
+}

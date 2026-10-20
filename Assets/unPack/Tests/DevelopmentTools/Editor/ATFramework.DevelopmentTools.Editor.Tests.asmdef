@@ -1,0 +1,6 @@
+{
+  "name": "ATFramework.DevelopmentTools.Editor.Tests",
+  "references": ["ATFramework.DevelopmentTools.Editor", "Unity.ProBuilder", "Unity.ProBuilder.Editor", "Unity.MemoryProfiler.Editor"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}
