@@ -1,0 +1,6 @@
+{
+  "name": "ATFramework.EnvironmentImport.Editor",
+  "rootNamespace": "ATFramework.Editor.Environment",
+  "references": ["ATFramework.Presentation", "Spine36.Unity"],
+  "includePlatforms": ["Editor"]
+}

@@ -1,0 +1,122 @@
+{
+  "asset": "Kenney Nature Kit",
+  "version": "2.1 (archive License.txt)",
+  "sourcePage": "https://kenney.nl/assets/nature-kit",
+  "downloadUrl": "https://kenney.nl/media/pages/assets/nature-kit/37ac38a37b-1677698939/kenney_nature-kit.zip",
+  "archiveSha256": "fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d",
+  "license": "CC0",
+  "integratedOn": "2026-10-20",
+  "originalModelCount": 329,
+  "selectedModelCount": 18,
+  "materialsSource": "Kd colors from matching official OBJ MTL files; FBX models unchanged",
+  "models": [
+    {
+      "name": "ground_grass",
+      "sourcePath": "Models/FBX format/ground_grass.fbx",
+      "path": "Assets/Load/Environments/KenneyNature/Models/ground_grass.fbx",
+      "sha256": "acd2c15d51451c77d82ce2a43028611e6749699a072238deecb3ab47fd0c86e1"
+    },
+    {
+      "name": "ground_pathStraight",
+      "sourcePath": "Models/FBX format/ground_pathStraight.fbx",
+      "path": "Assets/Load/Environments/KenneyNature/Models/ground_pathStraight.fbx",
+      "sha256": "2f7141f59f9bd4555091b98d70c3d1eb2f238f97a3c02d0864bdc83fcb852f95"
+    },
+    {
+      "name": "ground_pathCross",
+      "sourcePath": "Models/FBX format/ground_pathCross.fbx",
+      "path": "Assets/Load/Environments/KenneyNature/Models/ground_pathCross.fbx",
+      "sha256": "07566d0ec2717a05f742e7ae4f07820d58d4dea42871bdcd4c7cfa5bcfea2c14"
+    },
+    {
+      "name": "tree_oak",
+      "sourcePath": "Models/FBX format/tree_oak.fbx",
+      "path": "Assets/Load/Environments/KenneyNature/Models/tree_oak.fbx",
+      "sha256": "efa277f3467e6102cce7d35381a4e8256e2346f86c6ce83a0fd02f5586b7c9fe"
+    },
+    {
+      "name": "tree_pineRoundA",
+      "sourcePath": "Models/FBX format/tree_pineRoundA.fbx",
+      "path": "Assets/Load/Environments/KenneyNature/Models/tree_pineRoundA.fbx",
+      "sha256": "f983e7273ca3c2db6cc7588d2fbbaa6e3a9eb60fa04e2901f74219863a79fb6b"
+    },
+    {
+      "name": "tree_default",
+      "sourcePath": "Models/FBX format/tree_default.fbx",
+      "path": "Assets/Load/Environments/KenneyNature/Models/tree_default.fbx",
+      "sha256": "687a3f9905b8d832a130f19c62319d8f02d2caf49b74924ed3a87099c93f9566"
+    },
+    {
+      "name": "rock_largeA",
+      "sourcePath": "Models/FBX format/rock_largeA.fbx",
+      "path": "Assets/Load/Environments/KenneyNature/Models/rock_largeA.fbx",
+      "sha256": "92d499e82fcb27146ece915cea0ba09427553221124b63bf6193c5ece7dad3e5"
+    },
+    {
+      "name": "rock_largeB",
+      "sourcePath": "Models/FBX format/rock_largeB.fbx",
+      "path": "Assets/Load/Environments/KenneyNature/Models/rock_largeB.fbx",
+      "sha256": "02e34faf37469e9742060cdd720c6fd703d6f4a4f8631216975c0eaffe197784"
+    },
+    {
+      "name": "rock_smallA",
+      "sourcePath": "Models/FBX format/rock_smallA.fbx",
+      "path": "Assets/Load/Environments/KenneyNature/Models/rock_smallA.fbx",
+      "sha256": "2921b4e33d24ddd05f353dbc4aae172d76e7ae517f93f575b83834fd4de68442"
+    },
+    {
+      "name": "rock_tallA",
+      "sourcePath": "Models/FBX format/rock_tallA.fbx",
+      "path": "Assets/Load/Environments/KenneyNature/Models/rock_tallA.fbx",
+      "sha256": "7b9a9aab017af1f2cfa8acff5c891e621821ae61ff17b85c90558fd7b9119048"
+    },
+    {
+      "name": "stone_tallA",
+      "sourcePath": "Models/FBX format/stone_tallA.fbx",
+      "path": "Assets/Load/Environments/KenneyNature/Models/stone_tallA.fbx",
+      "sha256": "6896ea3af59a8020f6a2c6f83d62d35fd7401a8637f11503673bc73d2b4e1801"
+    },
+    {
+      "name": "sign",
+      "sourcePath": "Models/FBX format/sign.fbx",
+      "path": "Assets/Load/Environments/KenneyNature/Models/sign.fbx",
+      "sha256": "7039767608f3847c584d21985da81ea0fc6910b62bf0b15a0a6299d670cc3ec8"
+    },
+    {
+      "name": "stump_round",
+      "sourcePath": "Models/FBX format/stump_round.fbx",
+      "path": "Assets/Load/Environments/KenneyNature/Models/stump_round.fbx",
+      "sha256": "351e8a302f092c33952ff66681dcb3f4ea2e07c8b83810d5a845dcd61ef06517"
+    },
+    {
+      "name": "log",
+      "sourcePath": "Models/FBX format/log.fbx",
+      "path": "Assets/Load/Environments/KenneyNature/Models/log.fbx",
+      "sha256": "73df7e8e211c75ae95b29a1215d7dfa69548fa6d713a269d47a68a6b6d59738f"
+    },
+    {
+      "name": "plant_bush",
+      "sourcePath": "Models/FBX format/plant_bush.fbx",
+      "path": "Assets/Load/Environments/KenneyNature/Models/plant_bush.fbx",
+      "sha256": "ddedd161e7d9475efddee7fa511b283b6f36f4624b388194d45fbc2bdcba7a0a"
+    },
+    {
+      "name": "grass",
+      "sourcePath": "Models/FBX format/grass.fbx",
+      "path": "Assets/Load/Environments/KenneyNature/Models/grass.fbx",
+      "sha256": "37cd62671bdf862752762bf339a0667d26bfacca6f8fd8fe8c0117e9fc5492c8"
+    },
+    {
+      "name": "flower_redA",
+      "sourcePath": "Models/FBX format/flower_redA.fbx",
+      "path": "Assets/Load/Environments/KenneyNature/Models/flower_redA.fbx",
+      "sha256": "5e4152d8988d7f1d9889bc75d5f330790a08cd6ea0cb06c18cf333e262aa52c4"
+    },
+    {
+      "name": "tent_smallOpen",
+      "sourcePath": "Models/FBX format/tent_smallOpen.fbx",
+      "path": "Assets/Load/Environments/KenneyNature/Models/tent_smallOpen.fbx",
+      "sha256": "7a4052d64fcf892924c6c776f703b3ea68145884684369eebd0e5d7440aef1e0"
+    }
+  ]
+}
