@@ -11,6 +11,13 @@ namespace ATFramework.Tests
     {
         [TestCase("100361")]
         [TestCase("100261")]
+        [TestCase("109731")]
+        [TestCase("109831")]
+        [TestCase("109931")]
+        [TestCase("107531")]
+        [TestCase("107631")]
+        [TestCase("107831")]
+        [TestCase("112031")]
         public void ImportedCharacterHasBoundAtlasAndCompleteSemanticActions(string id)
         {
             var root = "Assets/Load/Characters/PrincessConnect/" + id + "/" + id;

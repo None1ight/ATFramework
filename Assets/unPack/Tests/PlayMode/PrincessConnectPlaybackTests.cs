@@ -21,7 +21,7 @@ namespace ATFramework.Tests
             var instances = new List<GameObject>();
             try
             {
-                foreach (var id in new[] { "100361", "100261" })
+                foreach (var id in new[] { "100361", "100261", "109731", "109831", "109931", "107531", "107631", "107831", "112031" })
                 {
                     var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
                         "Assets/Load/Characters/PrincessConnect/" + id + "/" + id + ".prefab");

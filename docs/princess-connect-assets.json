@@ -44,7 +44,146 @@
           "sha256": "b559882a0b819ec86fc971ab36caabb8491cf0f7000031c2fdb7017ab4d71449"
         }
       ]
+    },
+    {
+      "id": "109731",
+      "name": "蕾姆",
+      "spineVersion": "3.6.39",
+      "files": [
+        {
+          "path": "Assets/Load/Characters/PrincessConnect/109731/109731.skel.bytes",
+          "sha256": "a62851094174005a9c68467eceebb9f7fb1d1815c09b1d1a3c73eb52e65a1481"
+        },
+        {
+          "path": "Assets/Load/Characters/PrincessConnect/109731/109731.atlas.txt",
+          "sha256": "d5e9aef8d3f2f58405fc981a7428304c0b81b675a53224e8fd225262cd9cbe29"
+        },
+        {
+          "path": "Assets/Load/Characters/PrincessConnect/109731/109731.png",
+          "sha256": "41339423aaa0f5481b22980406c9c74bc66c98e4cdf2253c83620e9c5f82e1e2"
+        }
+      ]
+    },
+    {
+      "id": "109831",
+      "name": "拉姆",
+      "spineVersion": "3.6.39",
+      "files": [
+        {
+          "path": "Assets/Load/Characters/PrincessConnect/109831/109831.skel.bytes",
+          "sha256": "394a1b0b26b818f7ab4304c31d00eef67d2fa7f0d102f40b74a88775ab708143"
+        },
+        {
+          "path": "Assets/Load/Characters/PrincessConnect/109831/109831.atlas.txt",
+          "sha256": "df55b960e005b2e836f7a3da2b07b31970e999bace11fcaf08fe32336c5ee740"
+        },
+        {
+          "path": "Assets/Load/Characters/PrincessConnect/109831/109831.png",
+          "sha256": "5ed6f966c345f7d831a5726b73d3526c9ed8b8c984ecbbf922b6cf537bb37eb5"
+        }
+      ]
+    },
+    {
+      "id": "109931",
+      "name": "爱蜜莉雅",
+      "spineVersion": "3.6.39",
+      "files": [
+        {
+          "path": "Assets/Load/Characters/PrincessConnect/109931/109931.skel.bytes",
+          "sha256": "c45373fa61ee03799be4754bdb6390eeabc51e54192b01ab5a36c2a4718ac412"
+        },
+        {
+          "path": "Assets/Load/Characters/PrincessConnect/109931/109931.atlas.txt",
+          "sha256": "ad8d284b5335bdc9e2f10ff3ad1819acf86b3c1473ef9d55bc3b7042d8742c41"
+        },
+        {
+          "path": "Assets/Load/Characters/PrincessConnect/109931/109931.png",
+          "sha256": "f1dea4d612d7e137aa83871ea6547d48ee6456d086e37ae513b02bc12faf9c21"
+        }
+      ]
+    },
+    {
+      "id": "107531",
+      "name": "佩可（夏日）",
+      "spineVersion": "3.6.39",
+      "files": [
+        {
+          "path": "Assets/Load/Characters/PrincessConnect/107531/107531.skel.bytes",
+          "sha256": "ccaacf4e4ba441234ab48c45e807ece2ccecd706f17f8f1f99f6109eefb5c2dd"
+        },
+        {
+          "path": "Assets/Load/Characters/PrincessConnect/107531/107531.atlas.txt",
+          "sha256": "85cbbb85373673c5ea38be50f98cee0288f0ce34f0016743d131b29fe1e43b4e"
+        },
+        {
+          "path": "Assets/Load/Characters/PrincessConnect/107531/107531.png",
+          "sha256": "cac1f002fd27b04186e0e0bc4707469a1f32587fb12078ef9ac30ae7e713443c"
+        }
+      ]
+    },
+    {
+      "id": "107631",
+      "name": "可可萝（夏日）",
+      "spineVersion": "3.6.39",
+      "files": [
+        {
+          "path": "Assets/Load/Characters/PrincessConnect/107631/107631.skel.bytes",
+          "sha256": "aa2d3e37796d1cf8d3fe77c48e97c85b1a7b2ba6b5d901270716c57f25a8fdfa"
+        },
+        {
+          "path": "Assets/Load/Characters/PrincessConnect/107631/107631.atlas.txt",
+          "sha256": "dce8579b6dac2166d69e01ad531fe171604b4b959b778ed88e8c352f201efea5"
+        },
+        {
+          "path": "Assets/Load/Characters/PrincessConnect/107631/107631.png",
+          "sha256": "c9117c51dce0292f84c7a86f0c71f6c9d97f24a3b4e7db8b01fc3d10dc7b92e3"
+        }
+      ]
+    },
+    {
+      "id": "107831",
+      "name": "黑猫（夏日）",
+      "spineVersion": "3.6.39",
+      "files": [
+        {
+          "path": "Assets/Load/Characters/PrincessConnect/107831/107831.skel.bytes",
+          "sha256": "f909668349662cd797d135b52b9bccfa5b2d76614e037c2bac5b5c9c9adc62d3"
+        },
+        {
+          "path": "Assets/Load/Characters/PrincessConnect/107831/107831.atlas.txt",
+          "sha256": "a7b842d0e7db7641d87f6abb4b2ff6973c706f13b117ad59a4863b67fa8ca2dd"
+        },
+        {
+          "path": "Assets/Load/Characters/PrincessConnect/107831/107831.png",
+          "sha256": "0f8e1dbb29364956e55493606378d9cb7f49051928561e9b1d94d0ecd32d3621"
+        }
+      ]
+    },
+    {
+      "id": "112031",
+      "name": "黑猫（新年，春黑）",
+      "spineVersion": "3.6.39",
+      "files": [
+        {
+          "path": "Assets/Load/Characters/PrincessConnect/112031/112031.skel.bytes",
+          "sha256": "1096a3aa81555267ace6713e88550ddb87e7d84de7ed727c178a58ccca9757bb"
+        },
+        {
+          "path": "Assets/Load/Characters/PrincessConnect/112031/112031.atlas.txt",
+          "sha256": "ec44976ecd00490b516d01f91132490a8ac82195c4314d9507663ccf2b3b0073"
+        },
+        {
+          "path": "Assets/Load/Characters/PrincessConnect/112031/112031.png",
+          "sha256": "0f0f0aa584c9239ef7b5fce398a064207f091355906611f44a140f4edaf91a79"
+        }
+      ]
     }
   ],
-  "archiveSha256Note": "SHA-256 of the supplied local Spine archive; runtime assets copied without changing bytes except Unity-compatible file extensions."
+  "archiveSha256Note": "SHA-256 of the supplied local Spine archive; runtime assets copied without changing bytes except Unity-compatible file extensions.",
+  "pendingCharacters": [
+    {
+      "name": "爱梅斯",
+      "status": "现有骨骼包中未找到对应角色目录，等待用户提供素材路径或资源链接；未使用晶替代。"
+    }
+  ]
 }

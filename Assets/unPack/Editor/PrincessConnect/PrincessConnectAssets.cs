@@ -23,11 +23,21 @@ namespace ATFramework.Editor
             if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
             AssetDatabase.Refresh();
-            var rei = CreateCharacter("100361", "04", "100301_joyResult", "100301_skill1");
-            var yui = CreateCharacter("100261", "07", "100201_joyResult", "100201_skill1");
-            CreatePreview(rei, yui);
+            var prefabs = new[]
+            {
+                CreateCharacter("100361", "04", "100301_joyResult", "100301_skill1"),
+                CreateCharacter("100261", "07", "100201_joyResult", "100201_skill1"),
+                CreateCharacter("109731", "24", "109701_joyResult", "109701_skill1"),
+                CreateCharacter("109831", "24", "109801_joyResult", "109801_skill1"),
+                CreateCharacter("109931", "23", "109901_joyResult", "109901_skill1"),
+                CreateCharacter("107531", "05", "107501_joyResult", "107501_skill1"),
+                CreateCharacter("107631", "06", "107601_joyResult", "107601_skill1"),
+                CreateCharacter("107831", "07", "107801_joyResult", "107801_skill1"),
+                CreateCharacter("112031", "21", "112001_joyResult", "112001_skill1")
+            };
+            CreatePreview(prefabs);
             AssetDatabase.SaveAssets();
-            Debug.Log("[ATFramework] Princess Connect assets generated: 100361, 100261.");
+            Debug.Log("[ATFramework] Princess Connect assets generated: " + string.Join(", ", prefabs.Select(value => value.name)));
         }
 
         [MenuItem("ATFramework/美术/打开公主连结预览场景")]
@@ -171,7 +181,7 @@ namespace ATFramework.Editor
                 if (feetOnly)
                 {
                     var path = region != null ? region.Path : mesh.Path;
-                    // 这两份素材将鞋与小腿合在 legB / legF 附件中。
+                    // 当前素材将鞋与小腿合在 legB / legF 附件中。
                     if (!path.StartsWith("leg", StringComparison.Ordinal)) continue;
                 }
                 for (var i = 0; i < vertices.Length; i += 2)
@@ -194,32 +204,34 @@ namespace ATFramework.Editor
             return asset;
         }
 
-        private static void CreatePreview(GameObject rei, GameObject yui)
+        private static void CreatePreview(GameObject[] prefabs)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(PreviewScene));
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var camera = new GameObject("Main Camera").AddComponent<Camera>();
             camera.tag = "MainCamera";
             camera.orthographic = true;
-            camera.orthographicSize = 3.2f;
-            camera.transform.position = new Vector3(0, 2.2f, -10);
-            camera.transform.LookAt(new Vector3(0, 1, 0));
+            camera.orthographicSize = 6.2f;
+            camera.transform.position = new Vector3(0, 4, -15);
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = new Color(0.15f, 0.19f, 0.25f);
             var light = new GameObject("Directional Light").AddComponent<Light>();
             light.type = LightType.Directional;
             light.transform.rotation = Quaternion.Euler(45, -30, 0);
 
-            var views = new[] { rei, yui }.Select((prefab, index) =>
+            var views = prefabs.Select((prefab, index) =>
             {
                 var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
-                instance.transform.position = new Vector3(index == 0 ? -1f : 1.3f, 0, 0);
+                instance.transform.position = new Vector3((index % 3 - 1) * 4, (2 - index / 3) * 3.2f, 0);
                 return instance.GetComponent<SpineCharacterView>();
             }).ToArray();
-            var ground = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            ground.name = "Ground";
-            ground.transform.position = new Vector3(0, -0.1f, 0.8f);
-            ground.transform.localScale = new Vector3(9, 0.15f, 4);
+            for (var row = 0; row < 3; row++)
+            {
+                var ground = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                ground.name = "Preview Ground " + row;
+                ground.transform.position = new Vector3(0, row * 3.2f - 0.1f, 0.8f);
+                ground.transform.localScale = new Vector3(15, 0.15f, 2);
+            }
             var sequence = new GameObject("Character Preview").AddComponent<CharacterPreviewSequence>();
             sequence.Configure(views);
             EditorSceneManager.SaveScene(scene, PreviewScene);

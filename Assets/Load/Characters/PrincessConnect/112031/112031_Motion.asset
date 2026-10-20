@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5557fc23a7414ecd82b4b245ca8e25a, type: 3}
+  m_Name: 112031_Motion
+  m_EditorClassIdentifier: ATFramework.Presentation::ATFramework.Presentation.CharacterAnimationProfile
+  CharacterId: 112031
+  SkeletonData: {fileID: 11400000, guid: 0d90b18a35cce419ab1ba6196078b8e9, type: 2}
+  MixDuration: 0.1
+  Motions:
+  - Motion: 0
+    Animation: 21_idle
+    Loop: 1
+    Speed: 1
+  - Motion: 1
+    Animation: 21_walk
+    Loop: 1
+    Speed: 1
+  - Motion: 2
+    Animation: 21_run
+    Loop: 1
+    Speed: 1
+  - Motion: 3
+    Animation: 21_attack
+    Loop: 0
+    Speed: 1
+  - Motion: 4
+    Animation: 21_damage
+    Loop: 0
+    Speed: 1
+  - Motion: 5
+    Animation: 21_die
+    Loop: 0
+    Speed: 1
+  - Motion: 6
+    Animation: 112001_joyResult
+    Loop: 0
+    Speed: 1
+  - Motion: 7
+    Animation: 112001_skill1
+    Loop: 0
+    Speed: 1
