@@ -5,6 +5,8 @@ using System.Collections.ObjectModel;
 namespace ATFramework.Battle
 {
     public enum BattleTeam { Player, Enemy }
+    /// <summary>显式选择候选搜索策略，修改射程不会隐式改变策略。</summary>
+    public enum BattleAiStrategy { FullCandidates, StationaryFirst }
     public enum BattleOpening { Normal, Preemptive, FixedFixture }
     public enum BattlePhase { CanAdvance, AwaitDecision, Ended, Faulted }
     public enum BattleCommandKind { Attack, Defend, Wait, Fireball }
@@ -29,7 +31,15 @@ namespace ATFramework.Battle
             new ReadOnlyCollection<T>(new List<T>(source ?? Array.Empty<T>()));
     }
 
-    /// <summary>Frozen v0.1 rules. Values are speed-unadjusted AT unless stated otherwise.</summary>
+    /// <summary>固定单位和规则容差；可调玩法数值保存在本场 BattleRules 中。</summary>
+    public static class BattleRuleConstants
+    {
+        public const int SpeedReference = 100;
+        public const int MillimetresPerMetre = 1000;
+        public const double OccupancyToleranceMetres = 0.001;
+    }
+
+    /// <summary>本场冻结规则；未标单位的时间值均为尚未按速度折算的 AT。</summary>
     public sealed class BattleRules
     {
         public long InitialReadyBase { get; }
@@ -41,13 +51,25 @@ namespace ATFramework.Battle
         public int FireballEp { get; }
         public double FireballRange { get; }
         public double FireballRadius { get; }
+        /// <summary>移动每米消耗的基础 AT，路径总长乘此系数后向上取整。</summary>
+        public double MovementAtPerMetre { get; }
+        public int FireballBaseDamage { get; }
+        public int FireballMagicNumerator { get; }
+        public int FireballMagicDenominator { get; }
+        /// <summary>防御中的伤害除数；除后向上取整，伤害至少为 1。</summary>
+        public int DefenseDamageDivisor { get; }
         public BattleRules(long initialReadyBase = 100, long attackRecovery = 100, long defendRecovery = 60,
             long waitRecovery = 40, long fireballCast = 50, long fireballRecovery = 120,
-            int fireballEp = 12, double fireballRange = 6, double fireballRadius = 2.5)
+            int fireballEp = 12, double fireballRange = 6, double fireballRadius = 2.5,
+            double movementAtPerMetre = 10d, int fireballBaseDamage = 10, int fireballMagicNumerator = 12,
+            int fireballMagicDenominator = 10, int defenseDamageDivisor = 2)
         {
             InitialReadyBase = initialReadyBase; AttackRecovery = attackRecovery; DefendRecovery = defendRecovery;
             WaitRecovery = waitRecovery; FireballCast = fireballCast; FireballRecovery = fireballRecovery;
             FireballEp = fireballEp; FireballRange = fireballRange; FireballRadius = fireballRadius;
+            MovementAtPerMetre = movementAtPerMetre; FireballBaseDamage = fireballBaseDamage;
+            FireballMagicNumerator = fireballMagicNumerator; FireballMagicDenominator = fireballMagicDenominator;
+            DefenseDamageDivisor = defenseDamageDivisor;
         }
     }
 
@@ -67,14 +89,16 @@ namespace ATFramework.Battle
         public double AttackRange { get; }
         public double Radius { get; }
         public bool CanUseFireball { get; }
+        public BattleAiStrategy AiStrategy { get; }
         public ActorDefinition(int actorId, string displayName, BattleTeam team, int maxHp, int maxEp,
             int attack, int magicAttack, int defense, int magicDefense, int speed, double movementBudget,
-            double attackRange, bool canUseFireball = false, double radius = 0.35)
+            double attackRange, bool canUseFireball = false, double radius = 0.35,
+            BattleAiStrategy aiStrategy = BattleAiStrategy.FullCandidates)
         {
             ActorId = actorId; DisplayName = displayName ?? ""; Team = team; MaxHp = maxHp; MaxEp = maxEp;
             Attack = attack; MagicAttack = magicAttack; Defense = defense; MagicDefense = magicDefense;
             Speed = speed; MovementBudget = movementBudget; AttackRange = attackRange;
-            CanUseFireball = canUseFireball; Radius = radius;
+            CanUseFireball = canUseFireball; Radius = radius; AiStrategy = aiStrategy;
         }
     }
 

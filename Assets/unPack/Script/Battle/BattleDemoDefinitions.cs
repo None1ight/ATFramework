@@ -11,7 +11,7 @@ namespace ATFramework.Battle
             new ActorDefinition(1, "H01", BattleTeam.Player, 160, 0, 30, 0, 8, 6, 100, 5, 1.2),
             new ActorDefinition(2, "H02", BattleTeam.Player, 110, 60, 18, 30, 5, 8, 90, 4, 5.5, true),
             new ActorDefinition(3, "E01", BattleTeam.Enemy, 100, 0, 22, 0, 6, 5, 110, 4.5, 1.2),
-            new ActorDefinition(4, "E02", BattleTeam.Enemy, 90, 0, 20, 0, 4, 4, 95, 4, 5)
+            new ActorDefinition(4, "E02", BattleTeam.Enemy, 90, 0, 20, 0, 4, 4, 95, 4, 5, aiStrategy: BattleAiStrategy.StationaryFirst)
         });
 
         public static BattleInitialSnapshot CreateInitial(BattleOpening opening = BattleOpening.Normal) =>

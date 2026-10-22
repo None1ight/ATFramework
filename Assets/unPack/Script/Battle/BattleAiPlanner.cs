@@ -13,7 +13,7 @@ namespace ATFramework.Battle
         public double TimeoutMilliseconds { get; }
         public BattleAiOptions(int maxCandidates = 64, int maxQueries = 512, double timeoutMilliseconds = 100)
         {
-            if (maxCandidates < 1 || maxCandidates > 64 || maxQueries < 4 || maxQueries > 512 ||
+            if (maxCandidates < 1 || maxCandidates > 64 || maxQueries < BattleAiPlanner.ReservedSubmitQueryCount || maxQueries > 512 ||
                 double.IsNaN(timeoutMilliseconds) || double.IsInfinity(timeoutMilliseconds) || timeoutMilliseconds <= 0)
                 throw new ArgumentOutOfRangeException(nameof(maxCandidates), "AI预算必须在1～64点、4～512次查询及正有限时长范围内");
             MaxCandidates = maxCandidates; MaxQueries = maxQueries; TimeoutMilliseconds = timeoutMilliseconds;
@@ -26,7 +26,7 @@ namespace ATFramework.Battle
         public bool IsFallback { get; }
         public string Diagnostic { get; }
         public int CandidateCount { get; }
-        /// <summary>Planning calls only. Four further calls are reserved for complete final Submit validation.</summary>
+        /// <summary>仅统计规划查询；最终提交另预留完整校验预算。</summary>
         public int QueryCount { get; }
         public double ElapsedMilliseconds { get; }
         internal BattleAiPlan(BattleActionIntent intent, bool fallback, string diagnostic, int candidates, int queries, double elapsed)
@@ -41,9 +41,14 @@ namespace ATFramework.Battle
         public void Resume() => _stopwatch.Start();
     }
 
-    /// <summary>Bounded deterministic v0.1 strategy. The caller submits the returned intent once.</summary>
+    /// <summary>有预算上限的确定性策略；计划只属于生成时的角色及决策令牌。</summary>
     public static class BattleAiPlanner
     {
+        // 普攻最终校验最多查询落点、寻路、整段路径和视线；原地待机只需其中两次。
+        internal const int ReservedSubmitQueryCount = 4;
+        private const double AttackRangeInsetMetres = 0.01;
+        private const double CandidateMergeDistanceMetres = 0.01;
+        private const double MinimumApproachGainMetres = 0.01;
         private sealed class PlanningAbort : Exception
         { internal PlanningAbort(string reason) : base(reason) { } }
         private sealed class Candidate
@@ -81,8 +86,7 @@ namespace ATFramework.Battle
                 CheckTime();
                 if (_source.MapVersion != MapVersion) throw new PlanningAbort("规划期间地图版本变化");
                 if (_cache.TryGetValue(_scope + key, out var cached)) return (T)cached;
-                // Final Attack requires at most point/path/whole-path/LOS, Wait requires only two.
-                if (Queries >= _options.MaxQueries - 4) throw new PlanningAbort("空间查询预算耗尽（已为最终提交预留4次）");
+                if (Queries >= _options.MaxQueries - ReservedSubmitQueryCount) throw new PlanningAbort("空间查询预算耗尽（已为最终提交预留4次）");
                 Queries++;
                 var result = query();
                 CheckTime();
@@ -122,8 +126,8 @@ namespace ATFramework.Battle
                 foreach (var target in snapshot.Actors) if (target.IsAlive && target.Team != actor.Team) targets.Add(target);
                 targets.Sort((a, b) => a.ActorId.CompareTo(b.ActorId));
                 if (targets.Count == 0) throw new PlanningAbort("决策局面没有存活敌人，需检查胜负不变量");
-                // E02 first checks all stationary targets in absolute HP/ID order.
-                if (actor.Definition.AttackRange > 2)
+                // 原地优先策略先按绝对 HP、ActorId 检查可攻击目标。
+                if (actor.Definition.AiStrategy == BattleAiStrategy.StationaryFirst)
                 {
                     var stationaryTargets = new List<ActorViewSnapshot>(targets);
                     stationaryTargets.Sort((a, b) => { var c = a.Hp.CompareTo(b.Hp); return c != 0 ? c : a.ActorId.CompareTo(b.ActorId); });
@@ -141,7 +145,7 @@ namespace ATFramework.Battle
                         AddCandidate(candidates, Radial(actor.Position, actor.Definition.MovementBudget * ring / 4, direction), generatedId++, options);
                 foreach (var target in targets)
                     for (var direction = 0; direction < 8; direction++)
-                        AddCandidate(candidates, Radial(target.Position, Math.Max(0, actor.Definition.AttackRange - 0.01), direction), generatedId++, options);
+                        AddCandidate(candidates, Radial(target.Position, Math.Max(0, actor.Definition.AttackRange - AttackRangeInsetMetres), direction), generatedId++, options);
                 var baseLengths = new Dictionary<int, double>();
                 foreach (var target in targets)
                 {
@@ -180,7 +184,7 @@ namespace ATFramework.Battle
                         var remainingPath = StaticPath(queries, candidate.Point, target.Position, actor.Definition.Radius);
                         if (remainingPath == null) continue;
                         var remaining = BattleRuntime.PathLength(remainingPath);
-                        if (remaining > original - 0.01) continue;
+                        if (remaining > original - MinimumApproachGainMetres) continue;
                         approaches.Add(new Choice
                         {
                             Target = target, Candidate = candidate,
@@ -204,12 +208,17 @@ namespace ATFramework.Battle
             }
         }
 
-        /// <summary>One submission only. A rejected emergency wait stops the runtime instead of retrying forever.</summary>
+        /// <summary>旧计划正常拒绝；仅当前决策的应急待机不合法时报告规则或空间故障。</summary>
         public static SubmitResult Submit(BattleRuntime runtime, BattleAiPlan plan)
         {
             if (runtime == null || plan == null) throw new ArgumentNullException();
+            var before = runtime.ReadSnapshot();
+            var currentDecision = before.Phase == BattlePhase.AwaitDecision && plan.Intent != null &&
+                before.DecisionActorId == plan.Intent.ActorId && before.DecisionToken == plan.Intent.DecisionToken;
             var result = runtime.Submit(plan.Intent);
-            if (!result.Accepted && plan.IsFallback && runtime.ReadSnapshot().Phase != BattlePhase.Ended && runtime.ReadSnapshot().Phase != BattlePhase.Faulted)
+            var after = runtime.ReadSnapshot();
+            if (!result.Accepted && plan.IsFallback && currentDecision &&
+                after.Phase != BattlePhase.Ended && after.Phase != BattlePhase.Faulted)
             {
                 var batch = runtime.ReportFault("AI原地待机回退被拒绝: " + result.RejectCode);
                 return new SubmitResult(false, BattleRejectCode.BattleFaulted,
@@ -223,7 +232,7 @@ namespace ATFramework.Battle
             new BattleAiPlan(intent, fallback, diagnostic, candidates, queries.Queries, queries.Elapsed);
         private static void AddCandidate(List<Candidate> candidates, BattlePoint point, int id, BattleAiOptions options)
         {
-            foreach (var existing in candidates) if (existing.Point.DistanceTo(point) < 0.01) return;
+            foreach (var existing in candidates) if (existing.Point.DistanceTo(point) < CandidateMergeDistanceMetres) return;
             if (candidates.Count >= options.MaxCandidates) throw new PlanningAbort("候选点预算耗尽");
             candidates.Add(new Candidate { Id = id, Point = point });
         }
@@ -254,7 +263,7 @@ namespace ATFramework.Battle
             }
             return path[path.Count - 1];
         }
-        private static long Millimetres(double metres) => checked((long)Math.Round(metres * 1000, MidpointRounding.AwayFromZero));
+        private static long Millimetres(double metres) => checked((long)Math.Round(metres * BattleRuleConstants.MillimetresPerMetre, MidpointRounding.AwayFromZero));
         private static int CompareAttack(Choice a, Choice b)
         {
             var c = a.Target.Hp.CompareTo(b.Target.Hp); if (c != 0) return c;

@@ -12,6 +12,9 @@ namespace ATFramework.Battle.Tests
         [Test] public void C06_DeathAndSameTickCancellation() => BattleCoreScenarios.C06_DeathAndSameTickCancellation();
         [Test] public void C07_BatchesDefenseAndBoundaries() => BattleCoreScenarios.C07_BatchesDefenseAndBoundaries();
         [Test] public void C08_AiChoiceBudgetsAndFallback() => BattleCoreScenarios.C08_AiChoiceBudgetsAndFallback();
+        [Test] public void C09_OldFallbackPlansDoNotFault() => BattleCoreScenarios.C09_OldFallbackPlansDoNotFault();
+        [Test] public void C10_ExplicitAiStrategySurvivesRangeChanges() => BattleCoreScenarios.C10_ExplicitAiStrategySurvivesRangeChanges();
+        [Test] public void C11_ConfiguredRulesAndPreparationBounds() => BattleCoreScenarios.C11_ConfiguredRulesAndPreparationBounds();
         [Test] public void InternalErrorsFaultAndOrdinarySpaceRejectionsDoNot() => BattleCoreScenarios.InternalErrorsFaultAndOrdinarySpaceRejectionsDoNot();
         [Test] public void C12_CompleteTwoVersusTwo() => BattleCoreScenarios.C12_CompleteStandaloneTwoVersusTwo();
     }

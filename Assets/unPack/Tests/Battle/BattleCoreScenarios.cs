@@ -264,6 +264,150 @@ namespace ATFramework.Battle.Tests
             Require(!BattleAiPlanner.Submit(cannotWait, fallback).Accepted, "兜底不合法不得循环重提"); Equal(BattlePhase.Faulted, cannotWait.ReadSnapshot().Phase, "兜底拒绝停机");
         }
 
+        public static void C09_OldFallbackPlansDoNotFault()
+        {
+            var runtime = AiRuntime(out _);
+            var plan = BattleAiPlanner.Plan(runtime, new ManualClock(), new BattleAiOptions(maxQueries: 4));
+            Require(plan.IsFallback && BattleAiPlanner.Submit(runtime, plan).Accepted, "当前回退提交成功");
+            var before = Fingerprint(runtime.ReadSnapshot());
+            Equal(BattleRejectCode.NotAwaitingDecision, BattleAiPlanner.Submit(runtime, plan).RejectCode, "重复回退普通拒绝");
+            Equal(before, Fingerprint(runtime.ReadSnapshot()), "重复回退不改变任何核心状态");
+            runtime.Advance();
+            Equal(plan.Intent.ActorId, runtime.ReadSnapshot().DecisionActorId.Value, "再次轮到原角色");
+            before = Fingerprint(runtime.ReadSnapshot());
+            Equal(BattleRejectCode.StaleDecisionToken, BattleAiPlanner.Submit(runtime, plan).RejectCode, "同角色旧令牌普通拒绝");
+            Equal(before, Fingerprint(runtime.ReadSnapshot()), "旧令牌回退保持当前合法决策");
+            for (var safety = 0; safety < 40 && runtime.ReadSnapshot().DecisionActorId == plan.Intent.ActorId; safety++)
+            {
+                Require(runtime.Submit(Current(runtime, BattleCommandKind.Wait)).Accepted, "推进到别的角色决策");
+                runtime.Advance();
+            }
+            Require(runtime.ReadSnapshot().DecisionActorId != plan.Intent.ActorId, "已经轮到其他角色");
+            before = Fingerprint(runtime.ReadSnapshot());
+            Equal(BattleRejectCode.WrongActor, BattleAiPlanner.Submit(runtime, plan).RejectCode, "别的角色决策时旧回退普通拒绝");
+            Equal(before, Fingerprint(runtime.ReadSnapshot()), "跨角色回退不改变新决策");
+        }
+
+        public static void C10_ExplicitAiStrategySurvivesRangeChanges()
+        {
+            foreach (var range in new[] { 1.9, 2.1 })
+                foreach (var strategy in new[] { BattleAiStrategy.FullCandidates, BattleAiStrategy.StationaryFirst })
+                {
+                    var player = new ActorDefinition(1, "玩家", BattleTeam.Player, 100, 0, 10, 0, 0, 0, 100, 1, 1);
+                    var enemy = new ActorDefinition(3, "敌人", BattleTeam.Enemy, 100, 0, 10, 0, 0, 0, 100, 2, range, aiStrategy: strategy);
+                    var initial = new BattleInitialSnapshot(new BattleDefinition(new[] { player, enemy }), new[]
+                    {
+                        new ActorInitialState(1, P(1, 0), 100, 0, 1000), new ActorInitialState(3, P(0, 0), 100, 0, 0)
+                    });
+                    var runtime = BattleRuntime.Create(initial, new TestSpace()); runtime.Advance();
+                    var plan = BattleAiPlanner.Plan(runtime, new ManualClock());
+                    Require(!plan.IsFallback && plan.Intent.Command == BattleCommandKind.Attack, "跨旧射程阈值均合法攻击");
+                    Equal(strategy == BattleAiStrategy.FullCandidates, plan.Intent.Destination.HasValue, "策略由显式字段控制");
+                    if (strategy == BattleAiStrategy.StationaryFirst) Equal(1, plan.CandidateCount, "原地优先提前结束");
+                    else Require(plan.CandidateCount > 1, "完整搜索不会因射程变大而提前结束");
+                }
+            var definitions = BattleDemoDefinitions.CreateDefinition();
+            Equal(BattleAiStrategy.FullCandidates, definitions.Actors[0].AiStrategy, "默认策略为完整候选");
+            Equal(BattleAiStrategy.StationaryFirst, definitions.Actors[3].AiStrategy, "E02显式选择原地优先");
+        }
+
+        public static void C11_ConfiguredRulesAndPreparationBounds()
+        {
+            var actors = new[]
+            {
+                new ActorDefinition(2, "法师", BattleTeam.Player, 100, 60, 30, 31, 0, 0, 100, 5, 6, true),
+                new ActorDefinition(3, "目标", BattleTeam.Enemy, 100, 0, 10, 0, 6, 5, 100, 5, 1)
+            };
+            var rules = new BattleRules(movementAtPerMetre: 7, fireballBaseDamage: 11,
+                fireballMagicNumerator: 3, fireballMagicDenominator: 2, defenseDamageDivisor: 3);
+            var definition = new BattleDefinition(actors, rules: rules);
+            BattleDefinitionValidator.Validate(definition);
+            var states = new[] { new ActorInitialState(2, P(0, 0), 100, 60, 100), new ActorInitialState(3, P(5, 0), 100, 0, 1000) };
+            var initial = new BattleInitialSnapshot(definition, states, leaderActorId: 2);
+            var runtime = BattleRuntime.Create(initial, new TestSpace()); runtime.Advance();
+            var preview = runtime.Evaluate(Current(runtime, BattleCommandKind.Fireball, P(3, 0), ground: P(5, 0)));
+            Require(preview.IsValid, "配置火球合法");
+            Equal(21L, preview.MovementAtCost, "每米移动系数生效");
+            Equal(291L, preview.NextReadyAt.Value, "移动系数参与恢复 AT");
+            Equal(52, preview.PredictedHits[0].Damage, "先倍率整数除法再扣魔防");
+            // 新配置只创建新定义，旧初始快照继续持有本场冻结系数，重试也复用它。
+            rules = new BattleRules(movementAtPerMetre: 99, fireballBaseDamage: 1, fireballMagicNumerator: 1);
+            var replacement = new BattleDefinition(actors, rules: rules);
+            Equal(99d, replacement.Rules.MovementAtPerMetre, "后续配置拥有新系数");
+            Equal(7d, runtime.ReadSnapshot().Definition.Rules.MovementAtPerMetre, "旧场规则保持冻结");
+            var retry = BattleRuntime.Create(initial, new TestSpace()); retry.Advance();
+            Equal(52, retry.Evaluate(Current(retry, BattleCommandKind.Fireball, ground: P(5, 0))).PredictedHits[0].Damage, "重试复用旧伤害系数");
+            var defenseStates = new[] { new ActorInitialState(2, P(0, 0), 100, 60, 1), new ActorInitialState(3, P(1, 0), 100, 0, 0) };
+            var defended = BattleRuntime.Create(new BattleInitialSnapshot(definition, defenseStates, leaderActorId: 2), new TestSpace());
+            defended.Advance(); Require(defended.Submit(Current(defended, BattleCommandKind.Defend)).Accepted, "目标先防御"); defended.Advance();
+            Equal(18, defended.Evaluate(Current(defended, BattleCommandKind.Fireball, ground: P(1, 0))).PredictedHits[0].Damage, "防御除数向上取整");
+            Equal(8, defended.Evaluate(Current(defended, BattleCommandKind.Attack, target: 3)).PredictedHits[0].Damage, "物理伤害共用防御除数");
+            var cast = defended.Submit(Current(defended, BattleCommandKind.Fireball, ground: P(1, 0)));
+            Require(cast.Accepted, "配置火球正式提交");
+            Equal(82, defended.Advance().Snapshot.GetActor(3).Hp, "配置伤害实际结算保持预览取整");
+
+            var huge = new ActorDefinition(2, "非法魔攻", BattleTeam.Player, 100, 60, 30, int.MaxValue, 0, 0, 100, 5, 6, true);
+            PreparationErrorContains(() => BattleDefinitionValidator.Validate(new BattleDefinition(new[] { huge, actors[1] })), "Actors[0].MagicAttack");
+            var invalidRules = new[]
+            {
+                new BattleRules(movementAtPerMetre: double.PositiveInfinity),
+                new BattleRules(fireballMagicDenominator: 0), new BattleRules(defenseDamageDivisor: 0),
+                new BattleRules(fireballBaseDamage: -1), new BattleRules(waitRecovery: long.MaxValue)
+            };
+            var fields = new[] { "Rules.MovementAtPerMetre", "Rules.FireballMagicDenominator", "Rules.DefenseDamageDivisor", "Rules.FireballBaseDamage", "Rules.WaitRecovery" };
+            for (var index = 0; index < invalidRules.Length; index++)
+            {
+                var invalidDefinition = new BattleDefinition(actors, rules: invalidRules[index]);
+                PreparationErrorContains(() => BattleDefinitionValidator.Validate(invalidDefinition), fields[index]);
+            }
+            var overflowMove = new BattleDefinition(actors, rules: new BattleRules(movementAtPerMetre: 1e18));
+            PreparationErrorContains(() => BattleDefinitionValidator.Validate(overflowMove), "Actors[0].MovementBudget");
+            // 每个阶段单独可折算，不代表吟唱结束后再加移动恢复仍在 Int64 内。
+            var maximumBaseAt = long.MaxValue / BattleRuleConstants.SpeedReference;
+            var boundaryTarget = new ActorDefinition(3, "边界目标", BattleTeam.Enemy, 100, 0, 1, 0, 0, 0, 100, 0, 1);
+            var slowCaster = new ActorDefinition(2, "慢速法师", BattleTeam.Player, 100, 60, 1, 1, 0, 0, 1, 0, 6, true);
+            var overflowingCast = new BattleDefinition(new[] { slowCaster, boundaryTarget }, rules:
+                new BattleRules(fireballCast: maximumBaseAt, fireballRecovery: maximumBaseAt));
+            PreparationErrorContains(() => BattleDefinitionValidator.Validate(overflowingCast), "Rules.FireballCast / Rules.FireballRecovery");
+            var castSpace = new TestSpace();
+            Throws<BattlePreparationException>(() => BattleRuntime.Create(new BattleInitialSnapshot(overflowingCast,
+                states, BattleOpening.Preemptive, leaderActorId: 2), castSpace), "吟唱与恢复相加溢出在先制开战前拒绝");
+            Equal(0, castSpace.QueryCount, "吟唱组合非法时不查询空间");
+            var mobileCaster = new ActorDefinition(2, "移动法师", BattleTeam.Player, 100, 60, 1, 1, 0, 0, 1, 1, 6, true);
+            var movementOverflow = new BattleDefinition(new[] { mobileCaster, boundaryTarget }, rules:
+                new BattleRules(fireballCast: maximumBaseAt / 2, fireballRecovery: maximumBaseAt / 2, movementAtPerMetre: 1));
+            PreparationErrorContains(() => BattleDefinitionValidator.Validate(movementOverflow), "Rules.FireballCast / Rules.FireballRecovery");
+            foreach (var speed in new[] { 1, 2 })
+            {
+                var caster = new ActorDefinition(2, "边界法师", BattleTeam.Player, 100, 60, 1, 1, 0, 0, speed, 0, 6, true);
+                var stageBaseAt = speed == 1 ? maximumBaseAt / 2 : maximumBaseAt;
+                var boundaryDefinition = new BattleDefinition(new[] { caster, boundaryTarget }, rules:
+                    new BattleRules(fireballCast: stageBaseAt, fireballRecovery: stageBaseAt));
+                BattleDefinitionValidator.Validate(boundaryDefinition);
+                var boundaryStates = new[] { new ActorInitialState(2, P(0, 0), 100, 60), new ActorInitialState(3, P(5, 0), 100, 0) };
+                var boundary = BattleRuntime.Create(new BattleInitialSnapshot(boundaryDefinition, boundaryStates,
+                    BattleOpening.Preemptive, leaderActorId: 2), new TestSpace());
+                boundary.Advance();
+                var boundaryPreview = boundary.Evaluate(Current(boundary, BattleCommandKind.Fireball, ground: P(5, 0)));
+                Require(boundaryPreview.IsValid, "分别折算的合法上界不能因原始 AT 相加而被误拒绝");
+                Equal(long.MaxValue - 7, boundaryPreview.NextReadyAt.Value, "吟唱和恢复总 AT 的合法整数上界");
+            }
+            var untouchedSpace = new TestSpace();
+            Throws<BattlePreparationException>(() => BattleRuntime.Create(new BattleInitialSnapshot(new BattleDefinition(new[] { huge, actors[1] }), states, leaderActorId: 2), untouchedSpace), "Create复用准备校验");
+            Equal(0, untouchedSpace.QueryCount, "非法数值在访问空间前拒绝");
+        }
+
+        private static void PreparationErrorContains(Action action, string path)
+        {
+            try { action(); }
+            catch (BattlePreparationException exception)
+            {
+                Require(exception.Message.Contains(path), "错误应指出字段路径 " + path + ": " + exception.Message);
+                return;
+            }
+            throw new Exception("应在准备阶段拒绝 " + path);
+        }
+
         public static void InternalErrorsFaultAndOrdinarySpaceRejectionsDoNot()
         {
             var runtime = TwoActorRuntime(3); var space = new TestSpace();
@@ -279,7 +423,11 @@ namespace ATFramework.Battle.Tests
             space.WholePathRule = null; space.OnQuery = () => throw new InvalidOperationException("注入空间故障");
             runtime.Evaluate(Current(runtime, BattleCommandKind.Wait)); Equal(BattlePhase.Faulted, runtime.ReadSnapshot().Phase, "普通预览空间异常停机");
             var faulty = new BattleDefinition(initial.Definition.Actors, rules: new BattleRules(waitRecovery: long.MaxValue));
-            runtime = BattleRuntime.Create(new BattleInitialSnapshot(faulty, initial.Actors), new TestSpace()); runtime.Advance();
+            Throws<BattlePreparationException>(() => BattleRuntime.Create(new BattleInitialSnapshot(faulty, initial.Actors), new TestSpace()), "非法恢复 AT 在准备阶段拒绝");
+            var lateStates = new List<ActorInitialState>();
+            foreach (var actor in initial.Actors)
+                lateStates.Add(new ActorInitialState(actor.ActorId, actor.Position, actor.Hp, actor.Ep, long.MaxValue - 1));
+            runtime = BattleRuntime.Create(new BattleInitialSnapshot(initial.Definition, lateStates), new TestSpace()); runtime.Advance();
             var result = runtime.Submit(Current(runtime, BattleCommandKind.Wait)); Require(!result.Accepted, "溢出不是接受"); Equal(BattlePhase.Faulted, runtime.ReadSnapshot().Phase, "AT溢出停机");
             var stopped = Fingerprint(runtime.ReadSnapshot()); runtime.Advance(); Equal(stopped, Fingerprint(runtime.ReadSnapshot()), "Faulted不再推进");
         }

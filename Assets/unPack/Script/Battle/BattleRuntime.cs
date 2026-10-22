@@ -3,7 +3,109 @@ using System.Collections.Generic;
 
 namespace ATFramework.Battle
 {
-    /// <summary>Pure, synchronous battle authority. No public method exposes writable runtime state.</summary>
+    /// <summary>不依赖空间服务的定义校验；Demo 准备和核心创建共用同一入口。</summary>
+    public static class BattleDefinitionValidator
+    {
+        /// <summary>校验失败抛出带字段路径的准备异常；成功不会改写定义。</summary>
+        public static void Validate(BattleDefinition definition)
+        {
+            Check(definition != null, "Definition", "不能为空");
+            Check(!string.IsNullOrWhiteSpace(definition.Version), "Definition.Version", "不能为空");
+            var rules = definition.Rules;
+            Check(rules != null, "Rules", "不能为空");
+            ValidateAt(rules.InitialReadyBase, "Rules.InitialReadyBase");
+            ValidateAt(rules.AttackRecovery, "Rules.AttackRecovery");
+            ValidateAt(rules.DefendRecovery, "Rules.DefendRecovery");
+            ValidateAt(rules.WaitRecovery, "Rules.WaitRecovery");
+            ValidateAt(rules.FireballCast, "Rules.FireballCast");
+            ValidateAt(rules.FireballRecovery, "Rules.FireballRecovery");
+            Check(rules.FireballEp >= 0, "Rules.FireballEp", "必须非负");
+            ValidateDistance(rules.FireballRange, "Rules.FireballRange");
+            ValidateDistance(rules.FireballRadius, "Rules.FireballRadius");
+            Check(FiniteNonnegative(rules.MovementAtPerMetre), "Rules.MovementAtPerMetre", "必须为有限非负数");
+            Check(rules.FireballBaseDamage >= 0, "Rules.FireballBaseDamage", "必须非负");
+            Check(rules.FireballMagicNumerator >= 0, "Rules.FireballMagicNumerator", "必须非负");
+            Check(rules.FireballMagicDenominator > 0, "Rules.FireballMagicDenominator", "必须大于零");
+            Check(rules.DefenseDamageDivisor > 0, "Rules.DefenseDamageDivisor", "必须大于零");
+            var ids = new HashSet<int>();
+            var teams = new HashSet<BattleTeam>();
+            for (var index = 0; index < definition.Actors.Count; index++)
+            {
+                var actor = definition.Actors[index];
+                var path = "Actors[" + index + "]";
+                Check(actor != null, path, "不能为空");
+                Check(actor.ActorId > 0 && ids.Add(actor.ActorId), path + ".ActorId", "必须为正且唯一");
+                Check(Enum.IsDefined(typeof(BattleTeam), actor.Team), path + ".Team", "未知阵营");
+                Check(Enum.IsDefined(typeof(BattleAiStrategy), actor.AiStrategy), path + ".AiStrategy", "未知策略");
+                Check(actor.MaxHp > 0, path + ".MaxHp", "必须大于零");
+                Check(actor.MaxEp >= 0, path + ".MaxEp", "必须非负");
+                Check(actor.Attack >= 0, path + ".Attack", "必须非负");
+                Check(actor.MagicAttack >= 0, path + ".MagicAttack", "必须非负");
+                Check(actor.Defense >= 0, path + ".Defense", "必须非负");
+                Check(actor.MagicDefense >= 0, path + ".MagicDefense", "必须非负");
+                Check(actor.Speed > 0, path + ".Speed", "必须大于零");
+                ValidateDistance(actor.MovementBudget, path + ".MovementBudget");
+                ValidateDistance(actor.AttackRange, path + ".AttackRange");
+                ValidateDistance(actor.Radius, path + ".Radius");
+                Check(actor.Radius > 0, path + ".Radius", "必须大于零");
+                // 按零魔防、未防御的上界验证，不能等到第一次预览才发生 int 溢出。
+                var maximumMagicDamage = (long)rules.FireballBaseDamage +
+                    (long)actor.MagicAttack * rules.FireballMagicNumerator / rules.FireballMagicDenominator;
+                Check(maximumMagicDamage <= int.MaxValue, path + ".MagicAttack", "与 Rules 火球倍率组合后的伤害超过 Int32 上限");
+                var movementAt = Math.Ceiling(actor.MovementBudget * rules.MovementAtPerMetre);
+                Check(FiniteNonnegative(movementAt) && movementAt < (double)(long.MaxValue / BattleRuleConstants.SpeedReference),
+                    path + ".MovementBudget", "与 Rules.MovementAtPerMetre 组合后的移动 AT 超出可折算区间");
+                var maximumRecovery = Math.Max(Math.Max(rules.AttackRecovery, rules.DefendRecovery),
+                    Math.Max(rules.WaitRecovery, rules.FireballRecovery));
+                try
+                {
+                    // 最后用整数运算复核，避免大 double 舍入掩盖 AT 上界的数个整数单位。
+                    var maximumCost = checked(maximumRecovery + (long)movementAt);
+                    BattleRuntime.SpeedAdjusted(maximumCost, actor.Speed);
+                }
+                catch (OverflowException)
+                {
+                    throw new BattlePreparationException(path + ".MovementBudget: 移动 AT 与 Rules 恢复 AT 的总和超出可折算区间");
+                }
+                if (actor.CanUseFireball)
+                {
+                    try
+                    {
+                        // 实际运行先单独折算吟唱，再加上移动与恢复合并折算的 AT。
+                        // 不能只查每段合法，也不能把两段原始 AT 合并后再按速度折算。
+                        var castAt = BattleRuntime.SpeedAdjusted(rules.FireballCast, actor.Speed);
+                        var recoveryAt = BattleRuntime.SpeedAdjusted(checked(rules.FireballRecovery + (long)movementAt), actor.Speed);
+                        _ = checked(castAt + recoveryAt);
+                    }
+                    catch (OverflowException)
+                    {
+                        throw new BattlePreparationException(path + ".Speed / Rules.FireballCast / Rules.FireballRecovery: 吟唱与移动恢复分别按速度折算后的总 AT 溢出");
+                    }
+                }
+                teams.Add(actor.Team);
+            }
+            Check(teams.Contains(BattleTeam.Player) && teams.Contains(BattleTeam.Enemy), "Actors", "必须包含双方角色");
+        }
+
+        private static void ValidateAt(long value, string path)
+        {
+            Check(value >= 0 && value <= long.MaxValue / BattleRuleConstants.SpeedReference,
+                path, "必须非负且乘速度基准后不溢出");
+        }
+        private static void ValidateDistance(double value, string path)
+        {
+            // AI 以毫米排序，距离必须也能安全转换为其整数排序键。
+            Check(FiniteNonnegative(value) && value * BattleRuleConstants.MillimetresPerMetre < (double)long.MaxValue,
+                path, "必须为有限非负数且毫米换算不溢出");
+        }
+        private static bool FiniteNonnegative(double value) => !double.IsNaN(value) && !double.IsInfinity(value) && value >= 0;
+        private static void Check(bool valid, string path, string reason)
+        {
+            if (!valid) throw new BattlePreparationException(path + ": " + reason);
+        }
+    }
+
+    /// <summary>纯同步战斗权威；公开接口不暴露可写运行状态。</summary>
     public sealed class BattleRuntime
     {
         private sealed class ActorState
@@ -103,23 +205,9 @@ namespace ATFramework.Battle
         {
             if (initial == null || initial.Definition == null || space == null) throw new BattlePreparationException("缺少初始快照、定义或空间服务");
             if (initial.At < 0 || !Enum.IsDefined(typeof(BattleOpening), initial.Opening)) throw new BattlePreparationException("非法开局时间或方式");
-            var rules = initial.Definition.Rules;
-            if (string.IsNullOrWhiteSpace(initial.Definition.Version) || rules.InitialReadyBase < 0 || rules.AttackRecovery < 0 || rules.DefendRecovery < 0 ||
-                rules.WaitRecovery < 0 || rules.FireballCast < 0 || rules.FireballRecovery < 0 || rules.FireballEp < 0 ||
-                !FiniteNonnegative(rules.FireballRange) || !FiniteNonnegative(rules.FireballRadius))
-                throw new BattlePreparationException("非法规则定义");
-            var ids = new HashSet<int>(); var teams = new HashSet<BattleTeam>();
-            foreach (var actor in initial.Definition.Actors)
-            {
-                if (actor == null || actor.ActorId <= 0 || !ids.Add(actor.ActorId) || !Enum.IsDefined(typeof(BattleTeam), actor.Team) ||
-                    actor.MaxHp <= 0 || actor.MaxEp < 0 || actor.Attack < 0 || actor.MagicAttack < 0 || actor.Defense < 0 || actor.MagicDefense < 0 || actor.Speed <= 0 ||
-                    !FiniteNonnegative(actor.MovementBudget) || !FiniteNonnegative(actor.AttackRange) || !FiniteNonnegative(actor.Radius) || actor.Radius == 0)
-                    throw new BattlePreparationException("非法或重复角色定义");
-                teams.Add(actor.Team);
-                try { SpeedAdjusted(rules.InitialReadyBase, actor.Speed); }
-                catch (OverflowException) { throw new BattlePreparationException("角色初始AT溢出: " + actor.ActorId); }
-            }
-            if (!teams.Contains(BattleTeam.Player) || !teams.Contains(BattleTeam.Enemy)) throw new BattlePreparationException("定义必须包含双方角色");
+            BattleDefinitionValidator.Validate(initial.Definition);
+            var ids = new HashSet<int>();
+            foreach (var actor in initial.Definition.Actors) ids.Add(actor.ActorId);
             var initialIds = new HashSet<int>();
             foreach (var actor in initial.Actors)
             {
@@ -304,8 +392,9 @@ namespace ATFramework.Battle
             if (length > actor.Definition.MovementBudget) return Rejected(plan, BattleRejectCode.MovementBudgetExceeded);
             foreach (var other in _actors)
                 if (other != actor && other.Alive && IsOccupied(destination, actor.Definition.Radius, other)) return Rejected(plan, BattleRejectCode.DestinationOccupied);
-            var moveCost = CheckedCeiling(length * 10);
-            var rules = _initial.Definition.Rules; long recovery; long? resolve = null; var epCost = 0;
+            var rules = _initial.Definition.Rules;
+            var moveCost = CheckedCeiling(length * rules.MovementAtPerMetre);
+            long recovery; long? resolve = null; var epCost = 0;
             if (intent.Command == BattleCommandKind.Attack)
             {
                 var target = _byId[intent.TargetActorId.Value];
@@ -448,7 +537,7 @@ namespace ATFramework.Battle
         public static long SpeedAdjusted(long baseCost, int speed)
         {
             if (baseCost < 0 || speed <= 0) throw new ArgumentOutOfRangeException();
-            var scaled = checked(baseCost * 100);
+            var scaled = checked(baseCost * BattleRuleConstants.SpeedReference);
             var quotient = scaled / speed;
             if (scaled % speed != 0) quotient = checked(quotient + 1);
             return Math.Max(1L, quotient);
@@ -465,11 +554,24 @@ namespace ATFramework.Battle
             if (double.IsNaN(value) || double.IsInfinity(value) || value >= (double)long.MaxValue || value < 0) throw new OverflowException("移动AT溢出");
             return checked((long)Math.Ceiling(value));
         }
-        private static int PhysicalDamage(ActorState source, ActorState target) => WithDefense(Math.Max(1L, (long)source.Definition.Attack - target.Definition.Defense), target.Defending);
-        private static int MagicDamage(ActorState source, ActorState target) => WithDefense(Math.Max(1L, checked(10L + checked((long)source.Definition.MagicAttack * 12) / 10) - target.Definition.MagicDefense), target.Defending);
-        private static int WithDefense(long damage, bool defending) => checked((int)(defending ? Math.Max(1L, checked(damage + 1) / 2) : damage));
-        private static bool IsOccupied(BattlePoint point, double radius, ActorState other) => point.DistanceTo(other.Position) < radius + other.Definition.Radius - 0.001;
-        private static bool FiniteNonnegative(double value) => !double.IsNaN(value) && !double.IsInfinity(value) && value >= 0;
+        private int PhysicalDamage(ActorState source, ActorState target) =>
+            WithDefense(Math.Max(1L, (long)source.Definition.Attack - target.Definition.Defense), target.Defending);
+        private int MagicDamage(ActorState source, ActorState target)
+        {
+            var rules = _initial.Definition.Rules;
+            // 保持先对魔攻倍率做整数除法，再加基础伤害、减魔防的既有取整顺序。
+            var raw = checked((long)rules.FireballBaseDamage +
+                checked((long)source.Definition.MagicAttack * rules.FireballMagicNumerator) / rules.FireballMagicDenominator);
+            return WithDefense(Math.Max(1L, raw - target.Definition.MagicDefense), target.Defending);
+        }
+        private int WithDefense(long damage, bool defending)
+        {
+            var divisor = _initial.Definition.Rules.DefenseDamageDivisor;
+            var adjusted = defending ? Math.Max(1L, checked(damage + divisor - 1) / divisor) : damage;
+            return checked((int)adjusted);
+        }
+        private static bool IsOccupied(BattlePoint point, double radius, ActorState other) =>
+            point.DistanceTo(other.Position) < radius + other.Definition.Radius - BattleRuleConstants.OccupancyToleranceMetres;
         private static BattlePoint Direction(BattlePoint start, BattlePoint end, BattlePoint previous)
         { var distance = start.DistanceTo(end); return distance == 0 ? previous : new BattlePoint((end.X - start.X) / distance, (end.Z - start.Z) / distance); }
     }

@@ -16,6 +16,9 @@ internal static class Program
             BattleCoreScenarios.C06_DeathAndSameTickCancellation,
             BattleCoreScenarios.C07_BatchesDefenseAndBoundaries,
             BattleCoreScenarios.C08_AiChoiceBudgetsAndFallback,
+            BattleCoreScenarios.C09_OldFallbackPlansDoNotFault,
+            BattleCoreScenarios.C10_ExplicitAiStrategySurvivesRangeChanges,
+            BattleCoreScenarios.C11_ConfiguredRulesAndPreparationBounds,
             BattleCoreScenarios.InternalErrorsFaultAndOrdinarySpaceRejectionsDoNot,
             BattleCoreScenarios.C12_CompleteStandaloneTwoVersusTwo
         };
