@@ -1,0 +1,7 @@
+{
+  "name": "ATFramework.Battle.Space.Tests",
+  "rootNamespace": "ATFramework.Tests.BattleSpace",
+  "references": ["ATFramework.Battle.Core", "ATFramework.Unity"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}
