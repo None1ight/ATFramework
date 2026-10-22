@@ -2,6 +2,8 @@ using System;
 using System.IO;
 using System.Linq;
 using ATFramework.Unity.Battle.Demo;
+using ATFramework.Battle;
+using ATFramework.Presentation;
 using ATFramework.Unity.Battle.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -33,7 +35,15 @@ namespace ATFramework.Editor.Battle
                 configuration = ScriptableObject.CreateInstance<BattleDemoConfiguration>();
                 AssetDatabase.CreateAsset(configuration, ConfigurationPath);
             }
-            // Preserve designer tuning when rerunning the writer. Only stable resource bindings are regenerated.
+            // 旧资源没有显式 AI 策略字段；只在首次迁移时补回样例 E02 的既定策略。
+            // 版本升级后重跑 writer 不覆盖设计者的策略调参。
+            if (configuration.SchemaVersion < BattleDemoConfiguration.CurrentSchemaVersion)
+            {
+                var rangedEnemy = configuration.Actors?.FirstOrDefault(actor => actor != null && actor.ActorId == 4);
+                if (rangedEnemy != null) rangedEnemy.AiStrategy = BattleAiStrategy.StationaryFirst;
+                configuration.SchemaVersion = BattleDemoConfiguration.CurrentSchemaVersion;
+            }
+            // 重跑 writer 保留玩法调参，只更新稳定资源绑定。
             configuration.PanelPrefab = panelPrefab;
             configuration.ActorPrefabs = new[] { Character("109731"), Character("100261"), Character("100361"), Character("109831") };
             // Explicit material references make their shaders and used variants dependencies of the Player scene.

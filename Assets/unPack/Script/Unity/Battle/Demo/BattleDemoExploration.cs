@@ -2,17 +2,19 @@ using System;
 using System.Collections.Generic;
 using ATFramework.Battle;
 using ATFramework.Presentation;
+using ATFramework.Unity.Battle.Space;
 using UnityEngine;
 
 namespace ATFramework.Unity.Battle.Demo
 {
-    /// <summary>Sample exploration input and encounter adapter; relative contact is clipped before movement.</summary>
+    /// <summary>探索输入与遭遇适配；先求连续命中/接触，再统一截断双方本 Tick 的移动。</summary>
     public sealed class BattleDemoExploration
     {
         private readonly BattleDemoConfiguration config;
         private readonly IDictionary<int, BattleDemoActor> actors;
         private readonly Camera camera;
         private readonly IBattleSpace space;
+        private readonly BattleDemoGeometry geometry;
         private readonly Action<int, bool> encounter;
         private readonly Action<string> report;
         private readonly List<Vector2> trail = new List<Vector2>();
@@ -27,8 +29,12 @@ namespace ATFramework.Unity.Battle.Demo
         public BattleDemoActor Leader => actors[LeaderId];
 
         public BattleDemoExploration(BattleDemoConfiguration value, IDictionary<int, BattleDemoActor> views,
-            Camera viewCamera, IBattleSpace battleSpace, Action<int, bool> onEncounter, Action<string> onReport)
-        { config = value; actors = views; camera = viewCamera; space = battleSpace; encounter = onEncounter; report = onReport; }
+            Camera viewCamera, IBattleSpace battleSpace, Action<int, bool> onEncounter, Action<string> onReport,
+            UnityBattleSpaceConfiguration geometryConfiguration = null)
+        {
+            config = value; actors = views; camera = viewCamera; space = battleSpace; encounter = onEncounter; report = onReport;
+            geometry = new BattleDemoGeometry(geometryConfiguration ?? UnityBattleSpaceConfiguration.CreateDemo());
+        }
 
         public void SetLeader(int id)
         {
@@ -48,7 +54,7 @@ namespace ATFramework.Unity.Battle.Demo
         }
 
         public void SuppressFailedEncounter()
-        { suppressionUntil = Time.unscaledTime + 1; contactArmed = false; attackElapsed = -1; }
+        { suppressionUntil = Time.unscaledTime + config.FailedEncounterSuppressionSeconds; contactArmed = false; attackElapsed = -1; }
 
         public bool TryStartAttack()
         {
@@ -66,11 +72,11 @@ namespace ATFramework.Unity.Battle.Demo
 
         public void Tick(Vector2 input, bool running, float deltaTime)
         {
-            var dt = Mathf.Clamp(deltaTime, 0, 0.05f);
+            var dt = Mathf.Clamp(deltaTime, 0, BattleDemoGeometry.MaximumTickSeconds);
             if (dt <= 0) return;
             var leader = Leader;
             var leaderDelta = IsAttacking ? Vector2.zero : SafeDelta(leader.Point,
-                GroundInput(input) * ((running ? 4 : 2.5f) * dt));
+                GroundInput(input) * ((running ? config.RunSpeed : config.WalkSpeed) * dt));
             var enemyDeltas = new Dictionary<int, Vector2>();
             if (!EnemiesCleared)
             {
@@ -80,33 +86,33 @@ namespace ATFramework.Unity.Battle.Demo
                     var delta = Vector2.zero;
                     if (id == 3 && enemy.IsAlive)
                     {
-                        var chase = Vector2.Distance(enemy.Point, leader.Point) < 4 &&
+                        var chase = Vector2.Distance(enemy.Point, leader.Point) < config.EnemyChaseDistance &&
                             space.HasLineOfSight(Point(enemy.Point), Point(leader.Point));
-                        var target = chase ? leader.Point : new Vector2(5, patrolForward ? 2 : -1);
-                        if (!chase && Vector2.Distance(enemy.Point, target) < 0.15f) patrolForward = !patrolForward;
+                        var target = chase ? leader.Point : (patrolForward ? config.EnemyPatrolEnd : config.EnemyPatrolStart);
+                        if (!chase && Vector2.Distance(enemy.Point, target) < config.EnemyPatrolArrivalDistance) patrolForward = !patrolForward;
                         delta = Vector2.ClampMagnitude(target - enemy.Point, config.EnemySpeed * dt);
                         delta = SafeDelta(enemy.Point, delta);
-                        if (!space.IsPointWalkable(Point(enemy.Point + delta), 0.35)) delta = Vector2.zero;
+                        if (!space.IsPointWalkable(Point(enemy.Point + delta), BattleDemoGeometry.NavigationRadius)) delta = Vector2.zero;
                     }
                     enemyDeltas[id] = delta;
                 }
             }
 
             var contactId = 0;
-            var contactFraction = float.MaxValue;
+            var contactFraction = float.PositiveInfinity;
             if (!EnemiesCleared)
             {
                 for (var id = 3; id <= 4; id++)
                 {
                     var enemy = actors[id];
                     if (!enemy.IsAlive) continue;
-                    if (Vector2.Distance(leader.Point, enemy.Point) < 0.699f)
+                    if (Vector2.Distance(leader.Point, enemy.Point) < BattleDemoGeometry.MinimumSeparation)
                     { report("探索站立体积已重叠，拒绝入场；请重置 Demo。"); return; }
                     if (!BattleDemoContact.TryFirstContact(leader.Point, leaderDelta, enemy.Point, enemyDeltas[id],
                         config.ContactDistance, out var fraction)) continue;
                     var leaderAt = leader.Point + leaderDelta * fraction;
                     var enemyAt = enemy.Point + enemyDeltas[id] * fraction;
-                    if (!space.IsPointWalkable(Point(leaderAt), 0.35) || !space.IsPointWalkable(Point(enemyAt), 0.35) ||
+                    if (!space.IsPointWalkable(Point(leaderAt), BattleDemoGeometry.NavigationRadius) || !space.IsPointWalkable(Point(enemyAt), BattleDemoGeometry.NavigationRadius) ||
                         !space.HasLineOfSight(Point(leaderAt), Point(enemyAt))) continue;
                     if (fraction < contactFraction - 0.000001f || Mathf.Abs(fraction - contactFraction) < 0.000001f && id < contactId)
                     { contactFraction = fraction; contactId = id; }
@@ -114,28 +120,25 @@ namespace ATFramework.Unity.Battle.Demo
             }
 
             var hitId = 0;
-            var hitFraction = 0f;
-            // A contact before the active window interrupts the attack immediately.
-            var contactBeforeWindow = contactId != 0 && IsAttacking &&
-                attackElapsed + dt * contactFraction < config.AttackWindowStart;
-            if (IsAttacking && !contactBeforeWindow && !EnemiesCleared &&
-                attackElapsed <= config.AttackWindowEnd && attackElapsed + dt >= config.AttackWindowStart)
+            var hitFraction = float.PositiveInfinity;
+            var nearestHitDistance = float.PositiveInfinity;
+            if (IsAttacking && !EnemiesCleared)
             {
-                hitFraction = Mathf.Clamp01((Mathf.Max(config.AttackWindowStart, attackElapsed) - attackElapsed) / dt);
                 var facing = leader.FacingLeft ? Vector2.left : Vector2.right;
-                var nearest = float.MaxValue;
                 foreach (var pair in enemyDeltas)
                 {
                     var enemy = actors[pair.Key];
-                    var point = enemy.Point + pair.Value * hitFraction;
-                    var offset = point - leader.Point;
-                    var distance = offset.magnitude;
-                    if (!enemy.IsAlive || distance > config.AttackRange || distance < 0.0001f ||
-                        Vector2.Dot(offset / distance, facing) < 0.5f ||
-                        !space.IsPointWalkable(Point(leader.Point), 0.35) ||
-                        !space.HasLineOfSight(Point(leader.Point), Point(point))) continue;
-                    if (distance < nearest - 0.000001f || Mathf.Abs(distance - nearest) < 0.000001f && pair.Key < hitId)
-                    { hitId = pair.Key; nearest = distance; }
+                    if (!enemy.IsAlive || !space.IsPointWalkable(Point(leader.Point), BattleDemoGeometry.NavigationRadius)) continue;
+                    if (!BattleDemoContact.TryFirstSectorHit(leader.Point, leaderDelta, enemy.Point, pair.Value,
+                        facing, config.AttackRange, config.AttackHalfAngleDegrees, attackElapsed, dt,
+                        config.AttackWindowStart, config.AttackWindowEnd,
+                        at => space.HasLineOfSight(Point(leader.Point + leaderDelta * at), Point(enemy.Point + pair.Value * at)),
+                        geometry.VisibilityBoundaries(leader.Point, enemy.Point, pair.Value), out var hit)) continue;
+                    if (!BattleDemoContact.HitPrecedesContact(hit, contactFraction, attackElapsed, dt, config.AttackWindowStart)) continue;
+                    var hitDistance = Vector2.Distance(leader.Point + leaderDelta * hit, enemy.Point + pair.Value * hit);
+                    if (hit < hitFraction - 0.000001f || Mathf.Abs(hit - hitFraction) < 0.000001f &&
+                        (hitDistance < nearestHitDistance - 0.000001f || Mathf.Abs(hitDistance - nearestHitDistance) < 0.000001f && pair.Key < hitId))
+                    { hitId = pair.Key; hitFraction = hit; nearestHitDistance = hitDistance; }
                 }
             }
 
@@ -158,7 +161,7 @@ namespace ATFramework.Unity.Battle.Demo
             {
                 var released = true;
                 for (var id = 3; id <= 4; id++)
-                    if (actors[id].IsAlive && Vector2.Distance(leader.Point, actors[id].Point) <= config.ContactDistance + 0.05f) released = false;
+                    if (actors[id].IsAlive && Vector2.Distance(leader.Point, actors[id].Point) <= config.ContactDistance + config.ContactReleaseMargin) released = false;
                 if (released) contactArmed = true;
             }
             if (IsAttacking)
@@ -174,7 +177,7 @@ namespace ATFramework.Unity.Battle.Demo
             if (IsAttacking) return;
             var actor = Leader;
             var before = actor.Point;
-            actor.Body.Move(new Vector3(delta.x, -2 * dt, delta.y));
+            actor.Body.Move(new Vector3(delta.x, -BattleDemoGeometry.GroundStickSpeed * dt, delta.y));
             var moved = actor.Point - before;
             var screenHorizontal = Vector3.Dot(new Vector3(moved.x, 0, moved.y), camera.transform.right);
             if (Mathf.Abs(screenHorizontal) > 0.0001f) actor.SetFacing(screenHorizontal < 0);
@@ -184,7 +187,7 @@ namespace ATFramework.Unity.Battle.Demo
 
         private void MoveActor(BattleDemoActor actor, Vector2 delta, float dt)
         {
-            actor.Body.Move(new Vector3(delta.x, -2 * dt, delta.y));
+            actor.Body.Move(new Vector3(delta.x, -BattleDemoGeometry.GroundStickSpeed * dt, delta.y));
             if (delta.sqrMagnitude > 0.000001f) { actor.Face(actor.Point + delta); actor.Play(CharacterMotion.Walk); }
             else actor.Play(CharacterMotion.Idle);
         }
@@ -193,8 +196,8 @@ namespace ATFramework.Unity.Battle.Demo
         {
             var follower = actors[LeaderId == 1 ? 2 : 1];
             if (!follower.IsAlive) return;
-            if (trail.Count == 0 || Vector2.Distance(trail[trail.Count - 1], Leader.Point) > 0.06f) trail.Add(Leader.Point);
-            while (trail.Count > 400) trail.RemoveAt(0);
+            if (trail.Count == 0 || Vector2.Distance(trail[trail.Count - 1], Leader.Point) > BattleDemoGeometry.TrailSampleDistance) trail.Add(Leader.Point);
+            while (trail.Count > BattleDemoGeometry.MaximumTrailSamples) trail.RemoveAt(0);
             var remaining = config.FollowDistance;
             var target = trail[0];
             for (var index = trail.Count - 1; index > 0; index--)
@@ -203,24 +206,24 @@ namespace ATFramework.Unity.Battle.Demo
                 if (segment >= remaining) { target = Vector2.Lerp(trail[index], trail[index - 1], remaining / segment); break; }
                 remaining -= segment;
             }
-            var delta = Vector2.ClampMagnitude(target - follower.Point, 4 * dt);
-            if (space.IsPointWalkable(Point(follower.Point), 0.35) && space.IsPointWalkable(Point(target), 0.35))
+            var delta = Vector2.ClampMagnitude(target - follower.Point, config.FollowerSpeed * dt);
+            if (space.IsPointWalkable(Point(follower.Point), BattleDemoGeometry.NavigationRadius) && space.IsPointWalkable(Point(target), BattleDemoGeometry.NavigationRadius))
             {
-                var path = space.FindPath(Point(follower.Point), Point(target), 0.35);
+                var path = space.FindPath(Point(follower.Point), Point(target), BattleDemoGeometry.NavigationRadius);
                 if (path.Status == BattlePathStatus.Complete && path.Points.Count > 1)
-                    delta = Vector2.ClampMagnitude(new Vector2((float)path.Points[1].X, (float)path.Points[1].Z) - follower.Point, 4 * dt);
+                    delta = Vector2.ClampMagnitude(new Vector2((float)path.Points[1].X, (float)path.Points[1].Z) - follower.Point, config.FollowerSpeed * dt);
             }
             MoveActor(follower, SafeDelta(follower.Point, delta), dt);
-            if (Vector2.Distance(follower.Point, Leader.Point) > 6) lostFollowerTime += dt; else lostFollowerTime = 0;
-            if (lostFollowerTime < 2) return;
+            if (Vector2.Distance(follower.Point, Leader.Point) > config.FollowerRecoveryDistance) lostFollowerTime += dt; else lostFollowerTime = 0;
+            if (lostFollowerTime < config.FollowerRecoverySeconds) return;
             foreach (var offset in config.DeploymentOffsets)
             {
                 var candidate = Leader.Point + offset;
-                if (Vector2.Distance(candidate, Leader.Point) < 0.7f || candidate.x < -11.65f || candidate.x > 11.65f ||
-                    candidate.y < -7.65f || candidate.y > 7.65f || actors.Values.AnyActorOccupies(candidate, follower.ActorId)) continue;
-                if (space.IsPointWalkable(Point(Leader.Point), 0.35) && space.IsPointWalkable(Point(candidate), 0.35))
+                if (Vector2.Distance(candidate, Leader.Point) < BattleDemoGeometry.MinimumSeparation ||
+                    !geometry.ContainsGround(candidate) || actors.Values.AnyActorOccupies(candidate, follower.ActorId)) continue;
+                if (space.IsPointWalkable(Point(Leader.Point), BattleDemoGeometry.NavigationRadius) && space.IsPointWalkable(Point(candidate), BattleDemoGeometry.NavigationRadius))
                 {
-                    var path = space.FindPath(Point(Leader.Point), Point(candidate), 0.35);
+                    var path = space.FindPath(Point(Leader.Point), Point(candidate), BattleDemoGeometry.NavigationRadius);
                     if (path.Status != BattlePathStatus.Complete) continue;
                 }
                 else if ((SafeDelta(Leader.Point, offset) - offset).sqrMagnitude > 0.000001f) continue;
@@ -239,18 +242,7 @@ namespace ATFramework.Unity.Battle.Demo
             return new Vector2(direction.x, direction.z);
         }
 
-        private static Vector2 SafeDelta(Vector2 origin, Vector2 desired)
-        {
-            var end = origin + desired;
-            end.x = Mathf.Clamp(end.x, -11.65f, 11.65f); end.y = Mathf.Clamp(end.y, -7.65f, 7.65f);
-            var delta = end - origin;
-            if (delta.sqrMagnitude < 0.0000001f) return Vector2.zero;
-            var direction = new Vector3(delta.x, 0, delta.y);
-            if (Physics.SphereCast(new Vector3(origin.x, 0.7f, origin.y), 0.35f, direction.normalized,
-                out var hit, direction.magnitude + 0.005f, 1 << 31, QueryTriggerInteraction.Ignore))
-                return delta.normalized * Mathf.Max(0, hit.distance - 0.005f);
-            return delta;
-        }
+        private Vector2 SafeDelta(Vector2 origin, Vector2 desired) => geometry.SafeDelta(origin, desired);
 
         private static BattlePoint Point(Vector2 value) => new BattlePoint(value.x, value.y);
     }
@@ -260,7 +252,7 @@ namespace ATFramework.Unity.Battle.Demo
         public static bool AnyActorOccupies(this ICollection<BattleDemoActor> actors, Vector2 candidate, int excludedId)
         {
             foreach (var actor in actors)
-                if (actor.ActorId != excludedId && actor.IsAlive && actor.Root.activeSelf && Vector2.Distance(actor.Point, candidate) < 0.699f) return true;
+                if (actor.ActorId != excludedId && actor.IsAlive && actor.Root.activeSelf && Vector2.Distance(actor.Point, candidate) < BattleDemoGeometry.MinimumSeparation) return true;
             return false;
         }
     }

@@ -2,13 +2,16 @@ using System;
 using System.Linq;
 using ATFramework.Battle;
 using UnityEngine;
+using ATFramework.Unity.Battle.Space;
 
 namespace ATFramework.Unity.Battle.Demo
 {
-    /// <summary>Unity asset references and exploration tuning. Runtime resources never write back here.</summary>
+    /// <summary>Demo 资源与调参来源；每次新开局复制，运行时不回写资源。</summary>
     [CreateAssetMenu(menuName = "ATFramework/Battle/Demo Configuration")]
     public sealed class BattleDemoConfiguration : ScriptableObject
     {
+        public const int CurrentSchemaVersion = 1;
+        [HideInInspector] public int SchemaVersion;
         public GameObject[] ActorPrefabs = new GameObject[4];
         public GameObject PanelPrefab;
         public Material MarkerMaterial;
@@ -18,9 +21,12 @@ namespace ATFramework.Unity.Battle.Demo
             new BattleDemoActorTuning(1, "H01 蕾姆", BattleTeam.Player, 160, 0, 30, 0, 8, 6, 100, 5, 1.2f),
             new BattleDemoActorTuning(2, "H02 优衣", BattleTeam.Player, 110, 60, 18, 30, 5, 8, 90, 4, 5.5f, true),
             new BattleDemoActorTuning(3, "E01 怜", BattleTeam.Enemy, 100, 0, 22, 0, 6, 5, 110, 4.5f, 1.2f),
-            new BattleDemoActorTuning(4, "E02 拉姆", BattleTeam.Enemy, 90, 0, 20, 0, 4, 4, 95, 4, 5)
+            new BattleDemoActorTuning(4, "E02 拉姆", BattleTeam.Enemy, 90, 0, 20, 0, 4, 4, 95, 4, 5, aiStrategy: BattleAiStrategy.StationaryFirst)
         };
         public int FireballEp = 12;
+        public float MovementAtPerMetre = 10;
+        public int FireballBaseDamage = 10, FireballMagicNumerator = 12, FireballMagicDenominator = 10;
+        public int DefenseDamageDivisor = 2;
         public float FireballRange = 6, FireballRadius = 2.5f;
         public long FireballCast = 50, FireballRecovery = 120;
         public long AttackRecovery = 100, DefendRecovery = 60, WaitRecovery = 40;
@@ -33,6 +39,13 @@ namespace ATFramework.Unity.Battle.Demo
         public float ContactDistance = 0.8f;
         public float FollowDistance = 1.2f;
         public float EnemySpeed = 2;
+        public float WalkSpeed = 2.5f, RunSpeed = 4, FollowerSpeed = 4;
+        public float EnemyChaseDistance = 4, EnemyPatrolArrivalDistance = 0.15f;
+        public Vector2 EnemyPatrolStart = new Vector2(5, -1), EnemyPatrolEnd = new Vector2(5, 2);
+        public float FailedEncounterSuppressionSeconds = 1, ContactReleaseMargin = 0.05f;
+        public float FollowerRecoveryDistance = 6, FollowerRecoverySeconds = 2;
+        public float DeploymentPlayerPathLimit = 3, DeploymentGridSpacing = 2;
+        public float AttackHalfAngleDegrees = 60;
         public float EntryDuration = 0.55f;
         public float PlaybackSpeed = 6;
         public float AttackDuration = 0.6f;
@@ -47,11 +60,84 @@ namespace ATFramework.Unity.Battle.Demo
             new Vector2(0, -2.4f), new Vector2(0, 2.4f), new Vector2(2.4f, 0)
         };
 
-        /// <summary>Capture immutable core values at encounter creation. Retry never calls this again.</summary>
+        /// <summary>只在新开局捕获核心规则；本场重试复用原始快照。</summary>
         public BattleDefinition CaptureDefinition() => new BattleDefinition(Actors.Select(actor => actor.Capture()),
             "demo-config-v0.1", new BattleRules(attackRecovery: AttackRecovery, defendRecovery: DefendRecovery,
                 waitRecovery: WaitRecovery, fireballCast: FireballCast, fireballRecovery: FireballRecovery,
-                fireballEp: FireballEp, fireballRange: FireballRange, fireballRadius: FireballRadius));
+                fireballEp: FireballEp, fireballRange: FireballRange, fireballRadius: FireballRadius,
+                movementAtPerMetre: MovementAtPerMetre, fireballBaseDamage: FireballBaseDamage,
+                fireballMagicNumerator: FireballMagicNumerator, fireballMagicDenominator: FireballMagicDenominator,
+                defenseDamageDivisor: DefenseDamageDivisor));
+
+        /// <summary>准备前拒绝坏调参；错误包含 Inspector 字段路径。</summary>
+        public void ValidateTuning(UnityBattleSpaceConfiguration geometry)
+        {
+            Require(geometry != null, "Space", "不能为空");
+            Require(Actors != null && Actors.Length == BattleDemoGeometry.ActorCount, "Actors", "Demo 必须配置固定四人阵容");
+            for (var index = 0; index < Actors.Length; index++)
+            {
+                var actor = Actors[index];
+                Require(actor != null, "Actors[" + index + "]", "不能为空");
+                Require(actor.ActorId == index + 1, "Actors[" + index + "].ActorId", "Demo 编号必须按 1..4 排列");
+                Require(actor.Team == (index < 2 ? BattleTeam.Player : BattleTeam.Enemy), "Actors[" + index + "].Team", "与 Demo 阵容不符");
+            }
+            BattleDefinitionValidator.Validate(CaptureDefinition());
+            Positive(EntryDuration, nameof(EntryDuration));
+            try { BattleDemoPlaybackPolicy.ValidateMovementSpeed(PlaybackSpeed); }
+            catch (ArgumentOutOfRangeException error)
+            { throw new BattlePreparationException(nameof(PlaybackSpeed) + ": " + error.Message); }
+            Require(EntryDuration <= BattleDemoGeometry.MaximumInteractionDurationSeconds, nameof(EntryDuration), "超出 Demo 交互等待上限（秒）");
+            Positive(ContactDistance, nameof(ContactDistance)); Positive(FollowDistance, nameof(FollowDistance));
+            Nonnegative(EnemySpeed, nameof(EnemySpeed)); Positive(WalkSpeed, nameof(WalkSpeed));
+            Positive(RunSpeed, nameof(RunSpeed)); Positive(FollowerSpeed, nameof(FollowerSpeed));
+            Positive(EnemyChaseDistance, nameof(EnemyChaseDistance)); Positive(EnemyPatrolArrivalDistance, nameof(EnemyPatrolArrivalDistance));
+            Nonnegative(FailedEncounterSuppressionSeconds, nameof(FailedEncounterSuppressionSeconds));
+            Nonnegative(ContactReleaseMargin, nameof(ContactReleaseMargin));
+            Positive(FollowerRecoveryDistance, nameof(FollowerRecoveryDistance)); Positive(FollowerRecoverySeconds, nameof(FollowerRecoverySeconds));
+            Positive(DeploymentPlayerPathLimit, nameof(DeploymentPlayerPathLimit)); Positive(DeploymentGridSpacing, nameof(DeploymentGridSpacing));
+            Positive(AttackDuration, nameof(AttackDuration));
+            Require(AttackDuration <= BattleDemoGeometry.MaximumInteractionDurationSeconds, nameof(AttackDuration), "超出 Demo 交互等待上限（秒）");
+            Require(DeploymentGridSpacing >= BattleDemoGeometry.MinimumSeparation, nameof(DeploymentGridSpacing), "网格步长不能小于合法站立间距");
+            Nonnegative(AttackWindowStart, nameof(AttackWindowStart));
+            Nonnegative(AttackWindowEnd, nameof(AttackWindowEnd)); Positive(AttackRange, nameof(AttackRange));
+            Positive(InvestigationRadius, nameof(InvestigationRadius)); Positive(AttackHalfAngleDegrees, nameof(AttackHalfAngleDegrees));
+            Require(AttackHalfAngleDegrees < 90, nameof(AttackHalfAngleDegrees), "当前扇形实现要求半角小于 90 度");
+            Require(AttackWindowStart <= AttackWindowEnd, nameof(AttackWindowEnd), "必须不小于 AttackWindowStart");
+            Require(AttackWindowEnd <= AttackDuration, nameof(AttackWindowEnd), "必须不大于 AttackDuration");
+            Require(ContactDistance >= BattleDemoGeometry.MinimumSeparation, nameof(ContactDistance), "不能小于双方站立半径之和减占位容差");
+            Require(FollowDistance >= BattleDemoGeometry.MinimumSeparation, nameof(FollowDistance), "不能小于合法站立间距");
+            Point(LeaderSpawn, nameof(LeaderSpawn)); Point(FollowerSpawn, nameof(FollowerSpawn));
+            Point(EnemyOneSpawn, nameof(EnemyOneSpawn)); Point(EnemyTwoSpawn, nameof(EnemyTwoSpawn));
+            Point(InvestigationPoint, nameof(InvestigationPoint)); Point(EnemyPatrolStart, nameof(EnemyPatrolStart)); Point(EnemyPatrolEnd, nameof(EnemyPatrolEnd));
+            var bounds = new BattleDemoGeometry(geometry);
+            var spawns = new[] { LeaderSpawn, FollowerSpawn, EnemyOneSpawn, EnemyTwoSpawn };
+            var spawnPaths = new[] { nameof(LeaderSpawn), nameof(FollowerSpawn), nameof(EnemyOneSpawn), nameof(EnemyTwoSpawn) };
+            for (var index = 0; index < spawns.Length; index++)
+            {
+                Require(bounds.IsStandingPointClear(spawns[index]), spawnPaths[index], "站立体积超出地面边界或与规则墙重叠");
+                for (var other = 0; other < index; other++)
+                    Require(Vector2.Distance(spawns[index], spawns[other]) >= BattleDemoGeometry.MinimumSeparation,
+                        spawnPaths[index], "与其他角色站立体积重叠");
+            }
+            Require(DeploymentOffsets != null && DeploymentOffsets.Length > 0, nameof(DeploymentOffsets), "至少需要一个展开候选点");
+            for (var index = 0; index < DeploymentOffsets.Length; index++) Point(DeploymentOffsets[index], "DeploymentOffsets[" + index + "]");
+        }
+
+        public void ValidateResources(Camera camera)
+        {
+            Require(camera, "ViewCamera", "缺少相机引用");
+            Require(PanelPrefab, nameof(PanelPrefab), "缺少面板引用");
+            Require(MarkerMaterial && MarkerMaterial.shader, nameof(MarkerMaterial), "缺少材质或 Shader");
+            Require(SurfaceMaterial && SurfaceMaterial.shader, nameof(SurfaceMaterial), "缺少材质或 Shader");
+            Require(ActorPrefabs != null && ActorPrefabs.Length == BattleDemoGeometry.ActorCount, nameof(ActorPrefabs), "必须配置四个角色资源");
+            for (var index = 0; index < ActorPrefabs.Length; index++) Require(ActorPrefabs[index], "ActorPrefabs[" + index + "]", "缺少角色资源");
+        }
+        private static void Point(Vector2 value, string path) { Nonnegative(Mathf.Abs(value.x), path + ".x"); Nonnegative(Mathf.Abs(value.y), path + ".y"); }
+        private static void Positive(float value, string path) => Require(Finite(value) && value > 0, path, "必须为有限正数");
+        private static void Nonnegative(float value, string path) => Require(Finite(value) && value >= 0, path, "必须为有限非负数");
+        private static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+        private static void Require(bool condition, string path, string reason)
+        { if (!condition) throw new BattlePreparationException(path + ": " + reason); }
     }
 
     [Serializable]
@@ -63,14 +149,15 @@ namespace ATFramework.Unity.Battle.Demo
         public int MaxHp, MaxEp, Attack, MagicAttack, Defense, MagicDefense, Speed;
         public float MovementBudget, AttackRange;
         public bool CanUseFireball;
+        public BattleAiStrategy AiStrategy;
         public BattleDemoActorTuning(int id, string name, BattleTeam team, int hp, int ep, int attack, int magic,
-            int defense, int magicDefense, int speed, float move, float range, bool fireball = false)
+            int defense, int magicDefense, int speed, float move, float range, bool fireball = false, BattleAiStrategy aiStrategy = BattleAiStrategy.FullCandidates)
         {
             ActorId = id; DisplayName = name; Team = team; MaxHp = hp; MaxEp = ep; Attack = attack; MagicAttack = magic;
             Defense = defense; MagicDefense = magicDefense; Speed = speed; MovementBudget = move;
-            AttackRange = range; CanUseFireball = fireball;
+            AttackRange = range; CanUseFireball = fireball; AiStrategy = aiStrategy;
         }
         public ActorDefinition Capture() => new ActorDefinition(ActorId, DisplayName, Team, MaxHp, MaxEp,
-            Attack, MagicAttack, Defense, MagicDefense, Speed, MovementBudget, AttackRange, CanUseFireball, 0.35);
+            Attack, MagicAttack, Defense, MagicDefense, Speed, MovementBudget, AttackRange, CanUseFireball, UnityBattleSpaceConfiguration.SupportedActorRadius, AiStrategy);
     }
 }

@@ -18,11 +18,12 @@ namespace ATFramework.Unity.Battle.Demo
     public enum BattleDemoMode { Preparing, Exploration, Investigation, Entering, Battle, Result, Fault }
     public enum BattleDemoSelection { Move, Attack, Magic, Defend, Wait }
 
-    /// <summary>Independent playable sample. Application owns sessions; this scene owns input, views and world recovery.</summary>
+    /// <summary>独立可玩样例；应用层拥有会话，场景拥有输入、视图和探索恢复。</summary>
     public sealed class BattleDemoController : MonoBehaviour
     {
         public const string ReadyLog = "[ATFramework] Battle Demo gameplay ready.";
         [SerializeField] private BattleDemoConfiguration configuration;
+        private BattleDemoConfiguration activeConfiguration;
         [SerializeField] private Camera viewCamera;
         private readonly Dictionary<int, BattleDemoActor> actors = new Dictionary<int, BattleDemoActor>();
         private readonly Queue<string> eventLog = new Queue<string>();
@@ -37,6 +38,7 @@ namespace ATFramework.Unity.Battle.Demo
         private BattleDemoCameraRig cameraRig;
         private Transform runtimeRoot;
         private Transform battleFocus;
+        private Transform investigationView;
         private Material markerMaterial, groundMaterial, wallMaterial, propMaterial;
         private LineRenderer boundary, pathLine, destinationRing, actionRange, movementRange, fireballCircle;
         private readonly Dictionary<int, LineRenderer> lockedCastCircles = new Dictionary<int, LineRenderer>();
@@ -112,7 +114,33 @@ namespace ATFramework.Unity.Battle.Demo
             Mode == BattleDemoMode.Result ? "战斗结算" : Mode == BattleDemoMode.Fault ? "运行异常" :
             session?.Phase == BattleSessionPhase.Playing ? "行动表现" : CanAcceptBattleInput ? "指令战斗 · 玩家决策" : "指令战斗 · 敌方 / AT 推进";
 
-        public void Configure(BattleDemoConfiguration value, Camera camera) { configuration = value; viewCamera = camera; }
+        /// <summary>准备前设置资源；准备后仅替换调参。探索/结算立即新开局，其余阶段暂存到重置；本场重试不变。</summary>
+        public void Configure(BattleDemoConfiguration value, Camera camera)
+        {
+            if (!GameplayReady) { configuration = value; viewCamera = camera; return; }
+            if (!value) throw new ArgumentNullException(nameof(value));
+            value.ValidateTuning(spatialConfiguration); value.ValidateResources(camera);
+            if (camera != viewCamera || value.PanelPrefab != activeConfiguration.PanelPrefab ||
+                value.MarkerMaterial != activeConfiguration.MarkerMaterial || value.SurfaceMaterial != activeConfiguration.SurfaceMaterial ||
+                !value.ActorPrefabs.SequenceEqual(activeConfiguration.ActorPrefabs))
+                throw new InvalidOperationException("GameplayReady 后只支持替换调参；资源或相机变化需要重新加载场景。");
+            configuration = value;
+            if (Mode == BattleDemoMode.Exploration || Mode == BattleDemoMode.Result) DebugResetDemo();
+        }
+
+        private BattleDemoConfiguration CaptureConfiguration()
+        {
+            if (!configuration) throw new BattlePreparationException("Configuration: 缺少配置引用");
+            configuration.ValidateTuning(spatialConfiguration); configuration.ValidateResources(viewCamera);
+            // Unity 复制序列化数组及嵌套调参，隔离 Inspector 或调用方随后对源资产的修改。
+            return Instantiate(configuration);
+        }
+
+        private void CreateExploration()
+        {
+            exploration = new BattleDemoExploration(activeConfiguration, actors, viewCamera, space, TryEncounter, SetMessage, spatialConfiguration);
+            exploration.Reset();
+        }
         public BattleDemoActor GetActor(int actorId) => actors.TryGetValue(actorId, out var actor) ? actor : null;
 
         private IEnumerator Start()
@@ -144,33 +172,30 @@ namespace ATFramework.Unity.Battle.Demo
 
         private void Prepare()
         {
-            if (!configuration || !viewCamera || !configuration.PanelPrefab || !configuration.MarkerMaterial || !configuration.SurfaceMaterial ||
-                configuration.ActorPrefabs.Length != 4 || configuration.ActorPrefabs.Any(prefab => !prefab))
-                throw new InvalidOperationException("缺少四角色、面板、材质或相机引用；请运行 Demo writer。");
+            spatialConfiguration = UnityBattleSpaceConfiguration.CreateDemo();
+            activeConfiguration = CaptureConfiguration();
             runtimeRoot = new GameObject("ATBattleDemo.Runtime").transform;
             runtimeRoot.SetParent(transform, false);
-            spatialConfiguration = UnityBattleSpaceConfiguration.CreateDemo();
             space = new UnityBattleSpace(spatialConfiguration, runtimeRoot);
-            markerMaterial = CloneMaterial(configuration.MarkerMaterial, "BattleMarkers", Color.white);
-            groundMaterial = CloneMaterial(configuration.SurfaceMaterial, "BattleGround", new Color(0.25f, 0.29f, 0.29f));
-            wallMaterial = CloneMaterial(configuration.SurfaceMaterial, "RuleWalls", new Color(0.27f, 0.3f, 0.36f));
-            propMaterial = CloneMaterial(configuration.SurfaceMaterial, "Investigation", new Color(0.52f, 0.56f, 0.6f));
+            markerMaterial = CloneMaterial(activeConfiguration.MarkerMaterial, "BattleMarkers", Color.white);
+            groundMaterial = CloneMaterial(activeConfiguration.SurfaceMaterial, "BattleGround", new Color(0.25f, 0.29f, 0.29f));
+            wallMaterial = CloneMaterial(activeConfiguration.SurfaceMaterial, "RuleWalls", new Color(0.27f, 0.3f, 0.36f));
+            propMaterial = CloneMaterial(activeConfiguration.SurfaceMaterial, "Investigation", new Color(0.52f, 0.56f, 0.6f));
             CreateMapViews();
-            var definition = configuration.CaptureDefinition();
-            for (var index = 0; index < 4; index++)
+            var definition = activeConfiguration.CaptureDefinition();
+            for (var index = 0; index < BattleDemoGeometry.ActorCount; index++)
             {
-                var actor = new BattleDemoActor(index + 1, configuration.ActorPrefabs[index], runtimeRoot, viewCamera, markerMaterial);
+                var actor = new BattleDemoActor(index + 1, activeConfiguration.ActorPrefabs[index], runtimeRoot, viewCamera, markerMaterial);
                 var stats = definition.Actors.First(item => item.ActorId == actor.ActorId);
                 actor.SetResources(stats, stats.MaxHp, stats.MaxEp);
                 actors.Add(actor.ActorId, actor);
             }
             SetSpawnPositions();
             Physics.SyncTransforms();
-            exploration = new BattleDemoExploration(configuration, actors, viewCamera, space, TryEncounter, SetMessage);
-            exploration.Reset();
+            CreateExploration();
             feedback = new BattleDemoFeedback(runtimeRoot, markerMaterial, actors, () => panel,
-                () => Snapshot?.Definition.Rules.FireballRadius ?? configuration.FireballRadius);
-            playback = new BattleDemoPlayback(this, actors, configuration.PlaybackSpeed, OnObservedEvent, feedback);
+                () => Snapshot?.Definition.Rules.FireballRadius ?? activeConfiguration.FireballRadius);
+            playback = new BattleDemoPlayback(this, actors, activeConfiguration.PlaybackSpeed, OnObservedEvent, feedback);
             RebindSession();
             session.Changed += SessionChanged;
             cameraRig = viewCamera.GetComponent<BattleDemoCameraRig>();
@@ -178,7 +203,7 @@ namespace ATFramework.Unity.Battle.Demo
             cameraRig.Configure(actors[1].Root.transform);
             battleFocus = new GameObject("BattleFocus").transform;
             battleFocus.SetParent(runtimeRoot, false);
-            panelLoader = new BattleDemoPanelLoader(configuration.PanelPrefab);
+            panelLoader = new BattleDemoPanelLoader(activeConfiguration.PanelPrefab);
             uiRoot = UIKit.Root;
             previousUiResolution = uiRoot.GetResolution(); previousUiMatch = uiRoot.GetMatchOrWidthOrHeight();
             previousUiRenderMode = uiRoot.Canvas.renderMode; previousUiCameraActive = uiRoot.UICamera && uiRoot.UICamera.gameObject.activeSelf;
@@ -194,8 +219,8 @@ namespace ATFramework.Unity.Battle.Demo
                     new Vector3(area.width, 0.24f, area.height), groundMaterial, true);
             foreach (var wall in spatialConfiguration.Walls)
                 Primitive("RuleWallVisual", PrimitiveType.Cube, wall.center, wall.size, wallMaterial, false);
-            Primitive("InvestigationStone", PrimitiveType.Cube,
-                new Vector3(configuration.InvestigationPoint.x, 0.45f, configuration.InvestigationPoint.y), new Vector3(0.6f, 0.9f, 0.4f), propMaterial, false);
+            investigationView = Primitive("InvestigationStone", PrimitiveType.Cube,
+                new Vector3(activeConfiguration.InvestigationPoint.x, 0.45f, activeConfiguration.InvestigationPoint.y), new Vector3(0.6f, 0.9f, 0.4f), propMaterial, false).transform;
             Primitive("ForegroundOcclusionTrunk_VisualOnly", PrimitiveType.Cylinder, new Vector3(-3, 0.6f, 3.6f),
                 new Vector3(0.25f, 0.6f, 0.25f), wallMaterial, false);
             Primitive("ForegroundOcclusionCanopy_VisualOnly", PrimitiveType.Sphere, new Vector3(-3, 1.8f, 3.6f),
@@ -230,8 +255,8 @@ namespace ATFramework.Unity.Battle.Demo
 
         private void SetSpawnPositions()
         {
-            actors[1].SetPosition(configuration.LeaderSpawn); actors[2].SetPosition(configuration.FollowerSpawn);
-            actors[3].SetPosition(configuration.EnemyOneSpawn); actors[4].SetPosition(configuration.EnemyTwoSpawn);
+            actors[1].SetPosition(activeConfiguration.LeaderSpawn); actors[2].SetPosition(activeConfiguration.FollowerSpawn);
+            actors[3].SetPosition(activeConfiguration.EnemyOneSpawn); actors[4].SetPosition(activeConfiguration.EnemyTwoSpawn);
         }
 
         private void Update()
@@ -348,7 +373,7 @@ namespace ATFramework.Unity.Battle.Demo
         public bool ClickGround(BattlePoint point)
         {
             if (!CanAcceptBattleInput || Selection != BattleDemoSelection.Move && Selection != BattleDemoSelection.Magic) return false;
-            if (!point.IsFinite || !space.IsPointWalkable(point, Selection == BattleDemoSelection.Move ? 0.35 : 0))
+            if (!point.IsFinite || !space.IsPointWalkable(point, Selection == BattleDemoSelection.Move ? BattleDemoGeometry.NavigationRadius : 0d))
             { invalidPoint = point; SetMessage("落点不在合法地面；保留原有预览。"); DrawPreview(); return false; }
             if (Selection == BattleDemoSelection.Move)
             {
@@ -443,7 +468,7 @@ namespace ATFramework.Unity.Battle.Demo
             destinationRing.gameObject.SetActive(show && (destination.HasValue || invalidPoint.HasValue));
             var marker = invalidPoint ?? destination;
             if (marker.HasValue && marker.Value.IsFinite)
-                BattleDemoDrawing.SetCircle(destinationRing, World(marker.Value, 0.07f), 0.35f);
+                BattleDemoDrawing.SetCircle(destinationRing, World(marker.Value, 0.07f), BattleDemoGeometry.ActorRadius);
             destinationRing.startColor = destinationRing.endColor = invalidPoint.HasValue ? new Color(1, 0.3f, 0.3f) : Color.white;
             movementRange.gameObject.SetActive(show); actionRange.gameObject.SetActive(show && Selection != BattleDemoSelection.Move);
             fireballCircle.gameObject.SetActive(show && Selection == BattleDemoSelection.Magic && groundTarget.HasValue);
@@ -484,7 +509,7 @@ namespace ATFramework.Unity.Battle.Demo
                 exploration.Stop();
                 if (!TryDeploy(enemyId, out var positions))
                 { RollbackEntry("附近没有足够的战斗站位，请调整位置后重试。"); return false; }
-                var definition = configuration.CaptureDefinition();
+                var definition = activeConfiguration.CaptureDefinition();
                 var initial = new BattleInitialSnapshot(definition, actors.Values.OrderBy(actor => actor.ActorId).Select(actor =>
                     new ActorInitialState(actor.ActorId, positions[actor.ActorId], actor.Hp, actor.Ep,
                         facing: new BattlePoint(actor.FacingLeft ? -1 : 1, 0))),
@@ -508,30 +533,30 @@ namespace ATFramework.Unity.Battle.Demo
             if (failNextExpansion) { failNextExpansion = false; return false; }
             var leader = actors[exploration.LeaderId];
             var contact = actors[enemyId];
-            if (!space.IsPointWalkable(Point(leader.Point), 0.35) || !space.IsPointWalkable(Point(contact.Point), 0.35) ||
-                Vector2.Distance(leader.Point, contact.Point) < 0.699f ||
-                space.FindPath(Point(leader.Point), Point(contact.Point), 0.35).Status != BattlePathStatus.Complete) return false;
+            if (!space.IsPointWalkable(Point(leader.Point), BattleDemoGeometry.NavigationRadius) || !space.IsPointWalkable(Point(contact.Point), BattleDemoGeometry.NavigationRadius) ||
+                Vector2.Distance(leader.Point, contact.Point) < BattleDemoGeometry.MinimumSeparation ||
+                space.FindPath(Point(leader.Point), Point(contact.Point), BattleDemoGeometry.NavigationRadius).Status != BattlePathStatus.Complete) return false;
             positions.Add(leader.ActorId, Point(leader.Point)); positions.Add(contact.ActorId, Point(contact.Point));
             foreach (var actor in actors.Values.OrderBy(item => item.ActorId))
             {
                 if (positions.ContainsKey(actor.ActorId)) continue;
                 var candidateList = new List<BattlePoint> { Point(actor.Point) };
-                candidateList.AddRange(configuration.DeploymentOffsets.Select(offset => Point(leader.Point + offset)));
+                candidateList.AddRange(activeConfiguration.DeploymentOffsets.Select(offset => Point(leader.Point + offset)));
                 if (actor.ActorId > 2)
                 {
                     var area = spatialConfiguration.BattleArea;
-                    for (var x = area.xMin + 1; x < area.xMax; x += 2)
-                        for (var z = area.yMin + 1; z < area.yMax; z += 2) candidateList.Add(new BattlePoint(x, z));
+                    for (var x = area.xMin + activeConfiguration.DeploymentGridSpacing / 2; x < area.xMax; x += activeConfiguration.DeploymentGridSpacing)
+                        for (var z = area.yMin + activeConfiguration.DeploymentGridSpacing / 2; z < area.yMax; z += activeConfiguration.DeploymentGridSpacing) candidateList.Add(new BattlePoint(x, z));
                 }
                 var legal = new List<Tuple<BattlePoint, double, int>>();
                 for (var index = 0; index < candidateList.Count; index++)
                 {
                     var candidate = candidateList[index];
-                    if (!space.IsPointWalkable(candidate, 0.35) || positions.Values.Any(other => other.DistanceTo(candidate) < 0.699)) continue;
-                    var path = space.FindPath(Point(leader.Point), candidate, 0.35);
+                    if (!space.IsPointWalkable(candidate, BattleDemoGeometry.NavigationRadius) || positions.Values.Any(other => other.DistanceTo(candidate) < BattleDemoGeometry.MinimumSeparation)) continue;
+                    var path = space.FindPath(Point(leader.Point), candidate, BattleDemoGeometry.NavigationRadius);
                     if (path.Status != BattlePathStatus.Complete) continue;
                     var length = PathLength(path.Points);
-                    if (actor.ActorId <= 2 && length > 3) continue;
+                    if (actor.ActorId <= 2 && length > activeConfiguration.DeploymentPlayerPathLimit) continue;
                     if (index == 0) { legal.Insert(0, Tuple.Create(candidate, -1d, index)); break; }
                     legal.Add(Tuple.Create(candidate, length, index));
                 }
@@ -545,7 +570,7 @@ namespace ATFramework.Unity.Battle.Demo
         {
             if (!RunEntryPresentation(() => { })) yield break;
             var before = actors.Values.ToDictionary(actor => actor.ActorId, actor => actor.Point);
-            var duration = Mathf.Max(0.05f, configuration.EntryDuration);
+            var duration = activeConfiguration.EntryDuration;
             var elapsed = 0f;
             if (!RunEntryPresentation(() =>
             {
@@ -554,7 +579,7 @@ namespace ATFramework.Unity.Battle.Demo
             })) yield break;
             while (elapsed < duration)
             {
-                if (!Paused) elapsed += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+                if (!Paused) elapsed += Mathf.Min(Time.unscaledDeltaTime, BattleDemoGeometry.MaximumTickSeconds);
                 if (!RunEntryPresentation(() =>
                 {
                     foreach (var actor in actors.Values) actor.SetPosition(Vector2.Lerp(before[actor.ActorId], Vec(positions[actor.ActorId]), Mathf.Clamp01(elapsed / duration)));
@@ -570,7 +595,7 @@ namespace ATFramework.Unity.Battle.Demo
             Mode = BattleDemoMode.Battle; entryRoutine = null; inputLockedUntil = Time.unscaledTime + 0.1f; DrawPreview();
         }
 
-        private bool EntryObjectsReady() => actors.Count == 4 && actors.Values.All(actor => actor.PresentationReady);
+        private bool EntryObjectsReady() => actors.Count == BattleDemoGeometry.ActorCount && actors.Values.All(actor => actor.PresentationReady);
 
         private bool RunEntryPresentation(Action presentation)
         {
@@ -606,7 +631,7 @@ namespace ATFramework.Unity.Battle.Demo
                     if (pair.Key == forceRebuildActorId || !actor.PresentationReady)
                     {
                         if (actor.Root) { actor.Root.SetActive(false); Destroy(actor.Root); }
-                        actor = new BattleDemoActor(pair.Key, configuration.ActorPrefabs[pair.Key - 1], runtimeRoot, viewCamera, markerMaterial);
+                        actor = new BattleDemoActor(pair.Key, activeConfiguration.ActorPrefabs[pair.Key - 1], runtimeRoot, viewCamera, markerMaterial);
                         actors[pair.Key] = actor;
                     }
                     actor.SetResources(saved.Definition, saved.Hp, saved.Ep);
@@ -693,15 +718,24 @@ namespace ATFramework.Unity.Battle.Demo
         public void DebugResetDemo()
         {
             if (!GameplayReady) return;
-            StopEntry(); session.End(session.SessionId); ResetConfirmation = false; RebindSession();
+            // 先验证并捕获，坏配置不会先终止当前场；取消旧端口后统一更新所有调参消费者。
+            var nextConfiguration = CaptureConfiguration();
+            StopEntry(); session.End(session.SessionId); ResetConfirmation = false;
             playback.Cancel(); feedback?.Clear(); ClearDraft();
-            var definition = configuration.CaptureDefinition();
+            var previousConfiguration = activeConfiguration;
+            activeConfiguration = nextConfiguration;
+            playback.UpdateSettings(activeConfiguration.PlaybackSpeed);
+            CreateExploration(); RebindSession();
+            if (previousConfiguration) Destroy(previousConfiguration);
+            var definition = activeConfiguration.CaptureDefinition();
             foreach (var actor in actors.Values)
             {
                 actor.Root.SetActive(true); var stats = definition.Actors.First(item => item.ActorId == actor.ActorId);
                 actor.SetResources(stats, stats.MaxHp, stats.MaxEp); actor.SetFacing(actor.ActorId > 2); actor.Play(CharacterMotion.Idle, true);
             }
-            SetSpawnPositions(); SetBodies(true); exploration.Reset(); InvestigationRead = false; failNextExpansion = false;
+            SetSpawnPositions();
+            if (investigationView) investigationView.position = new Vector3(activeConfiguration.InvestigationPoint.x, 0.45f, activeConfiguration.InvestigationPoint.y);
+            SetBodies(true); exploration.Reset(); InvestigationRead = false; failNextExpansion = false;
             missingNextEntryView = false; entryRecovery = null; LastEntryFailure = "";
             Mode = BattleDemoMode.Exploration; cameraRig.enabled = true; cameraRig.Configure(actors[1].Root.transform);
             AutomaticEnemyTurns = AutomaticPump = AutomaticExploration = true; stoppedAiToken = -1;
@@ -739,8 +773,8 @@ namespace ATFramework.Unity.Battle.Demo
             if (Mode == BattleDemoMode.Investigation)
             { Mode = BattleDemoMode.Exploration; inputLockedUntil = Time.unscaledTime + 0.1f; }
         }
-        private bool CanInvestigate() => exploration != null && Vector2.Distance(exploration.Leader.Point, configuration.InvestigationPoint) <= configuration.InvestigationRadius &&
-            space.HasLineOfSight(Point(exploration.Leader.Point), Point(configuration.InvestigationPoint));
+        private bool CanInvestigate() => exploration != null && Vector2.Distance(exploration.Leader.Point, activeConfiguration.InvestigationPoint) <= activeConfiguration.InvestigationRadius &&
+            space.HasLineOfSight(Point(exploration.Leader.Point), Point(activeConfiguration.InvestigationPoint));
         public bool DebugInvestigate()
         {
             if (!GameplayReady || Mode != BattleDemoMode.Exploration || !CanInvestigate()) return false;
@@ -803,6 +837,7 @@ namespace ATFramework.Unity.Battle.Demo
                 uiRoot.Canvas.renderMode = previousUiRenderMode;
                 if (uiRoot.UICamera) uiRoot.UICamera.gameObject.SetActive(previousUiCameraActive);
             }
+            if (activeConfiguration) Destroy(activeConfiguration);
             if (markerMaterial) Destroy(markerMaterial); if (groundMaterial) Destroy(groundMaterial);
             if (wallMaterial) Destroy(wallMaterial); if (propMaterial) Destroy(propMaterial);
         }

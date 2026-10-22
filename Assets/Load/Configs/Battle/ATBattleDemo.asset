@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: afd85bc3c2aa54c669bddea4705eae9f, type: 3}
   m_Name: ATBattleDemo
   m_EditorClassIdentifier: ATFramework.Unity::ATFramework.Unity.Battle.Demo.BattleDemoConfiguration
+  SchemaVersion: 1
   ActorPrefabs:
   - {fileID: 7270449869099398161, guid: a83574fd2137f4c14bd2da05a97018e4, type: 3}
   - {fileID: 3170131308097389647, guid: 18bf345b432e34af6a469a5d201e5b53, type: 3}
@@ -34,6 +35,7 @@ MonoBehaviour:
     MovementBudget: 5
     AttackRange: 1.2
     CanUseFireball: 0
+    AiStrategy: 0
   - ActorId: 2
     DisplayName: "H02 \u4F18\u8863"
     Team: 0
@@ -47,6 +49,7 @@ MonoBehaviour:
     MovementBudget: 4
     AttackRange: 5.5
     CanUseFireball: 1
+    AiStrategy: 0
   - ActorId: 3
     DisplayName: "E01 \u601C"
     Team: 1
@@ -60,6 +63,7 @@ MonoBehaviour:
     MovementBudget: 4.5
     AttackRange: 1.2
     CanUseFireball: 0
+    AiStrategy: 0
   - ActorId: 4
     DisplayName: "E02 \u62C9\u59C6"
     Team: 1
@@ -73,7 +77,13 @@ MonoBehaviour:
     MovementBudget: 4
     AttackRange: 5
     CanUseFireball: 0
+    AiStrategy: 1
   FireballEp: 12
+  MovementAtPerMetre: 10
+  FireballBaseDamage: 10
+  FireballMagicNumerator: 12
+  FireballMagicDenominator: 10
+  DefenseDamageDivisor: 2
   FireballRange: 6
   FireballRadius: 2.5
   FireballCast: 50
@@ -90,6 +100,20 @@ MonoBehaviour:
   ContactDistance: 0.8
   FollowDistance: 1.2
   EnemySpeed: 2
+  WalkSpeed: 2.5
+  RunSpeed: 4
+  FollowerSpeed: 4
+  EnemyChaseDistance: 4
+  EnemyPatrolArrivalDistance: 0.15
+  EnemyPatrolStart: {x: 5, y: -1}
+  EnemyPatrolEnd: {x: 5, y: 2}
+  FailedEncounterSuppressionSeconds: 1
+  ContactReleaseMargin: 0.05
+  FollowerRecoveryDistance: 6
+  FollowerRecoverySeconds: 2
+  DeploymentPlayerPathLimit: 3
+  DeploymentGridSpacing: 2
+  AttackHalfAngleDegrees: 60
   EntryDuration: 0.55
   PlaybackSpeed: 6
   AttackDuration: 0.6

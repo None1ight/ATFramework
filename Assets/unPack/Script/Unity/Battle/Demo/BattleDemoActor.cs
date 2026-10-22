@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace ATFramework.Unity.Battle.Demo
 {
-    /// <summary>Scene-owned view. Logical snapshots are copied only for display.</summary>
+    /// <summary>场景拥有的角色表现；逻辑快照只复制用于显示。</summary>
     public sealed class BattleDemoActor
     {
         public int ActorId { get; }
@@ -51,10 +51,10 @@ namespace ATFramework.Unity.Battle.Demo
             View.Animation.transform.SetParent(pivot, false);
             Root.AddComponent<BattleDemoSpineFacing>().Configure(camera, pivot);
             Body = Root.AddComponent<CharacterController>();
-            Body.height = 1.4f; Body.radius = 0.35f; Body.center = new Vector3(0, 0.7f, 0);
+            Body.height = BattleDemoGeometry.BodyHeight; Body.radius = BattleDemoGeometry.ActorRadius; Body.center = new Vector3(0, BattleDemoGeometry.BodyHeight / 2, 0);
             Body.skinWidth = 0.015f; Body.stepOffset = 0; Body.slopeLimit = 0; Body.minMoveDistance = 0;
             FootRing = BattleDemoDrawing.CreateLine("FootRadius_035", Root.transform, markerMaterial, 0.035f);
-            BattleDemoDrawing.SetCircle(FootRing, Vector3.up * 0.025f, 0.35f, true);
+            BattleDemoDrawing.SetCircle(FootRing, Vector3.up * 0.025f, BattleDemoGeometry.ActorRadius, true);
             SetFacing(id > 2);
         }
 
