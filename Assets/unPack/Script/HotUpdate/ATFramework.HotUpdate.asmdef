@@ -1,6 +1,6 @@
 {
   "name": "ATFramework.HotUpdate",
   "rootNamespace": "ATFramework.HotUpdate",
-  "references": ["ATFramework.Application", "QFramework"],
+  "references": ["ATFramework.Application", "ATFramework.Battle.Core", "QFramework"],
   "autoReferenced": false
 }
