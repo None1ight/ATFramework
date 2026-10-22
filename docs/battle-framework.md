@@ -1,0 +1,196 @@
+# AT 战斗框架开发指南
+
+## 概述
+
+`BattleRuntime` 是纯 C# 战斗规则入口；QF 的 `IBattleSessionSystem` 托管一场战斗和播放门禁；Unity Demo 提供真实导航、Spine、UGUI 与探索入场。
+
+实现依据为《AT 战斗框架实现 Spec v0.1》和 Demo CR 修订 1。当前代码是学习原型，数值延续 Demo 暂定规则。
+
+## 架构
+
+```text
+GameEntry 注册 IBattleSessionSystem
+        │
+QF Command / Query → 会话 → BattleRuntime → 只读结果批次
+                        │                      │
+                        │                 Unity Playback
+                        │                      │
+                        └── 下一次显式Pump ← 完成/超时
+
+BattleRuntime → IBattleSpace ← UnityBattleSpace/NavMesh
+```
+
+| 代码 | 职责 |
+|---|---|
+| `Assets/unPack/Script/Battle` | 冻结定义、状态、预览/提交、AT、技能、胜负、AI |
+| `Script/Application/Battle` | 会话接口、播放端口、QF操作入口 |
+| `Script/HotUpdate/Battle` | 会话生命周期、实例/绑定/批次隔离 |
+| `Script/Unity/Battle/Space` | 独立运行时NavMesh、规则地面/墙体、范围与视线查询 |
+| `Script/Unity/Battle/Demo` | 独立样例的探索、入场、选择、表现和恢复 |
+| `Script/Unity/Battle/UI` | UIKit面板、UGUI绑定与限定范围的加载器 |
+
+表中 `Script/` 相对于 `Assets/unPack/`。核心无Unity/QF引用；基础程序集不编译依赖HotUpdate。
+
+## 打开和运行样例
+
+### Step 1: 生成独立内容
+
+使用项目指定的 Unity `6000.6.6f1`，执行菜单：
+
+```text
+ATFramework → Battle → Create Or Update Demo
+ATFramework → Battle → Open Demo
+```
+
+生成位置：
+
+| 产物 | 路径 |
+|---|---|
+| 场景 | `Assets/BasePack/Scene/ATBattleDemo.unity` |
+| 配置 | `Assets/Load/Configs/Battle/ATBattleDemo.asset` |
+| 面板 | `Assets/Load/Prefabs/Battle/BattleDemoPanel.prefab` |
+| 材质 | `Assets/Load/Configs/Battle/Materials/`，配置显式引用以保留Player所需Shader |
+
+writer只生成这些新内容，不改已有森林预览。重复运行保留配置调校值；场景和面板结构由writer重建，修改它们的结构应修改 `BattleDemoAssets.cs` 再生成。
+
+### Step 2: 进入Play
+
+Console出现以下日志，且面板可见时，才表示必需绑定准备完成：
+
+```text
+[ATFramework] Battle Demo gameplay ready.
+```
+
+基础应用的 `QFramework application ready` 不代表角色、导航与面板已经就绪。
+
+### Step 3: 操作
+
+| 状态 | 操作 |
+|---|---|
+| 探索 | WASD行走、Shift跑步、E调查、J原野先制 |
+| 移动草稿 | 点击地面设置落点，M返回编辑移动 |
+| 行动 | A普攻、G火球、D防御、W待机；鼠标菜单同效 |
+| 确认 | Enter或按钮；无终结指令/非法预览不可确认 |
+| 返回 | 右键/Esc先清指令返回移动，再清移动落点 |
+| 调试 | F1显示事件日志，F5二次确认后重开 |
+| 胜负 | 胜利继续探索；失败重试本场或重开Demo |
+
+原野攻击不扣敌人HP。战斗中的逻辑移动在接受指令时完成，画面随后播放，不能依赖Spine/特效碰撞决定伤害。
+
+## 调整配置
+
+选中 `ATBattleDemo.asset` 修改角色属性、移动/射程、火球EP/范围/吟唱恢复及探索参数。重新开始Demo采用新值；失败重试仍使用本场冻结定义和初始资源。
+
+固定 F 局面始终使用需求中的原始数值，避免配置调校破坏验收前置状态。
+
+空间适配当前只支持半径0.35米，radius0仅表示技能地面点。修改角色体积时先更新导航烘焙/查询与测试，不能只改显示缩放。
+
+## 接入自己的界面或表现
+
+### Step 1: 取得会话
+
+```csharp
+// ApplicationReady之后查找；自己的场景还需要完成Bind和Begin。
+var session = GameArchitecture.Interface.GetSystem<IBattleSessionSystem>();
+```
+
+### Step 2: 绑定和开战
+
+```csharp
+// space实现IBattleSpace；playback实现IBattlePlayback。
+session.Bind(space, playback);
+long binding = session.BindingId;
+var start = session.Begin(BattleDemoDefinitions.CreateInitial());
+long sessionId = session.SessionId;
+```
+
+`Bind`/`End`/`Unbind`会使旧会话失效。场景解绑前保存的编号不能用于新实例。
+
+### Step 3: 预览、提交和推进
+
+```csharp
+var state = session.Snapshot;
+var intent = new BattleActionIntent(state.DecisionActorId.Value,
+    state.DecisionToken.Value, BattleCommandKind.Wait);
+var preview = GameArchitecture.Interface.SendQuery(
+    new EvaluateBattleActionQuery(sessionId, intent));
+if (preview.Accepted)
+    GameArchitecture.Interface.SendCommand(new SubmitBattleActionCommand(sessionId, intent));
+
+// 在独立更新/流程中调用，不能从播放完成回调中递归推进。
+session.Pump(sessionId);
+```
+
+生产代码须先判断当前模式、玩家/敌人、暂停和是否等待决策。`PendingBatch`存在时会话拒绝新提交和推进，核心测试则可以直接调用运行器而无需表现。
+
+### Step 4: 暂停和清理
+
+```csharp
+session.SetPaused(binding, true);  // 旧绑定不能暂停新场景
+session.SetPaused(binding, false);
+session.End(sessionId);          // 撤销端口，下次进入需要重新Bind
+```
+
+先停止/清理表现和实例，再释放仍被它们使用的资源。运行时NavMesh拥有独立settings/data，调用 `Dispose()` 回收，不删除其他场景的导航。
+
+## 验证入口
+
+### 独立C#测试
+
+工程根目录执行：
+
+```bash
+dotnet run --project Tests/Standalone/Battle.Core.Tests/Battle.Core.Tests.csproj --configuration Release
+dotnet run --project Tests/Standalone/Battle.Session.Tests/Battle.Session.Tests.csproj --configuration Release
+```
+
+核心runner为无NuGet测试依赖的断言程序，失败返回非零退出码。会话runner使用实际QF源码的BCL部分；仅为空间名导入提供空锚点，没有伪造Unity行为。
+
+### Unity测试
+
+| 程序集/类 | 内容 |
+|---|---|
+| `ATFramework.Battle.Core.Tests` | 与独立runner共用的核心场景 |
+| `ATFramework.Battle.Space.Tests` | 真实NavMesh/Collider、绕墙/断岛/边界/生命周期 |
+| `ATFramework.Battle.Session.Tests` | 反射入口注册、实例/绑定/ACK隔离 |
+| `ATFramework.BattleDemo.EditMode.Tests` | 轨迹接触及配置冻结 |
+| `ATFramework.BattleDemo.PlayMode.Tests` | 菜单、回滚、超时、F局面及完整胜负恢复 |
+
+### 独立Player
+
+构建入口 `ATFramework.Editor.Battle.BattleDemoBuild.BuildMacOS()`，输出 `Builds/ATBattleDemo/ATBattleDemo.app`。该构建直接传场景列表，不修改用户的Build Settings。
+
+Development Player支持显式验证参数：
+
+```text
+-battle-smoke -battle-smoke-output /绝对路径/证据目录 -screen-width 1280 -screen-height 720
+```
+
+验证模式在实际Player中通过公共会话入口执行胜负流程，写 `result.txt`、截图和诊断后退出。未传参数时正常游玩，不自动执行验证。
+
+截图验证使用带图形的普通Player启动。该显式验证模式允许后台运行并保持测试流程未暂停；正常玩法仍按失焦暂停，失焦行为由PlayMode测试单独验证。
+
+## 调试速查
+
+| API | 用途 |
+|---|---|
+| `DebugStartBattle(bool)` | 建立合法接触布局，再走普通/先制入场 |
+| `DebugLoadFixture(F18A/F18B/F19/F20/F21)` | 固定火球局面；关闭自动敌方决策 |
+| `AutomaticPump / AutomaticEnemyTurns` | 手工驱动固定验收顺序 |
+| `DebugFailNextExpansion()` | 验证整次入场失败回滚 |
+| `DebugMissingNextEntryView()` | 验证必需入场表现丢失时恢复探索，动画中也守护对象有效性 |
+| `DebugSuppressNextPlaybackCompletion()` | 验证缺回调超时 |
+| `DebugDeliverLateCallback(oldSessionId)` | 精确重送旧会话回调 |
+| `DebugSetPaused(bool)` | 验证失焦语义及暂停计时 |
+| `Session.ExportDiagnostics()` | 输出初始资源/意图/路径/结果批次与诊断 |
+
+## 最佳实践
+
+1. 通过公共入口提交意图，禁止直接改HP、位置或AT。
+2. 保存SessionId与DecisionToken，旧面板请求必须被拒绝。
+3. 按事件结果更新显示状态，不能提前读取未来伤害。
+4. 将ActionKit秒数与逻辑AT分开；普通动作3秒、火球5秒为表现兜底。
+5. 使用真实地图验证导航；fake空间通过不代表NavMesh通过。
+6. 保留已有探索与森林调校，不用重建样例替换用户场景。
+
+实际验证结果与证据见 [battle-framework-validation.md](battle-framework-validation.md)。
