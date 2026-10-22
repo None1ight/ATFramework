@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace ATFramework.Unity.Battle.Demo
 {
-    /// <summary>Exploration coordinator around the existing 3C component; relative contact is clipped before Move.</summary>
+    /// <summary>Sample exploration input and encounter adapter; relative contact is clipped before movement.</summary>
     public sealed class BattleDemoExploration
     {
         private readonly BattleDemoConfiguration config;
@@ -171,22 +171,15 @@ namespace ATFramework.Unity.Battle.Demo
 
         private void MoveLeader(Vector2 delta, bool running, float dt)
         {
-            var step = (running ? 4 : 2.5f) * dt;
-            var right = Vector3.ProjectOnPlane(camera.transform.right, Vector3.up).normalized;
-            var forward = Vector3.ProjectOnPlane(camera.transform.forward, Vector3.up).normalized;
-            var world = new Vector3(delta.x, 0, delta.y);
-            var normalized = step > 0 ? new Vector2(Vector3.Dot(world, right), Vector3.Dot(world, forward)) / step : Vector2.zero;
-            if (!IsAttacking)
-            {
-                Leader.Movement.Move(normalized, running, dt);
-                // The 3C component flips its Spine view directly. Keep the attack-direction fact in sync with actual movement.
-                var horizontal = Vector3.Dot(Leader.Movement.LastMovement, camera.transform.right);
-                if (Mathf.Abs(horizontal) > 0.0001f) Leader.SetFacing(horizontal < 0);
-                // External attack/entry/result animations do not update the 3C component's private cache.
-                // The wrapper tracks its own semantic motion and restores it once when that state changes.
-                Leader.Play(Leader.Movement.LastMovement.sqrMagnitude < 0.000001f ? CharacterMotion.Idle :
-                    running ? CharacterMotion.Run : CharacterMotion.Walk);
-            }
+            if (IsAttacking) return;
+            var actor = Leader;
+            var before = actor.Point;
+            actor.Body.Move(new Vector3(delta.x, -2 * dt, delta.y));
+            var moved = actor.Point - before;
+            var screenHorizontal = Vector3.Dot(new Vector3(moved.x, 0, moved.y), camera.transform.right);
+            if (Mathf.Abs(screenHorizontal) > 0.0001f) actor.SetFacing(screenHorizontal < 0);
+            actor.Play(moved.sqrMagnitude < 0.000001f ? CharacterMotion.Idle :
+                running ? CharacterMotion.Run : CharacterMotion.Walk);
         }
 
         private void MoveActor(BattleDemoActor actor, Vector2 delta, float dt)
@@ -238,7 +231,13 @@ namespace ATFramework.Unity.Battle.Demo
         }
 
         private Vector2 GroundInput(Vector2 input)
-        { var ground = PlanarExplorationController.GroundDirection(camera, input); return new Vector2(ground.x, ground.z); }
+        {
+            var normalized = Vector2.ClampMagnitude(input, 1);
+            var right = Vector3.ProjectOnPlane(camera.transform.right, Vector3.up).normalized;
+            var forward = Vector3.ProjectOnPlane(camera.transform.forward, Vector3.up).normalized;
+            var direction = right * normalized.x + forward * normalized.y;
+            return new Vector2(direction.x, direction.z);
+        }
 
         private static Vector2 SafeDelta(Vector2 origin, Vector2 desired)
         {

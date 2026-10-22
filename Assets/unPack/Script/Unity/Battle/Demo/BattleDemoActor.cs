@@ -12,7 +12,6 @@ namespace ATFramework.Unity.Battle.Demo
         public GameObject Root { get; }
         public SpineCharacterView View { get; }
         public CharacterController Body { get; }
-        public PlanarExplorationController Movement { get; }
         public LineRenderer FootRing { get; }
         public int Hp { get; private set; }
         public int Ep { get; private set; }
@@ -20,7 +19,7 @@ namespace ATFramework.Unity.Battle.Demo
         public int MaxEp { get; private set; }
         public string DisplayName { get; private set; }
         public ActorDefinition Definition { get; private set; }
-        public bool PresentationReady => Root && View && Body && Movement && FootRing && View.Profile && View.Animation;
+        public bool PresentationReady => Root && View && Body && FootRing && View.Profile && View.Animation;
         public bool IsAlive => Hp > 0;
         public bool FacingLeft { get; private set; }
         public bool Defending { get; private set; }
@@ -50,13 +49,10 @@ namespace ATFramework.Unity.Battle.Demo
             var pivot = new GameObject("BattleVisualPivot").transform;
             pivot.SetParent(Root.transform, false);
             View.Animation.transform.SetParent(pivot, false);
-            Root.AddComponent<SpineExplorationFacing>().Configure(camera, pivot);
+            Root.AddComponent<BattleDemoSpineFacing>().Configure(camera, pivot);
             Body = Root.AddComponent<CharacterController>();
             Body.height = 1.4f; Body.radius = 0.35f; Body.center = new Vector3(0, 0.7f, 0);
             Body.skinWidth = 0.015f; Body.stepOffset = 0; Body.slopeLimit = 0; Body.minMoveDistance = 0;
-            Movement = Root.AddComponent<PlanarExplorationController>();
-            Movement.Configure(camera, View);
-            Movement.AcceptKeyboardInput = false;
             FootRing = BattleDemoDrawing.CreateLine("FootRadius_035", Root.transform, markerMaterial, 0.035f);
             BattleDemoDrawing.SetCircle(FootRing, Vector3.up * 0.025f, 0.35f, true);
             SetFacing(id > 2);

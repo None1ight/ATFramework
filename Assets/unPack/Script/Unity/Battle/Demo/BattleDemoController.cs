@@ -34,7 +34,7 @@ namespace ATFramework.Unity.Battle.Demo
         private BattleDemoPanelLoader panelLoader;
         private BattleDemoPanel panel;
         private IBattleSessionSystem session;
-        private ExplorationCameraRig cameraRig;
+        private BattleDemoCameraRig cameraRig;
         private Transform runtimeRoot;
         private Transform battleFocus;
         private Material markerMaterial, groundMaterial, wallMaterial, propMaterial;
@@ -173,8 +173,8 @@ namespace ATFramework.Unity.Battle.Demo
             playback = new BattleDemoPlayback(this, actors, configuration.PlaybackSpeed, OnObservedEvent, feedback);
             RebindSession();
             session.Changed += SessionChanged;
-            cameraRig = viewCamera.GetComponent<ExplorationCameraRig>();
-            if (!cameraRig) cameraRig = viewCamera.gameObject.AddComponent<ExplorationCameraRig>();
+            cameraRig = viewCamera.GetComponent<BattleDemoCameraRig>();
+            if (!cameraRig) cameraRig = viewCamera.gameObject.AddComponent<BattleDemoCameraRig>();
             cameraRig.Configure(actors[1].Root.transform);
             battleFocus = new GameObject("BattleFocus").transform;
             battleFocus.SetParent(runtimeRoot, false);

@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Linq;
-using ATFramework.Presentation;
 using ATFramework.Unity.Battle.Demo;
 using ATFramework.Unity.Battle.UI;
 using UnityEditor;
@@ -108,12 +107,10 @@ namespace ATFramework.Editor.Battle
                 camera.backgroundColor = new Color(0.085f, 0.105f, 0.13f);
                 camera.nearClipPlane = 0.1f; camera.farClipPlane = 150;
                 camera.gameObject.AddComponent<AudioListener>();
-                var rig = camera.gameObject.AddComponent<ExplorationCameraRig>();
-                // Read current 3C defaults so concurrent camera tuning remains authoritative.
-                var values = new SerializedObject(rig);
-                camera.fieldOfView = values.FindProperty("verticalFieldOfView").floatValue;
+                var rig = camera.gameObject.AddComponent<BattleDemoCameraRig>();
+                camera.fieldOfView = rig.VerticalFieldOfView;
                 camera.transform.rotation = Quaternion.Euler(rig.Pitch, 0, 0);
-                camera.transform.position = new Vector3(-8, 0.65f, 1.1f) - camera.transform.forward * values.FindProperty("distance").floatValue;
+                camera.transform.position = new Vector3(-8, 0.65f, 1.1f) - camera.transform.forward * rig.Distance;
                 var light = new GameObject("ATBattleDemo.Light").AddComponent<Light>();
                 light.type = LightType.Directional; light.intensity = 1.25f;
                 light.transform.rotation = Quaternion.Euler(55, -25, 0);
