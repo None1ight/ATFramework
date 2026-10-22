@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 namespace ATFramework.Tests.BattleSession
 {
-    /// <summary>Uses the real reflected business entry without a compile dependency on HotUpdate.</summary>
+    /// <summary>通过真实反射业务入口验证会话，不增加测试程序集对 HotUpdate 的编译依赖。</summary>
     public sealed class BattleSessionIntegrationTests
     {
         [SetUp] public void SetUp() => GameArchitecture.ShutdownIfInitialized();
@@ -68,19 +68,82 @@ namespace ATFramework.Tests.BattleSession
             Assert.That(session.Submit(oldId, null).Reason, Is.EqualTo("StaleSession"));
         }
 
+        [Test]
+        public void PausedRebindResumesReusedPlaybackAndKeepsCachedSnapshotDuringCompletion()
+        {
+            var session = Start(); var play = new Playback();
+            session.Bind(new OpenSpace(), play); session.Begin(BattleDemoDefinitions.CreateInitial());
+            session.SetPaused(session.BindingId, true);
+            session.Unbind();
+            Assert.That(play.Paused, Is.True, "测试端口取消后故意保留暂停状态");
+            session.Bind(new OpenSpace(), play);
+            Assert.That(play.Paused, Is.False);
+            Assert.That(session.Begin(BattleDemoDefinitions.CreateInitial(BattleOpening.Preemptive)).Accepted, Is.True);
+            var initial = session.Snapshot;
+            Assert.That(session.Snapshot, Is.SameAs(initial));
+            session.Pump(session.SessionId);
+            var decision = session.Snapshot;
+            Assert.That(decision, Is.Not.SameAs(initial));
+            play.Finish(BattlePlaybackStatus.TimedOut);
+            Assert.That(session.Snapshot, Is.SameAs(decision), "表现完成不读取或改变核心快照");
+            var intent = new BattleActionIntent(1, decision.DecisionToken.Value, BattleCommandKind.Wait);
+            Assert.That(session.Evaluate(session.SessionId, intent).Accepted, Is.True);
+            Assert.That(session.Snapshot, Is.SameAs(decision), "普通预览保留缓存身份");
+            Assert.That(session.Submit(session.SessionId, intent).Accepted, Is.True);
+            Assert.That(session.Snapshot, Is.Not.SameAs(decision));
+            play.Finish(BattlePlaybackStatus.Cancelled);
+            var diagnostics = session.ExportDiagnostics();
+            Assert.That(diagnostics, Does.Contain("status=TimedOut"));
+            Assert.That(diagnostics, Does.Contain("status=Cancelled"));
+        }
+
+        [Test]
+        public void PreviewFaultRefreshesCachedSnapshotAndBindPauseFailureFaultsSession()
+        {
+            var session = Start(); var play = new Playback(); var space = new OpenSpace();
+            session.Bind(space, play); session.Begin(BattleDemoDefinitions.CreateInitial(BattleOpening.Preemptive));
+            session.Pump(session.SessionId); play.Finish();
+            var held = session.Snapshot;
+            space.ThrowOnPoint = true;
+            var intent = new BattleActionIntent(1, held.DecisionToken.Value, BattleCommandKind.Wait);
+            Assert.That(session.Evaluate(session.SessionId, intent).Accepted, Is.False);
+            Assert.That(session.Phase, Is.EqualTo(BattleSessionPhase.Faulted));
+            Assert.That(session.Snapshot.Phase, Is.EqualTo(BattlePhase.Faulted));
+            Assert.That(session.Snapshot, Is.Not.SameAs(held));
+            Assert.That(held.Phase, Is.EqualTo(BattlePhase.AwaitDecision));
+            Assert.That(session.ExportDiagnostics(), Does.Contain("CoreFault"));
+            session.Unbind();
+            Assert.That(session.Snapshot, Is.Null);
+            play.ThrowOnPause = true;
+            session.Bind(new OpenSpace(), play);
+            Assert.That(session.Phase, Is.EqualTo(BattleSessionPhase.Faulted));
+            Assert.That(session.Begin(BattleDemoDefinitions.CreateInitial()).Accepted, Is.False);
+        }
+
         private sealed class Playback : IBattlePlayback
         {
             public Action<BattlePlaybackStatus> Completion;
+            public bool Paused;
+            public bool ThrowOnPause;
             public void Play(long sessionId, BattleEventBatch batch, Action<BattlePlaybackStatus> completed) => Completion = completed;
-            public void Finish() => Completion?.Invoke(BattlePlaybackStatus.Completed);
+            public void Finish(BattlePlaybackStatus status = BattlePlaybackStatus.Completed) => Completion?.Invoke(status);
             public void Cancel() { }
-            public void SetPaused(bool paused) { }
+            public void SetPaused(bool paused)
+            {
+                if (ThrowOnPause) throw new InvalidOperationException("测试暂停端口异常");
+                Paused = paused;
+            }
         }
         private sealed class OpenSpace : IBattleSpace
         {
             public long MapVersion => 1;
+            public bool ThrowOnPoint;
             public BattlePathResult FindPath(BattlePoint a, BattlePoint b, double r) => new BattlePathResult(BattlePathStatus.Complete, new[] { a, b });
-            public bool IsPointWalkable(BattlePoint p, double r) => p.IsFinite;
+            public bool IsPointWalkable(BattlePoint p, double r)
+            {
+                if (ThrowOnPoint) throw new InvalidOperationException("测试空间查询异常");
+                return p.IsFinite;
+            }
             public bool IsPathWalkable(IReadOnlyList<BattlePoint> path, double r) => true;
             public bool HasLineOfSight(BattlePoint a, BattlePoint b) => true;
         }

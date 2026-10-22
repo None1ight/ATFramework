@@ -17,8 +17,12 @@ internal static class Program
         Test("初态结束也交付一次批次", InitialEnded);
         Test("三次重试始终原快照", RetryOriginal);
         Test("AI经会话公共提交", Ai);
+        Test("暂停重置复用播放器及同步异常", PausedRebind);
+        Test("不可变快照缓存及预览故障刷新", SnapshotCache);
+        Test("AI回退与播放降级历史保留", DiagnosticHistory);
+        Test("诊断容量明确记录截断", BoundedDiagnostics);
         Test("反初始化旧端口无效", Shutdown);
-        Console.WriteLine("PASS " + passed + "/8 session tests (pure C#, actual QFramework source)");
+        Console.WriteLine("PASS " + passed + "/12 session tests (pure C#, actual QFramework source)");
     }
     private static void Test(string name, Action action)
     {
@@ -147,6 +151,80 @@ internal static class Program
         Check(result.Accepted&&result.Intent!=null&&s.Snapshot.StateRevision==before.StateRevision,"planning is read only");
         Check(s.Submit(s.SessionId,result.Intent).Accepted,"AI authority submit");
     }
+    private static void PausedRebind()
+    {
+        var s = Registered(); var p = new Player(); s.Bind(new OpenSpace(), p);
+        Check(s.Begin(BattleDemoDefinitions.CreateInitial()).Accepted, "first battle begins");
+        Check(s.SetPaused(s.BindingId, true) && p.Paused, "player paused before reset");
+        s.Unbind();
+        Check(p.Paused, "test player Cancel deliberately retains pause");
+        s.Bind(new OpenSpace(), p);
+        Check(!s.IsPaused && !p.Paused, "binding explicitly resumes reused player");
+        Check(s.Begin(BattleDemoDefinitions.CreateInitial()).Accepted && s.Pump(s.SessionId), "new battle presents first batch");
+        p.Finish(); Check(s.PendingBatch == null && s.Phase == BattleSessionPhase.Active, "first batch completes after reset");
+        p.ThrowOnPause = true;
+        Check(!s.SetPaused(s.BindingId, true) && s.Phase == BattleSessionPhase.Faulted, "pause port exception faults session");
+        Check(s.ExportDiagnostics().Contains("Fault Pause synchronization failed"), "pause fault recorded");
+        s.Unbind(); s.Bind(new OpenSpace(), p);
+        Check(s.Phase == BattleSessionPhase.Faulted, "binding pause exception faults session");
+        Check(!s.Begin(BattleDemoDefinitions.CreateInitial()).Accepted, "failed binding cannot begin battle");
+        Check(s.ExportDiagnostics().Contains("Fault Bind pause synchronization failed"), "binding fault recorded");
+    }
+    private static void SnapshotCache()
+    {
+        var s = Registered(); var p = new Player(); var space = new OpenSpace(); s.Bind(space, p);
+        s.Begin(BattleDemoDefinitions.CreateInitial(BattleOpening.Preemptive));
+        var initial = s.Snapshot;
+        Check(ReferenceEquals(initial, s.Snapshot), "unchanged getters reuse immutable snapshot");
+        s.Pump(s.SessionId); var decision = s.Snapshot;
+        Check(!ReferenceEquals(initial, decision) && initial.Phase == BattlePhase.CanAdvance, "advance replaces cache and preserves old view");
+        p.Finish(); Check(ReferenceEquals(decision, s.Snapshot), "playback completion does not reread authority");
+        var intent = new BattleActionIntent(decision.DecisionActorId.Value, decision.DecisionToken.Value, BattleCommandKind.Wait);
+        Check(s.Evaluate(s.SessionId, intent).Accepted && ReferenceEquals(decision, s.Snapshot), "normal preview preserves cache identity");
+        Check(!s.Submit(s.SessionId, new BattleActionIntent(1, decision.DecisionToken.Value + 1, BattleCommandKind.Wait)).Accepted &&
+            ReferenceEquals(decision, s.Snapshot), "ordinary rejected submit preserves cached snapshot");
+        Check(s.Submit(s.SessionId, intent).Accepted && !ReferenceEquals(decision, s.Snapshot), "accepted submit refreshes cache");
+        var submitted = s.Snapshot; p.Finish();
+        Check(ReferenceEquals(submitted, s.Snapshot), "submit playback completion preserves cache");
+        s.Pump(s.SessionId); p.Finish();
+        var beforeFault = s.Snapshot;
+        space.ThrowOnPoint = true;
+        var wait = new BattleActionIntent(beforeFault.DecisionActorId.Value, beforeFault.DecisionToken.Value, BattleCommandKind.Wait);
+        Check(!s.Evaluate(s.SessionId, wait).Accepted && s.Phase == BattleSessionPhase.Faulted, "preview space exception faults session");
+        Check(s.Snapshot.Phase == BattlePhase.Faulted && !ReferenceEquals(beforeFault, s.Snapshot), "preview fault refreshes cached domain view");
+        Check(beforeFault.Phase == BattlePhase.AwaitDecision && ReferenceEquals(s.Snapshot, s.Snapshot), "held snapshots stay immutable after fault");
+        Check(s.ExportDiagnostics().Contains("CoreFault"), "domain fault retained in trace");
+        s.Unbind(); Check(s.Snapshot == null, "unbind invalidates cached view");
+    }
+    private static void DiagnosticHistory()
+    {
+        var s = Registered(); var p = new Player(); s.Bind(new OpenSpace(), p); s.Begin(LosingInitial());
+        s.Pump(s.SessionId); p.Finish();
+        var fallback = s.PlanAi(s.SessionId, new ExpiringClock());
+        Check(fallback.Accepted && s.ExportDiagnostics().Contains("AiPlan IsFallback=True"), "timeout fallback includes metrics");
+        Check(s.Submit(s.SessionId, fallback.Intent).Accepted, "fallback wait submitted");
+        p.Finish(BattlePlaybackStatus.TimedOut);
+        s.Pump(s.SessionId); p.Finish(BattlePlaybackStatus.Cancelled);
+        Check(s.PlanAi(s.SessionId, new ZeroClock()).Accepted, "next plan overwrites latest diagnostic");
+        Action observer = () => throw new InvalidOperationException("observer-marker");
+        s.Changed += observer; s.SetPaused(s.BindingId, true); s.Changed -= observer; s.SetPaused(s.BindingId, false);
+        var history = s.ExportDiagnostics();
+        Check(history.Contains("AiPlan IsFallback=True") && history.Contains("AiPlan IsFallback=False"), "earlier fallback survives next planning");
+        Check(history.Contains("CandidateCount=") && history.Contains("QueryCount=") &&
+            history.Contains("ElapsedMilliseconds=") && history.Contains("Diagnostic=AI"), "AI metrics and reason exported");
+        Check(history.Contains("PlaybackComplete batch=") && history.Contains("status=TimedOut") && history.Contains("status=Cancelled"), "all completion statuses retained");
+        Check(history.Contains("Observer failed: observer-marker"), "observer failures remain in history");
+    }
+    private static void BoundedDiagnostics()
+    {
+        var s = Registered(); var p = new Player(); s.Bind(new OpenSpace(), p); s.Begin(LosingInitial()); s.Pump(s.SessionId); p.Finish();
+        for (var index = 0; index < 2100; index++) Check(s.PlanAi(s.SessionId, new ExpiringClock()).Accepted, "repeat plan remains read only");
+        var history = s.ExportDiagnostics();
+        Check(history.Contains("TraceCapacity=2048 Retained=2048 Dropped=") && !history.Contains("Dropped=0"), "bounded queue reports dropped history");
+        var records = 0;
+        foreach (var line in history.Split('\n')) if (line.StartsWith("session=")) records++;
+        Check(records == 2048, "export contains exactly retained queue capacity");
+    }
     private static void Shutdown()
     {
         var s=Registered();var p=new Player();s.Bind(new OpenSpace(),p);s.Begin(BattleDemoDefinitions.CreateInitial());s.Pump(s.SessionId);
@@ -155,17 +233,24 @@ internal static class Program
     }
     private sealed class Player : IBattlePlayback
     {
-        public Action<BattlePlaybackStatus> Completion; public bool Paused;
+        public Action<BattlePlaybackStatus> Completion; public bool Paused; public bool ThrowOnPause;
         public void Play(long sessionId,BattleEventBatch batch,Action<BattlePlaybackStatus> completed){Completion=completed;}
-        public void Finish(){Completion?.Invoke(BattlePlaybackStatus.Completed);}
-        public void Cancel(){} public void SetPaused(bool paused){Paused=paused;}
+        public void Finish(BattlePlaybackStatus status = BattlePlaybackStatus.Completed){Completion?.Invoke(status);}
+        public void Cancel(){} public void SetPaused(bool paused){if(ThrowOnPause)throw new InvalidOperationException("pause-marker");Paused=paused;}
     }
     private sealed class ZeroClock : IBattlePlanningClock{public double ElapsedMilliseconds=>0;}
+    private sealed class ExpiringClock : IBattlePlanningClock
+    {
+        private double milliseconds;
+        public double ElapsedMilliseconds { get { milliseconds += 101; return milliseconds; } }
+    }
     private sealed class OpenSpace : IBattleSpace
     {
         public long MapVersion=>1;
+        public bool ThrowOnPoint;
         public BattlePathResult FindPath(BattlePoint a,BattlePoint b,double r)=>new BattlePathResult(BattlePathStatus.Complete,new[]{a,b});
-        public bool IsPointWalkable(BattlePoint p,double r)=>p.IsFinite;
+        public bool IsPointWalkable(BattlePoint p,double r)
+        {if(ThrowOnPoint)throw new InvalidOperationException("space-marker");return p.IsFinite;}
         public bool IsPathWalkable(IReadOnlyList<BattlePoint> path,double r)=>true;
         public bool HasLineOfSight(BattlePoint a,BattlePoint b)=>true;
     }
