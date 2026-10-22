@@ -2,7 +2,7 @@
 
 面向 Unity 的连续空间、AT 时间轴驱动的战术战斗框架。
 
-已初始化 Unity 3D URP 空白工程，战斗核心尚未实现。
+已实现纯 C# 战斗核心、QF 会话门禁、Unity 导航适配和可运行的独立战斗 Demo，入口见文末「AT 战斗样例」。
 
 已接入免登录下载的 Kenney Nature Kit 原型森林素材，提供 18 个模型的 URP Prefab 与独立场景，见 [原型森林素材接入指南](docs/forest-environment-integration.md)。场景提供 H01 的 WASD／Shift 试走、避障与低斜视镜头跟随，并接入角色受光、投影和景深，见 [探索 3C 调校指南](docs/exploration-3c.md)；该预览场景尚未接入遇敌和战斗流程。
 
