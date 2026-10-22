@@ -1,0 +1,214 @@
+using System;
+using System.IO;
+using System.Linq;
+using ATFramework.Presentation;
+using ATFramework.Unity.Battle.Demo;
+using ATFramework.Unity.Battle.UI;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace ATFramework.Editor.Battle
+{
+    /// <summary>The only asset writer for the isolated sample. Existing forest assets and project settings are not touched.</summary>
+    public static class BattleDemoAssets
+    {
+        public const string ScenePath = "Assets/BasePack/Scene/ATBattleDemo.unity";
+        public const string ConfigurationPath = "Assets/Load/Configs/Battle/ATBattleDemo.asset";
+        public const string PanelPath = "Assets/Load/Prefabs/Battle/BattleDemoPanel.prefab";
+        public const string MaterialDirectory = "Assets/Load/Configs/Battle/Materials";
+
+        [MenuItem("ATFramework/Battle/Create Or Update Demo")]
+        public static void CreateOrUpdate()
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
+            Directory.CreateDirectory(Path.GetDirectoryName(ConfigurationPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(PanelPath));
+            Directory.CreateDirectory(MaterialDirectory);
+            AssetDatabase.Refresh();
+            var panelPrefab = WritePanel();
+            var configuration = AssetDatabase.LoadAssetAtPath<BattleDemoConfiguration>(ConfigurationPath);
+            if (!configuration)
+            {
+                configuration = ScriptableObject.CreateInstance<BattleDemoConfiguration>();
+                AssetDatabase.CreateAsset(configuration, ConfigurationPath);
+            }
+            // Preserve designer tuning when rerunning the writer. Only stable resource bindings are regenerated.
+            configuration.PanelPrefab = panelPrefab;
+            configuration.ActorPrefabs = new[] { Character("109731"), Character("100261"), Character("100361"), Character("109831") };
+            // Explicit material references make their shaders and used variants dependencies of the Player scene.
+            configuration.MarkerMaterial = WriteMaterial("BattleMarkers", "Universal Render Pipeline/Particles/Unlit");
+            ConfigureMarkerMaterial(configuration.MarkerMaterial);
+            configuration.SurfaceMaterial = WriteMaterial("BattleSurface", "Universal Render Pipeline/Lit");
+            EditorUtility.SetDirty(configuration);
+            WriteScene(configuration);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[ATBattle] Demo writer complete: " + ScenePath);
+        }
+
+        private static Material WriteMaterial(string name, string shaderName)
+        {
+            var shader = Shader.Find(shaderName);
+            if (!shader) throw new InvalidOperationException("Demo writer 找不到着色器 " + shaderName);
+            var path = MaterialDirectory + "/" + name + ".mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (!material)
+            { material = new Material(shader) { name = name, color = Color.white }; AssetDatabase.CreateAsset(material, path); }
+            else if (material.shader != shader) material.shader = shader;
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        private static void ConfigureMarkerMaterial(Material material)
+        {
+            // Multiply mesh/LineRenderer vertex colour with the white material tint, using an opaque two-sided pass.
+            material.SetFloat("_ColorMode", 0); material.SetFloat("_Surface", 0); material.SetFloat("_Blend", 0);
+            material.SetFloat("_AlphaClip", 0); material.SetFloat("_ZWrite", 1); material.SetFloat("_Cull", 0);
+            material.SetFloat("_SrcBlend", 1); material.SetFloat("_DstBlend", 0);
+            material.SetFloat("_SrcBlendAlpha", 1); material.SetFloat("_DstBlendAlpha", 0);
+            material.SetOverrideTag("RenderType", "Opaque"); material.renderQueue = 2000;
+            foreach (var keyword in new[] { "_SURFACE_TYPE_TRANSPARENT", "_ALPHATEST_ON", "_ALPHAPREMULTIPLY_ON", "_ALPHAMODULATE_ON",
+                "_COLOROVERLAY_ON", "_COLORCOLOR_ON", "_COLORADDSUBDIFF_ON", "_SOFTPARTICLES_ON", "_FADING_ON", "_DISTORTION_ON", "_FLIPBOOKBLENDING_ON" })
+                material.DisableKeyword(keyword);
+            EditorUtility.SetDirty(material);
+        }
+
+        [MenuItem("ATFramework/Battle/Open Demo")]
+        public static void OpenDemo()
+        { if (!File.Exists(ScenePath)) CreateOrUpdate(); EditorSceneManager.OpenScene(ScenePath); }
+
+        private static GameObject Character(string id)
+        {
+            var found = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Load/Characters/PrincessConnect" })
+                .Select(guid => AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid)))
+                .Where(prefab => prefab && prefab.GetComponent<SpineCharacterView>() && prefab.GetComponent<SpineCharacterView>().Profile &&
+                    prefab.GetComponent<SpineCharacterView>().Profile.CharacterId == id).ToArray();
+            if (found.Length != 1) throw new InvalidOperationException("Demo 需要唯一 Spine 角色 " + id + "，实际 " + found.Length);
+            return found[0];
+        }
+
+        private static void WriteScene(BattleDemoConfiguration configuration)
+        {
+            var previous = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            var batchInitialScene = UnityEngine.Application.isBatchMode && string.IsNullOrEmpty(previous.path);
+            if (!batchInitialScene)
+            {
+                for (var index = 0; index < UnityEngine.SceneManagement.SceneManager.sceneCount; index++)
+                    if (string.IsNullOrEmpty(UnityEngine.SceneManagement.SceneManager.GetSceneAt(index).path))
+                        throw new InvalidOperationException("请先保存未命名场景，再生成独立 Demo；writer 不会关闭或丢弃未保存场景。");
+            }
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, batchInitialScene ? NewSceneMode.Single : NewSceneMode.Additive);
+            try
+            {
+                UnityEngine.SceneManagement.SceneManager.SetActiveScene(scene);
+                var camera = new GameObject("ATBattleDemo.Camera").AddComponent<Camera>();
+                camera.tag = "MainCamera";
+                camera.clearFlags = CameraClearFlags.SolidColor;
+                camera.backgroundColor = new Color(0.085f, 0.105f, 0.13f);
+                camera.nearClipPlane = 0.1f; camera.farClipPlane = 150;
+                camera.gameObject.AddComponent<AudioListener>();
+                var rig = camera.gameObject.AddComponent<ExplorationCameraRig>();
+                // Read current 3C defaults so concurrent camera tuning remains authoritative.
+                var values = new SerializedObject(rig);
+                camera.fieldOfView = values.FindProperty("verticalFieldOfView").floatValue;
+                camera.transform.rotation = Quaternion.Euler(rig.Pitch, 0, 0);
+                camera.transform.position = new Vector3(-8, 0.65f, 1.1f) - camera.transform.forward * values.FindProperty("distance").floatValue;
+                var light = new GameObject("ATBattleDemo.Light").AddComponent<Light>();
+                light.type = LightType.Directional; light.intensity = 1.25f;
+                light.transform.rotation = Quaternion.Euler(55, -25, 0);
+                new GameObject("ATBattleDemo.Controller").AddComponent<BattleDemoController>().Configure(configuration, camera);
+                EditorSceneManager.SaveScene(scene, ScenePath);
+            }
+            finally
+            {
+                if (previous.IsValid() && previous.isLoaded) UnityEngine.SceneManagement.SceneManager.SetActiveScene(previous);
+                if (!batchInitialScene) EditorSceneManager.CloseScene(scene, true);
+            }
+        }
+
+        private static GameObject WritePanel()
+        {
+            var root = new GameObject("BattleDemoPanel", typeof(RectTransform));
+            try
+            {
+                var panel = root.AddComponent<BattleDemoPanel>();
+                var rootRect = (RectTransform)root.transform;
+                rootRect.sizeDelta = new Vector2(1920, 1080);
+                panel.Header = Text(root.transform, "ModeHeader", 24, 20, 1750, 46, 32);
+                panel.Hint = Text(root.transform, "InputHint", 24, 76, 1770, 60, 24);
+                panel.TimelineArea = Box(root.transform, "ATTimelineArea", 24, 150, 250, 600, new Color(0.06f, 0.085f, 0.12f, 0.94f));
+                panel.Timeline = Text(panel.TimelineArea.transform, "ATTimelineText", 18, 18, 220, 570, 25);
+                panel.EventLog = Text(root.transform, "DebugEventLog", 1110, 150, 770, 240, 20);
+
+                var bottom = Box(root.transform, "BottomHud", 0, 0, 0, 240, new Color(0.06f, 0.085f, 0.12f, 0.96f));
+                var bottomRect = (RectTransform)bottom.transform;
+                panel.BottomHud = bottomRect;
+                bottomRect.anchorMin = Vector2.zero; bottomRect.anchorMax = Vector2.right;
+                bottomRect.pivot = new Vector2(0.5f, 0); bottomRect.anchoredPosition = new Vector2(0, 16); bottomRect.sizeDelta = new Vector2(-40, 240);
+                panel.Party = Text(bottom.transform, "PartyResources", 20, 14, 1810, 42, 26);
+                panel.BattleControls = Rect(bottom.transform, "BattleControls", 0, 62, 1860, 170).gameObject;
+                panel.MoveButton = Button(panel.BattleControls.transform, "Move", "M 移动", 20, 0, 180);
+                panel.AttackButton = Button(panel.BattleControls.transform, "Attack", "A 普攻", 214, 0, 180);
+                panel.MagicButton = Button(panel.BattleControls.transform, "Magic", "G 火球", 408, 0, 180);
+                panel.DefendButton = Button(panel.BattleControls.transform, "Defend", "D 防御", 602, 0, 180);
+                panel.WaitButton = Button(panel.BattleControls.transform, "Wait", "W 待机", 796, 0, 180);
+                panel.CancelButton = Button(panel.BattleControls.transform, "Cancel", "取消 / 返回", 1240, 0, 230);
+                panel.ConfirmButton = Button(panel.BattleControls.transform, "Confirm", "确认行动", 1490, 0, 340);
+                panel.Detail = Text(panel.BattleControls.transform, "ActionPreview", 20, 70, 1810, 95, 24);
+
+                panel.ActorLabels = new Text[4]; panel.ActorHealthFills = new Image[4];
+                for (var index = 0; index < 4; index++)
+                {
+                    var anchor = Rect(root.transform, "ActorLabel_" + (index + 1), 0, 0, 260, 60);
+                    anchor.anchorMin = anchor.anchorMax = new Vector2(0.5f, 0.5f); anchor.pivot = new Vector2(0.5f, 0);
+                    var label = Text(anchor, "NameAndHp", 0, 0, 260, 42, 21);
+                    label.alignment = TextAnchor.MiddleCenter; panel.ActorLabels[index] = label;
+                    var back = Box(anchor, "HpBackground", 25, 47, 210, 10, new Color(0.07f, 0.08f, 0.09f), false);
+                    var fill = Box(back.transform, "HpFill", 0, 0, 210, 10, index < 2 ? new Color(0.3f, 0.8f, 0.9f) : new Color(0.95f, 0.48f, 0.3f), false).GetComponent<Image>();
+                    fill.type = Image.Type.Filled; fill.fillMethod = Image.FillMethod.Horizontal; fill.fillOrigin = 0;
+                    panel.ActorHealthFills[index] = fill;
+                }
+
+                panel.Modal = Box(root.transform, "ModalBlocker", 0, 0, 1920, 1080, new Color(0, 0, 0, 0.74f));
+                var modalRect = (RectTransform)panel.Modal.transform;
+                modalRect.anchorMin = Vector2.zero; modalRect.anchorMax = Vector2.one; modalRect.offsetMin = modalRect.offsetMax = Vector2.zero;
+                var dialog = Box(panel.Modal.transform, "Dialog", 0, 0, 1120, 420, new Color(0.1f, 0.13f, 0.18f));
+                var dialogRect = (RectTransform)dialog.transform;
+                dialogRect.anchorMin = dialogRect.anchorMax = new Vector2(0.5f, 0.5f); dialogRect.pivot = new Vector2(0.5f, 0.5f); dialogRect.anchoredPosition = Vector2.zero;
+                panel.ModalTitle = Text(dialog.transform, "Title", 30, 24, 1060, 60, 36);
+                panel.ModalBody = Text(dialog.transform, "Body", 30, 108, 1060, 155, 26);
+                panel.ContinueButton = Button(dialog.transform, "Continue", "继续探索", 30, 316, 240);
+                panel.RetryButton = Button(dialog.transform, "Retry", "重试本场", 30, 316, 240);
+                panel.RestartButton = Button(dialog.transform, "Restart", "重新开始 Demo", 300, 316, 340);
+                panel.ModalCloseButton = Button(dialog.transform, "Close", "返回 / 关闭", 800, 316, 280);
+                panel.Modal.SetActive(false);
+                return PrefabUtility.SaveAsPrefabAsset(root, PanelPath);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+
+        private static RectTransform Rect(Transform parent, string name, float x, float y, float width, float height)
+        {
+            var rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
+            rect.SetParent(parent, false); rect.anchorMin = rect.anchorMax = new Vector2(0, 1); rect.pivot = new Vector2(0, 1);
+            rect.anchoredPosition = new Vector2(x, -y); rect.sizeDelta = new Vector2(width, height); return rect;
+        }
+        private static GameObject Box(Transform parent, string name, float x, float y, float width, float height, Color color, bool block = true)
+        { var rect = Rect(parent, name, x, y, width, height); var image = rect.gameObject.AddComponent<Image>(); image.color = color; image.raycastTarget = block; return rect.gameObject; }
+        private static Text Text(Transform parent, string name, float x, float y, float width, float height, int fontSize)
+        {
+            var text = Rect(parent, name, x, y, width, height).gameObject.AddComponent<Text>();
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); text.fontSize = fontSize; text.color = new Color(0.9f, 0.94f, 1);
+            text.alignment = TextAnchor.UpperLeft; text.horizontalOverflow = HorizontalWrapMode.Wrap; text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.raycastTarget = false; return text;
+        }
+        private static Button Button(Transform parent, string name, string caption, float x, float y, float width)
+        {
+            var box = Box(parent, name, x, y, width, 54, new Color(0.15f, 0.19f, 0.25f));
+            var button = box.AddComponent<Button>(); var text = Text(box.transform, "Caption", 8, 4, width - 16, 46, 25);
+            text.text = caption; text.alignment = TextAnchor.MiddleCenter; button.targetGraphic = box.GetComponent<Image>();
+            button.navigation = new Navigation { mode = Navigation.Mode.None }; return button;
+        }
+    }
+}

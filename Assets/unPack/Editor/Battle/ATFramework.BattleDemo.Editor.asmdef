@@ -1,0 +1,6 @@
+{
+  "name": "ATFramework.BattleDemo.Editor",
+  "rootNamespace": "ATFramework.Editor.Battle",
+  "references": ["ATFramework.Unity", "ATFramework.Battle.Core", "ATFramework.Presentation", "UIKit", "Unity.ugui"],
+  "includePlatforms": ["Editor"]
+}

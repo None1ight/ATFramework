@@ -1,0 +1,111 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: afd85bc3c2aa54c669bddea4705eae9f, type: 3}
+  m_Name: ATBattleDemo
+  m_EditorClassIdentifier: ATFramework.Unity::ATFramework.Unity.Battle.Demo.BattleDemoConfiguration
+  ActorPrefabs:
+  - {fileID: 7270449869099398161, guid: a83574fd2137f4c14bd2da05a97018e4, type: 3}
+  - {fileID: 3170131308097389647, guid: 18bf345b432e34af6a469a5d201e5b53, type: 3}
+  - {fileID: 5919297065304789566, guid: d3f75b7dfbfdc48bb9886b917ba42d90, type: 3}
+  - {fileID: 3163417863041706754, guid: aa08ce616b6a54c55888f9a303e81351, type: 3}
+  PanelPrefab: {fileID: 6041848120048067398, guid: 386ab6c608a794e938fbe88f68f1022b, type: 3}
+  MarkerMaterial: {fileID: 2100000, guid: 4af22906fd9c64f2ca02a23436585111, type: 2}
+  SurfaceMaterial: {fileID: 2100000, guid: a541ec83255f5432dad048c0cf0cd19e, type: 2}
+  Actors:
+  - ActorId: 1
+    DisplayName: "H01 \u857E\u59C6"
+    Team: 0
+    MaxHp: 160
+    MaxEp: 0
+    Attack: 30
+    MagicAttack: 0
+    Defense: 8
+    MagicDefense: 6
+    Speed: 100
+    MovementBudget: 5
+    AttackRange: 1.2
+    CanUseFireball: 0
+  - ActorId: 2
+    DisplayName: "H02 \u4F18\u8863"
+    Team: 0
+    MaxHp: 110
+    MaxEp: 60
+    Attack: 18
+    MagicAttack: 30
+    Defense: 5
+    MagicDefense: 8
+    Speed: 90
+    MovementBudget: 4
+    AttackRange: 5.5
+    CanUseFireball: 1
+  - ActorId: 3
+    DisplayName: "E01 \u601C"
+    Team: 1
+    MaxHp: 100
+    MaxEp: 0
+    Attack: 22
+    MagicAttack: 0
+    Defense: 6
+    MagicDefense: 5
+    Speed: 110
+    MovementBudget: 4.5
+    AttackRange: 1.2
+    CanUseFireball: 0
+  - ActorId: 4
+    DisplayName: "E02 \u62C9\u59C6"
+    Team: 1
+    MaxHp: 90
+    MaxEp: 0
+    Attack: 20
+    MagicAttack: 0
+    Defense: 4
+    MagicDefense: 4
+    Speed: 95
+    MovementBudget: 4
+    AttackRange: 5
+    CanUseFireball: 0
+  FireballEp: 12
+  FireballRange: 6
+  FireballRadius: 2.5
+  FireballCast: 50
+  FireballRecovery: 120
+  AttackRecovery: 100
+  DefendRecovery: 60
+  WaitRecovery: 40
+  LeaderSpawn: {x: -10, y: 0}
+  FollowerSpawn: {x: -11.2, y: 0}
+  EnemyOneSpawn: {x: 5, y: -1}
+  EnemyTwoSpawn: {x: 7, y: 2}
+  InvestigationPoint: {x: -8, y: -4}
+  InvestigationRadius: 1.5
+  ContactDistance: 0.8
+  FollowDistance: 1.2
+  EnemySpeed: 2
+  EntryDuration: 0.55
+  PlaybackSpeed: 6
+  AttackDuration: 0.6
+  AttackWindowStart: 0.18
+  AttackWindowEnd: 0.3
+  AttackRange: 1.8
+  DeploymentOffsets:
+  - {x: -1.2, y: 0}
+  - {x: 0, y: -1.2}
+  - {x: 0, y: 1.2}
+  - {x: 1.2, y: 0}
+  - {x: -1.2, y: -1.2}
+  - {x: -1.2, y: 1.2}
+  - {x: 1.2, y: -1.2}
+  - {x: 1.2, y: 1.2}
+  - {x: -2.4, y: 0}
+  - {x: 0, y: -2.4}
+  - {x: 0, y: 2.4}
+  - {x: 2.4, y: 0}

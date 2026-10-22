@@ -1,0 +1,230 @@
+using System;
+using System.Text;
+using System.Collections.Generic;
+using ATFramework.Battle;
+using ATFramework.Unity.Battle.Demo;
+using QFramework;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace ATFramework.Unity.Battle.UI
+{
+    public sealed class BattleDemoPanelData : UIPanelData { public BattleDemoController Controller; }
+
+    /// <summary>UIKit owns panel lifetime; generated prefab owns all layout and serialized widget bindings.</summary>
+    public sealed class BattleDemoPanel : UIPanel
+    {
+        public Text Header, Timeline, Party, Detail, Hint, EventLog, ModalTitle, ModalBody;
+        public GameObject BattleControls, TimelineArea, Modal;
+        public RectTransform BottomHud;
+        public Button MoveButton, AttackButton, MagicButton, DefendButton, WaitButton, CancelButton, ConfirmButton;
+        public Button ContinueButton, RetryButton, RestartButton, ModalCloseButton;
+        public Text[] ActorLabels = new Text[4];
+        public Image[] ActorHealthFills = new Image[4];
+        private BattleDemoController controller;
+        private Font runtimeFont;
+        private sealed class DamageNumber { public Text Label; public Vector3 World; public float Age; }
+        private readonly List<DamageNumber> damageNumbers = new List<DamageNumber>();
+        private readonly List<Rect> placedActorLabelRects = new List<Rect>();
+        public int ActiveDamageNumberCount => damageNumbers.Count;
+        public bool IsBound => controller != null && isActiveAndEnabled;
+        public bool IsBoundTo(BattleDemoController value) => controller == value;
+
+        protected override void OnInit(IUIData uiData = null)
+        {
+            runtimeFont = Font.CreateDynamicFontFromOSFont(new[] { "PingFang SC", "Arial Unicode MS", "Microsoft YaHei", "Noto Sans CJK SC", "Arial" }, 26);
+            if (runtimeFont) foreach (var text in GetComponentsInChildren<Text>(true)) text.font = runtimeFont;
+            Bind(MoveButton, () => controller.SelectMenu(BattleDemoSelection.Move));
+            Bind(AttackButton, () => controller.SelectMenu(BattleDemoSelection.Attack));
+            Bind(MagicButton, () => controller.SelectMenu(BattleDemoSelection.Magic));
+            Bind(DefendButton, () => controller.SelectMenu(BattleDemoSelection.Defend));
+            Bind(WaitButton, () => controller.SelectMenu(BattleDemoSelection.Wait));
+            Bind(CancelButton, () => controller.CancelSelection());
+            Bind(ConfirmButton, () => controller.ConfirmSelection());
+            Bind(ContinueButton, () => controller.ContinueAfterVictory());
+            Bind(RetryButton, () => controller.RetryBattle());
+            Bind(RestartButton, () => controller.DebugResetDemo());
+            Bind(ModalCloseButton, () => controller.CloseModal());
+        }
+
+        protected override void OnOpen(IUIData uiData = null)
+        { controller = (uiData as BattleDemoPanelData)?.Controller; Refresh(); }
+
+        private void Bind(Button button, Action action)
+        { button.onClick.AddListener(() => { if (!controller) return; controller.NotifyUiInteraction(); action(); }); }
+
+        public void Refresh()
+        {
+            if (!controller) return;
+            var snapshot = controller.Snapshot;
+            var battle = controller.Mode == BattleDemoMode.Battle || controller.Mode == BattleDemoMode.Result;
+            if (BottomHud) BottomHud.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, battle ? 240 : 72);
+            Header.text = controller.ModeLabel + (battle && snapshot != null ? "    当前 AT " + snapshot.At : "") +
+                (controller.Paused ? "    [已暂停]" : "");
+            BattleControls.SetActive(controller.Mode == BattleDemoMode.Battle);
+            TimelineArea.SetActive(battle);
+            Party.text = controller.PartySummary;
+            Hint.text = controller.HelpText;
+            Detail.text = controller.SelectionSummary;
+            EventLog.text = controller.DebugVisible ? controller.EventLogText : "";
+            var canChoose = controller.CanAcceptBattleInput;
+            MoveButton.interactable = AttackButton.interactable = DefendButton.interactable = WaitButton.interactable = CancelButton.interactable = canChoose;
+            MagicButton.interactable = canChoose && snapshot != null && snapshot.DecisionActorId.HasValue &&
+                snapshot.GetActor(snapshot.DecisionActorId.Value).Definition.CanUseFireball;
+            ConfirmButton.interactable = controller.CanConfirm;
+            Colorize(MoveButton, controller.Selection == BattleDemoSelection.Move);
+            Colorize(AttackButton, controller.Selection == BattleDemoSelection.Attack);
+            Colorize(MagicButton, controller.Selection == BattleDemoSelection.Magic);
+            Colorize(DefendButton, controller.Selection == BattleDemoSelection.Defend);
+            Colorize(WaitButton, controller.Selection == BattleDemoSelection.Wait);
+            if (snapshot != null && battle)
+            {
+                var text = new StringBuilder("AT 时间轴\n\n");
+                if (snapshot.DecisionActorId.HasValue)
+                    text.Append("> ").Append(snapshot.GetActor(snapshot.DecisionActorId.Value).Definition.DisplayName).Append("  当前\n");
+                var count = 0;
+                foreach (var entry in snapshot.Timeline)
+                {
+                    if (count++ >= 8) break;
+                    text.Append(entry.Kind == BattleTimelineKind.CastComplete ? "◇ " : "· ")
+                        .Append(snapshot.GetActor(entry.ActorId).Definition.DisplayName).Append("\n  ")
+                        .Append(entry.At).Append(entry.Kind == BattleTimelineKind.CastComplete ? "  吟唱完成\n" : "  就绪\n");
+                }
+                Timeline.text = text.ToString();
+            }
+            RefreshModal();
+            RefreshActorLabels();
+        }
+
+        private static void Colorize(Button button, bool selected)
+        {
+            if (button.targetGraphic) button.targetGraphic.color = selected ? new Color(0.32f, 0.43f, 0.58f, 1) : new Color(0.15f, 0.19f, 0.25f, 1);
+        }
+
+        private void RefreshModal()
+        {
+            var result = controller.Mode == BattleDemoMode.Result;
+            var investigate = controller.Mode == BattleDemoMode.Investigation;
+            var reset = controller.ResetConfirmation;
+            var fault = controller.Mode == BattleDemoMode.Fault;
+            Modal.SetActive(result || investigate || reset || fault);
+            var victory = result && controller.Snapshot?.Result?.Outcome == BattleOutcome.Victory;
+            ContinueButton.gameObject.SetActive(victory && !reset);
+            RetryButton.gameObject.SetActive(result && !victory && !reset);
+            RestartButton.gameObject.SetActive(result || reset || fault);
+            ModalCloseButton.gameObject.SetActive(investigate || reset);
+            ModalTitle.text = reset ? "重新开始 Demo？" : investigate ? "调查石碑" : fault ? "准备或运行失败" : victory ? "战斗胜利" : "队伍全灭";
+            ModalBody.text = reset ? "本次进度和调查标记将重置。" : investigate ?
+                "石碑上刻着旧日旅人的路线。前方有魔物出没。\n\nE / Enter / Esc 关闭" :
+                fault ? controller.LastMessage : controller.PartySummary + (victory ? "\n保留剩余 HP / EP，确认后继续探索。" : "\n重试恢复同一开战快照，调查记录保留。");
+        }
+
+        private void LateUpdate() { RefreshActorLabels(); TickDamageNumbers(); }
+
+        public void ShowDamage(Vector3 world, int amount)
+        {
+            var label = new GameObject("DamageNumber", typeof(RectTransform), typeof(Text), typeof(Outline)).GetComponent<Text>();
+            label.transform.SetParent(transform, false);
+            label.transform.SetSiblingIndex(Modal.transform.GetSiblingIndex());
+            var rect = (RectTransform)label.transform; rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.sizeDelta = new Vector2(180, 60);
+            label.font = runtimeFont ? runtimeFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            label.text = "−" + amount; label.fontSize = 36; label.fontStyle = FontStyle.Bold;
+            label.alignment = TextAnchor.MiddleCenter; label.raycastTarget = false;
+            label.color = new Color(1, 0.87f, 0.42f); label.GetComponent<Outline>().effectDistance = new Vector2(2, -2);
+            damageNumbers.Add(new DamageNumber { Label = label, World = world });
+        }
+
+        private void TickDamageNumbers()
+        {
+            if (!controller || !controller.ViewCamera) return;
+            for (var index = damageNumbers.Count - 1; index >= 0; index--)
+            {
+                var number = damageNumbers[index];
+                if (!controller.Paused && !(controller.Session?.IsPaused ?? false)) number.Age += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+                if (!number.Label || number.Age >= 0.9f)
+                { if (number.Label) Destroy(number.Label.gameObject); damageNumbers.RemoveAt(index); continue; }
+                var screen = controller.ViewCamera.WorldToScreenPoint(number.World);
+                RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform, screen, null, out var point);
+                ((RectTransform)number.Label.transform).anchoredPosition = point + Vector2.up * number.Age * 70;
+                var color = number.Label.color; color.a = Mathf.Clamp01((0.9f - number.Age) / 0.3f); number.Label.color = color;
+            }
+        }
+
+        public void ClearDamageNumbers()
+        { foreach (var number in damageNumbers) if (number.Label) Destroy(number.Label.gameObject); damageNumbers.Clear(); }
+        private void RefreshActorLabels()
+        {
+            if (!controller || !controller.ViewCamera) return;
+            placedActorLabelRects.Clear();
+            // Stable ActorId order keeps the same actor on the first row while nearby labels move up.
+            for (var index = 0; index < ActorLabels.Length; index++)
+            {
+                var actor = controller.GetActor(index + 1);
+                var label = ActorLabels[index];
+                if (!label) continue;
+                UpdateActorLabel(index, actor, controller.ViewCamera);
+            }
+        }
+
+        protected override void OnClose()
+        {
+            controller = null;
+            ClearDamageNumbers();
+            if (runtimeFont) Destroy(runtimeFont);
+        }
+
+        public void UpdateActorLabel(int index, BattleDemoActor actor, Camera camera)
+        {
+            var label = ActorLabels[index];
+            var visible = actor != null && actor.Root && actor.Root.activeSelf;
+            label.transform.parent.gameObject.SetActive(visible);
+            if (!visible) return;
+            var foot = camera.WorldToViewportPoint(actor.Root.transform.position);
+            if (foot.z <= 0 || foot.x < 0 || foot.x > 1 || foot.y < 0 || foot.y > 1)
+            { label.transform.parent.gameObject.SetActive(false); return; }
+            var screen = camera.WorldToScreenPoint(actor.Root.transform.position + Vector3.up * 2.1f);
+            label.transform.parent.gameObject.SetActive(screen.z > 0);
+            if (screen.z <= 0) return;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform, screen, null, out var point);
+            var root = (RectTransform)label.transform.parent;
+            var viewport = ((RectTransform)transform).rect;
+            var size = new Vector2(Mathf.Min(260, viewport.width - 16), Mathf.Min(60, viewport.height - 16));
+            root.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, size.x);
+            root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, size.y);
+            var bounds = PlaceActorLabel(point, size, viewport);
+            root.anchoredPosition = new Vector2(bounds.center.x, bounds.yMin);
+            placedActorLabelRects.Add(bounds);
+            label.text = actor.DisplayName + " " + actor.Hp + "/" + actor.MaxHp +
+                (!actor.IsAlive ? " [倒下]" : actor.Casting ? " [吟唱]" : actor.Defending ? " [防御]" : "");
+            ActorHealthFills[index].fillAmount = actor.MaxHp > 0 ? (float)actor.Hp / actor.MaxHp : 0;
+        }
+
+        private Rect PlaceActorLabel(Vector2 desired, Vector2 size, Rect viewport)
+        {
+            const float margin = 8;
+            var minY = viewport.yMin + margin;
+            var maxY = viewport.yMax - margin - size.y;
+            var x = Mathf.Clamp(desired.x - size.x * 0.5f, viewport.xMin + margin, viewport.xMax - margin - size.x);
+            var y = Mathf.Clamp(desired.y, minY, maxY);
+            var rowHeight = Mathf.Max(70, size.y + 10);
+            var rows = Mathf.CeilToInt(viewport.height / rowHeight);
+            var result = new Rect(x, y, size.x, size.y);
+            // Prefer upward rows. If the top of the viewport is reached, use lower rows that remain visible.
+            for (var attempt = 0; attempt <= rows * 2; attempt++)
+            {
+                var candidateY = attempt <= rows ? y + attempt * rowHeight : y - (attempt - rows) * rowHeight;
+                if (candidateY < minY || candidateY > maxY) continue;
+                result.y = candidateY;
+                var overlaps = false;
+                foreach (var placed in placedActorLabelRects)
+                {
+                    var padded = new Rect(placed.xMin - 4, placed.yMin - 4, placed.width + 8, placed.height + 8);
+                    if (result.Overlaps(padded)) { overlaps = true; break; }
+                }
+                if (!overlaps) return result;
+            }
+            return result;
+        }
+    }
+}
