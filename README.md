@@ -53,3 +53,10 @@ Assets/
 - [Demo 需求策划案](docs/demo-requirements-v0.1.md)
 
 Demo 的范围和玩家行为以需求策划案为准，框架设计稿用于架构参考。
+
+## AT 战斗样例
+
+打开 `Assets/BasePack/Scene/ATBattleDemo.unity` 进入 Play。样例包含探索、原地 2v2、四种指令、AT、先制、胜利恢复与失败重试。
+
+- [框架开发指南与操作方法](docs/battle-framework.md)
+- [实际验证记录与待人工验收项](docs/battle-framework-validation.md)
