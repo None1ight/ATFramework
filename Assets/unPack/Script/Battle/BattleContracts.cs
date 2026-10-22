@@ -1,0 +1,329 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+
+namespace ATFramework.Battle
+{
+    public enum BattleTeam { Player, Enemy }
+    public enum BattleOpening { Normal, Preemptive, FixedFixture }
+    public enum BattlePhase { CanAdvance, AwaitDecision, Ended, Faulted }
+    public enum BattleCommandKind { Attack, Defend, Wait, Fireball }
+    public enum BattleOutcome { Victory, Defeat }
+    public enum BattleTimelineKind { CastComplete, ActorReady }
+    public enum BattleRejectCode
+    {
+        None, NotAwaitingDecision, BattleEnded, BattleFaulted, WrongActor, StaleDecisionToken,
+        InvalidPoint, InvalidTarget, UnexpectedTarget, SkillUnavailable, InsufficientEp,
+        UnwalkablePoint, IncompletePath, InvalidPath, MovementBudgetExceeded, DestinationOccupied,
+        OutOfRange, LineOfSightBlocked, InvalidCommand, InternalError
+    }
+    public enum BattleEventKind
+    {
+        DecisionOpened, Moved, ResourceChanged, ActionStarted, CastStarted, CastCompleted,
+        DamageApplied, ActorDied, DefenseChanged, CastCancelled, BattleEnded, Faulted
+    }
+
+    internal static class Frozen
+    {
+        public static IReadOnlyList<T> Copy<T>(IEnumerable<T> source) =>
+            new ReadOnlyCollection<T>(new List<T>(source ?? Array.Empty<T>()));
+    }
+
+    /// <summary>Frozen v0.1 rules. Values are speed-unadjusted AT unless stated otherwise.</summary>
+    public sealed class BattleRules
+    {
+        public long InitialReadyBase { get; }
+        public long AttackRecovery { get; }
+        public long DefendRecovery { get; }
+        public long WaitRecovery { get; }
+        public long FireballCast { get; }
+        public long FireballRecovery { get; }
+        public int FireballEp { get; }
+        public double FireballRange { get; }
+        public double FireballRadius { get; }
+        public BattleRules(long initialReadyBase = 100, long attackRecovery = 100, long defendRecovery = 60,
+            long waitRecovery = 40, long fireballCast = 50, long fireballRecovery = 120,
+            int fireballEp = 12, double fireballRange = 6, double fireballRadius = 2.5)
+        {
+            InitialReadyBase = initialReadyBase; AttackRecovery = attackRecovery; DefendRecovery = defendRecovery;
+            WaitRecovery = waitRecovery; FireballCast = fireballCast; FireballRecovery = fireballRecovery;
+            FireballEp = fireballEp; FireballRange = fireballRange; FireballRadius = fireballRadius;
+        }
+    }
+
+    public sealed class ActorDefinition
+    {
+        public int ActorId { get; }
+        public string DisplayName { get; }
+        public BattleTeam Team { get; }
+        public int MaxHp { get; }
+        public int MaxEp { get; }
+        public int Attack { get; }
+        public int MagicAttack { get; }
+        public int Defense { get; }
+        public int MagicDefense { get; }
+        public int Speed { get; }
+        public double MovementBudget { get; }
+        public double AttackRange { get; }
+        public double Radius { get; }
+        public bool CanUseFireball { get; }
+        public ActorDefinition(int actorId, string displayName, BattleTeam team, int maxHp, int maxEp,
+            int attack, int magicAttack, int defense, int magicDefense, int speed, double movementBudget,
+            double attackRange, bool canUseFireball = false, double radius = 0.35)
+        {
+            ActorId = actorId; DisplayName = displayName ?? ""; Team = team; MaxHp = maxHp; MaxEp = maxEp;
+            Attack = attack; MagicAttack = magicAttack; Defense = defense; MagicDefense = magicDefense;
+            Speed = speed; MovementBudget = movementBudget; AttackRange = attackRange;
+            CanUseFireball = canUseFireball; Radius = radius;
+        }
+    }
+
+    public sealed class BattleDefinition
+    {
+        public string Version { get; }
+        public IReadOnlyList<ActorDefinition> Actors { get; }
+        public BattleRules Rules { get; }
+        public BattleDefinition(IEnumerable<ActorDefinition> actors, string version = "demo-v0.1", BattleRules rules = null)
+        { Actors = Frozen.Copy(actors); Version = version ?? ""; Rules = rules ?? new BattleRules(); }
+    }
+
+    public sealed class ActorInitialState
+    {
+        public int ActorId { get; }
+        public BattlePoint Position { get; }
+        public BattlePoint Facing { get; }
+        public int Hp { get; }
+        public int Ep { get; }
+        public long? ReadyAt { get; }
+        public ActorInitialState(int actorId, BattlePoint position, int hp, int ep, long? readyAt = null,
+            BattlePoint? facing = null)
+        { ActorId = actorId; Position = position; Hp = hp; Ep = ep; ReadyAt = readyAt; Facing = facing ?? new BattlePoint(1, 0); }
+    }
+
+    public sealed class BattleInitialSnapshot
+    {
+        public BattleDefinition Definition { get; }
+        public IReadOnlyList<ActorInitialState> Actors { get; }
+        public long At { get; }
+        public BattleOpening Opening { get; }
+        public int LeaderActorId { get; }
+        public string SnapshotId { get; }
+        public BattleInitialSnapshot(BattleDefinition definition, IEnumerable<ActorInitialState> actors,
+            BattleOpening opening = BattleOpening.Normal, int leaderActorId = 1, long at = 0, string snapshotId = "")
+        { Definition = definition; Actors = Frozen.Copy(actors); Opening = opening; LeaderActorId = leaderActorId; At = at; SnapshotId = snapshotId ?? ""; }
+    }
+
+    public sealed class BattleActionIntent
+    {
+        public int ActorId { get; }
+        public long DecisionToken { get; }
+        public BattlePoint? Destination { get; }
+        public BattleCommandKind Command { get; }
+        public int? TargetActorId { get; }
+        public BattlePoint? GroundTarget { get; }
+        public BattleActionIntent(int actorId, long decisionToken, BattleCommandKind command,
+            BattlePoint? destination = null, int? targetActorId = null, BattlePoint? groundTarget = null)
+        { ActorId = actorId; DecisionToken = decisionToken; Command = command; Destination = destination; TargetActorId = targetActorId; GroundTarget = groundTarget; }
+    }
+
+    public sealed class BattleDamagePreview
+    {
+        public int TargetActorId { get; }
+        public int Damage { get; }
+        public int HpBefore { get; }
+        public int HpAfter { get; }
+        public BattleDamagePreview(int targetActorId, int damage, int hpBefore, int hpAfter)
+        { TargetActorId = targetActorId; Damage = damage; HpBefore = hpBefore; HpAfter = hpAfter; }
+    }
+
+    public sealed class BattlePreview
+    {
+        public bool IsValid => RejectCode == BattleRejectCode.None;
+        public BattleRejectCode RejectCode { get; }
+        public string Message { get; }
+        public long StateRevision { get; }
+        public BattlePoint Destination { get; }
+        public IReadOnlyList<BattlePoint> Path { get; }
+        public double PathLength { get; }
+        public long MovementAtCost { get; }
+        public int EpCost { get; }
+        public long? ResolveAt { get; }
+        public long? NextReadyAt { get; }
+        public IReadOnlyList<BattleDamagePreview> PredictedHits { get; }
+        internal BattlePreview(BattleRejectCode code, long revision, BattlePoint destination = default,
+            IEnumerable<BattlePoint> path = null, double pathLength = 0, long movementAtCost = 0, int epCost = 0,
+            long? resolveAt = null, long? nextReadyAt = null, IEnumerable<BattleDamagePreview> hits = null, string diagnostic = null)
+        {
+            RejectCode = code; Message = diagnostic ?? BattleRejectMessages.Get(code); StateRevision = revision;
+            Destination = destination; Path = Frozen.Copy(path); PathLength = pathLength; MovementAtCost = movementAtCost;
+            EpCost = epCost; ResolveAt = resolveAt; NextReadyAt = nextReadyAt; PredictedHits = Frozen.Copy(hits);
+        }
+    }
+
+    public sealed class ActorViewSnapshot
+    {
+        public ActorDefinition Definition { get; }
+        public int ActorId => Definition.ActorId;
+        public BattleTeam Team => Definition.Team;
+        public BattlePoint Position { get; }
+        public BattlePoint Facing { get; }
+        public int Hp { get; }
+        public int Ep { get; }
+        public bool IsAlive => Hp > 0;
+        public bool IsDefending { get; }
+        public long? ReadyAt { get; }
+        public long? CastingActionId { get; }
+        public long? CastResolveAt { get; }
+        public BattlePoint? CastGroundTarget { get; }
+        internal ActorViewSnapshot(ActorDefinition definition, BattlePoint position, BattlePoint facing,
+            int hp, int ep, bool defending, long? readyAt, long? castingActionId, long? castResolveAt, BattlePoint? castGroundTarget)
+        { Definition = definition; Position = position; Facing = facing; Hp = hp; Ep = ep; IsDefending = defending; ReadyAt = readyAt; CastingActionId = castingActionId; CastResolveAt = castResolveAt; CastGroundTarget = castGroundTarget; }
+    }
+
+    public sealed class BattleTimelineItem
+    {
+        public long At { get; }
+        public BattleTimelineKind Kind { get; }
+        public int ActorId { get; }
+        public long CreationSequence { get; }
+        public long? ActionId { get; }
+        public long ReadyGeneration { get; }
+        internal BattleTimelineItem(long at, BattleTimelineKind kind, int actorId, long sequence, long? actionId, long readyGeneration)
+        { At = at; Kind = kind; ActorId = actorId; CreationSequence = sequence; ActionId = actionId; ReadyGeneration = readyGeneration; }
+    }
+
+    public sealed class BattleResult
+    {
+        public BattleOutcome Outcome { get; }
+        public long At { get; }
+        public IReadOnlyList<ActorViewSnapshot> Actors { get; }
+        internal BattleResult(BattleOutcome outcome, long at, IEnumerable<ActorViewSnapshot> actors)
+        { Outcome = outcome; At = at; Actors = Frozen.Copy(actors); }
+    }
+
+    public sealed class BattleViewSnapshot
+    {
+        public BattleDefinition Definition { get; }
+        public BattlePhase Phase { get; }
+        public long At { get; }
+        public long StateRevision { get; }
+        public int? DecisionActorId { get; }
+        public long? DecisionToken { get; }
+        public IReadOnlyList<ActorViewSnapshot> Actors { get; }
+        public IReadOnlyList<BattleTimelineItem> Timeline { get; }
+        public BattleResult Result { get; }
+        public string Fault { get; }
+        public long LastActionId { get; }
+        public long LastBatchId { get; }
+        public long LastEventSequence { get; }
+        public long LastDecisionToken { get; }
+        public long LastCreationSequence { get; }
+        internal BattleViewSnapshot(BattleDefinition definition, BattlePhase phase, long at, long revision,
+            int? decisionActorId, long? decisionToken, IEnumerable<ActorViewSnapshot> actors,
+            IEnumerable<BattleTimelineItem> timeline, BattleResult result, string fault, long actionId,
+            long batchId, long eventSequence, long decisionSequence, long creationSequence)
+        {
+            Definition = definition; Phase = phase; At = at; StateRevision = revision;
+            DecisionActorId = decisionActorId; DecisionToken = decisionToken; Actors = Frozen.Copy(actors);
+            Timeline = Frozen.Copy(timeline); Result = result; Fault = fault ?? ""; LastActionId = actionId;
+            LastBatchId = batchId; LastEventSequence = eventSequence; LastDecisionToken = decisionSequence; LastCreationSequence = creationSequence;
+        }
+        public ActorViewSnapshot GetActor(int actorId)
+        { foreach (var actor in Actors) if (actor.ActorId == actorId) return actor; throw new KeyNotFoundException("Actor " + actorId); }
+    }
+
+    /// <summary>Already-applied fact. Before/after snapshots let presentation advance independently of final state.</summary>
+    public sealed class BattleEvent
+    {
+        public long Sequence { get; }
+        public BattleEventKind Kind { get; }
+        public int? ActorId { get; }
+        public int? TargetActorId { get; }
+        public ActorViewSnapshot Before { get; }
+        public ActorViewSnapshot After { get; }
+        public IReadOnlyList<BattlePoint> Path { get; }
+        public int Amount { get; }
+        public BattleCommandKind? Command { get; }
+        public BattlePoint? GroundTarget { get; }
+        public BattleOutcome? Outcome { get; }
+        public long? DecisionToken { get; }
+        public string Diagnostic { get; }
+        internal BattleEvent(long sequence, BattleEventKind kind, int? actorId = null, int? targetActorId = null,
+            ActorViewSnapshot before = null, ActorViewSnapshot after = null, IEnumerable<BattlePoint> path = null,
+            int amount = 0, BattleCommandKind? command = null, BattlePoint? groundTarget = null,
+            BattleOutcome? outcome = null, long? decisionToken = null, string diagnostic = "")
+        {
+            Sequence = sequence; Kind = kind; ActorId = actorId; TargetActorId = targetActorId;
+            Before = before; After = after; Path = Frozen.Copy(path); Amount = amount; Command = command;
+            GroundTarget = groundTarget; Outcome = outcome; DecisionToken = decisionToken; Diagnostic = diagnostic ?? "";
+        }
+    }
+
+    public sealed class BattleEventBatch
+    {
+        public long BatchId { get; }
+        public long? ActionId { get; }
+        public long At { get; }
+        public IReadOnlyList<BattleEvent> Events { get; }
+        internal BattleEventBatch(long batchId, long? actionId, long at, IEnumerable<BattleEvent> events)
+        { BatchId = batchId; ActionId = actionId; At = at; Events = Frozen.Copy(events); }
+    }
+
+    public sealed class BattleStep
+    {
+        public BattleViewSnapshot Snapshot { get; }
+        public BattlePhase Phase => Snapshot.Phase;
+        public long At => Snapshot.At;
+        public long StateRevision => Snapshot.StateRevision;
+        public int? DecisionActorId => Snapshot.DecisionActorId;
+        public long? DecisionToken => Snapshot.DecisionToken;
+        public BattleResult Result => Snapshot.Result;
+        public BattleEventBatch Batch { get; }
+        internal BattleStep(BattleViewSnapshot snapshot, BattleEventBatch batch = null) { Snapshot = snapshot; Batch = batch; }
+    }
+
+    public sealed class SubmitResult
+    {
+        public bool Accepted { get; }
+        public BattleRejectCode RejectCode { get; }
+        public string Message { get; }
+        public long? ActionId { get; }
+        public BattlePreview Preview { get; }
+        public BattleStep Step { get; }
+        internal SubmitResult(bool accepted, BattleRejectCode code, BattlePreview preview, BattleStep step, long? actionId = null)
+        { Accepted = accepted; RejectCode = code; Message = preview?.Message ?? BattleRejectMessages.Get(code); Preview = preview; Step = step; ActionId = actionId; }
+    }
+
+    public sealed class BattlePreparationException : ArgumentException
+    { public BattlePreparationException(string message) : base(message) { } }
+
+    public static class BattleRejectMessages
+    {
+        public static string Get(BattleRejectCode code)
+        {
+            switch (code)
+            {
+                case BattleRejectCode.None: return "可执行";
+                case BattleRejectCode.NotAwaitingDecision: return "当前没有等待决策的角色";
+                case BattleRejectCode.BattleEnded: return "战斗已经结束";
+                case BattleRejectCode.BattleFaulted: return "战斗发生运行错误，请重置";
+                case BattleRejectCode.WrongActor: return "尚未轮到该角色";
+                case BattleRejectCode.StaleDecisionToken: return "该次决策已经失效";
+                case BattleRejectCode.InvalidPoint: return "坐标不合法";
+                case BattleRejectCode.InvalidTarget: return "请选择存活敌人或有效地面点";
+                case BattleRejectCode.UnexpectedTarget: return "该指令不接受此目标字段";
+                case BattleRejectCode.SkillUnavailable: return "角色未持有该技能";
+                case BattleRejectCode.InsufficientEp: return "EP不足";
+                case BattleRejectCode.UnwalkablePoint: return "落点或地面点不可走";
+                case BattleRejectCode.IncompletePath: return "无法完整到达落点";
+                case BattleRejectCode.InvalidPath: return "完整路径越界或穿过障碍";
+                case BattleRejectCode.MovementBudgetExceeded: return "实际路径超出移动预算";
+                case BattleRejectCode.DestinationOccupied: return "落点被存活角色占用";
+                case BattleRejectCode.OutOfRange: return "目标超出射程";
+                case BattleRejectCode.LineOfSightBlocked: return "目标被墙体遮挡";
+                case BattleRejectCode.InvalidCommand: return "未知指令";
+                default: return "战斗内部错误，请重置";
+            }
+        }
+    }
+}

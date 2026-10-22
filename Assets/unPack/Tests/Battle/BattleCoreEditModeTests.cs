@@ -1,0 +1,18 @@
+using NUnit.Framework;
+
+namespace ATFramework.Battle.Tests
+{
+    public sealed class BattleCoreEditModeTests
+    {
+        [Test] public void C01_ConfigurationAndIsolation() => BattleCoreScenarios.C01_ConfigurationAndIsolation();
+        [Test] public void C02_PreviewDoesNotMutate() => BattleCoreScenarios.C02_PreviewDoesNotMutate();
+        [Test] public void C03_AtomicRejectionAndTokens() => BattleCoreScenarios.C03_AtomicRejectionAndTokens();
+        [Test] public void C04_AtFormulasAndOrdering() => BattleCoreScenarios.C04_AtFormulasAndOrdering();
+        [Test] public void C05_DelayedFireballFixtures() => BattleCoreScenarios.C05_DelayedFireballFixtures();
+        [Test] public void C06_DeathAndSameTickCancellation() => BattleCoreScenarios.C06_DeathAndSameTickCancellation();
+        [Test] public void C07_BatchesDefenseAndBoundaries() => BattleCoreScenarios.C07_BatchesDefenseAndBoundaries();
+        [Test] public void C08_AiChoiceBudgetsAndFallback() => BattleCoreScenarios.C08_AiChoiceBudgetsAndFallback();
+        [Test] public void InternalErrorsFaultAndOrdinarySpaceRejectionsDoNot() => BattleCoreScenarios.InternalErrorsFaultAndOrdinarySpaceRejectionsDoNot();
+        [Test] public void C12_CompleteTwoVersusTwo() => BattleCoreScenarios.C12_CompleteStandaloneTwoVersusTwo();
+    }
+}

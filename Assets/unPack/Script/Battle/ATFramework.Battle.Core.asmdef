@@ -1,0 +1,7 @@
+{
+  "name": "ATFramework.Battle.Core",
+  "rootNamespace": "ATFramework.Battle",
+  "references": [],
+  "autoReferenced": false,
+  "noEngineReferences": true
+}

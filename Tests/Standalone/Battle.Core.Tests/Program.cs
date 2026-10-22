@@ -1,0 +1,30 @@
+using System;
+using ATFramework.Battle.Tests;
+
+internal static class Program
+{
+    private static int Main()
+    {
+        var failures = 0;
+        var scenarios = new Action[]
+        {
+            BattleCoreScenarios.C01_ConfigurationAndIsolation,
+            BattleCoreScenarios.C02_PreviewDoesNotMutate,
+            BattleCoreScenarios.C03_AtomicRejectionAndTokens,
+            BattleCoreScenarios.C04_AtFormulasAndOrdering,
+            BattleCoreScenarios.C05_DelayedFireballFixtures,
+            BattleCoreScenarios.C06_DeathAndSameTickCancellation,
+            BattleCoreScenarios.C07_BatchesDefenseAndBoundaries,
+            BattleCoreScenarios.C08_AiChoiceBudgetsAndFallback,
+            BattleCoreScenarios.InternalErrorsFaultAndOrdinarySpaceRejectionsDoNot,
+            BattleCoreScenarios.C12_CompleteStandaloneTwoVersusTwo
+        };
+        foreach (var scenario in scenarios)
+        {
+            try { scenario(); Console.WriteLine("PASS " + scenario.Method.Name); }
+            catch (Exception exception) { failures++; Console.Error.WriteLine("FAIL " + scenario.Method.Name + ": " + exception); }
+        }
+        Console.WriteLine((scenarios.Length - failures) + "/" + scenarios.Length + " scenarios passed; no Unity process or NuGet test package required.");
+        return failures == 0 ? 0 : 1;
+    }
+}

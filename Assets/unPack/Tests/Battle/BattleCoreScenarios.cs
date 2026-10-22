@@ -1,0 +1,393 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+using ATFramework.Battle;
+
+namespace ATFramework.Battle.Tests
+{
+    /// <summary>Shared public-entry scenarios, executable under NUnit and the dependency-free SDK runner.</summary>
+    public static class BattleCoreScenarios
+    {
+        public sealed class TestSpace : IBattleSpace
+        {
+            public long MapVersion => 1;
+            public int QueryCount;
+            public Action OnQuery;
+            public Func<BattlePoint, double, bool> PointRule;
+            public Func<BattlePoint, BattlePoint, double, BattlePathResult> PathRule;
+            public Func<IReadOnlyList<BattlePoint>, double, bool> WholePathRule;
+            public Func<BattlePoint, BattlePoint, bool> SightRule;
+            private void Count() { QueryCount++; OnQuery?.Invoke(); }
+            public BattlePathResult FindPath(BattlePoint start, BattlePoint destination, double radius)
+            { Count(); return PathRule != null ? PathRule(start, destination, radius) : new BattlePathResult(BattlePathStatus.Complete, new[] { start, destination }); }
+            public bool IsPointWalkable(BattlePoint point, double radius)
+            { Count(); return PointRule != null ? PointRule(point, radius) : point.IsFinite && Math.Abs(point.X) <= 30 - radius && Math.Abs(point.Z) <= 30 - radius; }
+            public bool IsPathWalkable(IReadOnlyList<BattlePoint> path, double radius)
+            { Count(); return WholePathRule == null || WholePathRule(path, radius); }
+            public bool HasLineOfSight(BattlePoint start, BattlePoint destination)
+            { Count(); return SightRule == null || SightRule(start, destination); }
+        }
+        public sealed class ManualClock : IBattlePlanningClock
+        { public double Milliseconds; public double ElapsedMilliseconds => Milliseconds; }
+
+        public static void C01_ConfigurationAndIsolation()
+        {
+            var invalid = new ActorDefinition(1, "invalid", BattleTeam.Player, 10, 0, 1, 0, 0, 0, 0, 1, 1);
+            var enemy = new ActorDefinition(3, "enemy", BattleTeam.Enemy, 10, 0, 1, 0, 0, 0, 100, 1, 1);
+            Throws<BattlePreparationException>(() => BattleRuntime.Create(new BattleInitialSnapshot(new BattleDefinition(new[] { invalid, enemy }),
+                new[] { new ActorInitialState(1, P(0, 0), 10, 0), new ActorInitialState(3, P(3, 0), 10, 0) }), new TestSpace()), "SPD0必须在准备阶段拒绝");
+            var definitions = new List<ActorDefinition>(BattleDemoDefinitions.CreateDefinition().Actors);
+            var states = new List<ActorInitialState>(BattleDemoDefinitions.CreateInitial().Actors);
+            var definition = new BattleDefinition(definitions); var initial = new BattleInitialSnapshot(definition, states);
+            definitions.Clear(); states.Clear();
+            var runtime = BattleRuntime.Create(initial, new TestSpace());
+            Equal(4, runtime.ReadSnapshot().Actors.Count, "输入集合已冻结");
+            var held = runtime.ReadSnapshot();
+            Throws<NotSupportedException>(() => ((IList<ActorViewSnapshot>)held.Actors).Clear(), "快照集合不可写");
+            Throws<NotSupportedException>(() => ((IList<ActorDefinition>)definition.Actors).Clear(), "定义集合不可写");
+            runtime.Advance(); var intent = Current(runtime, BattleCommandKind.Wait); var preview = runtime.Evaluate(intent);
+            Throws<NotSupportedException>(() => ((IList<BattlePoint>)preview.Path)[0] = P(999, 999), "路径集合不可写");
+            Require(runtime.Submit(intent).Accepted, "正常提交");
+            Equal(0L, held.At, "旧快照时间保持不变"); Equal(BattlePhase.CanAdvance, held.Phase, "旧快照阶段保持不变");
+            var nan = ReplaceInitial(BattleDemoDefinitions.CreateInitial(), 1, position: P(double.NaN, 0));
+            Throws<BattlePreparationException>(() => BattleRuntime.Create(nan, new TestSpace()), "非有限初始坐标拒绝");
+            var overlap = ReplaceInitial(BattleDemoDefinitions.CreateInitial(), 2, position: P(-4, -4));
+            Throws<BattlePreparationException>(() => BattleRuntime.Create(overlap, new TestSpace()), "初始重叠拒绝");
+        }
+
+        public static void C02_PreviewDoesNotMutate()
+        {
+            var runtime = OpenFixture(BattleDemoFixture.F18A, out _); var before = Fingerprint(runtime.ReadSnapshot());
+            var intent = Current(runtime, BattleCommandKind.Fireball, ground: P(5, 0));
+            for (var index = 0; index < 12; index++)
+            {
+                var preview = runtime.Evaluate(intent); Require(preview.IsValid, "重复火球预览合法");
+                Equal(156L, preview.ResolveAt.Value, "H02完成156"); Equal(290L, preview.NextReadyAt.Value, "H02恢复290");
+                Equal(before, Fingerprint(runtime.ReadSnapshot()), "预览不改变所有状态与序号");
+            }
+            // Cancelling a UI draft is represented by discarding it; it has no runtime command.
+            Equal(before, Fingerprint(runtime.ReadSnapshot()), "丢弃草稿不改变核心");
+        }
+
+        public static void C03_AtomicRejectionAndTokens()
+        {
+            var initial = ReplaceInitial(BattleDemoDefinitions.CreateFixture(BattleDemoFixture.F18A), 2, ep: 0);
+            var space = new TestSpace(); var runtime = BattleRuntime.Create(initial, space); runtime.Advance();
+            var before = Fingerprint(runtime.ReadSnapshot());
+            var rejected = runtime.Submit(Current(runtime, BattleCommandKind.Fireball, destination: P(4, 1), ground: P(5, 0)));
+            Equal(BattleRejectCode.InsufficientEp, rejected.RejectCode, "EP不足"); Equal(before, Fingerprint(runtime.ReadSnapshot()), "EP不足不先移动");
+            space.PathRule = (a, b, radius) => new BattlePathResult(BattlePathStatus.Partial, new[] { a, b });
+            rejected = runtime.Submit(Current(runtime, BattleCommandKind.Wait, destination: P(4, 1)));
+            Equal(BattleRejectCode.IncompletePath, rejected.RejectCode, "部分路径拒绝"); Equal(before, Fingerprint(runtime.ReadSnapshot()), "部分路径零变更");
+            space.PathRule = null;
+            var stale = new BattleActionIntent(2, runtime.ReadSnapshot().DecisionToken.Value + 1, BattleCommandKind.Wait);
+            Equal(BattleRejectCode.StaleDecisionToken, runtime.Submit(stale).RejectCode, "旧令牌拒绝"); Equal(before, Fingerprint(runtime.ReadSnapshot()), "旧令牌零变更");
+            var acceptedIntent = Current(runtime, BattleCommandKind.Wait, destination: P(4, 1));
+            var accepted = runtime.Submit(acceptedIntent); Require(accepted.Accepted, "完整行动接受一次");
+            var after = Fingerprint(runtime.ReadSnapshot());
+            Require(!runtime.Submit(acceptedIntent).Accepted, "重复确认不接受"); Equal(after, Fingerprint(runtime.ReadSnapshot()), "重复提交不增序号");
+            var unknown = (BattleCommandKind)99; runtime.Advance();
+            Equal(BattleRejectCode.InvalidCommand, runtime.Submit(Current(runtime, unknown)).RejectCode, "未知指令拒绝");
+        }
+
+        public static void C04_AtFormulasAndOrdering()
+        {
+            Equal(56L, BattleRuntime.SpeedAdjusted(50, 90), "禁止先整数除法再ceil");
+            Equal(1L, BattleRuntime.SpeedAdjusted(0, 100), "AT最少1");
+            var runtime = BattleRuntime.Create(BattleDemoDefinitions.CreateInitial(), new TestSpace());
+            var ids = new[] { 3, 1, 4, 2 }; var times = new long[] { 91, 100, 106, 112 };
+            for (var index = 0; index < ids.Length; index++)
+            {
+                var step = runtime.Advance(); Equal(ids[index], step.DecisionActorId.Value, "正常初序"); Equal(times[index], step.At, "正常初AT");
+                Require(step.Batch.ActionId == null, "决策批次无ActionId"); Require(runtime.Submit(Current(runtime, BattleCommandKind.Wait)).Accepted, "初序待机");
+            }
+            var preemptive = BattleRuntime.Create(BattleDemoDefinitions.CreateInitial(BattleOpening.Preemptive), new TestSpace());
+            var first = preemptive.Advance(); Equal(1, first.DecisionActorId.Value, "先制仅领队优先"); Equal(0L, first.At, "领队初AT0");
+            Equal(91L, FindReady(preemptive.ReadSnapshot(), 3), "敌方保持正常AT");
+            foreach (var pair in new[] { Tuple.Create(BattleCommandKind.Wait, 0.0, 140L), Tuple.Create(BattleCommandKind.Defend, 0.0, 160L),
+                Tuple.Create(BattleCommandKind.Wait, 3.0, 170L), Tuple.Create(BattleCommandKind.Defend, 3.0, 190L) })
+            {
+                var demo = TeachingRuntime(); var result = demo.Submit(Current(demo, pair.Item1, P(pair.Item2, 0)));
+                Require(result.Accepted, "教学指令通过"); Equal(pair.Item3, result.Preview.NextReadyAt.Value, "待机/防御恢复差异");
+                Equal(pair.Item1 == BattleCommandKind.Defend, demo.ReadSnapshot().GetActor(2).IsDefending, "待机无防御状态");
+            }
+            var fireball = TeachingRuntime(); var fireResult = fireball.Submit(Current(fireball, BattleCommandKind.Fireball, P(3, 0), ground: P(5, 0)));
+            Require(fireResult.Accepted, "教学移动火球"); Equal(48, fireball.ReadSnapshot().GetActor(2).Ep, "教学EP48");
+            Equal(150L, fireResult.Preview.ResolveAt.Value, "教学150完成"); Equal(300L, fireResult.Preview.NextReadyAt.Value, "教学300就绪");
+            // Same kind and AT use actor ID, independent of supplied definition/initial list order.
+            var original = BattleDemoDefinitions.CreateInitial(); var reversed = new List<ActorInitialState>();
+            foreach (var actor in original.Actors) reversed.Insert(0, new ActorInitialState(actor.ActorId, actor.Position, actor.Hp, actor.Ep, 100));
+            runtime = BattleRuntime.Create(new BattleInitialSnapshot(original.Definition, reversed), new TestSpace());
+            Equal(1, runtime.Advance().DecisionActorId.Value, "同刻就绪按数值ActorId");
+        }
+
+        public static void C05_DelayedFireballFixtures()
+        {
+            foreach (var fixture in new[] { BattleDemoFixture.F18A, BattleDemoFixture.F18B })
+            {
+                var runtime = OpenFixture(fixture, out _); var cast = runtime.Submit(Current(runtime, BattleCommandKind.Fireball, ground: P(5, 0)));
+                Require(cast.Accepted, "空圆心也允许火球"); Equal(48, runtime.ReadSnapshot().GetActor(2).Ep, "立即扣EP12");
+                Equal(P(5, 0), runtime.ReadSnapshot().GetActor(2).CastGroundTarget.Value, "诊断快照保留锁定地面圆心");
+                Equal(290L, FindReady(runtime.ReadSnapshot(), 2), "同一行动已登记恢复");
+                Equal(3, runtime.Advance().DecisionActorId.Value, "E01于120决策");
+                var moving = runtime.Submit(Current(runtime, BattleCommandKind.Wait, fixture == BattleDemoFixture.F18A ? P(8, 0) : P(5, 0)));
+                Require(moving.Accepted, "E01完整移动待机"); Equal(184L, moving.Preview.NextReadyAt.Value, "移动3米E01就绪184");
+                var resolved = runtime.Advance(); Equal(156L, resolved.At, "按实际H02速度完成"); Equal(cast.ActionId.Value, resolved.Batch.ActionId.Value, "起手和完成同一ActionId");
+                Equal(fixture == BattleDemoFixture.F18A ? 100 : 59, resolved.Snapshot.GetActor(3).Hp, "重查移出/移入目标");
+                Equal(90, resolved.Snapshot.GetActor(4).Hp, "范围外E02不受伤");
+                Require(resolved.Snapshot.GetActor(2).CastingActionId == null, "吟唱结束清除");
+            }
+            var wallRuntime = OpenFixture(BattleDemoFixture.F19, out var wallSpace);
+            wallSpace.SightRule = WallSight;
+            var wallIntent = Current(wallRuntime, BattleCommandKind.Fireball, ground: P(1.5, 0));
+            var preview = wallRuntime.Evaluate(wallIntent); Equal(1, preview.PredictedHits.Count, "预览过滤隔墙目标"); Equal(4, preview.PredictedHits[0].TargetActorId, "合法命中E02");
+            Require(wallRuntime.Submit(wallIntent).Accepted, "隔墙局面施法合法"); var completion = wallRuntime.Advance();
+            Equal(156L, completion.At, "F19完成156"); Equal(100, completion.Snapshot.GetActor(3).Hp, "隔墙E01不受伤"); Equal(48, completion.Snapshot.GetActor(4).Hp, "E02受42伤害");
+        }
+
+        public static void C06_DeathAndSameTickCancellation()
+        {
+            var death = OpenFixture(BattleDemoFixture.F20, out _);
+            Require(death.Submit(Current(death, BattleCommandKind.Fireball, ground: P(5, 0))).Accepted, "F20起手");
+            Equal(120L, death.Advance().At, "F20 E01时刻120");
+            var lethal = death.Submit(Current(death, BattleCommandKind.Attack, target: 2)); Require(lethal.Accepted, "E01依法击倒施法者");
+            var attackTargetRecorded = false;
+            foreach (var item in lethal.Step.Batch.Events)
+                if (item.Kind == BattleEventKind.ActionStarted) attackTargetRecorded = item.ActorId == 3 && item.TargetActorId == 2;
+            Require(attackTargetRecorded, "普攻起手事件记录实际行动者与目标");
+            var snapshot = death.ReadSnapshot(); Equal(0, snapshot.GetActor(2).Hp, "施法者死亡"); Equal(48, snapshot.GetActor(2).Ep, "死亡不退EP");
+            Require(snapshot.GetActor(2).CastingActionId == null && snapshot.GetActor(2).ReadyAt == null, "死亡取消吟唱及就绪");
+            foreach (var entry in snapshot.Timeline) Require(entry.ActorId != 2, "无H02有效旧条目");
+            var afterCancelled = death.Advance(); Equal(200L, afterCancelled.At, "跳过156旧吟唱"); Equal(100, afterCancelled.Snapshot.GetActor(3).Hp, "E01无火球伤害"); Equal(90, afterCancelled.Snapshot.GetActor(4).Hp, "E02无火球伤害");
+            var nonlethalInitial = ReplaceInitial(BattleDemoDefinitions.CreateFixture(BattleDemoFixture.F20), 2, hp: 110);
+            var nonlethal = BattleRuntime.Create(nonlethalInitial, new TestSpace()); nonlethal.Advance();
+            Require(nonlethal.Submit(Current(nonlethal, BattleCommandKind.Fireball, ground: P(5, 0))).Accepted, "普通受击前火球起手");
+            nonlethal.Advance(); Require(nonlethal.Submit(Current(nonlethal, BattleCommandKind.Attack, target: 2)).Accepted, "非致死普通受击");
+            Equal(93, nonlethal.ReadSnapshot().GetActor(2).Hp, "非致死受17伤害"); Require(nonlethal.ReadSnapshot().GetActor(2).CastingActionId.HasValue, "普通受击不打断吟唱");
+            Equal(156L, nonlethal.Advance().At, "普通受击后仍156完成"); Equal(59, nonlethal.ReadSnapshot().GetActor(3).Hp, "普通受击后火球正常结算");
+            var same = OpenFixture(BattleDemoFixture.F21, out _);
+            Require(same.Submit(Current(same, BattleCommandKind.Fireball, ground: P(5, 0))).Accepted, "F21起手");
+            var result = same.Advance(); Equal(156L, result.At, "F21同刻完成"); Equal(BattlePhase.CanAdvance, result.Phase, "完成后未开放就绪");
+            Equal(0, result.Snapshot.GetActor(3).Hp, "先完成击倒E01"); Equal(90, result.Snapshot.GetActor(4).Hp, "E02仍活，排序不靠提前结束掩盖");
+            Equal(1, same.Advance().DecisionActorId.Value, "E01同刻旧就绪被跳过");
+        }
+
+        public static void C07_BatchesDefenseAndBoundaries()
+        {
+            var initial = BattleDemoDefinitions.CreateFixture(BattleDemoFixture.F18A);
+            initial = ReplaceInitial(initial, 1, position: P(3, -2), ready: 100);
+            initial = ReplaceInitial(initial, 2, position: P(8, -4), ready: 1000);
+            initial = ReplaceInitial(initial, 3, position: P(3, -1), ready: 120);
+            var runtime = BattleRuntime.Create(initial, new TestSpace()); runtime.Advance();
+            Require(runtime.Submit(Current(runtime, BattleCommandKind.Defend)).Accepted, "H01防御");
+            runtime.Advance(); var guarded = runtime.Evaluate(Current(runtime, BattleCommandKind.Attack, target: 1));
+            Equal(7, guarded.PredictedHits[0].Damage, "先DEF再向上减半"); Require(runtime.Submit(Current(runtime, BattleCommandKind.Attack, target: 1)).Accepted, "防御期间受击");
+            var next = runtime.Advance(); Equal(160L, next.At, "H01下次决策160"); Require(!next.Snapshot.GetActor(1).IsDefending, "开放决策前移除防御");
+            Equal(BattleEventKind.DefenseChanged, next.Batch.Events[0].Kind, "先移除防御事件"); Equal(BattleEventKind.DecisionOpened, next.Batch.Events[1].Kind, "后开放输入");
+
+            var mass = ReplaceInitial(BattleDemoDefinitions.CreateFixture(BattleDemoFixture.F18A), 3, hp: 30, ready: 1000);
+            mass = ReplaceInitial(mass, 4, hp: 30, position: P(5, 2), ready: 1000);
+            runtime = BattleRuntime.Create(mass, new TestSpace()); runtime.Advance();
+            Require(runtime.Submit(Current(runtime, BattleCommandKind.Fireball, ground: P(5, 0))).Accepted, "多目标火球");
+            var batch = runtime.Advance(); Equal(BattlePhase.Ended, batch.Phase, "整批后判胜"); Equal(BattleOutcome.Victory, batch.Result.Outcome, "敌方全灭胜利");
+            Equal(0, batch.Snapshot.GetActor(3).Hp, "目标3击倒"); Equal(0, batch.Snapshot.GetActor(4).Hp, "目标4击倒");
+            var damageCount = 0; var deathCount = 0; var endCount = 0; var firstDeath = int.MaxValue; var lastDamage = -1;
+            for (var index = 0; index < batch.Batch.Events.Count; index++)
+            {
+                var item = batch.Batch.Events[index];
+                if (item.Kind == BattleEventKind.DamageApplied) { damageCount++; lastDamage = index; }
+                if (item.Kind == BattleEventKind.ActorDied) { deathCount++; firstDeath = Math.Min(firstDeath, index); }
+                if (item.Kind == BattleEventKind.BattleEnded) endCount++;
+            }
+            Equal(2, damageCount, "两笔伤害完整应用"); Equal(2, deathCount, "两笔死亡"); Equal(1, endCount, "只结束一次"); Require(lastDamage < firstDeath, "完整伤害先于全部死亡整理");
+            var ended = Fingerprint(runtime.ReadSnapshot()); Require(runtime.Advance().Batch == null, "结束后不重复发批次"); Equal(ended, Fingerprint(runtime.ReadSnapshot()), "结束后零变更");
+            var allDead = BattleDemoDefinitions.CreateInitial(); foreach (var actor in new List<ActorInitialState>(allDead.Actors)) allDead = ReplaceInitial(allDead, actor.ActorId, hp: 0);
+            var doubleKo = BattleRuntime.Create(allDead, new TestSpace()); Equal(BattleOutcome.Defeat, doubleKo.ReadSnapshot().Result.Outcome, "双全灭判负");
+            Require(doubleKo.Advance().Batch.ActionId == null, "初态结束无行动编号");
+
+            foreach (var offset in new[] { -0.000001, 0.0, 0.000001 })
+            {
+                runtime = TwoActorRuntime(1.2 + offset); var attack = runtime.Evaluate(Current(runtime, BattleCommandKind.Attack, target: 3));
+                Equal(offset <= 0, attack.IsValid, "普攻射程包含等号，不套用占位容差");
+            }
+            runtime = TwoActorRuntime(10); Require(runtime.Evaluate(Current(runtime, BattleCommandKind.Wait, P(5, 0))).IsValid, "移动预算等号合法");
+            Equal(BattleRejectCode.MovementBudgetExceeded, runtime.Evaluate(Current(runtime, BattleCommandKind.Wait, P(5.0000001, 0))).RejectCode, "预算外微量拒绝");
+            runtime = TwoActorRuntime(3);
+            Equal(BattleRejectCode.DestinationOccupied, runtime.Evaluate(Current(runtime, BattleCommandKind.Wait, P(2.5, 0))).RejectCode, "落点被活人占用");
+            Require(runtime.Evaluate(Current(runtime, BattleCommandKind.Wait, P(2.3005, 0))).IsValid, "终点重叠仅使用0.001米容差");
+            Equal(BattleRejectCode.DestinationOccupied, runtime.Evaluate(Current(runtime, BattleCommandKind.Wait, P(2.3011, 0))).RejectCode, "超过占位容差拒绝");
+            FireballBoundary(6, 8.5, true, true); FireballBoundary(6.000001, 8.5, false, false); FireballBoundary(6, 8.500001, true, false); FireballBoundary(6, 8.499999, true, true);
+        }
+
+        public static void C08_AiChoiceBudgetsAndFallback()
+        {
+            var clock = new ManualClock(); BattleAiPlan reference = null;
+            for (var index = 0; index < 3; index++)
+            {
+                var runtime = AiRuntime(out var space); space.QueryCount = 0;
+                var plan = BattleAiPlanner.Plan(runtime, clock); Require(!plan.IsFallback, "正常AI完整候选评估");
+                Equal(1, plan.Intent.TargetActorId.Value, "绝对HP相等，整数毫米相等后ActorId破同");
+                Require(plan.CandidateCount <= 51 && plan.QueryCount <= 508, "候选与查询上限");
+                if (reference != null) Equal(IntentKey(reference.Intent), IntentKey(plan.Intent), "固定状态选择一致");
+                reference = plan; Require(BattleAiPlanner.Submit(runtime, plan).Accepted, "AI走公共提交规则"); Require(space.QueryCount <= 512, "含最终重新校验总查询不超过512");
+            }
+            var absolute = AiRuntime(out _, playerOneHp: 120, playerTwoHp: 100);
+            Equal(2, BattleAiPlanner.Plan(absolute, clock).Intent.TargetActorId.Value, "选绝对HP100，不能选百分比更低的120/160");
+            var ranged = AiRuntime(out _, ranged: true, playerOneHp: 100, playerTwoHp: 90);
+            var rangedPlan = BattleAiPlanner.Plan(ranged, clock); Require(!rangedPlan.IsFallback, "远程原地合法"); Require(!rangedPlan.Intent.Destination.HasValue, "远程原地优先"); Equal(2, rangedPlan.Intent.TargetActorId.Value, "远程最低绝对HP");
+            var approachInitial = ReplaceInitial(AiRuntime(out _).InitialSnapshot, 1, position: P(15, 0));
+            approachInitial = ReplaceInitial(approachInitial, 2, position: P(0, 15));
+            var approachRuntime = BattleRuntime.Create(approachInitial, new TestSpace()); approachRuntime.Advance();
+            var approach = BattleAiPlanner.Plan(approachRuntime, clock); Require(!approach.IsFallback && approach.Intent.Command == BattleCommandKind.Wait, "无攻击点时合法接近并待机");
+            Equal(P(4.5, 0), approach.Intent.Destination.Value, "接近按目标HP、剩余路径、移动毫米及ID排序");
+            var trapped = AiRuntime(out var trappedSpace); trappedSpace.PathRule = (start, end, radius) => new BattlePathResult(BattlePathStatus.Partial, new[] { start });
+            var defend = BattleAiPlanner.Plan(trapped, clock); Require(!defend.IsFallback && defend.Intent.Command == BattleCommandKind.Defend, "完整评估后无接近点原地防御");
+            var budget = AiRuntime(out var budgetSpace); budgetSpace.QueryCount = 0;
+            var exhausted = BattleAiPlanner.Plan(budget, clock, new BattleAiOptions(maxQueries: 4));
+            Require(exhausted.IsFallback && exhausted.Intent.Command == BattleCommandKind.Wait && !exhausted.Intent.Destination.HasValue, "预算耗尽原地待机");
+            Require(BattleAiPlanner.Submit(budget, exhausted).Accepted, "预算回退提交一次"); Require(budgetSpace.QueryCount <= 4, "小预算仍为最终校验留足查询");
+            var partial = AiRuntime(out _); var partiallyEvaluated = BattleAiPlanner.Plan(partial, clock, new BattleAiOptions(maxQueries: 30));
+            Require(partiallyEvaluated.IsFallback && partiallyEvaluated.QueryCount == 26 && partiallyEvaluated.Intent.Command == BattleCommandKind.Wait, "中途预算耗尽丢弃部分最佳结果");
+            var candidateBudget = AiRuntime(out _); var candidates = BattleAiPlanner.Plan(candidateBudget, clock, new BattleAiOptions(maxCandidates: 1));
+            Require(candidates.IsFallback && candidates.CandidateCount <= 1, "候选上限触发时丢弃部分结果");
+            var timeout = AiRuntime(out var timeoutSpace); var timeoutClock = new ManualClock(); timeoutSpace.QueryCount = 0;
+            timeoutSpace.OnQuery = () => timeoutClock.Milliseconds += 101;
+            var timedOut = BattleAiPlanner.Plan(timeout, timeoutClock); Require(timedOut.IsFallback, "注入单查询超时回退"); Equal(1, timeoutSpace.QueryCount, "超时后不再发下一次规划查询");
+            timeoutSpace.OnQuery = null; Require(BattleAiPlanner.Submit(timeout, timedOut).Accepted, "超时回退仍完整校验待机");
+            var exceptionRuntime = AiRuntime(out var exceptionSpace); var thrown = false;
+            exceptionSpace.OnQuery = () => { if (!thrown) { thrown = true; throw new InvalidOperationException("测试空间异常"); } };
+            var exceptionPlan = BattleAiPlanner.Plan(exceptionRuntime, clock); Require(exceptionPlan.IsFallback, "AI空间异常只回退一次");
+            Require(BattleAiPlanner.Submit(exceptionRuntime, exceptionPlan).Accepted, "恢复后合法待机");
+            var cannotWait = AiRuntime(out var cannotWaitSpace); var fallback = BattleAiPlanner.Plan(cannotWait, clock, new BattleAiOptions(maxQueries: 4));
+            cannotWaitSpace.PointRule = (point, radius) => false;
+            Require(!BattleAiPlanner.Submit(cannotWait, fallback).Accepted, "兜底不合法不得循环重提"); Equal(BattlePhase.Faulted, cannotWait.ReadSnapshot().Phase, "兜底拒绝停机");
+        }
+
+        public static void InternalErrorsFaultAndOrdinarySpaceRejectionsDoNot()
+        {
+            var runtime = TwoActorRuntime(3); var space = new TestSpace();
+            var initial = runtime.InitialSnapshot; runtime = BattleRuntime.Create(initial, space); runtime.Advance();
+            space.PathRule = (start, end, radius) => new BattlePathResult(BattlePathStatus.Complete, new[] { start, P(0, 4), end });
+            Equal(BattleRejectCode.MovementBudgetExceeded, runtime.Evaluate(Current(runtime, BattleCommandKind.Wait, P(3, 0))).RejectCode, "绕行折线9米不能用直线3米代替");
+            space.PathRule = (start, end, radius) => new BattlePathResult(BattlePathStatus.Complete, new[] { start, P(0, 1), end });
+            var detour = runtime.Evaluate(Current(runtime, BattleCommandKind.Wait, P(2, 0))); Require(detour.IsValid, "预算内折线预览");
+            Equal(33L, detour.MovementAtCost, "1+sqrt5米按实际折线ceil至33");
+            space.PathRule = null;
+            space.WholePathRule = (path, radius) => false; var before = Fingerprint(runtime.ReadSnapshot());
+            Equal(BattleRejectCode.InvalidPath, runtime.Submit(Current(runtime, BattleCommandKind.Wait, P(1, 0))).RejectCode, "整段路径非法普通拒绝"); Equal(before, Fingerprint(runtime.ReadSnapshot()), "整段路径拒绝零变更");
+            space.WholePathRule = null; space.OnQuery = () => throw new InvalidOperationException("注入空间故障");
+            runtime.Evaluate(Current(runtime, BattleCommandKind.Wait)); Equal(BattlePhase.Faulted, runtime.ReadSnapshot().Phase, "普通预览空间异常停机");
+            var faulty = new BattleDefinition(initial.Definition.Actors, rules: new BattleRules(waitRecovery: long.MaxValue));
+            runtime = BattleRuntime.Create(new BattleInitialSnapshot(faulty, initial.Actors), new TestSpace()); runtime.Advance();
+            var result = runtime.Submit(Current(runtime, BattleCommandKind.Wait)); Require(!result.Accepted, "溢出不是接受"); Equal(BattlePhase.Faulted, runtime.ReadSnapshot().Phase, "AT溢出停机");
+            var stopped = Fingerprint(runtime.ReadSnapshot()); runtime.Advance(); Equal(stopped, Fingerprint(runtime.ReadSnapshot()), "Faulted不再推进");
+        }
+
+        public static void C12_CompleteStandaloneTwoVersusTwo()
+        {
+            foreach (var opening in new[] { BattleOpening.Normal, BattleOpening.Preemptive })
+            {
+                var runtime = BattleRuntime.Create(BattleDemoDefinitions.CreateInitial(opening), new TestSpace());
+                var actions = 0; var batches = 0; var lastBatch = 0L; var lastEvent = 0L;
+                for (var safety = 0; safety < 2000 && runtime.ReadSnapshot().Phase != BattlePhase.Ended; safety++)
+                {
+                    var snapshot = runtime.ReadSnapshot(); BattleStep step;
+                    if (snapshot.Phase == BattlePhase.CanAdvance) step = runtime.Advance();
+                    else if (snapshot.Phase == BattlePhase.AwaitDecision)
+                    {
+                        var actor = snapshot.GetActor(snapshot.DecisionActorId.Value);
+                        SubmitResult submitted = null;
+                        if (actor.ActorId == 2 && actor.Ep >= 12)
+                        {
+                            foreach (var target in snapshot.Actors)
+                            {
+                                if (!target.IsAlive || target.Team == actor.Team) continue;
+                                var intent = Current(runtime, BattleCommandKind.Fireball, ground: target.Position);
+                                if (runtime.Evaluate(intent).IsValid) { submitted = runtime.Submit(intent); break; }
+                            }
+                        }
+                        if (submitted == null) submitted = BattleAiPlanner.Submit(runtime, BattleAiPlanner.Plan(runtime, new ManualClock()));
+                        Require(submitted.Accepted, "完整2v2所有提交通过公共入口: " + submitted.Message); actions++; step = submitted.Step;
+                    }
+                    else throw new Exception("完整战斗异常阶段: " + snapshot.Phase + " " + snapshot.Fault);
+                    if (step.Batch != null)
+                    {
+                        Require(step.Batch.BatchId > lastBatch, "批次编号严格递增"); lastBatch = step.Batch.BatchId; batches++;
+                        foreach (var item in step.Batch.Events) { Require(item.Sequence > lastEvent, "事件序号严格递增"); lastEvent = item.Sequence; }
+                    }
+                }
+                var final = runtime.ReadSnapshot(); Equal(BattlePhase.Ended, final.Phase, "独立完整2v2结束"); Require(final.Result != null, "完整战斗有结果");
+                Require(actions > 4 && batches > actions, "多轮战斗含决策和吟唱批次");
+                Console.WriteLine("2v2 " + opening + ": " + final.Result.Outcome + ", AT=" + final.At + ", actions=" + actions + ", batches=" + batches);
+            }
+        }
+
+        public static string Fingerprint(BattleViewSnapshot snapshot)
+        {
+            var s = new StringBuilder().Append(snapshot.Phase).Append('|').Append(snapshot.At).Append('|').Append(snapshot.StateRevision).Append('|')
+                .Append(snapshot.DecisionActorId).Append('|').Append(snapshot.DecisionToken).Append('|').Append(snapshot.LastActionId).Append('|').Append(snapshot.LastBatchId)
+                .Append('|').Append(snapshot.LastEventSequence).Append('|').Append(snapshot.LastCreationSequence).Append('|').Append(snapshot.LastDecisionToken);
+            foreach (var actor in snapshot.Actors) s.Append('|').Append(actor.ActorId).Append('/').Append(actor.Position).Append('/').Append(actor.Facing).Append('/').Append(actor.Hp).Append('/').Append(actor.Ep)
+                .Append('/').Append(actor.IsDefending).Append('/').Append(actor.ReadyAt).Append('/').Append(actor.CastingActionId).Append('/').Append(actor.CastResolveAt).Append('/').Append(actor.CastGroundTarget);
+            foreach (var entry in snapshot.Timeline) s.Append('|').Append(entry.At).Append('/').Append(entry.Kind).Append('/').Append(entry.ActorId).Append('/').Append(entry.CreationSequence).Append('/').Append(entry.ReadyGeneration).Append('/').Append(entry.ActionId);
+            return s.Append('|').Append(snapshot.Result?.Outcome).Append('|').Append(snapshot.Fault).ToString();
+        }
+        private static BattlePoint P(double x, double z) => new BattlePoint(x, z);
+        private static BattleRuntime OpenFixture(BattleDemoFixture fixture, out TestSpace space)
+        { space = new TestSpace(); var runtime = BattleRuntime.Create(BattleDemoDefinitions.CreateFixture(fixture), space); Equal(2, runtime.Advance().DecisionActorId.Value, "固定局面H02当前决策"); return runtime; }
+        private static BattleActionIntent Current(BattleRuntime runtime, BattleCommandKind command, BattlePoint? destination = null, int? target = null, BattlePoint? ground = null)
+        { var snapshot = runtime.ReadSnapshot(); return new BattleActionIntent(snapshot.DecisionActorId.Value, snapshot.DecisionToken.Value, command, destination, target, ground); }
+        private static long FindReady(BattleViewSnapshot snapshot, int id)
+        { foreach (var entry in snapshot.Timeline) if (entry.ActorId == id && entry.Kind == BattleTimelineKind.ActorReady) return entry.At; throw new Exception("找不到就绪条目 " + id); }
+        private static BattleInitialSnapshot ReplaceInitial(BattleInitialSnapshot initial, int id, int? hp = null, int? ep = null, BattlePoint? position = null, long? ready = null)
+        {
+            var actors = new List<ActorInitialState>();
+            foreach (var actor in initial.Actors) actors.Add(actor.ActorId == id ? new ActorInitialState(id, position ?? actor.Position, hp ?? actor.Hp, ep ?? actor.Ep, ready ?? actor.ReadyAt, actor.Facing) : actor);
+            return new BattleInitialSnapshot(initial.Definition, actors, initial.Opening, initial.LeaderActorId, initial.At, initial.SnapshotId);
+        }
+        private static BattleRuntime TeachingRuntime()
+        {
+            var source = BattleDemoDefinitions.CreateDefinition(); var actors = new List<ActorDefinition>();
+            foreach (var actor in source.Actors) actors.Add(actor.ActorId == 2 ? new ActorDefinition(2, "H02教学SPD100", actor.Team, actor.MaxHp, actor.MaxEp, actor.Attack, actor.MagicAttack, actor.Defense, actor.MagicDefense, 100, actor.MovementBudget, actor.AttackRange, true) : actor);
+            var initial = new BattleInitialSnapshot(new BattleDefinition(actors), new[] { new ActorInitialState(1, P(-4, -4), 160, 0, 1000), new ActorInitialState(2, P(0, 0), 110, 60, 100),
+                new ActorInitialState(3, P(5, 0), 100, 0, 1000), new ActorInitialState(4, P(7, 4), 90, 0, 1000) }, BattleOpening.FixedFixture, at: 100);
+            var runtime = BattleRuntime.Create(initial, new TestSpace()); runtime.Advance(); return runtime;
+        }
+        private static BattleRuntime TwoActorRuntime(double distance)
+        {
+            var definition = BattleDemoDefinitions.CreateDefinition(); var pair = new[] { definition.Actors[0], definition.Actors[2] };
+            var runtime = BattleRuntime.Create(new BattleInitialSnapshot(new BattleDefinition(pair), new[] { new ActorInitialState(1, P(0, 0), 160, 0, 0), new ActorInitialState(3, P(distance, 0), 100, 0, 1000) }), new TestSpace()); runtime.Advance(); return runtime;
+        }
+        private static void FireballBoundary(double groundX, double targetX, bool valid, bool hit)
+        {
+            var definitions = BattleDemoDefinitions.CreateDefinition(); var initial = new BattleInitialSnapshot(new BattleDefinition(new[] { definitions.Actors[1], definitions.Actors[2] }),
+                new[] { new ActorInitialState(2, P(0, 0), 110, 60, 100), new ActorInitialState(3, P(targetX, 0), 100, 0, 1000) }, BattleOpening.FixedFixture, leaderActorId: 2, at: 100);
+            var runtime = BattleRuntime.Create(initial, new TestSpace()); runtime.Advance(); var result = runtime.Evaluate(Current(runtime, BattleCommandKind.Fireball, ground: P(groundX, 0)));
+            Equal(valid, result.IsValid, "火球施放距离边界"); if (valid) Equal(hit ? 1 : 0, result.PredictedHits.Count, "火球中心范围边界");
+        }
+        private static BattleRuntime AiRuntime(out TestSpace space, bool ranged = false, int playerOneHp = 100, int playerTwoHp = 100)
+        {
+            var definition = BattleDemoDefinitions.CreateDefinition();
+            var initial = new BattleInitialSnapshot(definition, new[]
+            {
+                new ActorInitialState(1, P(3.0002, 0), playerOneHp, 0, 1000), new ActorInitialState(2, P(0, 3), playerTwoHp, 60, 1000),
+                new ActorInitialState(3, ranged ? P(15, 15) : P(0, 0), 100, 0, ranged ? 1000 : 0),
+                new ActorInitialState(4, ranged ? P(0, 0) : P(15, 15), 90, 0, ranged ? 0 : 1000)
+            });
+            space = new TestSpace(); var runtime = BattleRuntime.Create(initial, space); runtime.Advance(); return runtime;
+        }
+        private static string IntentKey(BattleActionIntent intent) => intent.ActorId + "/" + intent.DecisionToken + "/" + intent.Command + "/" + intent.Destination + "/" + intent.TargetActorId;
+        private static bool WallSight(BattlePoint start, BattlePoint end)
+        {
+            var low = 0.0; var high = 1.0; var dx = end.X - start.X; var dz = end.Z - start.Z;
+            return !(Clip(-dx, start.X, ref low, ref high) && Clip(dx, 1 - start.X, ref low, ref high) && Clip(-dz, start.Z + 2, ref low, ref high) && Clip(dz, 2 - start.Z, ref low, ref high));
+        }
+        private static bool Clip(double denominator, double numerator, ref double low, ref double high)
+        { if (denominator == 0) return numerator >= 0; var t = numerator / denominator; if (denominator < 0) { if (t > high) return false; if (t > low) low = t; } else { if (t < low) return false; if (t < high) high = t; } return true; }
+        private static void Require(bool condition, string message) { if (!condition) throw new Exception(message); }
+        private static void Equal<T>(T expected, T actual, string message) { if (!EqualityComparer<T>.Default.Equals(expected, actual)) throw new Exception(message + ": expected=" + expected + ", actual=" + actual); }
+        private static void Throws<T>(Action action, string message) where T : Exception
+        { try { action(); } catch (T) { return; } throw new Exception(message); }
+    }
+}

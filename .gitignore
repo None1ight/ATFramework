@@ -37,6 +37,9 @@ ExportedObj/
 *.tmp
 *.userprefs
 *.csproj
+!Tests/Standalone/**/*.csproj
+Tests/Standalone/**/bin/
+Tests/Standalone/**/obj/
 *.sln
 *.slnx
 *.user
