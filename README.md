@@ -4,7 +4,7 @@
 
 已初始化 Unity 3D URP 空白工程，战斗核心尚未实现。
 
-已接入免登录下载的 Kenney Nature Kit 原型森林素材，提供 18 个模型的 URP Prefab 与独立场景，见 [原型森林素材接入指南](docs/forest-environment-integration.md)。该场景用于布局和角色比例验证，不包含探索或战斗玩法。
+已接入免登录下载的 Kenney Nature Kit 原型森林素材，提供 18 个模型的 URP Prefab 与独立场景，见 [原型森林素材接入指南](docs/forest-environment-integration.md)。场景提供 H01 的 WASD／Shift 试走、避障与低斜视镜头跟随，并接入角色受光、投影和景深，见 [探索 3C 调校指南](docs/exploration-3c.md)；该预览场景尚未接入遇敌和战斗流程。
 
 已接入怜、优衣、蕾姆、拉姆、爱蜜莉雅、夏日佩可、夏日可可萝、夏日黑猫和春黑，共 9 名 Spine 2D 角色／形态及 URP 预览场景。爱梅斯待提供素材，操作见 [角色素材接入指南](docs/princess-connect-integration.md)。
 

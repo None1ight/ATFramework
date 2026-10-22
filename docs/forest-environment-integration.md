@@ -24,7 +24,7 @@
 
 场景保留 24×16 米平坦地面，中央障碍在 X＝0～1、Z＝−2～2，两侧可以绕行；外围为树木、营地和岩石。调查路牌位于（−8，−4），四名角色用于观察显示比例和左右朝向。角色圆形脚底标记仅为参考，不承担碰撞。
 
-按 Play 可播放现有 Spine 待机动画。场景没有添加移动、遇敌、调查、AT 战斗或 NavMesh 行为；路牌和站位标记都是后续接入用的场景对象。SampleScene 启动入口和 Build Settings 不变。
+2026-10-22 起，按 Play 可用 WASD／Shift 控制 H01 试走，镜头平滑跟随；其余角色为显示参照，见 [探索 3C 调校指南](exploration-3c.md)。场景尚未添加遇敌、调查、队伍跟随、AT 战斗或 NavMesh 行为；路牌和站位标记都是后续接入用的场景对象。SampleScene 启动入口和 Build Settings 不变。
 
 ### Step 2: 重新生成资源
 
@@ -61,6 +61,10 @@ Logs/KenneyNature-integration.log
 美术根位置统一为脚底中心，FBX 网格不改写。官方 OBJ 配套 MTL 中的 `Kd` 色值转换为共享 URP Lit 材质；所有地面、树、石头保留原有材质分区。使用树木模型时不要把整个树冠变成导航障碍。
 
 `LayoutMarkers_TransformsOnly` 中的出生、交战边界、展开候选点仅为 Transform 标记，没有与战斗规则绑定。外围装饰不自动等同于游戏边界。
+
+3C 调校后增加无碰撞远景地面与树木，隐藏低斜视下可见的场地边沿；可走范围仍由试走控制器限制为原 24×16 米区域。主角脚底标记现在随逻辑根移动。
+
+森林相机使用独立 Forward Renderer、URP Bokeh Volume 和逻辑根深度对焦；四名场景角色使用官方 Spine URP 3D 材质接收灯光、投射轮廓阴影并写入深度。`Rendering` 目录保存这些生成资产，PC／Mobile 管线仅追加 Renderer，不更换默认 Renderer，原始角色 Prefab 和图集不改。参数与验证口径见[探索 3C 调校指南](exploration-3c.md)。
 
 ## 来源与许可
 

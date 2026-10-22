@@ -1,0 +1,101 @@
+{
+  "repository": "https://github.com/EsotericSoftware/spine-runtimes",
+  "commit": "e7dc1435fa4a0083ab431f1b28e083c14a1f5c68",
+  "changes": [
+    "URP includes redirected to vendored asset paths",
+    "SpineCoreShaders wrappers replaced with upstream shader include contents",
+    "CustomEditor omitted; runtime material configuration is explicit"
+  ],
+  "files": [
+    {
+      "source": "spine-unity/Modules/com.esotericsoftware.spine.urp-shaders/Shaders/Spine-Sprite-URP.shader",
+      "source_sha256": "c948e8528a009b46f6a6d9de745220a5adf864f9b0362093d443b1a0b63991a3",
+      "local": "Shaders/Spine-Sprite-URP.shader",
+      "local_sha256": "4b69205bab8c4da9a72a0cd1aa92a447c3b67da39ab299b341820ef780380fcf"
+    },
+    {
+      "source": "spine-unity/Modules/com.esotericsoftware.spine.urp-shaders/Shaders/Include/Spine-Skeleton-ForwardPass-URP.hlsl",
+      "source_sha256": "f5645dfeeb3b4d599f8ab398a253b1e406d127fdc4e4400bb08f304bb1983b48",
+      "local": "Shaders/Include/Spine-Skeleton-ForwardPass-URP.hlsl",
+      "local_sha256": "cfcf7e0c14a5020a57c9aca91dd99044bb8cb133b784ebbcbdc076dc69fdcbaf"
+    },
+    {
+      "source": "spine-unity/Assets/Spine/Runtime/spine-unity/Shaders/CGIncludes/Spine-Skeleton-Tint-Common.cginc",
+      "source_sha256": "c50d81abbc1b4ae8709aa37398f1a4b4fb1f758efbd5e9a70f3c1684584e9f51",
+      "local": "Shaders/Include/SpineCoreShaders/Spine-Skeleton-Tint-Common.cginc",
+      "local_sha256": "c50d81abbc1b4ae8709aa37398f1a4b4fb1f758efbd5e9a70f3c1684584e9f51"
+    },
+    {
+      "source": "spine-unity/Assets/Spine/Runtime/spine-unity/Shaders/CGIncludes/Spine-Common.cginc",
+      "source_sha256": "6d7a655ceeef504d8cd2c3129844ab19ee5ca7a00f488c1d378699dfaca82c78",
+      "local": "Shaders/Include/SpineCoreShaders/Spine-Common.cginc",
+      "local_sha256": "6d7a655ceeef504d8cd2c3129844ab19ee5ca7a00f488c1d378699dfaca82c78"
+    },
+    {
+      "source": "spine-unity/Modules/com.esotericsoftware.spine.urp-shaders/Shaders/Include/Spine-Input-URP.hlsl",
+      "source_sha256": "8806285960d2f7a6cb633e48a4e3ad4dba64af0c12b01920b8791efa902a0d1c",
+      "local": "Shaders/Include/Spine-Input-URP.hlsl",
+      "local_sha256": "8806285960d2f7a6cb633e48a4e3ad4dba64af0c12b01920b8791efa902a0d1c"
+    },
+    {
+      "source": "spine-unity/Modules/com.esotericsoftware.spine.urp-shaders/Shaders/Include/Spine-Sprite-DepthNormalsPass-URP.hlsl",
+      "source_sha256": "24f1b9ffffd99a556024901470f6dd3f9c1da55474c40ed6fb174b798783c234",
+      "local": "Shaders/Include/Spine-Sprite-DepthNormalsPass-URP.hlsl",
+      "local_sha256": "3aed4c62a3d4cab5a14473e31134106cf9e16569dc6204ccdb5e20108e6ec631"
+    },
+    {
+      "source": "spine-unity/Modules/com.esotericsoftware.spine.urp-shaders/Shaders/Include/Spine-Common-URP.hlsl",
+      "source_sha256": "e0b9105437f4e2b4aa200d9ed12f991418d6741041030b1ae71cee91e7156b52",
+      "local": "Shaders/Include/Spine-Common-URP.hlsl",
+      "local_sha256": "e0b9105437f4e2b4aa200d9ed12f991418d6741041030b1ae71cee91e7156b52"
+    },
+    {
+      "source": "spine-unity/Assets/Spine/Runtime/spine-unity/Shaders/Sprite/CGIncludes/SpriteLighting.cginc",
+      "source_sha256": "b54a70cc4edf0fb00769a17b33f38ff75cf1dfb6faed4e75fc73b88ccc5019a3",
+      "local": "Shaders/Include/SpineCoreShaders/SpriteLighting.cginc",
+      "local_sha256": "b54a70cc4edf0fb00769a17b33f38ff75cf1dfb6faed4e75fc73b88ccc5019a3"
+    },
+    {
+      "source": "spine-unity/Modules/com.esotericsoftware.spine.urp-shaders/Shaders/Include/Spine-Sprite-Common-URP.hlsl",
+      "source_sha256": "525b0ce094dec657891eb237ed5d31ce06d968a466665055d1b32468d69e333c",
+      "local": "Shaders/Include/Spine-Sprite-Common-URP.hlsl",
+      "local_sha256": "07cd83d3948f92cc8eea4d32fb0ffe9d1cd340e7d47ff8f4c91c26f136acc00b"
+    },
+    {
+      "source": "spine-unity/Assets/Spine/Runtime/spine-unity/Shaders/Sprite/CGIncludes/ShaderShared.cginc",
+      "source_sha256": "3767f83b901e37c910594c6bbf01f2125d60999b522149342d589ba55962136a",
+      "local": "Shaders/Include/SpineCoreShaders/ShaderShared.cginc",
+      "local_sha256": "c0106772427209ce4e036ceddefa829de15f072f4179a6efd74b1c1c021b917e"
+    },
+    {
+      "source": "spine-unity/Assets/Spine/Runtime/spine-unity/Shaders/CGIncludes/Spine-Common.cginc",
+      "source_sha256": "6d7a655ceeef504d8cd2c3129844ab19ee5ca7a00f488c1d378699dfaca82c78",
+      "local": "Shaders/CGIncludes/Spine-Common.cginc",
+      "local_sha256": "6d7a655ceeef504d8cd2c3129844ab19ee5ca7a00f488c1d378699dfaca82c78"
+    },
+    {
+      "source": "spine-unity/Modules/com.esotericsoftware.spine.urp-shaders/Shaders/Include/Spine-Input-Sprite-URP.hlsl",
+      "source_sha256": "0ccf834c9ad5e3537d9c420475283e208bca5b400a33249419f4d5fe0b2a31f9",
+      "local": "Shaders/Include/Spine-Input-Sprite-URP.hlsl",
+      "local_sha256": "0ccf834c9ad5e3537d9c420475283e208bca5b400a33249419f4d5fe0b2a31f9"
+    },
+    {
+      "source": "spine-unity/Modules/com.esotericsoftware.spine.urp-shaders/Shaders/Include/Spine-Sprite-DepthOnlyPass-URP.hlsl",
+      "source_sha256": "c2ba0ba9d3fa9315882e4f8627999b1af060bea20aef74e18ddc96eb81e17480",
+      "local": "Shaders/Include/Spine-Sprite-DepthOnlyPass-URP.hlsl",
+      "local_sha256": "e5226dbf8cb5a233645eca8febff646c9c64fa492dbc2489d667fe8dae5e762f"
+    },
+    {
+      "source": "spine-unity/Modules/com.esotericsoftware.spine.urp-shaders/Shaders/Include/Spine-Sprite-ShadowCasterPass-URP.hlsl",
+      "source_sha256": "2e97077d730bbbc3a7a5b40e9c553863fc494e56d3c08b8f50296af171aace9f",
+      "local": "Shaders/Include/Spine-Sprite-ShadowCasterPass-URP.hlsl",
+      "local_sha256": "f589f14866737fba2263a44c36ec16b8984661fe069ef08bfb2a10f8a7006cdf"
+    },
+    {
+      "source": "spine-unity/Modules/com.esotericsoftware.spine.urp-shaders/Shaders/Include/Spine-Sprite-ForwardPass-URP.hlsl",
+      "source_sha256": "94ce67c4896463547a52e4510eff6c002abee65cf021ef2ac832fccef82c3592",
+      "local": "Shaders/Include/Spine-Sprite-ForwardPass-URP.hlsl",
+      "local_sha256": "88d948556a60b58015e717b2acf1d64ba3c2168f2ff752068f0f5b146eb403ba"
+    }
+  ]
+}

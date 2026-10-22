@@ -133,7 +133,7 @@ Play 中执行 `ATFramework > 美术 > 截取公主连结动作验证图`，工�
 | 项目 | 当前处理 |
 |---|---|
 | 透明混合 | 原始 PMA 纹理，`Blend One OneMinusSrcAlpha`，网格 PMA 顶点色 |
-| URP | 项目 Shader `ATFramework/Spine36 Unlit URP`，双面、透明、关闭 ZWrite，当前无灯光、投影或黑色双重染色支持 |
+| URP | 源角色／独立角色预览使用 `ATFramework/Spine36 Unlit URP`，双面透明；森林场景通过实例材质替换接入官方 Spine URP 3D 受光、投影和深度，见[探索 3C 调校指南](exploration-3c.md) |
 | 纹理 | 无压缩、Clamp、Bilinear、无 Mipmap、sRGB；关闭 Unity 透明扩色 |
 | 脚底 | 用待机姿态的可见脚部附件确定 Visual 固定偏移；排除透明附件和 1×1 占位图块 |
 | 内部位移 | 保留素材的骨骼运动，不逐帧强行归零；逻辑根与网格内部运动分开 |

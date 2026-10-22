@@ -7,16 +7,27 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
 namespace ATFramework.Editor.Environment
 {
-    /// <summary>原型森林美术接入；不承担探索、导航或战斗规则。</summary>
+    /// <summary>原型森林与 3C 试走场景；不承担遇敌、导航或战斗规则。</summary>
     public static class ForestEnvironmentAssets
     {
         public const string Root = "Assets/Load/Environments/KenneyNature";
         public const string PreviewScene = "Assets/unPack/Scene/ForestEnvironmentPreview.unity";
         private const string Output = "work/forest-environment";
+        private const string RenderingRoot = Root + "/Rendering";
+        private const string VisualSettingsPath = RenderingRoot + "/ForestExplorationVisualSettings.asset";
+        private const string ForwardRendererPath = RenderingRoot + "/ForestForwardRenderer.asset";
+        private const string DepthOfFieldProfilePath = RenderingRoot + "/ForestDepthOfFieldProfile.asset";
+        private const string CharacterLitShaderName = "Universal Render Pipeline/Spine/Sprite";
+        private const string EnvironmentLitShaderName = "Universal Render Pipeline/Lit";
+        private const string CharacterBillboardPivotName = "CharacterBillboardPivot";
+        private const int PreviewCaptureWidthPixels = 1440;
+        private const int PreviewCaptureHeightPixels = 900;
+        private const int PreviewDepthBufferBits = 24;
         private static readonly string[] Models =
         {
             "ground_grass", "ground_pathStraight", "ground_pathCross",
@@ -32,7 +43,9 @@ namespace ATFramework.Editor.Environment
                 throw new InvalidOperationException("请退出 Play 后生成森林资源。");
             if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             AssetDatabase.Refresh();
-            var shader = Shader.Find("Universal Render Pipeline/Lit");
+            var visualSettings = LoadVisualSettings();
+            visualSettings.ValidateOrThrow();
+            var shader = Shader.Find(EnvironmentLitShaderName);
             if (!shader || !shader.isSupported) throw new InvalidOperationException("URP Lit Shader 不可用。");
             Directory.CreateDirectory(Root + "/Materials");
             Directory.CreateDirectory(Root + "/Prefabs");
@@ -43,7 +56,7 @@ namespace ATFramework.Editor.Environment
             var materials = colors.ToDictionary(c => c.name,
                 c => Material(c.name, new Color(c.r, c.g, c.b), shader));
             foreach (var model in Models) CreatePrefab(model, materials);
-            CreatePreview(shader);
+            CreatePreview(shader, ConfigureRenderer(), visualSettings);
             AssetDatabase.SaveAssets();
             ValidateAssets();
             Debug.Log("[ATFramework] Forest assets ready: 18 models, " + colors.Length + " source colors.");
@@ -130,26 +143,113 @@ namespace ATFramework.Editor.Environment
             return obj;
         }
 
-        private static void CreatePreview(Shader shader)
+        private static int ConfigureRenderer()
+        {
+            Directory.CreateDirectory(RenderingRoot);
+            AssetDatabase.Refresh();
+            MoveRenderingAssetIfNeeded(RenderingRoot + "/Forest_Renderer.asset", ForwardRendererPath);
+            var path = ForwardRendererPath;
+            if (!AssetDatabase.LoadAssetAtPath<UniversalRendererData>(path))
+                AssetDatabase.CopyAsset("Assets/BasePack/Configs/Rendering/Mobile_Renderer.asset", path);
+            var renderer = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(path);
+            renderer.renderingMode = RenderingMode.Forward;
+            renderer.copyDepthMode = CopyDepthMode.AfterOpaques;
+            EditorUtility.SetDirty(renderer);
+            var selectedIndex = -1;
+            // 仅追加供森林相机选择的 Forward Renderer，保留各品质档的默认 Renderer。
+            foreach (var name in new[] { "PC", "Mobile" })
+            {
+                var pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(
+                    "Assets/BasePack/Configs/Rendering/" + name + "_RPAsset.asset");
+                var settings = new SerializedObject(pipeline);
+                var list = settings.FindProperty("m_RendererDataList");
+                var index = 0;
+                while (index < list.arraySize && list.GetArrayElementAtIndex(index).objectReferenceValue != renderer) index++;
+                if (index == list.arraySize) list.arraySize++;
+                list.GetArrayElementAtIndex(index).objectReferenceValue = renderer;
+                settings.ApplyModifiedPropertiesWithoutUndo();
+                if (selectedIndex >= 0 && selectedIndex != index)
+                    throw new InvalidOperationException("森林 Renderer 在品质档中的索引不一致。");
+                selectedIndex = index;
+            }
+            return selectedIndex;
+        }
+
+        private static void MoveRenderingAssetIfNeeded(string previousPath, string descriptivePath)
+        {
+            if (!AssetDatabase.LoadMainAssetAtPath(previousPath) || AssetDatabase.LoadMainAssetAtPath(descriptivePath)) return;
+            var error = AssetDatabase.MoveAsset(previousPath, descriptivePath);
+            if (!string.IsNullOrEmpty(error)) throw new InvalidOperationException(error);
+        }
+
+        private static ExplorationVisualSettings LoadVisualSettings()
+        {
+            Directory.CreateDirectory(RenderingRoot);
+            AssetDatabase.Refresh();
+            var settings = AssetDatabase.LoadAssetAtPath<ExplorationVisualSettings>(VisualSettingsPath);
+            if (!settings)
+            {
+                settings = ScriptableObject.CreateInstance<ExplorationVisualSettings>();
+                AssetDatabase.CreateAsset(settings, VisualSettingsPath);
+            }
+            return settings;
+        }
+
+        private static Volume CreateForestDepthOfFieldVolume(ExplorationVisualSettings settings)
+        {
+            MoveRenderingAssetIfNeeded(RenderingRoot + "/ForestVolume.asset", DepthOfFieldProfilePath);
+            var path = DepthOfFieldProfilePath;
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+            if (!profile)
+            {
+                profile = ScriptableObject.CreateInstance<VolumeProfile>();
+                AssetDatabase.CreateAsset(profile, path);
+            }
+            if (!profile.TryGet<DepthOfField>(out var depthOfField))
+            {
+                depthOfField = profile.Add<DepthOfField>();
+                AssetDatabase.AddObjectToAsset(depthOfField, profile);
+            }
+            depthOfField.mode.Override(DepthOfFieldMode.Bokeh);
+            depthOfField.focalLength.Override(settings.DepthOfFieldFocalLengthMillimeters);
+            depthOfField.aperture.Override(settings.DepthOfFieldApertureFNumber);
+            depthOfField.bladeCount.Override(settings.DepthOfFieldBladeCount);
+            EditorUtility.SetDirty(depthOfField);
+            EditorUtility.SetDirty(profile);
+            var volume = new GameObject("ForestDepthOfFieldVolume").AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.priority = settings.PostProcessingPriority;
+            volume.sharedProfile = profile;
+            return volume;
+        }
+
+        private static void CreatePreview(Shader shader, int rendererIndex, ExplorationVisualSettings visualSettings)
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.60f, 0.65f, 0.67f);
-            RenderSettings.fog = false;
+            RenderSettings.ambientLight = visualSettings.AmbientLightColor;
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = visualSettings.FogColor;
+            RenderSettings.fogStartDistance = visualSettings.FogStartDistanceMeters;
+            RenderSettings.fogEndDistance = visualSettings.FogEndDistanceMeters;
             var camera = new GameObject("Main Camera").AddComponent<Camera>();
             camera.tag = "MainCamera";
-            camera.orthographic = true;
-            camera.orthographicSize = 11.2f;
-            camera.transform.position = new Vector3(0, 18, -22);
-            camera.transform.LookAt(Vector3.zero);
+            camera.orthographic = false;
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = new Color(0.12f, 0.19f, 0.21f);
-            camera.farClipPlane = 100;
-            var light = new GameObject("Directional Light").AddComponent<Light>();
+            camera.backgroundColor = RenderSettings.fogColor;
+            camera.farClipPlane = visualSettings.CameraFarClipDistanceMeters;
+            var cameraData = camera.gameObject.AddComponent<UniversalAdditionalCameraData>();
+            cameraData.SetRenderer(rendererIndex);
+            cameraData.renderPostProcessing = true;
+            cameraData.requiresDepthTexture = true;
+            var rig = camera.gameObject.AddComponent<ExplorationCameraRig>();
+            var volume = CreateForestDepthOfFieldVolume(visualSettings);
+            var light = new GameObject("ForestSunlight").AddComponent<Light>();
             light.type = LightType.Directional;
-            light.intensity = 1.4f;
+            light.intensity = visualSettings.SunlightIntensity;
             light.shadows = LightShadows.Soft;
-            light.transform.rotation = Quaternion.Euler(50, -35, 0);
+            light.transform.rotation = Quaternion.Euler(visualSettings.SunlightEulerDegrees);
 
             var level = new GameObject("ForestEnvironment").transform;
             var ground = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -170,6 +270,15 @@ namespace ATFramework.Editor.Environment
                     tile.transform.localScale = new Vector3(4 / b.size.x, 1, 4 / b.size.z);
                     tile.transform.position = new Vector3(x, 0, z);
                 }
+
+            // 低斜视会看到远处，延伸纯装饰地面隐藏陈列台边沿；可移动区域仍为 24×16。
+            var backdrop = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            backdrop.name = "Backdrop_Decoration_NoCollision";
+            backdrop.transform.SetParent(level);
+            backdrop.transform.position = new Vector3(0, -0.06f, 8);
+            backdrop.transform.localScale = new Vector3(64, 0.06f, 64);
+            backdrop.GetComponent<Renderer>().sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(Root + "/Materials/grass.mat");
+            UnityEngine.Object.DestroyImmediate(backdrop.GetComponent<Collider>());
 
             var wall = new GameObject("CentralObstacle_1x4");
             wall.transform.SetParent(level);
@@ -196,8 +305,15 @@ namespace ATFramework.Editor.Environment
             foreach (var x in new[] { -11f, 11f })
                 foreach (var z in new[] { -5f, 0f, 4f })
                     Place("tree_default", trees, new Vector3(x, 0, z), 3.3f, z * 15);
-            Place("tree_oak", trees, new Vector3(-3.5f, 0, -6.4f), 3.1f);
+            Place("tree_oak", trees, new Vector3(-9.5f, 0, -6.4f), 3.1f);
             Place("tree_oak", trees, new Vector3(7, 0, -6.2f), 3.4f, 60);
+            for (var row = 0; row < 2; row++)
+                for (var i = 0; i < 13; i++)
+                {
+                    var tree = Place(i % 3 == 0 ? "tree_oak" : "tree_pineRoundA", trees,
+                        new Vector3(-19 + i * 3.2f + row, 0, 11 + row * 4), 3.8f + i % 3 * 0.4f, i * 47);
+                    UnityEngine.Object.DestroyImmediate(tree.GetComponent<Collider>());
+                }
 
             var props = new GameObject("Props").transform;
             props.SetParent(level);
@@ -219,12 +335,24 @@ namespace ATFramework.Editor.Environment
             Marker(markers, "EncounterMax_XZ", new Vector3(10, 0, 6));
             for (var i = 0; i < 4; i++) Marker(markers, "DeploymentCandidate_" + i, new Vector3(-5 + i, 0, 2.5f));
 
-            var actors = new GameObject("SpineScaleReference_VisualOnly").transform;
+            var actors = new GameObject("ExplorationCharacters").transform;
             actors.SetParent(level);
-            Character("100361", "H01_Rei", actors, new Vector3(-3, 0, -1.2f), false, camera);
-            Character("100261", "H02_Yui", actors, new Vector3(-5, 0, 0.8f), false, camera);
-            Character("109731", "E01_Rem", actors, new Vector3(4, 0, -1), true, camera);
-            Character("109931", "E02_Emilia", actors, new Vector3(6, 0, 1.4f), true, camera);
+            var leader = Character("100361", "H01_Rei", actors, new Vector3(-3, 0, -1.2f), false, camera, visualSettings);
+            Character("100261", "H02_Yui", actors, new Vector3(-5, 0, 0.8f), false, camera, visualSettings);
+            Character("109731", "E01_Rem", actors, new Vector3(4, 0, -1), true, camera, visualSettings);
+            Character("109931", "E02_Emilia", actors, new Vector3(6, 0, 1.4f), true, camera, visualSettings);
+            rig.Configure(leader.transform, visualSettings);
+            foreach (var facing in actors.GetComponentsInChildren<SpineCameraBillboard>()) facing.AlignToCamera();
+            camera.gameObject.AddComponent<ExplorationDepthOfFieldFocus>().Configure(camera, leader.transform, volume);
+            var body = leader.AddComponent<CharacterController>();
+            body.height = 1.4f;
+            body.radius = 0.35f;
+            body.center = new Vector3(0, 0.7f, 0);
+            body.skinWidth = 0.025f;
+            body.stepOffset = 0;
+            body.slopeLimit = 0;
+            body.minMoveDistance = 0;
+            leader.AddComponent<PlanarExplorationController>().Configure(camera, leader.GetComponent<SpineCharacterView>());
             Directory.CreateDirectory(Path.GetDirectoryName(PreviewScene));
             EditorSceneManager.SaveScene(scene, PreviewScene);
         }
@@ -236,7 +364,7 @@ namespace ATFramework.Editor.Environment
             obj.transform.position = position;
         }
 
-        private static void Character(string id, string name, Transform parent, Vector3 position, bool left, Camera camera)
+        private static GameObject Character(string id, string name, Transform parent, Vector3 position, bool left, Camera camera, ExplorationVisualSettings visualSettings)
         {
             // 资源目录／显示名可以整理，角色身份只取现有动作配置的稳定 ID。
             var matches = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Load/Characters/PrincessConnect" })
@@ -251,20 +379,65 @@ namespace ATFramework.Editor.Environment
             var actor = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
             actor.name = name;
             actor.transform.position = position;
-            actor.transform.rotation = camera.transform.rotation;
+            actor.transform.rotation = Quaternion.identity;
             var view = actor.GetComponent<SpineCharacterView>();
+            ConfigureCharacterLighting(view, visualSettings);
+            var pivot = new GameObject(CharacterBillboardPivotName).transform;
+            pivot.SetParent(actor.transform, false);
+            view.Animation.transform.SetParent(pivot, false);
+            actor.AddComponent<SpineCameraBillboard>().Configure(camera, pivot);
             view.Play(CharacterMotion.Idle);
             view.SetFacing(left);
             view.Animation.Update(0);
             view.Animation.LateUpdate();
             var ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             ring.name = "FootReference";
-            ring.transform.SetParent(parent);
+            ring.transform.SetParent(actor.transform, false);
             ring.transform.position = position + Vector3.up * 0.015f;
             ring.transform.localScale = new Vector3(0.7f, 0.01f, 0.7f);
             ring.GetComponent<Renderer>().sharedMaterial = Material(left ? "EnemyFoot" : "AllyFoot",
                 left ? new Color(0.85f, 0.30f, 0.25f) : new Color(0.25f, 0.65f, 0.85f), Shader.Find("Universal Render Pipeline/Lit"));
             UnityEngine.Object.DestroyImmediate(ring.GetComponent<Collider>());
+            return actor;
+        }
+
+        private static void ConfigureCharacterLighting(SpineCharacterView view, ExplorationVisualSettings visualSettings)
+        {
+            var shader = Shader.Find(CharacterLitShaderName);
+            if (!shader || !shader.isSupported) throw new InvalidOperationException("Spine 官方 URP 3D Shader 不可用。");
+            view.Animation.addNormals = true;
+            view.Animation.pmaVertexColors = true;
+            var renderer = view.Animation.GetComponent<MeshRenderer>();
+            var replacements = new Dictionary<Material, Material>();
+            foreach (var source in renderer.sharedMaterials)
+            {
+                var path = RenderingRoot + "/" + view.Profile.DisplayName + "_" + view.Profile.CharacterId + "_SceneLit.mat";
+                MoveRenderingAssetIfNeeded(RenderingRoot + "/" + view.Profile.CharacterId + "_Lit.mat", path);
+                var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (!material) { material = new Material(shader); AssetDatabase.CreateAsset(material, path); }
+                material.shader = shader;
+                material.mainTexture = source.mainTexture;
+                material.SetColor("_Color", Color.white);
+                material.SetFloat("_SrcBlend", (float)BlendMode.One);
+                material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+                material.SetFloat("_Cull", (float)CullMode.Off);
+                material.SetFloat("_ZWrite", 1);
+                material.SetFloat("_Cutoff", visualSettings.CharacterDepthAlphaCutoff);
+                material.SetFloat("_ShadowAlphaCutoff", visualSettings.CharacterShadowAlphaCutoff);
+                material.EnableKeyword("_ALPHAPREMULTIPLY_ON");
+                material.EnableKeyword("_FIXED_NORMALS_MODELSPACE");
+                material.SetVector("_FixedNormal", new Vector4(0, 0, -1, 1));
+                material.EnableKeyword("_ALPHA_CLIP");
+                material.DisableKeyword("_RECEIVE_SHADOWS_OFF");
+                // 微小有序 Z 间距保留 Spine 部件前后顺序；轮廓进入深度以支持景深。
+                material.renderQueue = (int)RenderQueue.AlphaTest;
+                EditorUtility.SetDirty(material);
+                replacements[source] = material;
+            }
+            // Spine 3.6 的字典不序列化；持久绑定由运行时组件负责。
+            view.gameObject.AddComponent<SpineLitMaterialBinding>().Configure(view.Animation, replacements.Keys.ToArray(), replacements.Values.ToArray(), visualSettings);
+            renderer.shadowCastingMode = ShadowCastingMode.TwoSided;
+            renderer.receiveShadows = true;
         }
 
         public static void ValidateAssets()
@@ -302,7 +475,7 @@ namespace ATFramework.Editor.Environment
             {
                 BuildAssets();
                 var camera = Camera.main;
-                var texture = RenderTexture.GetTemporary(1440, 900, 24, RenderTextureFormat.ARGB32);
+                var texture = RenderTexture.GetTemporary(PreviewCaptureWidthPixels, PreviewCaptureHeightPixels, PreviewDepthBufferBits, RenderTextureFormat.ARGB32);
                 var previous = RenderTexture.active;
                 Texture2D pixels = null;
                 var oldPipeline = QualitySettings.renderPipeline;
