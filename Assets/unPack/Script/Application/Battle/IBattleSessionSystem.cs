@@ -5,7 +5,7 @@ using QFramework;
 namespace ATFramework.Application
 {
     public enum BattleSessionPhase { Unbound, Ready, Active, Playing, Ended, Faulted }
-    public enum BattlePlaybackStatus { Completed, Cancelled, TimedOut }
+    public enum BattlePlaybackStatus { Completed, Cancelled, TimedOut, Faulted }
 
     /// <summary>Unity implements this port. Completion is observation, never a damage command.</summary>
     public interface IBattlePlayback
@@ -39,7 +39,8 @@ namespace ATFramework.Application
         BattleEventBatch PendingBatch { get; }
         BattleInitialSnapshot InitialSnapshot { get; }
         event Action Changed;
-        void Bind(IBattleSpace space, IBattlePlayback playback);
+        void Bind(IBattleSpace space, IBattlePlayback playback, IBattleDecisionPlanner decisionPlanner = null,
+            BattleEffectRegistry effects = null);
         BattleSessionReply Begin(BattleInitialSnapshot initial);
         BattleSessionReply Evaluate(long expectedSessionId, BattleActionIntent intent);
         BattleSessionReply Submit(long expectedSessionId, BattleActionIntent intent, BattlePresentedMovement presentedMovement = null);

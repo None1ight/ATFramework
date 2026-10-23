@@ -22,7 +22,17 @@ internal static class Program
         Test("AI回退与播放降级历史保留", DiagnosticHistory);
         Test("诊断容量明确记录截断", BoundedDiagnostics);
         Test("反初始化旧端口无效", Shutdown);
-        Console.WriteLine("PASS " + passed + "/12 session tests (pure C#, actual QFramework source)");
+        Test("持久队伍资源捕获及失败重试隔离", PartyCaptureAndRetry);
+        Test("胜利交接原子校验及一次消费", PartyVictoryTransfer);
+        Test("注入策略与外部效果通过公共提交", InjectedPlannerAndRegistry);
+        Test("目录策略实际选择治疗与周期能力", CatalogPlanner);
+        Test("预览和提交故障批次只交付一次", FaultBatches);
+        Test("完成通知禁止重入推进且表现故障保留核心", CompletionIsolation);
+        Test("不完整能力目录没有隐式待机或规则故障", PartialAbilityLoadout);
+        Test("扩展资源不足时目录AI仍跨轮接近攻击", CatalogApproachesAcrossTurns);
+        Test("首次迟到结果及旧遭遇资格不能覆盖新资源", PartyEncounterLifetime);
+        Test("准备端口重入及换绑不能覆盖外层会话", PreparationReentrancy);
+        Console.WriteLine("PASS " + passed + "/22 session tests (pure C#, actual QFramework source)");
     }
     private static void Test(string name, Action action)
     {
@@ -231,10 +241,334 @@ internal static class Program
         var id=s.SessionId;var ack=p.Completion;GameArchitecture.ShutdownIfInitialized();ack(BattlePlaybackStatus.Completed);
         Check(s.Phase==BattleSessionPhase.Unbound&&s.PendingBatch==null&&!s.Pump(id),"deinit closes old ports");
     }
+
+    private static void PartyCaptureAndRetry()
+    {
+        var encounter = LosingInitial(); var party = new PartyState(encounter.Definition);
+        var original = party.ReadSnapshot();
+        Check(party.SetResources(1, 0, 0).Accepted && party.SetResources(2, 1, 17).Accepted, "exploration resources accepted");
+        var captured = party.CaptureInitial(encounter);
+        Check(captured.Actors[0].Hp == 0 && captured.Actors[1].Ep == 17 && original.GetActor(1).Hp == 1,
+            "battle captures immutable party resources including downed members");
+        var held = party.ReadSnapshot();
+        Check(!party.SetResources(2, 1, 61).Accepted && !party.SetResources(99, 1, 0).Accepted && ReferenceEquals(held, party.ReadSnapshot()),
+            "exploration invalid writes do not publish partial resources");
+        var s = Registered(); var p = new Player(); s.Bind(new OpenSpace(), p); s.Begin(captured);
+        Check(party.SetResources(2, 0, 0).Accepted, "independent exploration fixture mutation");
+        Lose(s, p);
+        var failed = party.ReadSnapshot();
+        Check(!party.ApplyVictory(s.SessionId, s.Snapshot.Result).Accepted && ReferenceEquals(failed, party.ReadSnapshot()), "defeat never writes back");
+        Check(s.Retry(s.SessionId).Accepted && s.Snapshot.GetActor(1).Hp == 0 && s.Snapshot.GetActor(2).Ep == 17,
+            "retry reads frozen battle entry resources, independent of party changes");
+        party.Reset();
+        Check(party.ReadSnapshot().GetActor(1).Hp == 1 && party.ReadSnapshot().GetActor(2).Ep == 60 &&
+            captured.Actors[0].Hp == 0 && captured.Actors[1].Ep == 17, "reset uses frozen definition without changing captured entry");
+    }
+
+    private static void PartyVictoryTransfer()
+    {
+        var full = BattleDemoDefinitions.CreateInitial(); var party = new PartyState(full.Definition);
+        var terminal = new List<ActorInitialState>();
+        foreach (var actor in full.Actors)
+            terminal.Add(new ActorInitialState(actor.ActorId, actor.Position, actor.ActorId == 2 ? 20 : 0, actor.ActorId == 2 ? 10 : 0));
+        var result = BattleRuntime.Create(new BattleInitialSnapshot(full.Definition, terminal), new OpenSpace()).ReadSnapshot().Result;
+        var held = party.ReadSnapshot();
+        Check(party.BindBattle(10, held.Revision).Accepted, "victory binds to the captured party revision");
+        var malformed = new List<ActorViewSnapshot>(result.Actors);
+        var invalid = result.Actors[1];
+        malformed[1] = new ActorViewSnapshot(invalid.Definition, invalid.Position, invalid.Facing, invalid.Hp,
+            invalid.Definition.MaxEp + 1, false, null, null, null, null);
+        Check(!party.ApplyVictory(10, new BattleResult(BattleOutcome.Victory, 0, malformed)).Accepted && ReferenceEquals(held, party.ReadSnapshot()),
+            "late invalid actor cannot partially apply earlier downed member");
+        var unknownDefinition = new ActorDefinition(99, "unknown", BattleTeam.Player, 50, 0, 1, 0, 0, 0, 100, 1, 1);
+        malformed = new List<ActorViewSnapshot>(result.Actors)
+        { new ActorViewSnapshot(unknownDefinition, default, new BattlePoint(1, 0), 1, 0, false, null, null, null, null) };
+        Check(!party.ApplyVictory(10, new BattleResult(BattleOutcome.Victory, 0, malformed)).Accepted && ReferenceEquals(held, party.ReadSnapshot()),
+            "unknown party actor rejects the whole transfer");
+        malformed = new List<ActorViewSnapshot>(result.Actors) { result.Actors[0] };
+        Check(!party.ApplyVictory(10, new BattleResult(BattleOutcome.Victory, 0, malformed)).Accepted && ReferenceEquals(held, party.ReadSnapshot()),
+            "duplicate result actors cannot be partially transferred");
+        var opponent = result.Actors[2]; malformed = new List<ActorViewSnapshot>(result.Actors);
+        malformed[2] = new ActorViewSnapshot(opponent.Definition, opponent.Position, opponent.Facing, opponent.Hp,
+            opponent.Definition.MaxEp + 1, false, null, null, null, null);
+        Check(!party.ApplyVictory(10, new BattleResult(BattleOutcome.Victory, 0, malformed)).Accepted && ReferenceEquals(held, party.ReadSnapshot()),
+            "ignored opponent resources are still range-validated before any party publication");
+        var first = result.Actors[0]; var changedTeam = new ActorDefinition(1, "wrong team", BattleTeam.Enemy,
+            first.Definition.MaxHp, first.Definition.MaxEp, 1, 0, 0, 0, 100, 1, 1);
+        malformed = new List<ActorViewSnapshot>(result.Actors);
+        malformed[0] = new ActorViewSnapshot(changedTeam, first.Position, first.Facing, first.Hp, first.Ep, false, null, null, null, null);
+        var missing = party.ApplyVictory(10, new BattleResult(BattleOutcome.Victory, 0, malformed));
+        Check(!missing.Accepted && missing.Reason == "MissingPartyActor" && ReferenceEquals(held, party.ReadSnapshot()),
+            "a player relabelled as enemy cannot hide a missing persistent roster member");
+        Check(party.ApplyVictory(10, result).Accepted && party.ReadSnapshot().GetActor(1).Hp == 0 && party.ReadSnapshot().GetActor(2).Ep == 10,
+            "validated victory persists downed and surviving resources together");
+        party.SetResources(2, 25, 11); var afterExploration = party.ReadSnapshot();
+        Check(!party.ApplyVictory(10, result).Accepted && ReferenceEquals(afterExploration, party.ReadSnapshot()), "duplicate victory cannot overwrite later exploration");
+        party.Reset(); var reset = party.ReadSnapshot();
+        Check(!party.ApplyVictory(10, result).Accepted && ReferenceEquals(reset, party.ReadSnapshot()), "reset does not reopen a consumed battle result");
+        Check(!party.ApplyVictory(11, result).Accepted && ReferenceEquals(reset, party.ReadSnapshot()), "a consumed result cannot be replayed under another session id");
+        var nextBattle = BattleRuntime.Create(new BattleInitialSnapshot(full.Definition, terminal), new OpenSpace()).ReadSnapshot().Result;
+        Check(party.BindBattle(11, reset.Revision).Accepted, "a new battle registers its current party lease");
+        Check(party.ApplyVictory(11, nextBattle).Accepted, "a distinct battle result can settle");
+        party.SetResources(2, 18, 7);
+        var nextRoster = new List<ActorDefinition>(); var nextStates = new List<ActorInitialState>();
+        foreach (var actor in full.Definition.Actors)
+            nextRoster.Add(actor.Team == BattleTeam.Player ? actor : new ActorDefinition(actor.ActorId + 30, actor.DisplayName,
+                BattleTeam.Enemy, actor.MaxHp, actor.MaxEp, actor.Attack, actor.MagicAttack, actor.Defense, actor.MagicDefense,
+                actor.Speed, actor.MovementBudget, actor.AttackRange));
+        foreach (var actor in terminal)
+            nextStates.Add(new ActorInitialState(actor.ActorId > 2 ? actor.ActorId + 30 : actor.ActorId, actor.Position, actor.Hp, actor.Ep));
+        var anotherEncounter = party.CaptureInitial(new BattleInitialSnapshot(new BattleDefinition(nextRoster), nextStates));
+        var anotherResult = BattleRuntime.Create(anotherEncounter, new OpenSpace()).ReadSnapshot().Result;
+        Check(party.BindBattle(12, party.ReadSnapshot().Revision).Accepted, "another encounter binds its captured resources");
+        Check(party.ApplyVictory(12, anotherResult).Accepted && party.ReadSnapshot().GetActor(1).Hp == 0 && party.ReadSnapshot().GetActor(2).Ep == 7,
+            "the next encounter may have different enemy ids while the persistent player roster stays complete");
+    }
+
+    private static void PartyEncounterLifetime()
+    {
+        var initial = BattleDemoDefinitions.CreateInitial(); var party = new PartyState(initial.Definition);
+        BattleResult Victory(int hp)
+        {
+            var actors = new List<ActorInitialState>();
+            foreach (var actor in initial.Actors)
+                actors.Add(new ActorInitialState(actor.ActorId, actor.Position, actor.ActorId > 2 ? 0 : hp, actor.Ep));
+            return BattleRuntime.Create(new BattleInitialSnapshot(initial.Definition, actors), new OpenSpace()).ReadSnapshot().Result;
+        }
+        var first = Victory(20); var second = Victory(40); var originalRevision = party.ReadSnapshot().Revision;
+        Check(party.BindBattle(100, originalRevision).Accepted, "first encounter bound");
+        party.SetResources(1, 50, 0); var changed = party.ReadSnapshot();
+        Check(!party.ApplyVictory(100, first).Accepted && ReferenceEquals(changed, party.ReadSnapshot()), "unconsumed first result is stale after exploration writes");
+        Check(!party.BindBattle(100, originalRevision).Accepted, "stale captured revision cannot be registered again");
+        Check(party.BindBattle(101, changed.Revision).Accepted && !party.ApplyVictory(100, first).Accepted && ReferenceEquals(changed, party.ReadSnapshot()),
+            "a replaced encounter invalidates a first delivery from the older session");
+        Check(!party.CancelBattle(100) && party.ApplyVictory(101, second).Accepted && party.ReadSnapshot().GetActor(1).Hp == 40,
+            "old cancellation cannot revoke the new encounter settlement");
+        Check(party.BindBattle(102, party.ReadSnapshot().Revision).Accepted, "third encounter bound"); party.Reset(); var reset = party.ReadSnapshot();
+        Check(!party.ApplyVictory(102, first).Accepted && ReferenceEquals(reset, party.ReadSnapshot()), "reset invalidates an unconsumed encounter");
+        Check(party.BindBattle(103, reset.Revision).Accepted && party.CancelBattle(103) && !party.ApplyVictory(103, first).Accepted,
+            "leaving an encounter explicitly revokes its first settlement");
+    }
+
+    private static void PreparationReentrancy()
+    {
+        var initial = BattleDemoDefinitions.CreateInitial(); var s = Registered(); var p = new Player(); var space = new OpenSpace();
+        BattleSessionReply nested = null;
+        space.OnPoint = () => nested = s.Begin(initial);
+        s.Bind(space, p); var outer = s.Begin(initial);
+        Check(outer.Accepted && nested != null && !nested.Accepted && nested.Reason == "Busy" && ReferenceEquals(initial, s.InitialSnapshot),
+            "space preparation callback cannot begin a second session under the first");
+        s.Unbind(); var replacement = new OpenSpace();
+        space = new OpenSpace();
+        space.OnPoint = () => { s.Unbind(); s.Bind(replacement, p); nested = s.Begin(initial); };
+        s.Bind(space, p); outer = s.Begin(initial);
+        Check(!outer.Accepted && outer.Reason == "StaleBinding" && nested.Accepted && s.Snapshot != null && ReferenceEquals(initial, s.InitialSnapshot),
+            "old preparation cannot overwrite a successfully started replacement generation");
+        s.Pump(s.SessionId); p.Finish(); var oldSession = s.SessionId; var before = s.Snapshot;
+        var nextInitial = new BattleInitialSnapshot(initial.Definition, initial.Actors, snapshotId: "replacement-during-submit");
+        replacement.OnPoint = () => { s.Unbind(); s.Bind(new OpenSpace(), p); nested = s.Begin(nextInitial); };
+        var staleSubmit = s.Submit(oldSession, new BattleActionIntent(before.DecisionActorId.Value, before.DecisionToken.Value, BattleCommandKind.Wait));
+        Check(!staleSubmit.Accepted && staleSubmit.Reason == "StaleSession" && nested.Accepted && s.SessionId != oldSession &&
+            ReferenceEquals(nextInitial, s.InitialSnapshot) && s.Snapshot.Phase == BattlePhase.CanAdvance && s.PendingBatch == null,
+            "a space callback replacing the binding cannot publish the old submission into the replacement session");
+    }
+
+    private static BattleInitialSnapshot ExtendedInitial(bool woundedAlly, bool externalEffect = false)
+    {
+        var abilities = new List<BattleAbilityDefinition>(BattleBuiltInAbilities.Create())
+        {
+            new BattleAbilityDefinition("mend", "恢复", new BattleTargetingDefinition(BattleTargetKind.SingleActor, BattleTargetRelation.Ally, 8),
+                new BattleTimingDefinition(40), new[] { externalEffect ? new BattleEffectDefinition("test.restore", 35) : BattleEffectDefinition.Heal(35) }, 3),
+            new BattleAbilityDefinition("venom", "周期侵蚀", new BattleTargetingDefinition(BattleTargetKind.SingleActor, BattleTargetRelation.Enemy, 8),
+                new BattleTimingDefinition(40), new[] { BattleEffectDefinition.ApplyStatus("toxin") }, 2)
+        };
+        var actors = new[]
+        {
+            new ActorDefinition(1, "P1", BattleTeam.Player, 100, 0, 1, 0, 0, 0, 100, 3, 1),
+            new ActorDefinition(2, "P2", BattleTeam.Player, 100, 0, 1, 0, 0, 0, 100, 3, 1),
+            new ActorDefinition(3, "caster", BattleTeam.Enemy, 100, 30, 1, 0, 0, 0, 100, 3, 1, abilities: new[] { "wait", "mend", "venom" }),
+            new ActorDefinition(4, "ally", BattleTeam.Enemy, 100, 0, 1, 0, 0, 0, 100, 3, 1)
+        };
+        var statuses = new[] { new BattleStatusDefinition("toxin", "侵蚀", 5, 3, new[] { BattleEffectDefinition.DirectDamage(4) }) };
+        return new BattleInitialSnapshot(new BattleDefinition(actors, abilities: abilities, statuses: statuses), new[]
+        {
+            new ActorInitialState(1, new BattlePoint(0, 0), 100, 0, 100), new ActorInitialState(2, new BattlePoint(0, 2), 100, 0, 100),
+            new ActorInitialState(3, new BattlePoint(2, 0), 100, 30, 0), new ActorInitialState(4, new BattlePoint(2, 2), woundedAlly ? 10 : 100, 0, 100)
+        }, BattleOpening.FixedFixture);
+    }
+
+    private static void InjectedPlannerAndRegistry()
+    {
+        var planner = new InjectedHealPlanner(); var s = Registered(); var p = new Player();
+        var registry = new BattleEffectRegistry(new[] { new RestoreHandler() });
+        s.Bind(new OpenSpace(), p, planner, registry); Check(s.Begin(ExtendedInitial(true, true)).Accepted, "external handler prepares through binding registry");
+        s.Pump(s.SessionId); p.Finish(); var before = s.Snapshot;
+        var plan = s.PlanAi(s.SessionId, new ZeroClock());
+        Check(plan.Accepted && plan.Intent.AbilityId == "mend" && planner.Calls == 1 && ReferenceEquals(before, s.Snapshot), "caller supplied planner selected content ability without session mutation");
+        var invalidated = false;
+        try { planner.HeldContext.Evaluate(plan.Intent); } catch (InvalidOperationException) { invalidated = true; }
+        Check(invalidated, "retained planning context cannot bypass later session gates");
+        Check(s.Submit(s.SessionId, plan.Intent).Accepted && s.Snapshot.GetActor(4).Hp == 45 && s.Snapshot.GetActor(3).Ep == 27,
+            "external plan and effect use the normal atomic submit path");
+    }
+
+    private static void CatalogPlanner()
+    {
+        var s = Registered(); var p = new Player();
+        s.Bind(new OpenSpace(), p, new CatalogBattleDecisionPlanner()); s.Begin(ExtendedInitial(true)); s.Pump(s.SessionId); p.Finish();
+        var heal = s.PlanAi(s.SessionId, new ZeroClock());
+        Check(heal.Accepted && heal.Intent.AbilityId == "mend" && heal.Intent.TargetActorId == 4, "definition-driven scorer selects wounded ally heal");
+        Check(s.Submit(s.SessionId, heal.Intent).Accepted && s.Snapshot.GetActor(4).Hp == 45, "chosen heal reaches actual settlement");
+        s.Unbind(); s.Bind(new OpenSpace(), p, new CatalogBattleDecisionPlanner()); s.Begin(ExtendedInitial(false)); s.Pump(s.SessionId); p.Finish();
+        var status = s.PlanAi(s.SessionId, new ZeroClock());
+        Check(status.Accepted && status.Intent.AbilityId == "venom", "full party makes finite periodic ability preferable");
+        Check(s.Submit(s.SessionId, status.Intent).Accepted && s.Snapshot.GetActor(status.Intent.TargetActorId.Value).Statuses.Count == 1,
+            "chosen periodic content creates actual scheduled state");
+    }
+
+    private static BattleInitialSnapshot OnlyHealInitial(int ep)
+    {
+        var source = ExtendedInitial(true); var actors = new List<ActorDefinition>(); var initial = new List<ActorInitialState>();
+        foreach (var actor in source.Definition.Actors)
+            actors.Add(actor.ActorId == 3 ? new ActorDefinition(3, "healer only", BattleTeam.Enemy, 100, 30, 1, 0, 0, 0, 100, 3, 1,
+                abilities: new[] { "mend" }) : actor);
+        foreach (var actor in source.Actors)
+            initial.Add(actor.ActorId == 3 ? new ActorInitialState(3, actor.Position, actor.Hp, ep, actor.ReadyAt, actor.Facing) : actor);
+        return new BattleInitialSnapshot(new BattleDefinition(actors, abilities: source.Definition.Abilities, statuses: source.Definition.Statuses),
+            initial, source.Opening);
+    }
+
+    private static void PartialAbilityLoadout()
+    {
+        var s = Registered(); var p = new Player();
+        s.Bind(new OpenSpace(), p); s.Begin(OnlyHealInitial(30)); s.Pump(s.SessionId); p.Finish();
+        var heal = s.PlanAi(s.SessionId, new ZeroClock());
+        Check(heal.Accepted && heal.Intent.AbilityId == "mend" && s.Submit(s.SessionId, heal.Intent).Accepted,
+            "default adapter plans a heal-only actor without implicit attack, defend or wait");
+        s.Unbind(); s.Bind(new OpenSpace(), p); s.Begin(OnlyHealInitial(0)); s.Pump(s.SessionId); p.Finish();
+        var before = s.Snapshot; var none = s.PlanAi(s.SessionId, new ZeroClock());
+        Check(!none.Accepted && none.Reason.Contains("NoLegalAction") && s.Phase == BattleSessionPhase.Faulted &&
+            ReferenceEquals(before, s.Snapshot) && s.Snapshot.Phase == BattlePhase.AwaitDecision && s.PendingBatch == null,
+            "missing legal content reports a session planning problem without inventing a core fault");
+        s.Unbind(); s.Bind(new OpenSpace(), p, new BadFallbackPlanner()); s.Begin(OnlyHealInitial(30)); s.Pump(s.SessionId); p.Finish();
+        var bad = s.PlanAi(s.SessionId, new ZeroClock());
+        Check(bad.Accepted && !s.Submit(s.SessionId, bad.Intent).Accepted && s.Snapshot.Phase == BattlePhase.AwaitDecision,
+            "invalid custom fallback is normally rejected instead of using legacy emergency-wait fault policy");
+    }
+
+    private static void CatalogApproachesAcrossTurns()
+    {
+        var abilities = new List<BattleAbilityDefinition>(BattleBuiltInAbilities.Create())
+        {
+            new BattleAbilityDefinition("costly", "需要EP的扩展", new BattleTargetingDefinition(BattleTargetKind.SingleActor, range: 10),
+                new BattleTimingDefinition(100), new[] { BattleEffectDefinition.DirectDamage(30) }, epCost: 5)
+        };
+        var definition = new BattleDefinition(new[]
+        {
+            new ActorDefinition(1, "target", BattleTeam.Player, 100, 0, 1, 0, 0, 0, 100, 4.5, 1.2),
+            new ActorDefinition(3, "approach", BattleTeam.Enemy, 100, 10, 10, 0, 0, 0, 100, 4.5, 1.2,
+                abilities: new[] { BattleAbilityIds.Attack, BattleAbilityIds.Defend, BattleAbilityIds.Wait, "costly" })
+        }, abilities: abilities);
+        var initial = new BattleInitialSnapshot(definition, new[]
+        {
+            new ActorInitialState(1, new BattlePoint(0, 0), 100, 0, 10000),
+            new ActorInitialState(3, new BattlePoint(8, 0), 100, 0, 0)
+        }, BattleOpening.FixedFixture);
+        var s = Registered(); var p = new Player(); s.Bind(new OpenSpace(), p, new CatalogBattleDecisionPlanner()); s.Begin(initial);
+        s.Pump(s.SessionId); p.Finish();
+        var firstPlan = s.PlanAi(s.SessionId, new ZeroClock());
+        Check(firstPlan.Accepted && firstPlan.Intent.Destination.HasValue && firstPlan.Intent.AbilityId != BattleAbilityIds.Defend,
+            "an unaffordable extension must not make defend supersede the legacy approach choice");
+        Check(s.Submit(s.SessionId, firstPlan.Intent).Accepted, "first approach settles");
+        var first = s.Snapshot.GetActor(3).Position;
+        Check(first.DistanceTo(new BattlePoint(0, 0)) < 8 && s.Snapshot.GetActor(1).Hp == 100, "first turn shortens range without a premature hit");
+        p.Finish(); Check(s.Pump(s.SessionId), "next enemy decision advances explicitly"); p.Finish();
+        var secondPlan = s.PlanAi(s.SessionId, new ZeroClock());
+        Check(secondPlan.Accepted && s.Submit(s.SessionId, secondPlan.Intent).Accepted &&
+            s.Snapshot.GetActor(3).Position.DistanceTo(new BattlePoint(0, 0)) < first.DistanceTo(new BattlePoint(0, 0)) &&
+            s.Snapshot.GetActor(1).Hp < 100, "second turn continues approach and performs a real attack instead of defending forever");
+    }
+
+    private static void FaultBatches()
+    {
+        for (var previewFault = 0; previewFault < 2; previewFault++)
+        {
+            var s = Registered(); var p = new Player(); var space = new OpenSpace();
+            s.Bind(space, p); s.Begin(BattleDemoDefinitions.CreateInitial(BattleOpening.Preemptive)); s.Pump(s.SessionId); p.Finish();
+            var before = s.Snapshot; space.ThrowOnPoint = true;
+            var intent = new BattleActionIntent(1, before.DecisionToken.Value, BattleCommandKind.Wait);
+            var reply = previewFault == 0 ? s.Evaluate(s.SessionId, intent) : s.Submit(s.SessionId, intent);
+            Check(!reply.Accepted && s.Snapshot.Phase == BattlePhase.Faulted && s.PendingBatch != null && p.Plays == 2,
+                "both fault boundaries deliver the typed diagnostic batch");
+            Check(s.PendingBatch.Events.Count == 1 && s.PendingBatch.Events[0].Payload is BattleFaultedPayload &&
+                s.PendingBatch.BatchId == s.Snapshot.LastBatchId && s.Snapshot.GetActor(1).Hp == before.GetActor(1).Hp,
+                "diagnostic fact and fault snapshot share one revision without gameplay mutation");
+            p.Finish(BattlePlaybackStatus.TimedOut); p.Finish();
+            Check(!s.Pump(s.SessionId) && !s.Evaluate(s.SessionId, intent).Accepted && p.Plays == 2 &&
+                s.Phase == BattleSessionPhase.Faulted && s.Snapshot.Phase == BattlePhase.Faulted, "fault fact is never redelivered or softened after completion");
+            s.Unbind();
+        }
+        var planning = Registered(); var planningPlay = new Player(); var planningSpace = new OpenSpace();
+        planning.Bind(planningSpace, planningPlay, new EvaluateThenThrowPlanner()); planning.Begin(LosingInitial());
+        planning.Pump(planning.SessionId); planningPlay.Finish(); planningSpace.ThrowOnPoint = true;
+        Check(!planning.PlanAi(planning.SessionId, new ZeroClock()).Accepted && planning.Snapshot.Phase == BattlePhase.Faulted &&
+            planning.PendingBatch?.Events[0].Payload is BattleFaultedPayload && planningPlay.Plays == 2,
+            "a strategy throwing after a faulted preview still publishes the authoritative fault exactly once");
+    }
+
+    private static void CompletionIsolation()
+    {
+        var s = Registered(); var p = new Player(); s.Bind(new OpenSpace(), p); s.Begin(BattleDemoDefinitions.CreateInitial(BattleOpening.Preemptive));
+        s.Pump(s.SessionId); p.Finish();
+        var intent = new BattleActionIntent(1, s.Snapshot.DecisionToken.Value, BattleCommandKind.Wait);
+        Check(s.Submit(s.SessionId, intent).Accepted, "wait settles before asynchronous presentation");
+        var committed = s.Snapshot; var attempted = 0; var reentered = false;
+        Action observer = () => { attempted++; reentered |= s.Pump(s.SessionId); };
+        s.Changed += observer; p.Finish(); s.Changed -= observer;
+        Check(attempted == 1 && !reentered && ReferenceEquals(committed, s.Snapshot), "completion notification cannot recursively advance authority");
+        Check(s.Pump(s.SessionId), "caller may explicitly advance after completion returns");
+        var settled = s.Snapshot; var old = p.Completion; p.Finish(BattlePlaybackStatus.Faulted); old(BattlePlaybackStatus.Completed);
+        s.SetPaused(s.BindingId, true); s.SetPaused(s.BindingId, false);
+        Check(s.Phase == BattleSessionPhase.Faulted && ReferenceEquals(settled, s.Snapshot) && s.Snapshot.Phase != BattlePhase.Faulted &&
+            !s.Pump(s.SessionId) && s.ExportDiagnostics().Contains("Presentation Faulted"), "presentation failure terminates only the session and preserves settled core facts");
+    }
+
+    private sealed class InjectedHealPlanner : IBattleDecisionPlanner
+    {
+        public int Calls; public IBattleDecisionContext HeldContext;
+        public BattleAiPlan Plan(IBattleDecisionContext context, IBattlePlanningClock clock)
+        {
+            Calls++; HeldContext = context;
+            var intent = BattleActionIntent.UseAbility(context.Snapshot.DecisionActorId.Value, context.Snapshot.DecisionToken.Value, "mend", targetActorId: 4);
+            Check(context.Evaluate(intent).IsValid, "injected planner uses read only candidate validation");
+            return new BattleAiPlan(intent, false, "injected restore", 1, 1, 0);
+        }
+    }
+    private sealed class BadFallbackPlanner : IBattleDecisionPlanner
+    {
+        public BattleAiPlan Plan(IBattleDecisionContext context, IBattlePlanningClock clock) =>
+            new BattleAiPlan(BattleActionIntent.UseAbility(context.Snapshot.DecisionActorId.Value, context.Snapshot.DecisionToken.Value,
+                "mend", targetActorId: 99), true, "invalid custom fallback", 1, 0, 0);
+    }
+    private sealed class EvaluateThenThrowPlanner : IBattleDecisionPlanner
+    {
+        public BattleAiPlan Plan(IBattleDecisionContext context, IBattlePlanningClock clock)
+        {
+            context.Evaluate(BattleActionIntent.UseAbility(context.Snapshot.DecisionActorId.Value, context.Snapshot.DecisionToken.Value, "wait"));
+            throw new InvalidOperationException("planner-after-preview");
+        }
+    }
+    private sealed class RestoreHandler : IBattleEffectHandler
+    {
+        public string EffectId => "test.restore";
+        public void Validate(BattleEffectDefinition effect) { if (effect.Amount <= 0) throw new BattlePreparationException("restore amount"); }
+        public IReadOnlyList<BattleEffectOutcome> Resolve(BattleEffectContext context, BattleEffectDefinition effect) =>
+            new BattleEffectOutcome[] { new BattleHealOutcome(context.Target.ActorId, effect.Amount) };
+    }
     private sealed class Player : IBattlePlayback
     {
-        public Action<BattlePlaybackStatus> Completion; public bool Paused; public bool ThrowOnPause;
-        public void Play(long sessionId,BattleEventBatch batch,Action<BattlePlaybackStatus> completed){Completion=completed;}
+        public Action<BattlePlaybackStatus> Completion; public bool Paused; public bool ThrowOnPause; public int Plays;
+        public void Play(long sessionId,BattleEventBatch batch,Action<BattlePlaybackStatus> completed){Plays++;Completion=completed;}
         public void Finish(BattlePlaybackStatus status = BattlePlaybackStatus.Completed){Completion?.Invoke(status);}
         public void Cancel(){} public void SetPaused(bool paused){if(ThrowOnPause)throw new InvalidOperationException("pause-marker");Paused=paused;}
     }
@@ -248,9 +582,10 @@ internal static class Program
     {
         public long MapVersion=>1;
         public bool ThrowOnPoint;
+        public Action OnPoint;
         public BattlePathResult FindPath(BattlePoint a,BattlePoint b,double r)=>new BattlePathResult(BattlePathStatus.Complete,new[]{a,b});
         public bool IsPointWalkable(BattlePoint p,double r)
-        {if(ThrowOnPoint)throw new InvalidOperationException("space-marker");return p.IsFinite;}
+        {var callback=OnPoint;OnPoint=null;callback?.Invoke();if(ThrowOnPoint)throw new InvalidOperationException("space-marker");return p.IsFinite;}
         public bool IsPathWalkable(IReadOnlyList<BattlePoint> path,double r)=>true;
         public bool HasLineOfSight(BattlePoint a,BattlePoint b)=>true;
     }

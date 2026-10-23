@@ -17,7 +17,10 @@ namespace ATFramework.HotUpdate.Battle
         private IBattleSpace space;
         private IBattlePlayback playback;
         private BattleRuntime runtime;
+        private IBattleDecisionPlanner decisionPlanner;
+        private BattleEffectRegistry effects;
         private bool accepting;
+        private int notificationDepth;
         private long lastPresentedBatchId;
         private const int MaxTraceEntries = 2048;
         private readonly Queue<string> trace = new Queue<string>();
@@ -38,62 +41,100 @@ namespace ATFramework.HotUpdate.Battle
         protected override void OnInit() { }
         protected override void OnDeinit() { Unbind(); Changed = null; }
 
-        public void Bind(IBattleSpace value, IBattlePlayback player)
+        public void Bind(IBattleSpace value, IBattlePlayback player, IBattleDecisionPlanner decisionPlanner = null,
+            BattleEffectRegistry effects = null)
         {
             if (value == null) throw new ArgumentNullException(nameof(value));
             if (player == null) throw new ArgumentNullException(nameof(player));
+            var previousBinding = BindingId;
             Unbind();
+            if (BindingId != checked(previousBinding + 1)) return;
             space = value;
             playback = player;
+            this.decisionPlanner = decisionPlanner ?? new DefaultBattleDecisionPlanner();
+            this.effects = effects;
             Phase = BattleSessionPhase.Ready;
             Diagnostic = "";
+            var binding = BindingId;
             try
             {
                 // 复用播放器的 Cancel 可能保留暂停标记，绑定时必须主动同步。
                 playback.SetPaused(false);
             }
-            catch (Exception error) { Fail("Bind pause synchronization failed: " + error.Message); return; }
+            catch (Exception error) { if (binding == BindingId) Fail("Bind pause synchronization failed: " + error.Message); return; }
+            if (binding != BindingId) return;
             Notify();
         }
 
         public BattleSessionReply Begin(BattleInitialSnapshot initial)
         {
+            if (accepting || notificationDepth > 0) return Reject("Busy");
             if (space == null || playback == null) return Reject("NotReady");
             if (IsPaused) return Reject("Paused");
             if (Phase == BattleSessionPhase.Faulted) return Reject("Faulted");
-            if (accepting || runtime != null) return Reject("BattleAlreadyActive");
-            BattleRuntime created;
-            try { created = BattleRuntime.Create(initial, space); }
-            catch (Exception error) { Diagnostic = error.Message; Record("PreparationFailed " + error.Message); Notify(); return Reject("PreparationFailed: " + error.Message); }
-            SessionId = NextSessionId();
-            InitialSnapshot = initial;
-            runtime = created;
-            cachedSnapshot = created.ReadSnapshot();
-            lastPresentedBatchId = 0;
-            PendingBatch = null;
-            Diagnostic = "";
-            trace.Clear();
-            droppedTraceEntries = 0;
-            Record("Begin " + initial.SnapshotId + " " + initial.Opening);
-            RefreshPhase();
-            Notify();
-            return new BattleSessionReply(true);
+            if (runtime != null) return Reject("BattleAlreadyActive");
+            accepting = true;
+            var preparingBinding = BindingId;
+            var preparingSpace = space;
+            var preparingPlayback = playback;
+            try
+            {
+                BattleRuntime created;
+                try { created = BattleRuntime.Create(initial, preparingSpace, effects); }
+                catch (Exception error)
+                {
+                    if (preparingBinding != BindingId) return Reject("StaleBinding");
+                    Diagnostic = error.Message; Record("PreparationFailed " + error.Message); Notify();
+                    return Reject("PreparationFailed: " + error.Message);
+                }
+                // 空间准备端口允许同步回调；旧准备不能发布到回调中新绑定的会话。
+                if (preparingBinding != BindingId || !ReferenceEquals(preparingSpace, space) || !ReferenceEquals(preparingPlayback, playback))
+                    return Reject("StaleBinding");
+                SessionId = NextSessionId();
+                InitialSnapshot = initial;
+                runtime = created;
+                cachedSnapshot = created.ReadSnapshot();
+                lastPresentedBatchId = 0;
+                PendingBatch = null;
+                Diagnostic = "";
+                trace.Clear();
+                droppedTraceEntries = 0;
+                Record("Begin " + initial.SnapshotId + " " + initial.Opening);
+                RefreshPhase();
+                Notify();
+                return new BattleSessionReply(true);
+            }
+            finally { accepting = false; }
         }
 
         public BattleSessionReply Evaluate(long expectedSessionId, BattleActionIntent intent)
         {
             var guard = Guard(expectedSessionId);
             if (guard != null) return Reject(guard);
-            var preview = runtime.Evaluate(intent);
-            // 普通预览不改状态；异常预览会令核心 Faulted，必须在这一边界更新缓存。
-            if (cachedSnapshot.StateRevision != preview.StateRevision ||
-                (preview.RejectCode == BattleRejectCode.BattleFaulted && cachedSnapshot.Phase != BattlePhase.Faulted))
+            accepting = true;
+            var binding = BindingId; var active = runtime;
+            try
             {
-                CacheSnapshot(runtime.ReadSnapshot());
-                RefreshPhase();
-                Notify();
+                var preview = active.Evaluate(intent);
+                if (!IsCurrent(expectedSessionId, binding, active)) return Reject("StaleSession");
+                var fault = active.TakeFaultStep();
+                if (fault != null) Present(fault);
+                // 普通预览不改状态；即便计数耗尽而没有可发布批次，故障快照也必须更新。
+                else if (cachedSnapshot.StateRevision != preview.StateRevision ||
+                    (preview.RejectCode == BattleRejectCode.BattleFaulted && cachedSnapshot.Phase != BattlePhase.Faulted))
+                {
+                    CacheSnapshot(active.ReadSnapshot());
+                    RefreshPhase();
+                    Notify();
+                }
+                return new BattleSessionReply(preview.IsValid, preview.Message, preview: preview);
             }
-            return new BattleSessionReply(preview.IsValid, preview.Message, preview: preview);
+            catch (Exception error)
+            {
+                if (!IsCurrent(expectedSessionId, binding, active)) return Reject("StaleSession");
+                Fail("Evaluate failed: " + error.Message); return Reject(Diagnostic);
+            }
+            finally { accepting = false; }
         }
 
         public BattleSessionReply Submit(long expectedSessionId, BattleActionIntent intent, BattlePresentedMovement presentedMovement = null)
@@ -101,6 +142,7 @@ namespace ATFramework.HotUpdate.Battle
             var guard = Guard(expectedSessionId);
             if (guard != null) return Reject(guard);
             accepting = true;
+            var binding = BindingId; var active = runtime;
             try
             {
                 var presented = presentedMovement != null && presentedMovement.Matches(SessionId, cachedSnapshot, intent) ? presentedMovement : null;
@@ -108,7 +150,8 @@ namespace ATFramework.HotUpdate.Battle
                 var aiPlan = pendingAiPlan;
                 pendingAiPlan = null;
                 var result = aiPlan != null && ReferenceEquals(aiPlan.Intent, intent)
-                    ? BattleAiPlanner.Submit(runtime, aiPlan) : runtime.Submit(intent);
+                    ? DefaultBattleDecisionPlanner.Submit(active, aiPlan) : active.Submit(intent);
+                if (!IsCurrent(expectedSessionId, binding, active)) return Reject("StaleSession");
                 if (result.Accepted)
                 {
                     Record("Submit actor=" + intent.ActorId + " token=" + intent.DecisionToken + " command=" + intent.Command +
@@ -119,15 +162,21 @@ namespace ATFramework.HotUpdate.Battle
                 }
                 else
                 {
-                    CacheSnapshot(result.Step.Snapshot);
-                    RefreshPhase(); Diagnostic = result.Message;
                     Record("SubmitRejected " + result.RejectCode + " " + result.Message);
-                    Notify();
+                    // 拒绝可携带唯一一次 Faulted 诊断事实；不能只更新缓存而丢掉批次。
+                    if (result.Step.Batch != null) Present(result.Step);
+                    else
+                    {
+                        CacheSnapshot(result.Step.Snapshot);
+                        RefreshPhase(); Diagnostic = result.Message;
+                        Notify();
+                    }
                 }
                 return new BattleSessionReply(result.Accepted, result.Message, result);
             }
             catch (Exception error)
             {
+                if (!IsCurrent(expectedSessionId, binding, active)) return Reject("StaleSession");
                 Fail("Submit failed: " + error.Message);
                 return Reject(Diagnostic);
             }
@@ -141,8 +190,14 @@ namespace ATFramework.HotUpdate.Battle
             if (state.Phase != BattlePhase.CanAdvance &&
                 !(state.Phase == BattlePhase.Ended && state.LastBatchId > lastPresentedBatchId)) return false;
             accepting = true;
-            try { Present(runtime.Advance()); return true; }
-            catch (Exception error) { Fail("Advance failed: " + error.Message); return false; }
+            var binding = BindingId; var active = runtime;
+            try
+            {
+                var step = active.Advance();
+                if (!IsCurrent(expectedSessionId, binding, active)) return false;
+                Present(step); return true;
+            }
+            catch (Exception error) { if (IsCurrent(expectedSessionId, binding, active)) Fail("Advance failed: " + error.Message); return false; }
             finally { accepting = false; }
         }
 
@@ -154,25 +209,47 @@ namespace ATFramework.HotUpdate.Battle
             if (snapshot.Phase != BattlePhase.AwaitDecision || !snapshot.DecisionActorId.HasValue ||
                 snapshot.GetActor(snapshot.DecisionActorId.Value).Team != BattleTeam.Enemy) return Reject("NotEnemyDecision");
             accepting = true;
+            var binding = BindingId; var active = runtime;
             try
             {
-                var plan = BattleAiPlanner.Plan(runtime, clock ?? new PlanningClock());
+                BattleAiPlan plan;
+                var context = new RuntimeBattleDecisionContext(active);
+                try { plan = decisionPlanner.Plan(context, clock ?? new PlanningClock()); }
+                finally { context.Invalidate(); }
+                if (!IsCurrent(expectedSessionId, binding, active)) return Reject("StaleSession");
+                var fault = active.TakeFaultStep();
+                if (fault != null) { Present(fault); return Reject(cachedSnapshot.Fault); }
+                if (plan == null) { Fail("AI did not produce a plan"); return Reject(Diagnostic); }
                 Record("AiPlan IsFallback=" + plan.IsFallback + " CandidateCount=" + plan.CandidateCount +
                     " QueryCount=" + plan.QueryCount + " ElapsedMilliseconds=" +
                     plan.ElapsedMilliseconds.ToString("R", CultureInfo.InvariantCulture) + " Diagnostic=" + plan.Diagnostic);
-                if (plan.Intent == null) { Fail("AI did not produce an intent: " + plan.Diagnostic); return Reject(Diagnostic); }
+                if (plan.Intent == null && plan.Diagnostic != null && plan.Diagnostic.StartsWith("NoLegalAction", StringComparison.Ordinal))
+                { Fail(plan.Diagnostic); return Reject(Diagnostic); }
+                if (plan.Intent == null || plan.Intent.ActorId != snapshot.DecisionActorId || plan.Intent.DecisionToken != snapshot.DecisionToken)
+                { Fail("AI did not produce an intent for the current decision: " + plan.Diagnostic); return Reject(Diagnostic); }
                 pendingAiPlan = plan;
                 Diagnostic = plan.Diagnostic;
                 return new BattleSessionReply(true, plan.Diagnostic, intent: plan.Intent);
             }
-            catch (Exception error) { Fail("AI failed: " + error.Message); return Reject(Diagnostic); }
+            catch (Exception error)
+            {
+                if (!IsCurrent(expectedSessionId, binding, active)) return Reject("StaleSession");
+                var fault = active.TakeFaultStep();
+                if (fault != null)
+                {
+                    Record("AiFailed after core fault: " + error.Message);
+                    Present(fault);
+                }
+                else Fail("AI failed: " + error.Message);
+                return Reject(Diagnostic);
+            }
             finally { accepting = false; }
         }
 
         public BattleSessionReply Retry(long expectedSessionId)
         {
             if (expectedSessionId != SessionId || runtime == null) return Reject("StaleSession");
-            if (IsPaused || accepting || PendingBatch != null) return Reject("Busy");
+            if (IsPaused || accepting || notificationDepth > 0 || PendingBatch != null) return Reject("Busy");
             var state = cachedSnapshot;
             if (state.Phase != BattlePhase.Ended || state.Result == null || state.Result.Outcome != BattleOutcome.Defeat)
                 return Reject("RetryRequiresDefeat");
@@ -182,16 +259,25 @@ namespace ATFramework.HotUpdate.Battle
             PendingBatch = null;
             runtime = null;
             cachedSnapshot = null;
+            pendingAiPlan = null;
             Record("PlaybackCancel reason=Retry");
+            var binding = BindingId;
+            accepting = true;
             try { playback.Cancel(); }
-            catch (Exception error) { Fail("Cancel failed: " + error.Message); return Reject(Diagnostic); }
+            catch (Exception error)
+            {
+                if (binding != BindingId) return Reject("StaleBinding");
+                Fail("Cancel failed: " + error.Message); return Reject(Diagnostic);
+            }
+            finally { accepting = false; }
+            if (binding != BindingId) return Reject("StaleBinding");
             Phase = BattleSessionPhase.Ready;
             return Begin(original);
         }
 
         public bool End(long expectedSessionId)
         {
-            if (expectedSessionId != SessionId || runtime == null || accepting) return false;
+            if (expectedSessionId != SessionId || runtime == null || accepting || notificationDepth > 0) return false;
             Unbind();
             return true;
         }
@@ -200,10 +286,13 @@ namespace ATFramework.HotUpdate.Battle
         {
             SessionId = NextSessionId();
             BindingId = checked(BindingId + 1);
+            var binding = BindingId;
             var previous = playback;
             space = null;
             playback = null;
             runtime = null;
+            decisionPlanner = null;
+            effects = null;
             cachedSnapshot = null;
             InitialSnapshot = null;
             pendingAiPlan = null;
@@ -215,10 +304,11 @@ namespace ATFramework.HotUpdate.Battle
             try { previous?.Cancel(); }
             catch (Exception error)
             {
+                if (binding != BindingId) return;
                 Diagnostic = "Unbind cancellation: " + error.Message;
                 Record("Fault " + Diagnostic);
             }
-            Notify();
+            if (binding == BindingId) Notify();
         }
 
         public bool SetPaused(long expectedBindingId, bool paused)
@@ -226,7 +316,8 @@ namespace ATFramework.HotUpdate.Battle
             if (expectedBindingId != BindingId || playback == null) return false;
             if (IsPaused == paused) return true;
             try { playback.SetPaused(paused); }
-            catch (Exception error) { Fail("Pause synchronization failed: " + error.Message); return false; }
+            catch (Exception error) { if (expectedBindingId == BindingId) Fail("Pause synchronization failed: " + error.Message); return false; }
+            if (expectedBindingId != BindingId) return false;
             IsPaused = paused;
             Notify();
             return true;
@@ -237,15 +328,19 @@ namespace ATFramework.HotUpdate.Battle
             if (expectedSessionId != SessionId) return "StaleSession";
             if (space == null || playback == null || runtime == null) return "NotReady";
             if (IsPaused) return "Paused";
-            if (accepting || PendingBatch != null) return "Busy";
+            if (accepting || notificationDepth > 0 || PendingBatch != null) return "Busy";
             if (Phase == BattleSessionPhase.Faulted) return "Faulted";
             return null;
         }
+
+        private bool IsCurrent(long session, long binding, BattleRuntime active) =>
+            session == SessionId && binding == BindingId && ReferenceEquals(active, runtime);
 
         private void Present(BattleStep step, BattlePresentedMovement presented = null)
         {
             CacheSnapshot(step.Snapshot);
             if (step.Batch == null) { RefreshPhase(); Notify(); return; }
+            if (step.Batch.BatchId <= lastPresentedBatchId) return;
             var session = SessionId;
             var binding = BindingId;
             var batch = step.Batch;
@@ -255,15 +350,19 @@ namespace ATFramework.HotUpdate.Battle
                 Record("Event " + fact.Sequence + " " + fact.Kind + " actor=" + fact.ActorId + " target=" + fact.TargetActorId +
                     " amount=" + fact.Amount + " hp=" + fact.Before?.Hp + "->" + fact.After?.Hp + " " + fact.Diagnostic);
             PendingBatch = batch;
-            Phase = BattleSessionPhase.Playing;
+            RefreshPhase();
             Notify();
+            // 观察者允许主动解绑；不得把这一代的批次交给观察过程中换入的播放器。
+            if (session != SessionId || binding != BindingId || PendingBatch != batch || playback == null) return;
             try
             {
-                if (playback is IBattlePresentedMovementPlayback positioned)
+                var player = playback;
+                if (player is IBattlePresentedMovementPlayback positioned)
                     positioned.BindPresentedMovement(BattleMovementReceipt.Bind(session, presented, batch));
-                playback.Play(session, batch, status => Complete(session, binding, batch.BatchId, status));
+                if (session != SessionId || binding != BindingId || PendingBatch != batch) return;
+                player.Play(session, batch, status => Complete(session, binding, batch.BatchId, status));
             }
-            catch (Exception error) { Fail("Playback failed: " + error.Message); }
+            catch (Exception error) { if (session == SessionId && binding == BindingId) Fail("Playback failed: " + error.Message); }
         }
 
         private void Complete(long session, long binding, long batchId, BattlePlaybackStatus status)
@@ -271,6 +370,11 @@ namespace ATFramework.HotUpdate.Battle
             if (session != SessionId || binding != BindingId || PendingBatch == null || PendingBatch.BatchId != batchId) return;
             PendingBatch = null;
             Record("PlaybackComplete batch=" + batchId + " status=" + status);
+            if (status == BattlePlaybackStatus.Faulted)
+            {
+                Fail("Presentation Faulted: batch " + batchId);
+                return;
+            }
             if (status != BattlePlaybackStatus.Completed) Diagnostic = "Presentation " + status + ": batch " + batchId;
             RefreshPhase();
             Notify();
@@ -296,18 +400,20 @@ namespace ATFramework.HotUpdate.Battle
 
         private void Fail(string message)
         {
+            var binding = BindingId;
             PendingBatch = null;
             pendingAiPlan = null;
-            Diagnostic = message;
+            Diagnostic = cachedSnapshot?.Phase == BattlePhase.Faulted ? message + "; core: " + cachedSnapshot.Fault : message;
             Phase = BattleSessionPhase.Faulted;
             Record("Fault " + message);
             try { playback?.Cancel(); }
             catch (Exception error)
             {
+                if (binding != BindingId) return;
                 Diagnostic += "; cancellation failed: " + error.Message;
                 Record("Fault cancellation failed: " + error.Message);
             }
-            Notify();
+            if (binding == BindingId) Notify();
         }
         private static long NextSessionId() => Interlocked.Increment(ref nextSessionId);
         private sealed class PlanningClock : IBattlePlanningClock
@@ -345,15 +451,21 @@ namespace ATFramework.HotUpdate.Battle
         {
             var observers = Changed;
             if (observers == null) return;
-            foreach (Action observer in observers.GetInvocationList())
+            notificationDepth++;
+            try
             {
-                try { observer(); }
-                catch (Exception error)
+                foreach (Action observer in observers.GetInvocationList())
                 {
-                    Diagnostic = "Observer failed: " + error.Message;
-                    Record(Diagnostic);
+                    try { observer(); }
+                    catch (Exception error)
+                    {
+                        var diagnostic = "Observer failed: " + error.Message;
+                        if (Phase != BattleSessionPhase.Faulted) Diagnostic = diagnostic;
+                        Record(diagnostic);
+                    }
                 }
             }
+            finally { notificationDepth--; }
         }
     }
 }

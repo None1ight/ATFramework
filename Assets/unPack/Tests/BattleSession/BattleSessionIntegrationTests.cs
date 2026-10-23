@@ -148,6 +148,97 @@ namespace ATFramework.Tests.BattleSession
             Assert.That(play.ReceiptAtPlay, Is.Null, "旧会话回执不认证新批次");
         }
 
+        [Test]
+        public void FaultFactIsPresentedOnceAndCompletionCannotAdvanceOrSoftenCoreFault()
+        {
+            var session = Start(); var play = new Playback(); var space = new OpenSpace();
+            session.Bind(space, play); session.Begin(BattleDemoDefinitions.CreateInitial(BattleOpening.Preemptive));
+            session.Pump(session.SessionId); play.Finish();
+            var before = session.Snapshot; space.ThrowOnPoint = true;
+            var intent = new BattleActionIntent(1, before.DecisionToken.Value, BattleCommandKind.Wait);
+            var reply = session.Submit(session.SessionId, intent);
+            Assert.That(reply.Accepted, Is.False);
+            Assert.That(session.PendingBatch, Is.Not.Null);
+            Assert.That(session.PendingBatch.Events[0].Payload, Is.TypeOf<BattleFaultedPayload>());
+            Assert.That(session.PendingBatch.BatchId, Is.EqualTo(session.Snapshot.LastBatchId));
+            Assert.That(play.Plays, Is.EqualTo(2));
+            var held = session.Snapshot;
+            var recursiveAdvance = false;
+            Action observer = () => recursiveAdvance |= session.Pump(session.SessionId);
+            session.Changed += observer; play.Finish(BattlePlaybackStatus.TimedOut); session.Changed -= observer;
+            play.Finish();
+            Assert.That(recursiveAdvance, Is.False);
+            Assert.That(session.Snapshot, Is.SameAs(held));
+            Assert.That(session.Snapshot.Phase, Is.EqualTo(BattlePhase.Faulted));
+            Assert.That(session.Phase, Is.EqualTo(BattleSessionPhase.Faulted));
+            Assert.That(session.Evaluate(session.SessionId, intent).Accepted, Is.False);
+            Assert.That(play.Plays, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void ExplicitPartyVictoryTransferKeepsDownedResourcesAndRejectsDuplicates()
+        {
+            var initial = BattleDemoDefinitions.CreateInitial();
+            var party = new PartyState(initial.Definition);
+            Assert.That(party.SetResources(1, 0, 0).Accepted, Is.True);
+            Assert.That(party.SetResources(2, 20, 10).Accepted, Is.True);
+            var resources = party.ReadSnapshot();
+            var states = new List<ActorInitialState>();
+            foreach (var actor in initial.Actors)
+                states.Add(new ActorInitialState(actor.ActorId, actor.Position, actor.ActorId > 2 ? 0 : actor.Hp, actor.Ep));
+            var captured = party.CaptureInitial(new BattleInitialSnapshot(initial.Definition, states));
+            Assert.That(captured.Actors[0].Hp, Is.Zero);
+            Assert.That(captured.Actors[1].Ep, Is.EqualTo(10));
+            var session = Start(); var play = new Playback(); session.Bind(new OpenSpace(), play);
+            Assert.That(session.Begin(captured).Accepted, Is.True);
+            Assert.That(party.BindBattle(session.SessionId, resources.Revision).Accepted, Is.True);
+            Assert.That(party.ReadSnapshot(), Is.SameAs(resources), "开始战斗只是读取队伍快照");
+            var result = session.Snapshot.Result;
+            Assert.That(party.ApplyVictory(session.SessionId, result).Accepted, Is.True);
+            Assert.That(party.ReadSnapshot().GetActor(1).Hp, Is.Zero, "胜利不会复活倒地队员");
+            party.SetResources(2, 25, 11); var explored = party.ReadSnapshot();
+            Assert.That(party.ApplyVictory(session.SessionId, result).Accepted, Is.False);
+            Assert.That(party.ApplyVictory(session.SessionId + 1, result).Accepted, Is.False, "旧结果不能换会话编号重复交接");
+            Assert.That(party.ReadSnapshot(), Is.SameAs(explored));
+        }
+
+        [Test]
+        public void InjectedDecisionPlannerUsesSameAuthorityAndExpiresItsReadPort()
+        {
+            var session = Start(); var play = new Playback(); var planner = new WaitPlanner();
+            session.Bind(new OpenSpace(), play, planner);
+            var initial = BattleDemoDefinitions.CreateInitial(); var states = new List<ActorInitialState>();
+            foreach (var actor in initial.Actors)
+                states.Add(new ActorInitialState(actor.ActorId, actor.Position, actor.Hp, actor.Ep, actor.ActorId == 3 ? 0 : 100));
+            session.Begin(new BattleInitialSnapshot(initial.Definition, states, BattleOpening.FixedFixture));
+            session.Pump(session.SessionId); play.Finish();
+            var before = session.Snapshot; var plan = session.PlanAi(session.SessionId);
+            Assert.That(plan.Accepted, Is.True);
+            Assert.That(planner.Calls, Is.EqualTo(1));
+            Assert.That(session.Snapshot, Is.SameAs(before));
+            Assert.Throws<InvalidOperationException>(() => planner.Context.Evaluate(plan.Intent));
+            Assert.That(session.Submit(session.SessionId, plan.Intent).Accepted, Is.True);
+            var settled = session.Snapshot;
+            play.Finish(BattlePlaybackStatus.Faulted);
+            Assert.That(session.Phase, Is.EqualTo(BattleSessionPhase.Faulted));
+            Assert.That(session.Snapshot, Is.SameAs(settled));
+            Assert.That(session.Snapshot.Phase, Is.Not.EqualTo(BattlePhase.Faulted));
+            Assert.That(session.Pump(session.SessionId), Is.False);
+        }
+
+        private sealed class WaitPlanner : IBattleDecisionPlanner
+        {
+            public int Calls;
+            public IBattleDecisionContext Context;
+            public BattleAiPlan Plan(IBattleDecisionContext context, IBattlePlanningClock clock)
+            {
+                Calls++; Context = context;
+                var intent = BattleActionIntent.UseAbility(context.Snapshot.DecisionActorId.Value,
+                    context.Snapshot.DecisionToken.Value, BattleAbilityIds.Wait);
+                return new BattleAiPlan(intent, false, "测试策略", 1, 0, 0);
+            }
+        }
+
         private sealed class Playback : IBattlePlayback, IBattlePresentedMovementPlayback
         {
             public Action<BattlePlaybackStatus> Completion;
@@ -156,8 +247,9 @@ namespace ATFramework.Tests.BattleSession
             public void BindPresentedMovement(BattleMovementReceipt receipt) => nextReceipt = receipt;
             public bool Paused;
             public bool ThrowOnPause;
+            public int Plays;
             public void Play(long sessionId, BattleEventBatch batch, Action<BattlePlaybackStatus> completed)
-            { ReceiptAtPlay = nextReceipt; nextReceipt = null; Completion = completed; }
+            { Plays++; ReceiptAtPlay = nextReceipt; nextReceipt = null; Completion = completed; }
             public void Finish(BattlePlaybackStatus status = BattlePlaybackStatus.Completed) => Completion?.Invoke(status);
             public void Cancel() { }
             public void SetPaused(bool paused)
