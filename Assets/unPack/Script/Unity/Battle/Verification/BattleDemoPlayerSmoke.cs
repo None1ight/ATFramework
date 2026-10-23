@@ -40,7 +40,8 @@ namespace ATFramework.Unity.Battle.Verification
 
         private void Update()
         {
-            if (demo && demo.GameplayReady) demo.DebugSetPaused(false);
+            // 仅在失焦导致暂停时恢复；每帧重复调用会使输入确认锁一直失效。
+            if (demo && demo.GameplayReady && (demo.Paused || demo.Session.IsPaused)) demo.DebugSetPaused(false);
         }
 
         private IEnumerator Start()
