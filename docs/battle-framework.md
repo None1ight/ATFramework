@@ -259,3 +259,11 @@ Development Player支持显式验证参数：
 实际验证结果与证据见 [battle-framework-validation.md](battle-framework-validation.md)。
 
 当前架构不足、魔法数字整理与优化顺序见 [2026-10-22 框架 CR](battle-framework-cr-2026-10-22.md)；项目中文注释与数值管理约定见 [AGENTS.md](../AGENTS.md)。
+
+## 内容扩展与状态维护
+
+新增能力通过 `AbilityId`、不可变技能/状态定义及效果注册接入，详见 [战斗内容扩展开发指南](battle-extension-guide.md)。
+
+`BattleRuntime` 统一解析、在副本提交并发布类型化事实；旧四指令及 `Kind` 字段保留迁移适配。Demo 固定定义已移入独立 `ATFramework.Battle.Content` 程序集。探索 HP/EP 来自 `PartyState`，角色 View 仅显示。
+
+当前目录支持圆形/单体/自身目标、伤害/治疗/防御和有限周期状态。反击/复活链、任意属性修饰、通用世界实体及完整事件溯源不在本版范围。
