@@ -1,5 +1,19 @@
 {
   "name": "ATFramework.Unity",
   "rootNamespace": "ATFramework.Unity",
-  "references": ["ATFramework.Application", "ATFramework.Battle.Core", "ATFramework.Presentation", "QFramework", "QFramework.CoreKit", "ResKit", "UIKit", "AudioKit", "Unity.InputSystem", "Unity.ugui", "Spine36.Unity", "Spine36.CSharp"]
+  "references": [
+    "ATFramework.Application",
+    "ATFramework.Battle.Core",
+    "ATFramework.Presentation",
+    "QFramework",
+    "QFramework.CoreKit",
+    "ResKit",
+    "UIKit",
+    "AudioKit",
+    "Unity.InputSystem",
+    "Unity.ugui",
+    "Spine36.Unity",
+    "Spine36.CSharp",
+    "ATFramework.Battle.Content"
+  ]
 }

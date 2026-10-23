@@ -29,7 +29,7 @@ namespace ATFramework.Battle
         /// <summary>仅统计规划查询；最终提交另预留完整校验预算。</summary>
         public int QueryCount { get; }
         public double ElapsedMilliseconds { get; }
-        internal BattleAiPlan(BattleActionIntent intent, bool fallback, string diagnostic, int candidates, int queries, double elapsed)
+        public BattleAiPlan(BattleActionIntent intent, bool fallback, string diagnostic, int candidates, int queries, double elapsed)
         { Intent = intent; IsFallback = fallback; Diagnostic = diagnostic; CandidateCount = candidates; QueryCount = queries; ElapsedMilliseconds = elapsed; }
     }
 

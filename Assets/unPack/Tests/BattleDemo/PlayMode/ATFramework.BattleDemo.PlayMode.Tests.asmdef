@@ -9,7 +9,8 @@
     "QFramework",
     "UIKit",
     "Unity.ugui",
-    "Unity.InputSystem"
+    "Unity.InputSystem",
+    "ATFramework.Battle.Content"
   ],
   "optionalUnityReferences": [
     "TestAssemblies"

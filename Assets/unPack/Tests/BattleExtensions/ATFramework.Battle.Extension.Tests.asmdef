@@ -1,0 +1,7 @@
+{
+  "name": "ATFramework.Battle.Extension.Tests",
+  "rootNamespace": "ATFramework.Tests.BattleExtensions",
+  "references": ["ATFramework.Battle.Core", "ATFramework.Battle.Content"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

@@ -17,5 +17,8 @@ namespace ATFramework.Battle.Tests
         [Test] public void C11_ConfiguredRulesAndPreparationBounds() => BattleCoreScenarios.C11_ConfiguredRulesAndPreparationBounds();
         [Test] public void InternalErrorsFaultAndOrdinarySpaceRejectionsDoNot() => BattleCoreScenarios.InternalErrorsFaultAndOrdinarySpaceRejectionsDoNot();
         [Test] public void C12_CompleteTwoVersusTwo() => BattleCoreScenarios.C12_CompleteStandaloneTwoVersusTwo();
+        [Test] public void C13_DefinitionAbilitiesAndFiniteStatus() => BattleCoreScenarios.C13_DefinitionAbilitiesAndFiniteStatus();
+        [Test] public void C14_StagedFailuresAndTypedPayloadSchemas() => BattleCoreScenarios.C14_StagedFailuresAndTypedPayloadSchemas();
+        [Test] public void C15_FrozenCatalogAndPreparationValidation() => BattleCoreScenarios.C15_FrozenCatalogAndPreparationValidation();
     }
 }

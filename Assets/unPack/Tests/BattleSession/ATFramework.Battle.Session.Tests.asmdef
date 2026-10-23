@@ -1,7 +1,17 @@
 {
   "name": "ATFramework.Battle.Session.Tests",
   "rootNamespace": "ATFramework.Tests.BattleSession",
-  "references": ["ATFramework.Battle.Core", "ATFramework.Application", "ATFramework.Unity", "QFramework"],
-  "includePlatforms": ["Editor"],
-  "optionalUnityReferences": ["TestAssemblies"]
+  "references": [
+    "ATFramework.Battle.Core",
+    "ATFramework.Application",
+    "ATFramework.Unity",
+    "QFramework",
+    "ATFramework.Battle.Content"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
 }

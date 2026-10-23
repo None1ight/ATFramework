@@ -9,6 +9,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../../Assets/unPack/Script/BattleContent/**/*.cs" LinkBase="Content" />
     <Compile Include="../../../Assets/unPack/Script/Battle/**/*.cs" LinkBase="Core" />
     <Compile Include="../../../Assets/unPack/Tests/Battle/BattleCoreScenarios.cs" Link="BattleCoreScenarios.cs" />
     <Compile Include="Program.cs" />

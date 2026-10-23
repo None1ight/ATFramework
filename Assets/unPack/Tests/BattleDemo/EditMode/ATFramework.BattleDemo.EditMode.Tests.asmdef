@@ -1,7 +1,17 @@
 {
   "name": "ATFramework.BattleDemo.EditMode.Tests",
   "rootNamespace": "ATFramework.Tests.BattleDemo",
-  "references": ["ATFramework.Unity", "ATFramework.Battle.Core"],
-  "includePlatforms": ["Editor"],
-  "optionalUnityReferences": ["TestAssemblies"]
+  "references": [
+    "ATFramework.Unity",
+    "ATFramework.Battle.Core",
+    "ATFramework.Battle.Content",
+    "ATFramework.Presentation",
+    "ATFramework.Application"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
 }

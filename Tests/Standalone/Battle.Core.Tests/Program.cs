@@ -20,7 +20,10 @@ internal static class Program
             BattleCoreScenarios.C10_ExplicitAiStrategySurvivesRangeChanges,
             BattleCoreScenarios.C11_ConfiguredRulesAndPreparationBounds,
             BattleCoreScenarios.InternalErrorsFaultAndOrdinarySpaceRejectionsDoNot,
-            BattleCoreScenarios.C12_CompleteStandaloneTwoVersusTwo
+            BattleCoreScenarios.C12_CompleteStandaloneTwoVersusTwo,
+            BattleCoreScenarios.C13_DefinitionAbilitiesAndFiniteStatus,
+            BattleCoreScenarios.C14_StagedFailuresAndTypedPayloadSchemas,
+            BattleCoreScenarios.C15_FrozenCatalogAndPreparationValidation
         };
         foreach (var scenario in scenarios)
         {

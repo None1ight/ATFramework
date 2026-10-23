@@ -9,9 +9,9 @@ namespace ATFramework.Battle
     public enum BattleAiStrategy { FullCandidates, StationaryFirst }
     public enum BattleOpening { Normal, Preemptive, FixedFixture }
     public enum BattlePhase { CanAdvance, AwaitDecision, Ended, Faulted }
-    public enum BattleCommandKind { Attack, Defend, Wait, Fireball }
+    public enum BattleCommandKind { Attack, Defend, Wait, Fireball, UseAbility }
     public enum BattleOutcome { Victory, Defeat }
-    public enum BattleTimelineKind { CastComplete, ActorReady }
+    public enum BattleTimelineKind { CastComplete, ActorReady, StatusTick }
     public enum BattleRejectCode
     {
         None, NotAwaitingDecision, BattleEnded, BattleFaulted, WrongActor, StaleDecisionToken,
@@ -22,7 +22,8 @@ namespace ATFramework.Battle
     public enum BattleEventKind
     {
         DecisionOpened, Moved, ResourceChanged, ActionStarted, CastStarted, CastCompleted,
-        DamageApplied, ActorDied, DefenseChanged, CastCancelled, BattleEnded, Faulted
+        DamageApplied, ActorDied, DefenseChanged, CastCancelled, BattleEnded, Faulted,
+        Healed, StatusApplied, StatusTicked, StatusExpired
     }
 
     internal static class Frozen
@@ -89,16 +90,21 @@ namespace ATFramework.Battle
         public double AttackRange { get; }
         public double Radius { get; }
         public bool CanUseFireball { get; }
+        public IReadOnlyList<string> Abilities { get; }
         public BattleAiStrategy AiStrategy { get; }
         public ActorDefinition(int actorId, string displayName, BattleTeam team, int maxHp, int maxEp,
             int attack, int magicAttack, int defense, int magicDefense, int speed, double movementBudget,
             double attackRange, bool canUseFireball = false, double radius = 0.35,
-            BattleAiStrategy aiStrategy = BattleAiStrategy.FullCandidates)
+            BattleAiStrategy aiStrategy = BattleAiStrategy.FullCandidates, IEnumerable<string> abilities = null)
         {
             ActorId = actorId; DisplayName = displayName ?? ""; Team = team; MaxHp = maxHp; MaxEp = maxEp;
             Attack = attack; MagicAttack = magicAttack; Defense = defense; MagicDefense = magicDefense;
             Speed = speed; MovementBudget = movementBudget; AttackRange = attackRange;
-            CanUseFireball = canUseFireball; Radius = radius; AiStrategy = aiStrategy;
+            Radius = radius; AiStrategy = aiStrategy;
+            Abilities = Frozen.Copy(abilities ?? (canUseFireball
+                ? new[] { BattleAbilityIds.Attack, BattleAbilityIds.Defend, BattleAbilityIds.Wait, BattleAbilityIds.Fireball }
+                : new[] { BattleAbilityIds.Attack, BattleAbilityIds.Defend, BattleAbilityIds.Wait }));
+            foreach (var id in Abilities) if (id == BattleAbilityIds.Fireball) CanUseFireball = true;
         }
     }
 
@@ -107,8 +113,26 @@ namespace ATFramework.Battle
         public string Version { get; }
         public IReadOnlyList<ActorDefinition> Actors { get; }
         public BattleRules Rules { get; }
-        public BattleDefinition(IEnumerable<ActorDefinition> actors, string version = "demo-v0.1", BattleRules rules = null)
-        { Actors = Frozen.Copy(actors); Version = version ?? ""; Rules = rules ?? new BattleRules(); }
+        public IReadOnlyList<BattleAbilityDefinition> Abilities { get; }
+        public IReadOnlyList<BattleStatusDefinition> Statuses { get; }
+        internal bool UsesLegacyAbilityCatalog { get; }
+        public BattleDefinition(IEnumerable<ActorDefinition> actors, string version = "demo-v0.1", BattleRules rules = null,
+            IEnumerable<BattleAbilityDefinition> abilities = null, IEnumerable<BattleStatusDefinition> statuses = null)
+        {
+            Actors = Frozen.Copy(actors); Version = version ?? ""; Rules = rules ?? new BattleRules();
+            UsesLegacyAbilityCatalog = abilities == null;
+            Abilities = Frozen.Copy(abilities ?? BattleBuiltInAbilities.Create(Rules)); Statuses = Frozen.Copy(statuses);
+        }
+        public BattleAbilityDefinition GetAbility(string abilityId)
+        {
+            foreach (var ability in Abilities) if (ability != null && ability.AbilityId == abilityId) return ability;
+            throw new KeyNotFoundException("Ability " + abilityId);
+        }
+        public BattleStatusDefinition GetStatus(string statusId)
+        {
+            foreach (var status in Statuses) if (status != null && status.StatusId == statusId) return status;
+            throw new KeyNotFoundException("Status " + statusId);
+        }
     }
 
     public sealed class ActorInitialState
@@ -143,11 +167,24 @@ namespace ATFramework.Battle
         public long DecisionToken { get; }
         public BattlePoint? Destination { get; }
         public BattleCommandKind Command { get; }
+        public string AbilityId { get; }
         public int? TargetActorId { get; }
         public BattlePoint? GroundTarget { get; }
         public BattleActionIntent(int actorId, long decisionToken, BattleCommandKind command,
             BattlePoint? destination = null, int? targetActorId = null, BattlePoint? groundTarget = null)
-        { ActorId = actorId; DecisionToken = decisionToken; Command = command; Destination = destination; TargetActorId = targetActorId; GroundTarget = groundTarget; }
+        {
+            ActorId = actorId; DecisionToken = decisionToken; Command = command;
+            AbilityId = BattleAbilityIds.FromLegacy(command); Destination = destination; TargetActorId = targetActorId; GroundTarget = groundTarget;
+        }
+        private BattleActionIntent(int actorId, long decisionToken, string abilityId, BattlePoint? destination,
+            int? targetActorId, BattlePoint? groundTarget)
+        {
+            ActorId = actorId; DecisionToken = decisionToken; AbilityId = abilityId; Command = BattleAbilityIds.Legacy(abilityId);
+            Destination = destination; TargetActorId = targetActorId; GroundTarget = groundTarget;
+        }
+        public static BattleActionIntent UseAbility(int actorId, long decisionToken, string abilityId,
+            BattlePoint? destination = null, int? targetActorId = null, BattlePoint? groundTarget = null) =>
+            new BattleActionIntent(actorId, decisionToken, abilityId, destination, targetActorId, groundTarget);
     }
 
     public sealed class BattleDamagePreview
@@ -174,13 +211,16 @@ namespace ATFramework.Battle
         public long? ResolveAt { get; }
         public long? NextReadyAt { get; }
         public IReadOnlyList<BattleDamagePreview> PredictedHits { get; }
+        public IReadOnlyList<BattleEffectOutcome> PredictedEffects { get; }
         internal BattlePreview(BattleRejectCode code, long revision, BattlePoint destination = default,
             IEnumerable<BattlePoint> path = null, double pathLength = 0, long movementAtCost = 0, int epCost = 0,
-            long? resolveAt = null, long? nextReadyAt = null, IEnumerable<BattleDamagePreview> hits = null, string diagnostic = null)
+            long? resolveAt = null, long? nextReadyAt = null, IEnumerable<BattleDamagePreview> hits = null,
+            string diagnostic = null, IEnumerable<BattleEffectOutcome> effects = null)
         {
             RejectCode = code; Message = diagnostic ?? BattleRejectMessages.Get(code); StateRevision = revision;
             Destination = destination; Path = Frozen.Copy(path); PathLength = pathLength; MovementAtCost = movementAtCost;
             EpCost = epCost; ResolveAt = resolveAt; NextReadyAt = nextReadyAt; PredictedHits = Frozen.Copy(hits);
+            PredictedEffects = Frozen.Copy(effects);
         }
     }
 
@@ -199,9 +239,16 @@ namespace ATFramework.Battle
         public long? CastingActionId { get; }
         public long? CastResolveAt { get; }
         public BattlePoint? CastGroundTarget { get; }
+        public string CastAbilityId { get; }
+        public IReadOnlyList<BattleStatusSnapshot> Statuses { get; }
         internal ActorViewSnapshot(ActorDefinition definition, BattlePoint position, BattlePoint facing,
-            int hp, int ep, bool defending, long? readyAt, long? castingActionId, long? castResolveAt, BattlePoint? castGroundTarget)
-        { Definition = definition; Position = position; Facing = facing; Hp = hp; Ep = ep; IsDefending = defending; ReadyAt = readyAt; CastingActionId = castingActionId; CastResolveAt = castResolveAt; CastGroundTarget = castGroundTarget; }
+            int hp, int ep, bool defending, long? readyAt, long? castingActionId, long? castResolveAt,
+            BattlePoint? castGroundTarget, string castAbilityId = null, IEnumerable<BattleStatusSnapshot> statuses = null)
+        {
+            Definition = definition; Position = position; Facing = facing; Hp = hp; Ep = ep; IsDefending = defending;
+            ReadyAt = readyAt; CastingActionId = castingActionId; CastResolveAt = castResolveAt; CastGroundTarget = castGroundTarget;
+            CastAbilityId = castAbilityId; Statuses = Frozen.Copy(statuses);
+        }
     }
 
     public sealed class BattleTimelineItem
@@ -212,8 +259,10 @@ namespace ATFramework.Battle
         public long CreationSequence { get; }
         public long? ActionId { get; }
         public long ReadyGeneration { get; }
-        internal BattleTimelineItem(long at, BattleTimelineKind kind, int actorId, long sequence, long? actionId, long readyGeneration)
-        { At = at; Kind = kind; ActorId = actorId; CreationSequence = sequence; ActionId = actionId; ReadyGeneration = readyGeneration; }
+        public long? StatusInstanceId { get; }
+        internal BattleTimelineItem(long at, BattleTimelineKind kind, int actorId, long sequence, long? actionId,
+            long readyGeneration, long? statusInstanceId = null)
+        { At = at; Kind = kind; ActorId = actorId; CreationSequence = sequence; ActionId = actionId; ReadyGeneration = readyGeneration; StatusInstanceId = statusInstanceId; }
     }
 
     public sealed class BattleResult
@@ -256,31 +305,32 @@ namespace ATFramework.Battle
         { foreach (var actor in Actors) if (actor.ActorId == actorId) return actor; throw new KeyNotFoundException("Actor " + actorId); }
     }
 
-    /// <summary>Already-applied fact. Before/after snapshots let presentation advance independently of final state.</summary>
+    /// <summary>事实信封；强类型载荷为权威，旧字段是只读兼容投影。</summary>
     public sealed class BattleEvent
     {
         public long Sequence { get; }
-        public BattleEventKind Kind { get; }
-        public int? ActorId { get; }
-        public int? TargetActorId { get; }
-        public ActorViewSnapshot Before { get; }
-        public ActorViewSnapshot After { get; }
-        public IReadOnlyList<BattlePoint> Path { get; }
-        public int Amount { get; }
-        public BattleCommandKind? Command { get; }
-        public BattlePoint? GroundTarget { get; }
-        public BattleOutcome? Outcome { get; }
-        public long? DecisionToken { get; }
-        public string Diagnostic { get; }
+        public BattleEventPayload Payload { get; }
+        public BattleEventKind Kind => Payload.Kind;
+        public int? ActorId => Payload.ActorId;
+        public int? TargetActorId => Payload.TargetActorId;
+        public ActorViewSnapshot Before => Payload.Before;
+        public ActorViewSnapshot After => Payload.After;
+        public IReadOnlyList<BattlePoint> Path => Payload.Path;
+        public int Amount => Payload.Amount;
+        public string AbilityId => Payload.AbilityId;
+        public BattleCommandKind? Command => AbilityId == null ? (BattleCommandKind?)null : BattleAbilityIds.Legacy(AbilityId);
+        public BattlePoint? GroundTarget => Payload.GroundTarget;
+        public BattleOutcome? Outcome => Payload.Outcome;
+        public long? DecisionToken => Payload.DecisionToken;
+        public string Diagnostic => Payload.Diagnostic;
+        internal BattleEvent(long sequence, BattleEventPayload payload)
+        { Sequence = sequence; Payload = payload ?? throw new ArgumentNullException(nameof(payload)); }
         internal BattleEvent(long sequence, BattleEventKind kind, int? actorId = null, int? targetActorId = null,
             ActorViewSnapshot before = null, ActorViewSnapshot after = null, IEnumerable<BattlePoint> path = null,
             int amount = 0, BattleCommandKind? command = null, BattlePoint? groundTarget = null,
-            BattleOutcome? outcome = null, long? decisionToken = null, string diagnostic = "")
-        {
-            Sequence = sequence; Kind = kind; ActorId = actorId; TargetActorId = targetActorId;
-            Before = before; After = after; Path = Frozen.Copy(path); Amount = amount; Command = command;
-            GroundTarget = groundTarget; Outcome = outcome; DecisionToken = decisionToken; Diagnostic = diagnostic ?? "";
-        }
+            BattleOutcome? outcome = null, long? decisionToken = null, string diagnostic = "") :
+            this(sequence, new LegacyBattleEventPayload(kind, actorId, targetActorId, before, after,
+                path, amount, command, groundTarget, outcome, decisionToken, diagnostic)) { }
     }
 
     public sealed class BattleEventBatch

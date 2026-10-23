@@ -1,9 +1,16 @@
 {
   "name": "ATFramework.Battle.Core.Tests",
   "rootNamespace": "ATFramework.Battle.Tests",
-  "references": ["ATFramework.Battle.Core"],
-  "includePlatforms": ["Editor"],
-  "optionalUnityReferences": ["TestAssemblies"],
+  "references": [
+    "ATFramework.Battle.Core",
+    "ATFramework.Battle.Content"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
   "autoReferenced": false,
   "noEngineReferences": true
 }
