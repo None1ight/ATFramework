@@ -22,6 +22,8 @@ namespace ATFramework.Editor.Battle
         public const string ConfigurationPath = "Assets/Load/Configs/Battle/ATBattleDemo.asset";
         public const string PanelPath = "Assets/Load/Prefabs/Battle/BattleDemoPanel.prefab";
         public const string MaterialDirectory = "Assets/Load/Configs/Battle/Materials";
+        private const string MoveCaption = "M 站位", AttackCaption = "J 普攻", DefendCaption = "Q 防御",
+            WaitCaption = "R 待机", ConfirmCaption = "Enter 执行行动";
 
         [MenuItem("ATFramework/Battle/Create Or Update Demo")]
         public static void CreateOrUpdate()
@@ -193,6 +195,24 @@ namespace ATFramework.Editor.Battle
             }
         }
 
+        [MenuItem("ATFramework/Battle/Update Demo Panel Only")]
+        public static void UpdatePanelOnly()
+        {
+            // 文案更新保留既有节点及组件 fileID，避免重建 Prefab 产生无关绑定差异。
+            var root = PrefabUtility.LoadPrefabContents(PanelPath);
+            try
+            {
+                var panel = root.GetComponent<BattleDemoPanel>();
+                panel.MoveButton.GetComponentInChildren<Text>(true).text = MoveCaption;
+                panel.AttackButton.GetComponentInChildren<Text>(true).text = AttackCaption;
+                panel.DefendButton.GetComponentInChildren<Text>(true).text = DefendCaption;
+                panel.WaitButton.GetComponentInChildren<Text>(true).text = WaitCaption;
+                panel.ConfirmButton.GetComponentInChildren<Text>(true).text = ConfirmCaption;
+                PrefabUtility.SaveAsPrefabAsset(root, PanelPath);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
         private static GameObject WritePanel()
         {
             var root = new GameObject("BattleDemoPanel", typeof(RectTransform));
@@ -214,13 +234,13 @@ namespace ATFramework.Editor.Battle
                 bottomRect.pivot = new Vector2(0.5f, 0); bottomRect.anchoredPosition = new Vector2(0, 16); bottomRect.sizeDelta = new Vector2(-40, 240);
                 panel.Party = Text(bottom.transform, "PartyResources", 20, 14, 1810, 42, 26);
                 panel.BattleControls = Rect(bottom.transform, "BattleControls", 0, 62, 1860, 170).gameObject;
-                panel.MoveButton = Button(panel.BattleControls.transform, "Move", "M 移动", 20, 0, 180);
-                panel.AttackButton = Button(panel.BattleControls.transform, "Attack", "A 普攻", 214, 0, 180);
+                panel.MoveButton = Button(panel.BattleControls.transform, "Move", MoveCaption, 20, 0, 180);
+                panel.AttackButton = Button(panel.BattleControls.transform, "Attack", AttackCaption, 214, 0, 180);
                 panel.MagicButton = Button(panel.BattleControls.transform, "Magic", "G 火球", 408, 0, 180);
-                panel.DefendButton = Button(panel.BattleControls.transform, "Defend", "D 防御", 602, 0, 180);
-                panel.WaitButton = Button(panel.BattleControls.transform, "Wait", "W 待机", 796, 0, 180);
+                panel.DefendButton = Button(panel.BattleControls.transform, "Defend", DefendCaption, 602, 0, 180);
+                panel.WaitButton = Button(panel.BattleControls.transform, "Wait", WaitCaption, 796, 0, 180);
                 panel.CancelButton = Button(panel.BattleControls.transform, "Cancel", "取消 / 返回", 1240, 0, 230);
-                panel.ConfirmButton = Button(panel.BattleControls.transform, "Confirm", "确认行动", 1490, 0, 340);
+                panel.ConfirmButton = Button(panel.BattleControls.transform, "Confirm", ConfirmCaption, 1490, 0, 340);
                 panel.Detail = Text(panel.BattleControls.transform, "ActionPreview", 20, 70, 1810, 95, 24);
 
                 panel.ActorLabels = new Text[4]; panel.ActorHealthFills = new Image[4];

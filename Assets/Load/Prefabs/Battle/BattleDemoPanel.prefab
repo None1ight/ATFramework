@@ -981,7 +981,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "A \u666E\u653B"
+  m_Text: "J \u666E\u653B"
 --- !u!1 &2215289608272938005
 GameObject:
   m_ObjectHideFlags: 0
@@ -1889,7 +1889,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "M \u79FB\u52A8"
+  m_Text: "M \u7AD9\u4F4D"
 --- !u!1 &3483487432014032854
 GameObject:
   m_ObjectHideFlags: 0
@@ -2326,7 +2326,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "\u786E\u8BA4\u884C\u52A8"
+  m_Text: "Enter \u6267\u884C\u884C\u52A8"
 --- !u!1 &5065545159683831889
 GameObject:
   m_ObjectHideFlags: 0
@@ -2797,7 +2797,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "W \u5F85\u673A"
+  m_Text: "R \u5F85\u673A"
 --- !u!1 &5860380949430648236
 GameObject:
   m_ObjectHideFlags: 0
@@ -3592,7 +3592,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "D \u9632\u5FA1"
+  m_Text: "Q \u9632\u5FA1"
 --- !u!1 &8348661133571946930
 GameObject:
   m_ObjectHideFlags: 0
