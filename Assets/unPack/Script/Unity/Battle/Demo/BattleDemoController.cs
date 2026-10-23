@@ -19,7 +19,7 @@ namespace ATFramework.Unity.Battle.Demo
     public enum BattleDemoSelection { Move, Attack, Magic, Defend, Wait }
 
     /// <summary>独立可玩样例；应用层拥有会话，场景拥有输入、视图和探索恢复。</summary>
-    public sealed class BattleDemoController : MonoBehaviour
+    public sealed partial class BattleDemoController : MonoBehaviour
     {
         public const string ReadyLog = "[ATFramework] Battle Demo gameplay ready.";
         [SerializeField] private BattleDemoConfiguration configuration;
@@ -336,7 +336,7 @@ namespace ATFramework.Unity.Battle.Demo
             if (draftSession != session.SessionId || draftToken != Snapshot.DecisionToken)
             {
                 ClearDraft(); draftSession = session.SessionId; draftToken = Snapshot.DecisionToken ?? -1;
-                RefreshPreview();
+                SelectMenu(BattleDemoSelection.Attack);
             }
         }
 
@@ -345,10 +345,15 @@ namespace ATFramework.Unity.Battle.Demo
             if (keys != null)
             {
                 if (keys.mKey.wasPressedThisFrame) SelectMenu(BattleDemoSelection.Move);
-                else if (keys.aKey.wasPressedThisFrame) SelectMenu(BattleDemoSelection.Attack);
+                else if (keys.jKey.wasPressedThisFrame) SelectMenu(BattleDemoSelection.Attack);
                 else if (keys.gKey.wasPressedThisFrame) SelectMenu(BattleDemoSelection.Magic);
-                else if (keys.dKey.wasPressedThisFrame) SelectMenu(BattleDemoSelection.Defend);
-                else if (keys.wKey.wasPressedThisFrame) SelectMenu(BattleDemoSelection.Wait);
+                else if (keys.qKey.wasPressedThisFrame) SelectMenu(BattleDemoSelection.Defend);
+                else if (keys.rKey.wasPressedThisFrame) SelectMenu(BattleDemoSelection.Wait);
+                if (keys.tabKey.wasPressedThisFrame)
+                    CycleAttackTarget(keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed ? -1 : 1);
+                var direction = new Vector2((keys.dKey.isPressed ? 1 : 0) - (keys.aKey.isPressed ? 1 : 0),
+                    (keys.wKey.isPressed ? 1 : 0) - (keys.sKey.isPressed ? 1 : 0));
+                MoveTacticalCursor(direction, Time.unscaledDeltaTime);
                 if (keys.escapeKey.wasPressedThisFrame) CancelSelection();
                 if (keys.enterKey.wasPressedThisFrame && lastUiFrame != Time.frameCount) ConfirmSelection();
             }
@@ -358,8 +363,8 @@ namespace ATFramework.Unity.Battle.Demo
             if (!mouse.leftButton.wasPressedThisFrame || lastUiFrame == Time.frameCount) return;
             var point = mouse.position.ReadValue();
             if (PointerOverUi(point)) return;
-            if (Selection == BattleDemoSelection.Attack) PickTarget(point);
-            else if (Selection == BattleDemoSelection.Move || Selection == BattleDemoSelection.Magic)
+            if ((Selection == BattleDemoSelection.Attack || Selection == BattleDemoSelection.Move) && PickTarget(point) != 0) return;
+            if (Selection == BattleDemoSelection.Attack || Selection == BattleDemoSelection.Move || Selection == BattleDemoSelection.Magic)
             {
                 var ray = viewCamera.ScreenPointToRay(point);
                 if (new Plane(Vector3.up, Vector3.zero).Raycast(ray, out var distance))
@@ -381,16 +386,23 @@ namespace ATFramework.Unity.Battle.Demo
             if (!CanAcceptBattleInput) return false;
             if (value == BattleDemoSelection.Magic && !Snapshot.GetActor(Snapshot.DecisionActorId.Value).Definition.CanUseFireball) return false;
             Selection = value; targetActorId = null; groundTarget = null; invalidPoint = null;
+            if (value == BattleDemoSelection.Attack) SelectInitialAttackTarget();
+            else if (value == BattleDemoSelection.Magic)
+            {
+                var enemy = LivingEnemies().OrderBy(actor => actor.Position.DistanceTo(destination ?? Snapshot.GetActor(Snapshot.DecisionActorId.Value).Position)).FirstOrDefault();
+                if (enemy != null) groundTarget = enemy.Position;
+            }
             feedback?.Sound(BattleDemoSound.Confirm);
             RefreshPreview(); return true;
         }
 
         public bool ClickGround(BattlePoint point)
         {
-            if (!CanAcceptBattleInput || Selection != BattleDemoSelection.Move && Selection != BattleDemoSelection.Magic) return false;
-            if (!point.IsFinite || !space.IsPointWalkable(point, Selection == BattleDemoSelection.Move ? BattleDemoGeometry.NavigationRadius : 0d))
+            if (!CanAcceptBattleInput || Selection != BattleDemoSelection.Move && Selection != BattleDemoSelection.Attack && Selection != BattleDemoSelection.Magic) return false;
+            var moving = Selection != BattleDemoSelection.Magic;
+            if (!point.IsFinite || !space.IsPointWalkable(point, moving ? BattleDemoGeometry.NavigationRadius : 0d))
             { invalidPoint = point; SetMessage("落点不在合法地面；保留原有预览。"); DrawPreview(); return false; }
-            if (Selection == BattleDemoSelection.Move)
+            if (moving)
             {
                 var candidate = Intent(BattleCommandKind.Wait, point, null, null);
                 var reply = GameArchitecture.Interface.SendQuery(new EvaluateBattleActionQuery(session.SessionId, candidate));
@@ -412,13 +424,14 @@ namespace ATFramework.Unity.Battle.Demo
 
         public int PickTarget(Vector2 screenPoint)
         {
-            if (!CanAcceptBattleInput || Selection != BattleDemoSelection.Attack) return 0;
+            if (!CanAcceptBattleInput || Selection != BattleDemoSelection.Attack && Selection != BattleDemoSelection.Move) return 0;
             var scale = Mathf.Min(Screen.width / 1920f, Screen.height / 1080f);
-            var candidates = Snapshot.Actors.Where(item => item.Team == BattleTeam.Enemy && item.IsAlive)
+            var candidates = LivingEnemies()
                 .Select(item => new { item.ActorId, Screen = (Vector2)viewCamera.WorldToScreenPoint(GetActor(item.ActorId).Root.transform.position) })
-                .Where(item => new Rect(item.Screen.x - 24 * scale, item.Screen.y, 48 * scale, 72 * scale).Contains(screenPoint))
+                .Where(item => ActorScreenRect(item.ActorId, scale).Contains(screenPoint))
                 .OrderBy(item => Vector2.SqrMagnitude(item.Screen - screenPoint)).ThenBy(item => item.ActorId).Select(item => item.ActorId).ToArray();
             if (candidates.Length == 0) return 0;
+            if (Selection == BattleDemoSelection.Move) SelectMenu(BattleDemoSelection.Attack);
             var same = Time.unscaledTime - lastPickTime <= 0.5f && Vector2.Distance(lastPickPosition, screenPoint) <= 6 * scale && candidates.SequenceEqual(lastPickCandidates);
             pickCycle = same ? (pickCycle + 1) % candidates.Length : 0;
             lastPickCandidates = candidates; lastPickPosition = screenPoint; lastPickTime = Time.unscaledTime;
@@ -437,7 +450,12 @@ namespace ATFramework.Unity.Battle.Demo
 
         public bool ConfirmSelection()
         {
-            if (!CanConfirm) return false;
+            if (!CanConfirm)
+            {
+                if (CanAcceptBattleInput) SetMessage(Selection == BattleDemoSelection.Move ?
+                    "站位尚未执行：J 普攻 / G 火球 / Q 防御 / R 待机，选好后 Enter 执行。" : preview?.Message ?? "请先选择有效目标。");
+                return false;
+            }
             var reply = GameArchitecture.Interface.SendCommand(new SubmitBattleActionCommand(session.SessionId, CurrentIntent()));
             if (!reply.Accepted) { SetMessage(reply.Submission?.Message ?? reply.Reason); RefreshPreview(); return false; }
             feedback?.Sound(BattleDemoSound.Confirm);
@@ -874,7 +892,7 @@ namespace ATFramework.Unity.Battle.Demo
         }
         public string HelpText => Mode == BattleDemoMode.Exploration ?
             (CanInvestigate() ? "E 调查石碑    " : "") + "WASD 移动 · Shift 跑步 · J 先制攻击 · F1 调试 · F5 重置" :
-            Mode == BattleDemoMode.Battle ? "M 移动 · A 普攻 · G 火球 · D 防御 · W 待机 · 右键/Esc 返回 · Enter 确认" : message;
+            Mode == BattleDemoMode.Battle ? "WASD 调整落点 · J 普攻 · G 火球 · Q 防御 · R 待机 · Tab 切目标 · Esc 返回 · Enter 执行" : message;
         public string SelectionSummary
         {
             get
@@ -882,7 +900,7 @@ namespace ATFramework.Unity.Battle.Demo
                 if (Mode != BattleDemoMode.Battle) return message;
                 if (!CanAcceptBattleInput) return session?.Phase == BattleSessionPhase.Playing ? "正在播放已确认行动；下一阶段等待表现结束。" : message;
                 var current = Snapshot.GetActor(Snapshot.DecisionActorId.Value);
-                var text = new StringBuilder(current.Definition.DisplayName + "  [" + Selection + "]  ");
+                var text = new StringBuilder(current.Definition.DisplayName + "  [" + SelectionLabel + "]  ");
                 text.Append("移动 ").Append((preview?.PathLength ?? 0).ToString("0.00")).Append('/').Append(current.Definition.MovementBudget.ToString("0.0"));
                 if (preview != null && Selection != BattleDemoSelection.Move) text.Append(" 米   EP ").Append(preview.EpCost).Append("   再次就绪 ").Append(preview.NextReadyAt?.ToString() ?? "—")
                     .Append(preview.ResolveAt.HasValue ? "   吟唱完成 " + preview.ResolveAt : "");
@@ -895,7 +913,7 @@ namespace ATFramework.Unity.Battle.Demo
                 if (preview != null && preview.PredictedHits.Count > 0)
                     text.Append("   预计命中 ").Append(string.Join("、", preview.PredictedHits.Select(hit => Snapshot.GetActor(hit.TargetActorId).Definition.DisplayName + " -" + hit.Damage)));
                 text.Append("\n").Append(message);
-                if (Selection == BattleDemoSelection.Move) text.Append("  请选择终结指令后确认。");
+                if (Selection == BattleDemoSelection.Move) text.Append("  站位预览；选择指令后一起执行。");
                 return text.ToString();
             }
         }
