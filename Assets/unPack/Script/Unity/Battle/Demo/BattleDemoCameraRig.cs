@@ -23,6 +23,7 @@ namespace ATFramework.Unity.Battle.Demo
 
         public float Pitch => visualSettings ? visualSettings.CameraPitchDegrees : pitch;
         public float VerticalFieldOfView => visualSettings ? visualSettings.VerticalFieldOfViewDegrees : verticalFieldOfView;
+        public float FollowSmoothTimeSeconds => visualSettings ? visualSettings.FollowSmoothTimeSeconds : smoothTime;
         public float Distance => visualSettings ? visualSettings.FollowDistanceMeters : distance;
         private Vector3 FramingOffset => visualSettings ? visualSettings.FramingOffsetMeters : framingOffset;
         private Vector2 DeadZone => visualSettings ? visualSettings.FollowDeadZoneMeters : deadZone;

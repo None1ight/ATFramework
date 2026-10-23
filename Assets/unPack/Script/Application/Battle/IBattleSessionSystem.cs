@@ -42,7 +42,7 @@ namespace ATFramework.Application
         void Bind(IBattleSpace space, IBattlePlayback playback);
         BattleSessionReply Begin(BattleInitialSnapshot initial);
         BattleSessionReply Evaluate(long expectedSessionId, BattleActionIntent intent);
-        BattleSessionReply Submit(long expectedSessionId, BattleActionIntent intent);
+        BattleSessionReply Submit(long expectedSessionId, BattleActionIntent intent, BattlePresentedMovement presentedMovement = null);
         BattleSessionReply PlanAi(long expectedSessionId, IBattlePlanningClock clock = null);
         bool Pump(long expectedSessionId);
         BattleSessionReply Retry(long expectedSessionId);
@@ -56,11 +56,13 @@ namespace ATFramework.Application
     {
         private readonly long sessionId;
         private readonly BattleActionIntent intent;
-        public SubmitBattleActionCommand(long expectedSessionId, BattleActionIntent value) { sessionId = expectedSessionId; intent = value; }
+        private readonly BattlePresentedMovement presentedMovement;
+        public SubmitBattleActionCommand(long expectedSessionId, BattleActionIntent value, BattlePresentedMovement movement = null)
+        { sessionId = expectedSessionId; intent = value; presentedMovement = movement; }
         protected override BattleSessionReply OnExecute()
         {
             var session = this.GetSystem<IBattleSessionSystem>();
-            return session == null ? new BattleSessionReply(false, "NotReady") : session.Submit(sessionId, intent);
+            return session == null ? new BattleSessionReply(false, "NotReady") : session.Submit(sessionId, intent, presentedMovement);
         }
     }
 

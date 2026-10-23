@@ -183,6 +183,46 @@ namespace ATFramework.Tests.BattleDemo
             (BattleEventBatch)Activator.CreateInstance(typeof(BattleEventBatch), BindingFlags.Instance | BindingFlags.NonPublic,
                 null, new object[] { 1L, null, 0L, events }, null);
 
+        [UnityTest]
+        public IEnumerator MatchedMovementReceiptSkipsOnlyItsSegmentAndIsConsumedOnce()
+        {
+            CreateActor();
+            var runtime = BattleRuntime.Create(BattleDemoDefinitions.CreateInitial(BattleOpening.Preemptive), new ReceiptOpenSpace());
+            runtime.Advance(); var state = runtime.ReadSnapshot();
+            var end = new BattlePoint(-1, -4);
+            var request = new BattlePresentedMovement(77, state.DecisionToken.Value, state.StateRevision, 1, state.GetActor(1).Position, end);
+            var result = runtime.Submit(new BattleActionIntent(1, state.DecisionToken.Value, BattleCommandKind.Wait, end));
+            Assert.That(result.Accepted, Is.True);
+            var receipt = BattleMovementReceipt.Bind(77, request, result.Step.Batch);
+            actor.SetPosition(end);
+            var positions = new Dictionary<int, BattlePoint> { { 1, end } };
+            var full = BattleDemoPlaybackPolicy.NormalDurationSeconds(result.Step.Batch, 6, positions);
+            var reduced = BattleDemoPlaybackPolicy.NormalDurationSeconds(result.Step.Batch, 6, positions, receipt, 77);
+            Assert.That(full - reduced, Is.GreaterThan(1), "只移除已呈现的回拉及路径时间");
+            BattlePlaybackStatus? status = null; var observed = 0;
+            playback = new BattleDemoPlayback(root.GetComponent<BattleDemoPlaybackCrHost>(), actors, 6, _ => observed++);
+            playback.BindPresentedMovement(receipt);
+            playback.Play(77, result.Step.Batch, value => status = value);
+            while (!status.HasValue) { Assert.That(Vector2.Distance(actor.Point, new Vector2(-1,-4)), Is.LessThan(0.001f)); yield return null; }
+            Assert.That(status, Is.EqualTo(BattlePlaybackStatus.Completed));
+            Assert.That(observed, Is.EqualTo(result.Step.Batch.Events.Count));
+            Assert.That(playback.PresentedMovementCount, Is.EqualTo(1));
+            playback.BindPresentedMovement(receipt);
+            playback.Play(77, result.Step.Batch, value => status = value);
+            yield return null; yield return null;
+            Assert.That(playback.AnimatedMovementCount, Is.EqualTo(1), "未认证/其他会话的移动仍播放");
+            Assert.That(playback.CurrentNormalDurationSeconds, Is.GreaterThan(reduced));
+            playback.Cancel();
+        }
+        private sealed class ReceiptOpenSpace : IBattleSpace
+        {
+            public long MapVersion => 1;
+            public BattlePathResult FindPath(BattlePoint a, BattlePoint b, double r) => new BattlePathResult(BattlePathStatus.Complete, new[] { a, b });
+            public bool IsPointWalkable(BattlePoint p, double r) => p.IsFinite;
+            public bool IsPathWalkable(IReadOnlyList<BattlePoint> p, double r) => true;
+            public bool HasLineOfSight(BattlePoint a, BattlePoint b) => true;
+        }
+
         private static IEnumerator ActiveDelay(float seconds)
         {
             double elapsed = 0;

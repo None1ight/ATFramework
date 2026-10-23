@@ -27,31 +27,23 @@ namespace ATFramework.Tests.BattleDemo
         }
 
         [UnityTest]
-        public IEnumerator PreemptiveMenuKeepsDraftAndRejectsWallWithoutMovingActors()
+        public IEnumerator PreemptiveTrialKeepsCoreAndCancelPreservesPosition()
         {
             Assert.That(controller.Panel.IsBound, Is.True);
             Assert.That(controller.DebugStartBattle(true), Is.True);
-            yield return Until(() => controller.CanAcceptBattleInput, 8);
+            yield return Until(() => controller.CanAcceptBattleInput && controller.TurnDraft != null, 8);
             Assert.That(controller.Snapshot.At, Is.Zero);
-            Assert.That(controller.Snapshot.DecisionActorId, Is.EqualTo(1));
-            var before = controller.GetActor(1).Point;
+            var before = controller.Snapshot.GetActor(1).Position;
             var revision = controller.Snapshot.StateRevision;
-            var move = new BattlePoint(4.1, -0.9);
-            Assert.That(controller.ClickGround(move), Is.True);
-            Assert.That(controller.SelectMenu(BattleDemoSelection.Attack), Is.True);
-            Assert.That(controller.SelectTarget(3), Is.True);
-            Assert.That(controller.CanConfirm, Is.True);
-            controller.CancelSelection();
-            Assert.That(controller.Selection, Is.EqualTo(BattleDemoSelection.Move));
+            Assert.That(controller.MoveTacticalCursor(Vector2.down, 0.05f), Is.True);
+            var move = controller.DraftDestination;
+            Assert.That(controller.GetActor(1).Point, Is.Not.EqualTo(new Vector2((float)before.X, (float)before.Z)));
+            controller.CancelSelection(); controller.CancelSelection();
+            Assert.That(controller.Selection, Is.EqualTo(BattleDemoSelection.Attack));
             Assert.That(controller.DraftDestination, Is.EqualTo(move));
-            Assert.That(controller.CanConfirm, Is.False);
             Assert.That(controller.ClickGround(new BattlePoint(0.5, 0)), Is.False);
-            Assert.That(controller.DraftDestination, Is.EqualTo(move));
-            Assert.That(controller.GetActor(1).Point, Is.EqualTo(before));
+            Assert.That(controller.Snapshot.GetActor(1).Position, Is.EqualTo(before));
             Assert.That(controller.Snapshot.StateRevision, Is.EqualTo(revision));
-            controller.CancelSelection();
-            Assert.That(controller.DraftDestination, Is.Null);
-            Assert.That(controller.ConfirmSelection(), Is.False);
         }
 
         [UnityTest]
@@ -100,6 +92,7 @@ namespace ATFramework.Tests.BattleDemo
             Assert.That(controller.Snapshot.DecisionToken, Is.EqualTo(token));
             Assert.That(controller.Snapshot.GetActor(2).Ep, Is.EqualTo(60));
             Assert.That(controller.SelectMenu(BattleDemoSelection.Magic), Is.True);
+            Assert.That(controller.ChooseFireball(), Is.True);
             Assert.That(controller.ClickGround(new BattlePoint(5, 0)), Is.True);
             Assert.That(controller.CanConfirm, Is.True, "An empty fireball circle remains a legal fixed ground target.");
         }

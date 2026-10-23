@@ -1,6 +1,17 @@
 {
   "name": "ATFramework.BattleDemo.PlayMode.Tests",
   "rootNamespace": "ATFramework.Tests.BattleDemo",
-  "references": ["ATFramework.Unity", "ATFramework.Application", "ATFramework.Battle.Core", "ATFramework.Presentation", "QFramework", "UIKit", "Unity.ugui"],
-  "optionalUnityReferences": ["TestAssemblies"]
+  "references": [
+    "ATFramework.Unity",
+    "ATFramework.Application",
+    "ATFramework.Battle.Core",
+    "ATFramework.Presentation",
+    "QFramework",
+    "UIKit",
+    "Unity.ugui",
+    "Unity.InputSystem"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
 }

@@ -120,12 +120,44 @@ namespace ATFramework.Tests.BattleSession
             Assert.That(session.Begin(BattleDemoDefinitions.CreateInitial()).Accepted, Is.False);
         }
 
-        private sealed class Playback : IBattlePlayback
+        [Test]
+        public void PresentedMovementBindsBeforePlayAndStaleRevisionCannotAuthenticate()
+        {
+            var session = Start(); var play = new Playback();
+            session.Bind(new OpenSpace(), play);
+            var initial = BattleDemoDefinitions.CreateInitial(BattleOpening.Preemptive);
+            session.Begin(new BattleInitialSnapshot(initial.Definition, initial.Actors, initial.Opening, at: 100));
+            var sid = session.SessionId; session.Pump(sid); play.Finish();
+            var before = session.Snapshot; var endpoint = new BattlePoint(-1, -4);
+            var intent = new BattleActionIntent(1, before.DecisionToken.Value, BattleCommandKind.Wait, endpoint);
+            var request = new BattlePresentedMovement(sid, before.DecisionToken.Value, before.StateRevision, 1, before.GetActor(1).Position, endpoint);
+            Assert.That(request.Matches(sid, before, intent), Is.True);
+            Assert.That(session.Submit(sid, intent, request).Accepted, Is.True);
+            Assert.That(session.Snapshot.GetActor(1).ReadyAt, Is.EqualTo(170), "AT100 + 待机40 + 最终路径3米×10");
+            Assert.That(play.ReceiptAtPlay, Is.Not.Null, "Submit 返回前的 Play 已收到认证回执");
+            Assert.That(play.ReceiptAtPlay.ActionId, Is.EqualTo(session.PendingBatch.ActionId));
+            Assert.That(play.ReceiptAtPlay.BatchId, Is.EqualTo(session.PendingBatch.BatchId));
+            Assert.That(request.Matches(sid, session.Snapshot, intent), Is.False);
+            play.Finish();
+            session.Unbind(); session.Bind(new OpenSpace(), play);
+            session.Begin(BattleDemoDefinitions.CreateInitial(BattleOpening.Preemptive));
+            session.Pump(session.SessionId); play.Finish();
+            var state = session.Snapshot;
+            var next = new BattleActionIntent(1, state.DecisionToken.Value, BattleCommandKind.Wait, endpoint);
+            Assert.That(session.Submit(session.SessionId, next, request).Accepted, Is.True);
+            Assert.That(play.ReceiptAtPlay, Is.Null, "旧会话回执不认证新批次");
+        }
+
+        private sealed class Playback : IBattlePlayback, IBattlePresentedMovementPlayback
         {
             public Action<BattlePlaybackStatus> Completion;
+            private BattleMovementReceipt nextReceipt;
+            public BattleMovementReceipt ReceiptAtPlay;
+            public void BindPresentedMovement(BattleMovementReceipt receipt) => nextReceipt = receipt;
             public bool Paused;
             public bool ThrowOnPause;
-            public void Play(long sessionId, BattleEventBatch batch, Action<BattlePlaybackStatus> completed) => Completion = completed;
+            public void Play(long sessionId, BattleEventBatch batch, Action<BattlePlaybackStatus> completed)
+            { ReceiptAtPlay = nextReceipt; nextReceipt = null; Completion = completed; }
             public void Finish(BattlePlaybackStatus status = BattlePlaybackStatus.Completed) => Completion?.Invoke(status);
             public void Cancel() { }
             public void SetPaused(bool paused)

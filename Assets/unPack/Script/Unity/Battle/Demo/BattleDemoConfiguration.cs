@@ -48,6 +48,8 @@ namespace ATFramework.Unity.Battle.Demo
         public float AttackHalfAngleDegrees = 60;
         public float EntryDuration = 0.55f;
         public float PlaybackSpeed = 6;
+        [Tooltip("玩家决策试走和圆心移动速度，米/秒；不是行动表现速度。")]
+        public float TacticalMoveSpeed = 4;
         public float AttackDuration = 0.6f;
         public float AttackWindowStart = 0.18f;
         public float AttackWindowEnd = 0.30f;
@@ -83,6 +85,7 @@ namespace ATFramework.Unity.Battle.Demo
             }
             BattleDefinitionValidator.Validate(CaptureDefinition());
             Positive(EntryDuration, nameof(EntryDuration));
+            Positive(TacticalMoveSpeed, nameof(TacticalMoveSpeed));
             try { BattleDemoPlaybackPolicy.ValidateMovementSpeed(PlaybackSpeed); }
             catch (ArgumentOutOfRangeException error)
             { throw new BattlePreparationException(nameof(PlaybackSpeed) + ": " + error.Message); }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ATFramework.Battle;
+using ATFramework.Application;
 
 namespace ATFramework.Unity.Battle.Demo
 {
@@ -49,7 +50,7 @@ namespace ATFramework.Unity.Battle.Demo
         /// 每个可能 yield 的阶段另留一帧上限，覆盖路径点和延时的帧取整；不依赖后续进度续期。
         /// </summary>
         public static double NormalDurationSeconds(BattleEventBatch batch, float speed,
-            IDictionary<int, BattlePoint> initialViewPositions)
+            IDictionary<int, BattlePoint> initialViewPositions, BattleMovementReceipt receipt = null, long sessionId = 0)
         {
             ValidateMovementSpeed(speed);
             var positions = new Dictionary<int, BattlePoint>(initialViewPositions);
@@ -61,6 +62,8 @@ namespace ATFramework.Unity.Battle.Demo
                 {
                     case BattleEventKind.Moved:
                         if (!hasActor) break;
+                        if (receipt != null && receipt.Matches(sessionId, batch, item))
+                        { positions[item.ActorId.Value] = item.After.Position; receipt = null; break; }
                         var point = positions[item.ActorId.Value];
                         foreach (var destination in item.Path)
                         {

@@ -22,8 +22,8 @@ namespace ATFramework.Editor.Battle
         public const string ConfigurationPath = "Assets/Load/Configs/Battle/ATBattleDemo.asset";
         public const string PanelPath = "Assets/Load/Prefabs/Battle/BattleDemoPanel.prefab";
         public const string MaterialDirectory = "Assets/Load/Configs/Battle/Materials";
-        private const string MoveCaption = "M 站位", AttackCaption = "J 普攻", DefendCaption = "Q 防御",
-            WaitCaption = "R 待机", ConfirmCaption = "Enter 执行行动";
+        private const string MoveCaption = "M 站位", AttackCaption = "普攻 J / Enter", DefendCaption = "防御 Q · 结束",
+            WaitCaption = "待机 R · 结束", ConfirmCaption = "施放 J / Enter";
 
         [MenuItem("ATFramework/Battle/Create Or Update Demo")]
         public static void CreateOrUpdate()
@@ -198,6 +198,7 @@ namespace ATFramework.Editor.Battle
         [MenuItem("ATFramework/Battle/Update Demo Panel Only")]
         public static void UpdatePanelOnly()
         {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("请退出 Play 后更新交互面板。");
             // 文案更新保留既有节点及组件 fileID，避免重建 Prefab 产生无关绑定差异。
             var root = PrefabUtility.LoadPrefabContents(PanelPath);
             try
@@ -208,9 +209,54 @@ namespace ATFramework.Editor.Battle
                 panel.DefendButton.GetComponentInChildren<Text>(true).text = DefendCaption;
                 panel.WaitButton.GetComponentInChildren<Text>(true).text = WaitCaption;
                 panel.ConfirmButton.GetComponentInChildren<Text>(true).text = ConfirmCaption;
+                ConfigureInteractionPanel(panel);
                 PrefabUtility.SaveAsPrefabAsset(root, PanelPath);
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
+            var config = AssetDatabase.LoadAssetAtPath<BattleDemoConfiguration>(ConfigurationPath);
+            if (config) { EditorUtility.SetDirty(config); AssetDatabase.SaveAssetIfDirty(config); }
+        }
+
+        private static void ConfigureInteractionPanel(BattleDemoPanel panel)
+        {
+            var controls = (RectTransform)panel.BattleControls.transform;
+            controls.anchorMin = new Vector2(0, 1); controls.anchorMax = Vector2.one;
+            controls.sizeDelta = new Vector2(0, 210);
+            panel.MoveButton.gameObject.SetActive(false);
+            void Place(Button button, float x, float width)
+            {
+                var rect = (RectTransform)button.transform;
+                rect.anchoredPosition = new Vector2(x, 0); rect.sizeDelta = new Vector2(width, 54);
+                var caption = button.GetComponentInChildren<Text>(true);
+                ((RectTransform)caption.transform).sizeDelta = new Vector2(width - 16, 46);
+            }
+            Place(panel.AttackButton, 20, 260); Place(panel.MagicButton, 300, 220);
+            Place(panel.DefendButton, 540, 260); Place(panel.WaitButton, 820, 260);
+            panel.MagicButton.GetComponentInChildren<Text>(true).text = "魔法 G";
+            panel.ConfirmButton.gameObject.SetActive(false); panel.CancelButton.gameObject.SetActive(false);
+            var detail = (RectTransform)panel.Detail.transform; detail.sizeDelta = new Vector2(1810, 135);
+            panel.Detail.fontSize = 22;
+            if (!panel.MagicListArea)
+            {
+                panel.MagicListArea = Box(panel.BattleControls.transform, "MagicList", 20, 0, 1160, 66, new Color(0.06f, 0.085f, 0.12f, 1));
+                panel.FireballButton = Button(panel.MagicListArea.transform, "Fireball", "▶ 火球 · 选择", 0, 0, 270);
+                panel.MagicListText = Text(panel.MagicListArea.transform, "MagicResources", 290, 6, 840, 54, 24);
+            }
+            void Right(Button button, float inset)
+            {
+                var rect = (RectTransform)button.transform;
+                rect.anchorMin = rect.anchorMax = Vector2.one; rect.anchoredPosition = new Vector2(-inset, 0);
+            }
+            Right(panel.ConfirmButton, 360); Right(panel.CancelButton, 610);
+            var listRect = (RectTransform)panel.MagicListArea.transform;
+            listRect.anchorMin = new Vector2(0, 1); listRect.anchorMax = Vector2.one;
+            listRect.sizeDelta = new Vector2(-650, 66);
+            var resources = (RectTransform)panel.MagicListText.transform;
+            resources.anchorMin = new Vector2(0, 1); resources.anchorMax = Vector2.one;
+            resources.sizeDelta = new Vector2(-300, 54);
+            detail.anchorMin = new Vector2(0, 1); detail.anchorMax = Vector2.one;
+            detail.sizeDelta = new Vector2(-40, 135);
+            panel.MagicListArea.SetActive(false);
         }
 
         private static GameObject WritePanel()
@@ -269,6 +315,7 @@ namespace ATFramework.Editor.Battle
                 panel.RestartButton = Button(dialog.transform, "Restart", "重新开始 Demo", 300, 316, 340);
                 panel.ModalCloseButton = Button(dialog.transform, "Close", "返回 / 关闭", 800, 316, 280);
                 panel.Modal.SetActive(false);
+                ConfigureInteractionPanel(panel);
                 return PrefabUtility.SaveAsPrefabAsset(root, PanelPath);
             }
             finally { UnityEngine.Object.DestroyImmediate(root); }

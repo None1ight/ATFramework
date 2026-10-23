@@ -96,13 +96,15 @@ namespace ATFramework.HotUpdate.Battle
             return new BattleSessionReply(preview.IsValid, preview.Message, preview: preview);
         }
 
-        public BattleSessionReply Submit(long expectedSessionId, BattleActionIntent intent)
+        public BattleSessionReply Submit(long expectedSessionId, BattleActionIntent intent, BattlePresentedMovement presentedMovement = null)
         {
             var guard = Guard(expectedSessionId);
             if (guard != null) return Reject(guard);
             accepting = true;
             try
             {
+                var presented = presentedMovement != null && presentedMovement.Matches(SessionId, cachedSnapshot, intent) ? presentedMovement : null;
+                if (presentedMovement != null && presented == null) Record("PresentedMovementMismatch: stale or inconsistent request; normal playback retained");
                 var aiPlan = pendingAiPlan;
                 pendingAiPlan = null;
                 var result = aiPlan != null && ReferenceEquals(aiPlan.Intent, intent)
@@ -113,7 +115,7 @@ namespace ATFramework.HotUpdate.Battle
                         " destination=" + intent.Destination + " target=" + intent.TargetActorId + " ground=" + intent.GroundTarget);
                     Record("Path " + string.Join(" -> ", result.Preview.Path) + " length=" + result.Preview.PathLength +
                         " ep=" + result.Preview.EpCost + " resolve=" + result.Preview.ResolveAt + " ready=" + result.Preview.NextReadyAt);
-                    Present(result.Step);
+                    Present(result.Step, presented);
                 }
                 else
                 {
@@ -240,7 +242,7 @@ namespace ATFramework.HotUpdate.Battle
             return null;
         }
 
-        private void Present(BattleStep step)
+        private void Present(BattleStep step, BattlePresentedMovement presented = null)
         {
             CacheSnapshot(step.Snapshot);
             if (step.Batch == null) { RefreshPhase(); Notify(); return; }
@@ -257,6 +259,8 @@ namespace ATFramework.HotUpdate.Battle
             Notify();
             try
             {
+                if (playback is IBattlePresentedMovementPlayback positioned)
+                    positioned.BindPresentedMovement(BattleMovementReceipt.Bind(session, presented, batch));
                 playback.Play(session, batch, status => Complete(session, binding, batch.BatchId, status));
             }
             catch (Exception error) { Fail("Playback failed: " + error.Message); }

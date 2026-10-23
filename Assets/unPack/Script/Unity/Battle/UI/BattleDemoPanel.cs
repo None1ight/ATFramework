@@ -19,6 +19,9 @@ namespace ATFramework.Unity.Battle.UI
         public RectTransform BottomHud;
         public Button MoveButton, AttackButton, MagicButton, DefendButton, WaitButton, CancelButton, ConfirmButton;
         public Button ContinueButton, RetryButton, RestartButton, ModalCloseButton;
+        public GameObject MagicListArea;
+        public Button FireballButton;
+        public Text MagicListText;
         public Text[] ActorLabels = new Text[4];
         public Image[] ActorHealthFills = new Image[4];
         private BattleDemoController controller;
@@ -34,13 +37,14 @@ namespace ATFramework.Unity.Battle.UI
         {
             runtimeFont = Font.CreateDynamicFontFromOSFont(new[] { "PingFang SC", "Arial Unicode MS", "Microsoft YaHei", "Noto Sans CJK SC", "Arial" }, 26);
             if (runtimeFont) foreach (var text in GetComponentsInChildren<Text>(true)) text.font = runtimeFont;
-            Bind(MoveButton, () => controller.SelectMenu(BattleDemoSelection.Move));
-            Bind(AttackButton, () => controller.SelectMenu(BattleDemoSelection.Attack));
-            Bind(MagicButton, () => controller.SelectMenu(BattleDemoSelection.Magic));
-            Bind(DefendButton, () => controller.SelectMenu(BattleDemoSelection.Defend));
-            Bind(WaitButton, () => controller.SelectMenu(BattleDemoSelection.Wait));
+            // 旧 Move/Confirm 序列化引用保留，正常自由态不再作为必经入口。
+            Bind(AttackButton, () => controller.ExecuteCommand(BattleDemoSelection.Attack));
+            Bind(MagicButton, () => controller.OpenMagicList());
+            Bind(DefendButton, () => controller.ExecuteCommand(BattleDemoSelection.Defend));
+            Bind(WaitButton, () => controller.ExecuteCommand(BattleDemoSelection.Wait));
             Bind(CancelButton, () => controller.CancelSelection());
             Bind(ConfirmButton, () => controller.ConfirmSelection());
+            Bind(FireballButton, () => controller.ChooseFireball());
             Bind(ContinueButton, () => controller.ContinueAfterVictory());
             Bind(RetryButton, () => controller.RetryBattle());
             Bind(RestartButton, () => controller.DebugResetDemo());
@@ -58,7 +62,7 @@ namespace ATFramework.Unity.Battle.UI
             if (!controller) return;
             var snapshot = controller.Snapshot;
             var battle = controller.Mode == BattleDemoMode.Battle || controller.Mode == BattleDemoMode.Result;
-            if (BottomHud) BottomHud.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, battle ? 240 : 72);
+            if (BottomHud) BottomHud.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, battle ? 280 : 72);
             Header.text = controller.ModeLabel + (battle && snapshot != null ? "    当前 AT " + snapshot.At : "") +
                 (controller.Paused ? "    [已暂停]" : "");
             BattleControls.SetActive(controller.Mode == BattleDemoMode.Battle);
@@ -68,18 +72,31 @@ namespace ATFramework.Unity.Battle.UI
             Detail.text = controller.SelectionSummary;
             EventLog.text = controller.DebugVisible ? controller.EventLogText : "";
             var canChoose = controller.CanAcceptBattleInput;
-            MoveButton.interactable = AttackButton.interactable = DefendButton.interactable = WaitButton.interactable = CancelButton.interactable = canChoose;
+            var free = controller.InteractionState == BattleDemoInteractionState.FreePosition;
+            var list = controller.InteractionState == BattleDemoInteractionState.MagicList;
+            var aim = controller.InteractionState == BattleDemoInteractionState.GroundAim;
+            MoveButton.gameObject.SetActive(false);
+            AttackButton.gameObject.SetActive(free); MagicButton.gameObject.SetActive(free);
+            DefendButton.gameObject.SetActive(free); WaitButton.gameObject.SetActive(free);
+            CancelButton.gameObject.SetActive(!free);
+            ConfirmButton.gameObject.SetActive(aim);
+            MagicListArea.SetActive(list);
+            AttackButton.interactable = canChoose && controller.CanConfirm;
+            DefendButton.interactable = WaitButton.interactable = canChoose && controller.TurnDraft != null && !controller.TurnDraft.PositionOccupied;
+            CancelButton.interactable = FireballButton.interactable = canChoose;
             MagicButton.interactable = canChoose && snapshot != null && snapshot.DecisionActorId.HasValue &&
                 snapshot.GetActor(snapshot.DecisionActorId.Value).Definition.CanUseFireball;
-            ConfirmButton.interactable = controller.CanConfirm;
-            Colorize(MoveButton, controller.Selection == BattleDemoSelection.Move);
-            Colorize(AttackButton, controller.Selection == BattleDemoSelection.Attack);
-            Colorize(MagicButton, controller.Selection == BattleDemoSelection.Magic);
-            Colorize(DefendButton, controller.Selection == BattleDemoSelection.Defend);
-            Colorize(WaitButton, controller.Selection == BattleDemoSelection.Wait);
+            ConfirmButton.interactable = aim && controller.CanConfirm;
+            if (list && snapshot?.DecisionActorId != null)
+            {
+                var caster = snapshot.GetActor(snapshot.DecisionActorId.Value);
+                MagicListText.text = "魔法列表 · 当前 EP " + caster.Ep + "/" + caster.Definition.MaxEp +
+                    "    火球消耗 " + snapshot.Definition.Rules.FireballEp + (caster.Ep < snapshot.Definition.Rules.FireballEp ? "（EP 不足）" : "");
+            }
+            Colorize(AttackButton, free);
             if (snapshot != null && battle)
             {
-                var text = new StringBuilder("AT 时间轴\n\n");
+                var text = new StringBuilder("AT 时间轴（实际）\n\n");
                 if (snapshot.DecisionActorId.HasValue)
                     text.Append("> ").Append(snapshot.GetActor(snapshot.DecisionActorId.Value).Definition.DisplayName).Append("  当前\n");
                 var count = 0;

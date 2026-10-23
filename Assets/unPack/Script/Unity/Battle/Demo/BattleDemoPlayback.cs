@@ -9,7 +9,7 @@ using UnityEngine;
 namespace ATFramework.Unity.Battle.Demo
 {
     /// <summary>按序观察已结算事件；取消使旧代协程失效，表现回调不能改写核心规则。</summary>
-    public sealed class BattleDemoPlayback : IBattlePlayback
+    public sealed class BattleDemoPlayback : IBattlePlayback, IBattlePresentedMovementPlayback
     {
         private readonly MonoBehaviour host;
         private readonly IDictionary<int, BattleDemoActor> actors;
@@ -47,24 +47,34 @@ namespace ATFramework.Unity.Battle.Demo
             movementSpeed = speed;
         }
 
+        private BattleMovementReceipt pendingMovement;
+        public int PresentedMovementCount { get; private set; }
+        public int AnimatedMovementCount { get; private set; }
+        public void BindPresentedMovement(BattleMovementReceipt receipt) => pendingMovement = receipt;
+
         public void Play(long sessionId, BattleEventBatch batch, Action<BattlePlaybackStatus> completed)
         {
+            var receipt = pendingMovement;
             Cancel();
+            if (receipt != null && (!actors.TryGetValue(receipt.ActorId, out var presentedActor) ||
+                receipt.Endpoint.DistanceTo(new BattlePoint(presentedActor.Point.x, presentedActor.Point.y)) > BattleDemoPlaybackPolicy.MovementArrivalToleranceMetres || !receipt.TryClaim(sessionId, batch)))
+            { Debug.LogWarning("[ATBattle] 已呈现移动终点不匹配，恢复权威路径播放。"); receipt = null; }
             if (CurrentSessionId != sessionId) feedback?.Clear();
             CurrentSessionId = sessionId;
             var positions = new Dictionary<int, BattlePoint>();
             foreach (var pair in actors)
                 positions[pair.Key] = new BattlePoint(pair.Value.Point.x, pair.Value.Point.y);
-            CurrentNormalDurationSeconds = BattleDemoPlaybackPolicy.NormalDurationSeconds(batch, movementSpeed, positions);
+            CurrentNormalDurationSeconds = BattleDemoPlaybackPolicy.NormalDurationSeconds(batch, movementSpeed, positions, receipt, sessionId);
             CurrentTimeoutSeconds = CurrentNormalDurationSeconds + BattleDemoPlaybackPolicy.ExtraWaitSeconds(batch);
             completion = completed;
             var version = ++generation;
-            routine = host.StartCoroutine(PlayBatch(batch, version));
+            routine = host.StartCoroutine(PlayBatch(batch, version, receipt));
             watchdog = host.StartCoroutine(Watchdog(batch, version, CurrentTimeoutSeconds));
         }
 
         public void Cancel()
         {
+            pendingMovement = null;
             if (routine != null || watchdog != null || completion != null) feedback?.Clear();
             ++generation;
             if (routine != null) host.StopCoroutine(routine);
@@ -102,7 +112,7 @@ namespace ATFramework.Unity.Battle.Demo
             return true;
         }
 
-        private IEnumerator PlayBatch(BattleEventBatch batch, int version)
+        private IEnumerator PlayBatch(BattleEventBatch batch, int version, BattleMovementReceipt receipt)
         {
             // 空批次也异步完成，保证会话有机会先记录本次播放代际。
             yield return null;
@@ -117,8 +127,11 @@ namespace ATFramework.Unity.Battle.Demo
                     case BattleEventKind.Moved:
                         if (actor != null)
                         {
-                            actor.Play(CharacterMotion.Walk);
-                            foreach (var point in item.Path)
+                            var alreadyPresented = receipt != null && receipt.Matches(CurrentSessionId, batch, item);
+                            if (alreadyPresented) { PresentedMovementCount++; receipt = null; }
+                            else AnimatedMovementCount++;
+                            if (!alreadyPresented) actor.Play(CharacterMotion.Walk);
+                            foreach (var point in alreadyPresented ? System.Array.Empty<BattlePoint>() : item.Path)
                             {
                                 var destination = new Vector2((float)point.X, (float)point.Z);
                                 actor.Face(destination);

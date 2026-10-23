@@ -116,6 +116,7 @@ MonoBehaviour:
   AttackHalfAngleDegrees: 60
   EntryDuration: 0.55
   PlaybackSpeed: 6
+  TacticalMoveSpeed: 4
   AttackDuration: 0.6
   AttackWindowStart: 0.18
   AttackWindowEnd: 0.3
