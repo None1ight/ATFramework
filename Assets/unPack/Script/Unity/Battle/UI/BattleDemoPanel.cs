@@ -1,6 +1,7 @@
 using System;
 using System.Text;
 using System.Collections.Generic;
+using System.Linq;
 using ATFramework.Battle;
 using ATFramework.Unity.Battle.Demo;
 using QFramework;
@@ -29,6 +30,12 @@ namespace ATFramework.Unity.Battle.UI
         private sealed class DamageNumber { public Text Label; public Vector3 World; public float Age; }
         private readonly List<DamageNumber> damageNumbers = new List<DamageNumber>();
         private readonly List<Rect> placedActorLabelRects = new List<Rect>();
+        private readonly List<Button> abilityButtons = new List<Button>();
+        private string[] abilityIds = Array.Empty<string>();
+        private const float AbilityButtonWidth = 270, AbilityButtonGap = 12, AbilityRowHeight = 62;
+        public int AbilityButtonCount => abilityIds.Length;
+        public Button GetAbilityButton(string abilityId)
+        { var index = Array.IndexOf(abilityIds, abilityId); return index < 0 ? null : abilityButtons[index]; }
         public int ActiveDamageNumberCount => damageNumbers.Count;
         public bool IsBound => controller != null && isActiveAndEnabled;
         public bool IsBoundTo(BattleDemoController value) => controller == value;
@@ -44,7 +51,6 @@ namespace ATFramework.Unity.Battle.UI
             Bind(WaitButton, () => controller.ExecuteCommand(BattleDemoSelection.Wait));
             Bind(CancelButton, () => controller.CancelSelection());
             Bind(ConfirmButton, () => controller.ConfirmSelection());
-            Bind(FireballButton, () => controller.ChooseFireball());
             Bind(ContinueButton, () => controller.ContinueAfterVictory());
             Bind(RetryButton, () => controller.RetryBattle());
             Bind(RestartButton, () => controller.DebugResetDemo());
@@ -74,7 +80,7 @@ namespace ATFramework.Unity.Battle.UI
             var canChoose = controller.CanAcceptBattleInput;
             var free = controller.InteractionState == BattleDemoInteractionState.FreePosition;
             var list = controller.InteractionState == BattleDemoInteractionState.MagicList;
-            var aim = controller.InteractionState == BattleDemoInteractionState.GroundAim;
+            var aim = controller.InteractionState == BattleDemoInteractionState.GroundAim || controller.InteractionState == BattleDemoInteractionState.ActorAim;
             MoveButton.gameObject.SetActive(false);
             AttackButton.gameObject.SetActive(free); MagicButton.gameObject.SetActive(free);
             DefendButton.gameObject.SetActive(free); WaitButton.gameObject.SetActive(free);
@@ -83,15 +89,14 @@ namespace ATFramework.Unity.Battle.UI
             MagicListArea.SetActive(list);
             AttackButton.interactable = canChoose && controller.CanConfirm;
             DefendButton.interactable = WaitButton.interactable = canChoose && controller.TurnDraft != null && !controller.TurnDraft.PositionOccupied;
-            CancelButton.interactable = FireballButton.interactable = canChoose;
-            MagicButton.interactable = canChoose && snapshot != null && snapshot.DecisionActorId.HasValue &&
-                snapshot.GetActor(snapshot.DecisionActorId.Value).Definition.CanUseFireball;
+            CancelButton.interactable = canChoose;
+            MagicButton.interactable = canChoose && controller.AvailableAbilities.Count > 0;
             ConfirmButton.interactable = aim && controller.CanConfirm;
+            RefreshAbilities(list, canChoose);
             if (list && snapshot?.DecisionActorId != null)
             {
                 var caster = snapshot.GetActor(snapshot.DecisionActorId.Value);
-                MagicListText.text = "魔法列表 · 当前 EP " + caster.Ep + "/" + caster.Definition.MaxEp +
-                    "    火球消耗 " + snapshot.Definition.Rules.FireballEp + (caster.Ep < snapshot.Definition.Rules.FireballEp ? "（EP 不足）" : "");
+                MagicListText.text = "技能列表 · 当前 EP " + caster.Ep + "/" + caster.Definition.MaxEp + "    W/S 选择 · J/Enter 瞄准";
             }
             Colorize(AttackButton, free);
             if (snapshot != null && battle)
@@ -103,14 +108,62 @@ namespace ATFramework.Unity.Battle.UI
                 foreach (var entry in snapshot.Timeline)
                 {
                     if (count++ >= 8) break;
-                    text.Append(entry.Kind == BattleTimelineKind.CastComplete ? "◇ " : "· ")
+                    text.Append(entry.Kind == BattleTimelineKind.CastComplete ? "◇ " : entry.Kind == BattleTimelineKind.StatusTick ? "＊ " : "· ")
                         .Append(snapshot.GetActor(entry.ActorId).Definition.DisplayName).Append("\n  ")
-                        .Append(entry.At).Append(entry.Kind == BattleTimelineKind.CastComplete ? "  吟唱完成\n" : "  就绪\n");
+                        .Append(entry.At).Append(entry.Kind == BattleTimelineKind.CastComplete ? "  吟唱完成\n" :
+                            entry.Kind == BattleTimelineKind.StatusTick ? "  状态生效\n" : "  就绪\n");
                 }
                 Timeline.text = text.ToString();
             }
             RefreshModal();
             RefreshActorLabels();
+        }
+
+        private void RefreshAbilities(bool listVisible, bool canChoose)
+        {
+            var abilities = controller.AvailableAbilities;
+            abilityIds = abilities.Select(ability => ability.AbilityId).ToArray();
+            // 沿用 writer 绑定的按钮作为模板，只在现有面板父节点中扩展真实授予的技能。
+            while (abilityButtons.Count < abilities.Count)
+            {
+                var index = abilityButtons.Count;
+                var button = index == 0 ? FireballButton : Instantiate(FireballButton, FireballButton.transform.parent);
+                button.onClick.RemoveAllListeners();
+                Bind(button, () => { if (index < abilityIds.Length) controller.ChooseAbility(abilityIds[index]); });
+                abilityButtons.Add(button);
+            }
+            var area = (RectTransform)MagicListArea.transform;
+            var width = Mathf.Max(AbilityButtonWidth, area.rect.width);
+            var columns = Mathf.Max(1, Mathf.FloorToInt((width + AbilityButtonGap) / (AbilityButtonWidth + AbilityButtonGap)));
+            var rows = Mathf.Max(1, Mathf.CeilToInt(abilities.Count / (float)columns));
+            var extraHeight = listVisible && abilities.Count > 1 ? rows * AbilityRowHeight + 54 - 66 : 0;
+            area.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 66 + extraHeight);
+            if (BottomHud && controller.Mode == BattleDemoMode.Battle)
+                BottomHud.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 280 + extraHeight);
+            var controls = (RectTransform)BattleControls.transform;
+            controls.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 210 + extraHeight);
+            var detail = (RectTransform)Detail.transform;
+            detail.anchoredPosition = new Vector2(detail.anchoredPosition.x, -70 - extraHeight);
+            var resources = (RectTransform)MagicListText.transform;
+            resources.anchorMin = new Vector2(0, 1); resources.anchorMax = Vector2.one;
+            resources.anchoredPosition = abilities.Count <= 1 ? new Vector2(290, -6) : new Vector2(0, -rows * AbilityRowHeight);
+            resources.sizeDelta = new Vector2(abilities.Count <= 1 ? -300 : 0, 54);
+            for (var index = 0; index < abilityButtons.Count; index++)
+            {
+                var button = abilityButtons[index];
+                button.gameObject.SetActive(index < abilities.Count);
+                if (index >= abilities.Count) continue;
+                var ability = abilities[index];
+                button.name = "Ability_" + ability.AbilityId;
+                var rect = (RectTransform)button.transform;
+                rect.anchoredPosition = new Vector2(index % columns * (AbilityButtonWidth + AbilityButtonGap), -(index / columns) * AbilityRowHeight);
+                rect.sizeDelta = new Vector2(AbilityButtonWidth, 54);
+                button.GetComponentInChildren<Text>(true).text = (controller.HighlightedAbilityId == ability.AbilityId ? "▶ " : "") +
+                    ability.DisplayName + " · EP " + ability.EpCost;
+                button.interactable = canChoose;
+                Colorize(button, controller.HighlightedAbilityId == ability.AbilityId);
+            }
+            if (abilityButtons.Count == 0) FireballButton.gameObject.SetActive(false);
         }
 
         private static void Colorize(Button button, bool selected)
@@ -138,7 +191,10 @@ namespace ATFramework.Unity.Battle.UI
 
         private void LateUpdate() { RefreshActorLabels(); TickDamageNumbers(); }
 
-        public void ShowDamage(Vector3 world, int amount)
+        public void ShowDamage(Vector3 world, int amount) => ShowResourceNumber(world, amount, false);
+        public void ShowHeal(Vector3 world, int amount) => ShowResourceNumber(world, amount, true);
+
+        private void ShowResourceNumber(Vector3 world, int amount, bool healing)
         {
             var label = new GameObject("DamageNumber", typeof(RectTransform), typeof(Text), typeof(Outline)).GetComponent<Text>();
             label.transform.SetParent(transform, false);
@@ -146,9 +202,10 @@ namespace ATFramework.Unity.Battle.UI
             var rect = (RectTransform)label.transform; rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
             rect.sizeDelta = new Vector2(180, 60);
             label.font = runtimeFont ? runtimeFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            label.text = "−" + amount; label.fontSize = 36; label.fontStyle = FontStyle.Bold;
+            label.text = (healing ? "+" : "−") + amount; label.fontSize = 36; label.fontStyle = FontStyle.Bold;
             label.alignment = TextAnchor.MiddleCenter; label.raycastTarget = false;
-            label.color = new Color(1, 0.87f, 0.42f); label.GetComponent<Outline>().effectDistance = new Vector2(2, -2);
+            label.color = healing ? new Color(0.45f, 1, 0.65f) : new Color(1, 0.87f, 0.42f);
+            label.GetComponent<Outline>().effectDistance = new Vector2(2, -2);
             damageNumbers.Add(new DamageNumber { Label = label, World = world });
         }
 
@@ -213,7 +270,9 @@ namespace ATFramework.Unity.Battle.UI
             root.anchoredPosition = new Vector2(bounds.center.x, bounds.yMin);
             placedActorLabelRects.Add(bounds);
             label.text = actor.DisplayName + " " + actor.Hp + "/" + actor.MaxHp +
-                (!actor.IsAlive ? " [倒下]" : actor.Casting ? " [吟唱]" : actor.Defending ? " [防御]" : "");
+                (!actor.IsAlive ? " [倒下]" : actor.Casting ? " [吟唱]" : actor.Defending ? " [防御]" : "") +
+                string.Concat(actor.Statuses.Select(status => " [" + (controller.Snapshot?.Definition.GetStatus(status.StatusId).DisplayName ?? status.StatusId) +
+                    (status.Stacks > 1 ? "×" + status.Stacks : "") + "]"));
             ActorHealthFills[index].fillAmount = actor.MaxHp > 0 ? (float)actor.Hp / actor.MaxHp : 0;
         }
 

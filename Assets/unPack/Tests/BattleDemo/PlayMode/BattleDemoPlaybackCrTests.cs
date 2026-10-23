@@ -2,6 +2,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using ATFramework.Application;
 using ATFramework.Battle;
@@ -60,7 +61,7 @@ namespace ATFramework.Tests.BattleDemo
             var budget = BattleDemoPlaybackPolicy.NormalDurationSeconds(
                 Batch(Event(BattleEventKind.Moved, new[] { new BattlePoint(5, 0) })), speed,
                 new Dictionary<int, BattlePoint> { { 1, new BattlePoint(0, 0) } });
-            Assert.That(budget, Is.EqualTo(5d / speed + 2 * BattleDemoPlaybackPolicy.MaximumFrameStepSeconds).Within(0.00001));
+            Assert.That(budget, Is.EqualTo(5d / speed + 3 * BattleDemoPlaybackPolicy.MaximumFrameStepSeconds).Within(0.00001));
         }
 
         [Test]
@@ -154,6 +155,7 @@ namespace ATFramework.Tests.BattleDemo
         [UnityTest]
         public IEnumerator LostFireballCompletionRetainsFiveExtraActiveSeconds()
         {
+            CreateActor();
             BattlePlaybackStatus? status = null;
             playback.SuppressNextCompletion = true;
             playback.Play(1, Batch(Event(BattleEventKind.CastCompleted, command: BattleCommandKind.Fireball)), value => status = value);
@@ -174,10 +176,69 @@ namespace ATFramework.Tests.BattleDemo
             actors.Add(1, actor);
         }
 
-        // 事件构造器有意只对核心开放；测试反射创建已结算事实，不为测试扩大生产接口。
-        private static BattleEvent Event(BattleEventKind kind, BattlePoint[] path = null, BattleCommandKind? command = null) =>
-            (BattleEvent)Activator.CreateInstance(typeof(BattleEvent), BindingFlags.Instance | BindingFlags.NonPublic,
-                null, new object[] { 1L, kind, 1, null, null, null, path, 0, command, null, null, null, "" }, null);
+        // 由真实核心生成合法快照，再构造强类型事实；不再用空载荷绕过事件契约。
+        private static BattleEvent Event(BattleEventKind kind, BattlePoint[] path = null, BattleCommandKind? command = null)
+        {
+            var before = RuntimeAt(new BattlePoint(0, 0)).ReadSnapshot().GetActor(1);
+            BattleEventPayload payload;
+            switch (kind)
+            {
+                case BattleEventKind.Moved:
+                    var points = new List<BattlePoint> { before.Position };
+                    points.AddRange(path ?? Array.Empty<BattlePoint>());
+                    var after = RuntimeAt(points[points.Count - 1]).ReadSnapshot().GetActor(1);
+                    payload = new BattleMovedPayload(1, before, after, points);
+                    break;
+                case BattleEventKind.ActionStarted:
+                    var ability = command == BattleCommandKind.Fireball ? BattleAbilityIds.Fireball : BattleAbilityIds.Attack;
+                    payload = new BattleActionPayload(kind, 1, ability, null, before);
+                    break;
+                case BattleEventKind.DamageApplied:
+                    payload = new BattleDamageAppliedPayload(1, 1, before, before, 0);
+                    break;
+                case BattleEventKind.ActorDied:
+                    payload = new BattleActorDiedPayload(1, before, RuntimeAt(before.Position, 0).ReadSnapshot().GetActor(1));
+                    break;
+                case BattleEventKind.CastStarted:
+                case BattleEventKind.CastCompleted:
+                    var runtime = RuntimeAt(before.Position);
+                    runtime.Advance();
+                    var state = runtime.ReadSnapshot();
+                    var cast = runtime.Submit(BattleActionIntent.UseAbility(1, state.DecisionToken.Value,
+                        BattleAbilityIds.Fireball, groundTarget: new BattlePoint(3, 0)));
+                    Assert.That(cast.Accepted, Is.True);
+                    return kind == BattleEventKind.CastStarted ? cast.Step.Batch.Events.Single(item => item.Kind == kind) :
+                        runtime.Advance().Batch.Events.Single(item => item.Kind == kind);
+                case BattleEventKind.BattleEnded:
+                    payload = new BattleEndedPayload(BattleOutcome.Victory);
+                    break;
+                default: throw new ArgumentException("未定义的测试事实", nameof(kind));
+            }
+            return (BattleEvent)Activator.CreateInstance(typeof(BattleEvent), BindingFlags.Instance | BindingFlags.NonPublic,
+                null, new object[] { 1L, payload }, null);
+        }
+
+        private static BattleRuntime RuntimeAt(BattlePoint position, int hp = 100)
+        {
+            var definition = new BattleDefinition(new[]
+            {
+                new ActorDefinition(1, "Caster", BattleTeam.Player, 100, 60, 20, 30, 5, 4, 100, 10, 5, true),
+                new ActorDefinition(2, "Enemy", BattleTeam.Enemy, 1000, 0, 20, 0, 5, 4, 100, 5, 5)
+            });
+            return BattleRuntime.Create(new BattleInitialSnapshot(definition, new[]
+            {
+                new ActorInitialState(1, position, hp, 60),
+                new ActorInitialState(2, new BattlePoint(10, 0), 1000, 0)
+            }, BattleOpening.Preemptive), new PlaybackFixtureSpace());
+        }
+        private sealed class PlaybackFixtureSpace : IBattleSpace
+        {
+            public long MapVersion => 1;
+            public BattlePathResult FindPath(BattlePoint a, BattlePoint b, double radius) => new BattlePathResult(BattlePathStatus.Complete, new[] { a, b });
+            public bool IsPointWalkable(BattlePoint p, double radius) => p.IsFinite;
+            public bool IsPathWalkable(IReadOnlyList<BattlePoint> path, double radius) => true;
+            public bool HasLineOfSight(BattlePoint a, BattlePoint b) => true;
+        }
 
         private static BattleEventBatch Batch(params BattleEvent[] events) =>
             (BattleEventBatch)Activator.CreateInstance(typeof(BattleEventBatch), BindingFlags.Instance | BindingFlags.NonPublic,

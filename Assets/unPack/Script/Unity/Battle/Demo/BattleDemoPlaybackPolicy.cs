@@ -36,63 +36,13 @@ namespace ATFramework.Unity.Battle.Demo
         public static float ActionDurationSeconds(BattleCommandKind? command) =>
             command == BattleCommandKind.Attack ? AttackPresentationSeconds : OtherActionPresentationSeconds;
 
-        public static float ExtraWaitSeconds(BattleEventBatch batch)
-        {
-            foreach (var item in batch.Events)
-                if (item.Command == BattleCommandKind.Fireball || item.Kind == BattleEventKind.CastStarted ||
-                    item.Kind == BattleEventKind.CastCompleted)
-                    return FireballExtraWaitSeconds;
-            return NormalExtraWaitSeconds;
-        }
+        public static float ExtraWaitSeconds(BattleEventBatch batch) =>
+            BattleDemoPresentationRegistry.CreateDefault().Build(batch, 1, new Dictionary<int, BattlePoint>()).ExtraWaitSeconds;
 
-        /// <summary>
-        /// 按视图起点、整条路径/速度和实际串行阶段求正常活动秒预算。
-        /// 每个可能 yield 的阶段另留一帧上限，覆盖路径点和延时的帧取整；不依赖后续进度续期。
-        /// </summary>
+        /// <summary>兼容预算查询；与实际播放器共用注册处理器生成的步骤，不维护事件分支副本。</summary>
         public static double NormalDurationSeconds(BattleEventBatch batch, float speed,
-            IDictionary<int, BattlePoint> initialViewPositions, BattleMovementReceipt receipt = null, long sessionId = 0)
-        {
-            ValidateMovementSpeed(speed);
-            var positions = new Dictionary<int, BattlePoint>(initialViewPositions);
-            double seconds = MaximumFrameStepSeconds; // 开播固定异步门禁的一帧。
-            foreach (var item in batch.Events)
-            {
-                var hasActor = item.ActorId.HasValue && positions.ContainsKey(item.ActorId.Value);
-                switch (item.Kind)
-                {
-                    case BattleEventKind.Moved:
-                        if (!hasActor) break;
-                        if (receipt != null && receipt.Matches(sessionId, batch, item))
-                        { positions[item.ActorId.Value] = item.After.Position; receipt = null; break; }
-                        var point = positions[item.ActorId.Value];
-                        foreach (var destination in item.Path)
-                        {
-                            var dx = destination.X - point.X;
-                            var dz = destination.Z - point.Z;
-                            seconds += Math.Sqrt(dx * dx + dz * dz) / speed + MaximumFrameStepSeconds;
-                            point = destination;
-                        }
-                        positions[item.ActorId.Value] = item.After == null ? point : item.After.Position;
-                        break;
-                    case BattleEventKind.ActionStarted:
-                        if (hasActor) seconds += ActionDurationSeconds(item.Command) + MaximumFrameStepSeconds;
-                        break;
-                    case BattleEventKind.CastStarted:
-                    case BattleEventKind.CastCompleted:
-                        seconds += CastPresentationSeconds + MaximumFrameStepSeconds;
-                        break;
-                    case BattleEventKind.DamageApplied:
-                        seconds += DamagePresentationSeconds + MaximumFrameStepSeconds;
-                        break;
-                    case BattleEventKind.ActorDied:
-                        seconds += DeathPresentationSeconds + MaximumFrameStepSeconds;
-                        break;
-                    case BattleEventKind.BattleEnded:
-                        seconds += BattleEndPresentationSeconds + MaximumFrameStepSeconds;
-                        break;
-                }
-            }
-            return seconds;
-        }
+            IDictionary<int, BattlePoint> initialViewPositions, BattleMovementReceipt receipt = null, long sessionId = 0) =>
+            BattleDemoPresentationRegistry.CreateDefault().Build(batch, speed, initialViewPositions,
+                receipt: receipt, sessionId: sessionId).NormalDurationSeconds;
     }
 }

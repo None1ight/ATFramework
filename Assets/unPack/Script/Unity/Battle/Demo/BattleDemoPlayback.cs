@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using ATFramework.Application;
 using ATFramework.Battle;
 using ATFramework.Presentation;
@@ -16,12 +17,33 @@ namespace ATFramework.Unity.Battle.Demo
         private readonly Action<BattleEvent> observed;
         private float movementSpeed;
         private readonly BattleDemoFeedback feedback;
+        private readonly BattleDemoPresentationRegistry presentations;
+        private readonly Func<BattleViewSnapshot> authoritativeSnapshot;
+        public string LastDiagnostic { get; private set; } = "";
         private Coroutine routine;
         private Coroutine watchdog;
         private int generation;
         private bool paused;
         private Action<BattlePlaybackStatus> completion;
         private Action<BattlePlaybackStatus> oldCompletion;
+        private sealed class EnumeratorReferenceComparer : IEqualityComparer<IEnumerator>
+        {
+            internal static readonly EnumeratorReferenceComparer Instance = new EnumeratorReferenceComparer();
+            public bool Equals(IEnumerator left, IEnumerator right) => ReferenceEquals(left, right);
+            public int GetHashCode(IEnumerator value) => RuntimeHelpers.GetHashCode(value);
+        }
+        private sealed class PlaybackExecution
+        {
+            internal readonly int Version;
+            internal readonly Stack<IEnumerator> Iterators = new Stack<IEnumerator>();
+            internal readonly HashSet<IEnumerator> Disposed = new HashSet<IEnumerator>(EnumeratorReferenceComparer.Instance);
+            internal bool Draining, Completed;
+            internal string PrimaryDiagnostic = "", CleanupDiagnostic = "";
+            internal string Diagnostic => PrimaryDiagnostic +
+                (string.IsNullOrEmpty(CleanupDiagnostic) ? "" : (string.IsNullOrEmpty(PrimaryDiagnostic) ? "" : "; ") + CleanupDiagnostic);
+            internal PlaybackExecution(int version) { Version = version; }
+        }
+        private PlaybackExecution activeExecution;
         private readonly Dictionary<long, Action<BattlePlaybackStatus>> historicalCompletions = new Dictionary<long, Action<BattlePlaybackStatus>>();
         public bool SuppressNextCompletion { get; set; }
         public bool IsPlaying => routine != null;
@@ -32,9 +54,12 @@ namespace ATFramework.Unity.Battle.Demo
         public double CurrentTimeoutSeconds { get; private set; }
 
         public BattleDemoPlayback(MonoBehaviour owner, IDictionary<int, BattleDemoActor> views,
-            float speed, Action<BattleEvent> onObserved, BattleDemoFeedback eventFeedback = null)
+            float speed, Action<BattleEvent> onObserved, BattleDemoFeedback eventFeedback = null,
+            BattleDemoPresentationRegistry presentationRegistry = null, Func<BattleViewSnapshot> authoritativeSnapshot = null)
         {
             host = owner; actors = views; observed = onObserved; feedback = eventFeedback;
+            presentations = presentationRegistry ?? BattleDemoPresentationRegistry.CreateDefault();
+            this.authoritativeSnapshot = authoritativeSnapshot;
             UpdateSettings(speed);
         }
 
@@ -64,31 +89,56 @@ namespace ATFramework.Unity.Battle.Demo
             var positions = new Dictionary<int, BattlePoint>();
             foreach (var pair in actors)
                 positions[pair.Key] = new BattlePoint(pair.Value.Point.x, pair.Value.Point.y);
-            CurrentNormalDurationSeconds = BattleDemoPlaybackPolicy.NormalDurationSeconds(batch, movementSpeed, positions, receipt, sessionId);
-            CurrentTimeoutSeconds = CurrentNormalDurationSeconds + BattleDemoPlaybackPolicy.ExtraWaitSeconds(batch);
             completion = completed;
             var version = ++generation;
-            routine = host.StartCoroutine(PlayBatch(batch, version, receipt));
-            watchdog = host.StartCoroutine(Watchdog(batch, version, CurrentTimeoutSeconds));
+            LastDiagnostic = "";
+            BattleDemoPlaybackPlan plan = null;
+            Exception failure = null;
+            var definition = authoritativeSnapshot?.Invoke()?.Definition;
+            try
+            {
+                plan = presentations.Build(batch, movementSpeed, positions, definition, receipt, sessionId,
+                    validateRequiredProjection: true, diagnostic: message => Debug.LogWarning("[ATBattle] " + message));
+                CurrentNormalDurationSeconds = plan.NormalDurationSeconds;
+                CurrentTimeoutSeconds = CurrentNormalDurationSeconds + plan.ExtraWaitSeconds;
+            }
+            catch (Exception error)
+            {
+                failure = error;
+                CurrentNormalDurationSeconds = CurrentTimeoutSeconds = 0;
+            }
+            var context = new BattleDemoPlaybackContext(actors, feedback, definition, movementSpeed,
+                () => version == generation, () => paused,
+                presented => { if (presented) PresentedMovementCount++; else AnimatedMovementCount++; });
+            var execution = new PlaybackExecution(version);
+            activeExecution = execution;
+            routine = host.StartCoroutine(PlayBatch(batch, plan, context, execution, failure));
+            if (plan != null) watchdog = host.StartCoroutine(Watchdog(batch, execution, CurrentTimeoutSeconds));
         }
 
         public void Cancel()
         {
             pendingMovement = null;
-            if (routine != null || watchdog != null || completion != null) feedback?.Clear();
-            ++generation;
-            if (routine != null) host.StopCoroutine(routine);
-            if (watchdog != null) host.StopCoroutine(watchdog);
+            var execution = activeExecution;
+            var cancelledRoutine = routine;
+            var cancelledWatchdog = watchdog;
+            var cancelled = completion;
+            var cancelledSession = CurrentSessionId;
+            activeExecution = null;
             routine = null;
             watchdog = null;
-            if (completion != null)
-            {
-                oldCompletion = completion;
-                OldCallbackSessionId = CurrentSessionId;
-                historicalCompletions[CurrentSessionId] = oldCompletion;
-                completion = null;
-                oldCompletion(BattlePlaybackStatus.Cancelled);
-            }
+            completion = null;
+            var cancellationVersion = ++generation;
+            if (execution != null) execution.Completed = true;
+            if (cancelled != null) RememberCompletion(cancelledSession, cancelled);
+            if (cancelledRoutine != null || cancelledWatchdog != null || cancelled != null)
+                Cleanup(execution, () => feedback?.Clear());
+            if (cancelledRoutine != null) Cleanup(execution, () => host.StopCoroutine(cancelledRoutine));
+            if (cancelledWatchdog != null) Cleanup(execution, () => host.StopCoroutine(cancelledWatchdog));
+            Drain(execution);
+            // 清理回调可能同步开启新批次；旧代只释放自己的栈，不能覆盖新代诊断和完成端口。
+            if (generation == cancellationVersion && execution != null) LastDiagnostic = execution.Diagnostic;
+            cancelled?.Invoke(BattlePlaybackStatus.Cancelled);
         }
 
         public void SetPaused(bool value)
@@ -112,140 +162,198 @@ namespace ATFramework.Unity.Battle.Demo
             return true;
         }
 
-        private IEnumerator PlayBatch(BattleEventBatch batch, int version, BattleMovementReceipt receipt)
+        private IEnumerator PlayBatch(BattleEventBatch batch, BattleDemoPlaybackPlan plan,
+            BattleDemoPlaybackContext context, PlaybackExecution execution, Exception preparationFailure)
         {
-            // 空批次也异步完成，保证会话有机会先记录本次播放代际。
-            yield return null;
-            foreach (var item in batch.Events)
-            {
-                if (version != generation) yield break;
-                while (paused) yield return null;
-                BattleDemoActor actor = null;
-                if (item.ActorId.HasValue) actors.TryGetValue(item.ActorId.Value, out actor);
-                switch (item.Kind)
-                {
-                    case BattleEventKind.Moved:
-                        if (actor != null)
-                        {
-                            var alreadyPresented = receipt != null && receipt.Matches(CurrentSessionId, batch, item);
-                            if (alreadyPresented) { PresentedMovementCount++; receipt = null; }
-                            else AnimatedMovementCount++;
-                            if (!alreadyPresented) actor.Play(CharacterMotion.Walk);
-                            foreach (var point in alreadyPresented ? System.Array.Empty<BattlePoint>() : item.Path)
-                            {
-                                var destination = new Vector2((float)point.X, (float)point.Z);
-                                actor.Face(destination);
-                                while (Vector2.Distance(actor.Point, destination) > BattleDemoPlaybackPolicy.MovementArrivalToleranceMetres)
-                                {
-                                    if (version != generation) yield break;
-                                    if (!paused) actor.SetPosition(Vector2.MoveTowards(actor.Point, destination,
-                                        movementSpeed * BattleDemoPlaybackPolicy.FrameStepSeconds(Time.unscaledDeltaTime)));
-                                    yield return null;
-                                }
-                            }
-                            if (item.After != null) actor.Apply(item.After, true);
-                            actor.Play(CharacterMotion.Idle);
-                        }
-                        break;
-                    case BattleEventKind.ActionStarted:
-                        if (actor != null)
-                        {
-                            if (item.TargetActorId.HasValue && actors.TryGetValue(item.TargetActorId.Value, out var target)) actor.Face(target.Point);
-                            if (item.GroundTarget.HasValue) actor.Face(new Vector2((float)item.GroundTarget.Value.X, (float)item.GroundTarget.Value.Z));
-                            actor.Play(item.Command == BattleCommandKind.Attack ? CharacterMotion.Attack :
-                                item.Command == BattleCommandKind.Fireball ? CharacterMotion.Skill : CharacterMotion.Idle, true);
-                            feedback?.Present(item);
-                            yield return Delay(BattleDemoPlaybackPolicy.ActionDurationSeconds(item.Command), version);
-                        }
-                        break;
-                    case BattleEventKind.CastStarted:
-                    case BattleEventKind.CastCompleted:
-                        if (actor != null) actor.Play(CharacterMotion.Skill, true);
-                        feedback?.Present(item);
-                        yield return Delay(BattleDemoPlaybackPolicy.CastPresentationSeconds, version);
-                        break;
-                    case BattleEventKind.DamageApplied:
-                        if (item.After != null && actors.TryGetValue(item.After.ActorId, out var damaged))
-                        {
-                            damaged.Apply(item.After, false);
-                            damaged.Play(damaged.IsAlive ? CharacterMotion.Hurt : CharacterMotion.Down, true);
-                        }
-                        feedback?.Present(item);
-                        yield return Delay(BattleDemoPlaybackPolicy.DamagePresentationSeconds, version);
-                        break;
-                    case BattleEventKind.ActorDied:
-                        if (item.After != null && actors.TryGetValue(item.After.ActorId, out var dead))
-                        { dead.Apply(item.After, false); dead.Play(CharacterMotion.Down, true); }
-                        yield return Delay(BattleDemoPlaybackPolicy.DeathPresentationSeconds, version);
-                        break;
-                    case BattleEventKind.BattleEnded:
-                        feedback?.Present(item);
-                        if (item.Outcome == BattleOutcome.Victory)
-                            foreach (var view in actors.Values)
-                                if (view.ActorId <= 2 && view.IsAlive) view.Play(CharacterMotion.Victory, true);
-                        yield return Delay(BattleDemoPlaybackPolicy.BattleEndPresentationSeconds, version);
-                        break;
-                }
-                if (version != generation) yield break;
-                if (item.After != null && actors.TryGetValue(item.After.ActorId, out var changed))
-                    changed.Apply(item.After, item.Kind == BattleEventKind.Moved);
-                observed?.Invoke(item);
-            }
-            if (version != generation) yield break;
-            foreach (var actor in actors.Values)
-                if (actor.IsAlive) actor.Play(CharacterMotion.Idle);
-            routine = null;
-            if (SuppressNextCompletion)
-            {
-                SuppressNextCompletion = false;
-                // 模拟丢回调时仍保留独立看门狗，与表现协程异常退出使用相同兜底。
-                yield break;
-            }
-            Finish(version, BattlePlaybackStatus.Completed);
-        }
-
-        private IEnumerator Watchdog(BattleEventBatch batch, int version, double timeoutSeconds)
-        {
-            double elapsed = 0;
-            while (elapsed < timeoutSeconds && version == generation && completion != null)
-            {
-                if (!paused) elapsed += BattleDemoPlaybackPolicy.FrameStepSeconds(Time.unscaledDeltaTime);
-                yield return null;
-            }
-            if (version != generation || completion == null) yield break;
-            if (routine != null) host.StopCoroutine(routine);
-            routine = null;
-            watchdog = null;
-            // 只将视图同步到核心已结算终态；不在兜底中重算 HP、AT、目标或伤害。
+            var version = execution.Version;
             try
             {
+                // 空批次和准备失败都异步回调，先让会话记录本批播放代际。
+                yield return null;
+                if (version != generation) yield break;
+                if (preparationFailure != null) { Fail(batch, execution, preparationFailure); yield break; }
+                foreach (var item in plan.Events)
+                {
+                    if (version != generation) yield break;
+                    while (paused && version == generation) yield return null;
+                    if (version != generation) yield break;
+                    foreach (var step in item.Steps)
+                    {
+                        IEnumerator iterator = null;
+                        Exception failure = null;
+                        try { iterator = step.Play(context); }
+                        catch (Exception error) { failure = error; }
+                        if (failure != null) { Fail(batch, execution, failure); yield break; }
+                        var stack = execution.Iterators;
+                        if (iterator != null)
+                        {
+                            if (execution.Disposed.Contains(iterator))
+                            { Fail(batch, execution, new InvalidOperationException("表现步骤复用了已释放的迭代器。")); yield break; }
+                            stack.Push(iterator);
+                        }
+                        var immediateSteps = 0;
+                        while (stack.Count > 0)
+                        {
+                            while (paused && version == generation) yield return null;
+                            if (version != generation) yield break;
+                            bool moved = false;
+                            object current = null;
+                            try
+                            {
+                                moved = stack.Peek().MoveNext();
+                                if (moved) current = stack.Peek().Current;
+                                else failure = DisposeIterator(execution, stack.Pop());
+                            }
+                            catch (Exception error) { failure = error; }
+                            if (failure != null) { Fail(batch, execution, failure); yield break; }
+                            // 外部迭代器即使连续返回嵌套枚举，也需让出一帧，使独立看门狗有机会终止它。
+                            if (++immediateSteps >= BattleDemoPresentationRegistry.MaximumStepsPerBatch)
+                            { immediateSteps = 0; yield return null; }
+                            if (!moved) continue;
+                            if (current is IEnumerator nested)
+                            {
+                                if (stack.Count >= BattleDemoPresentationRegistry.MaximumStepsPerBatch)
+                                { Fail(batch, execution, new InvalidOperationException("表现迭代器嵌套超过本批步骤上限。")); yield break; }
+                                if (execution.Disposed.Contains(nested))
+                                { Fail(batch, execution, new InvalidOperationException("表现步骤复用了已释放的嵌套迭代器。")); yield break; }
+                                stack.Push(nested);
+                            }
+                            else yield return current;
+                        }
+                    }
+                    if (version != generation) yield break;
+                    Exception projectionFailure = null;
+                    try
+                    {
+                        if (item.Fact.After != null && actors.TryGetValue(item.Fact.After.ActorId, out var changed)) changed.Apply(item.Fact.After, true);
+                        observed?.Invoke(item.Fact);
+                    }
+                    catch (Exception error) { projectionFailure = error; }
+                    if (projectionFailure != null) { Fail(batch, execution, projectionFailure); yield break; }
+                }
+                if (version != generation) yield break;
+                Exception finishFailure = null;
+                try { foreach (var actor in actors.Values) if (actor.IsAlive) actor.Play(CharacterMotion.Idle); }
+                catch (Exception error) { finishFailure = error; }
+                if (finishFailure != null) { Fail(batch, execution, finishFailure); yield break; }
+                routine = null;
+                if (SuppressNextCompletion) { SuppressNextCompletion = false; yield break; }
+                Finish(execution, BattlePlaybackStatus.Completed);
+            }
+            finally
+            {
+                if (ReferenceEquals(activeExecution, execution)) activeExecution = null;
+                Drain(execution);
+            }
+        }
+
+        private void RestoreAuthority(BattleEventBatch batch)
+        {
+            // 只恢复已提交终态。未知提示、回调异常和看门狗都不能重新执行领域效果。
+            var snapshot = authoritativeSnapshot?.Invoke();
+            if (snapshot != null)
+            {
+                foreach (var actorSnapshot in snapshot.Actors)
+                    if (actors.TryGetValue(actorSnapshot.ActorId, out var actor)) actor.Apply(actorSnapshot, true);
+            }
+            else
                 foreach (var item in batch.Events)
                     if (item.After != null && actors.TryGetValue(item.After.ActorId, out var actor)) actor.Apply(item.After, true);
-                foreach (var actor in actors.Values) actor.Play(actor.IsAlive ? CharacterMotion.Idle : CharacterMotion.Down, true);
-            }
-            catch (Exception error) { Debug.LogWarning("[ATBattle] 播放超时后的视图恢复失败: " + error.Message); }
-            finally { Finish(version, BattlePlaybackStatus.TimedOut); }
+            foreach (var actor in actors.Values) actor.Play(actor.IsAlive ? CharacterMotion.Idle : CharacterMotion.Down, true);
         }
 
-        private void Finish(int version, BattlePlaybackStatus status)
+        private void Fail(BattleEventBatch batch, PlaybackExecution execution, Exception error)
         {
-            if (version != generation || completion == null) return;
-            if (watchdog != null) host.StopCoroutine(watchdog);
-            watchdog = null;
-            oldCompletion = completion; completion = null;
-            OldCallbackSessionId = CurrentSessionId;
-            historicalCompletions[CurrentSessionId] = oldCompletion;
-            oldCompletion(status);
+            if (execution.Version != generation || execution.Completed || completion == null) return;
+            execution.PrimaryDiagnostic = error.GetType().Name + ": " + error.Message;
+            routine = null;
+            Drain(execution);
+            if (execution.Version != generation || execution.Completed) return;
+            Cleanup(execution, () => feedback?.Clear());
+            try { RestoreAuthority(batch); }
+            catch (Exception restoreError) { execution.CleanupDiagnostic += "; 终态视图恢复失败: " + restoreError.Message; }
+            LastDiagnostic = execution.Diagnostic;
+            Debug.LogWarning("[ATBattle] 表现失败，已恢复权威终态: " + LastDiagnostic);
+            Finish(execution, BattlePlaybackStatus.Faulted);
         }
 
-        private IEnumerator Delay(float seconds, int version)
+        private IEnumerator Watchdog(BattleEventBatch batch, PlaybackExecution execution, double timeoutSeconds)
         {
             double elapsed = 0;
-            while (elapsed < seconds && version == generation)
+            while (elapsed < timeoutSeconds && execution.Version == generation && completion != null)
             {
                 if (!paused) elapsed += BattleDemoPlaybackPolicy.FrameStepSeconds(Time.unscaledDeltaTime);
                 yield return null;
             }
+            if (execution.Version != generation || execution.Completed || completion == null) yield break;
+            var timedOutRoutine = routine;
+            routine = null;
+            watchdog = null;
+            if (timedOutRoutine != null) Cleanup(execution, () => host.StopCoroutine(timedOutRoutine));
+            Drain(execution);
+            if (execution.Version != generation || execution.Completed) yield break;
+            // 只恢复核心已结算终态；清理异常需要诊断，但不能吞掉本批超时回调。
+            Cleanup(execution, () => feedback?.Clear());
+            try { RestoreAuthority(batch); }
+            catch (Exception error) { RecordCleanupFailure(execution, error); }
+            Finish(execution, BattlePlaybackStatus.TimedOut);
+        }
+
+        private void RememberCompletion(long sessionId, Action<BattlePlaybackStatus> completed)
+        {
+            oldCompletion = completed;
+            OldCallbackSessionId = sessionId;
+            historicalCompletions[sessionId] = completed;
+        }
+
+        private void Finish(PlaybackExecution execution, BattlePlaybackStatus status)
+        {
+            if (execution.Version != generation || execution.Completed || completion == null) return;
+            execution.Completed = true;
+            var completed = completion;
+            var completedSession = CurrentSessionId;
+            var completedWatchdog = watchdog;
+            completion = null;
+            watchdog = null;
+            if (ReferenceEquals(activeExecution, execution)) activeExecution = null;
+            RememberCompletion(completedSession, completed);
+            if (completedWatchdog != null) Cleanup(execution, () => host.StopCoroutine(completedWatchdog));
+            Drain(execution);
+            if (execution.Version == generation) LastDiagnostic = execution.Diagnostic;
+            completed(status);
+        }
+
+        private void Cleanup(PlaybackExecution execution, Action cleanup)
+        {
+            try { cleanup(); }
+            catch (Exception error) { RecordCleanupFailure(execution, error); }
+        }
+
+        private Exception DisposeIterator(PlaybackExecution execution, IEnumerator iterator)
+        {
+            // 先登记再调用用户清理代码，嵌套或重入取消都不能重复释放同一个对象。
+            if (iterator == null || !execution.Disposed.Add(iterator)) return null;
+            try { (iterator as IDisposable)?.Dispose(); return null; }
+            catch (Exception error) { RecordCleanupFailure(execution, error); return error; }
+        }
+
+        private void Drain(PlaybackExecution execution)
+        {
+            if (execution == null || execution.Draining) return;
+            execution.Draining = true;
+            try
+            {
+                while (execution.Iterators.Count > 0) DisposeIterator(execution, execution.Iterators.Pop());
+            }
+            finally { execution.Draining = false; }
+        }
+
+        private void RecordCleanupFailure(PlaybackExecution execution, Exception error)
+        {
+            var detail = "迭代器清理失败: " + error.GetType().Name + ": " + error.Message;
+            if (execution != null)
+                execution.CleanupDiagnostic += (string.IsNullOrEmpty(execution.CleanupDiagnostic) ? "" : "; ") + detail;
+            Debug.LogWarning("[ATBattle] " + detail);
         }
     }
 }

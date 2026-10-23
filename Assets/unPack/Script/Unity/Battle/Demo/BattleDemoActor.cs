@@ -25,6 +25,8 @@ namespace ATFramework.Unity.Battle.Demo
         public bool Defending { get; private set; }
         public bool Casting { get; private set; }
         public BattlePoint? CastGroundTarget { get; private set; }
+        public string CastAbilityId { get; private set; }
+        public IReadOnlyList<BattleStatusSnapshot> Statuses { get; private set; } = System.Array.Empty<BattleStatusSnapshot>();
         private Vector2 lastKnownPoint;
         public Vector2 Point
         {
@@ -59,16 +61,18 @@ namespace ATFramework.Unity.Battle.Demo
         }
 
         public void SetResources(ActorDefinition definition, int hp, int ep)
-        { Definition = definition; DisplayName = definition.DisplayName; MaxHp = definition.MaxHp; MaxEp = definition.MaxEp; Hp = hp; Ep = ep; Defending = Casting = false; CastGroundTarget = null; }
-
-        public void SetResourceValues(int hp, int ep)
-        { Hp = Mathf.Clamp(hp, 0, MaxHp); Ep = Mathf.Clamp(ep, 0, MaxEp); }
+        {
+            Definition = definition; DisplayName = definition.DisplayName; MaxHp = definition.MaxHp; MaxEp = definition.MaxEp;
+            Hp = hp; Ep = ep; Defending = Casting = false; CastGroundTarget = null; CastAbilityId = null;
+            Statuses = System.Array.Empty<BattleStatusSnapshot>();
+        }
 
         public void Apply(ActorViewSnapshot snapshot, bool position)
         {
             SetResources(snapshot.Definition, snapshot.Hp, snapshot.Ep);
             Defending = snapshot.IsDefending; Casting = snapshot.CastingActionId.HasValue;
             CastGroundTarget = snapshot.CastGroundTarget;
+            CastAbilityId = snapshot.CastAbilityId; Statuses = snapshot.Statuses;
             if (position) SetPosition(snapshot.Position);
             if (System.Math.Abs(snapshot.Facing.X) > 0.0001) SetFacing(snapshot.Facing.X < 0);
         }

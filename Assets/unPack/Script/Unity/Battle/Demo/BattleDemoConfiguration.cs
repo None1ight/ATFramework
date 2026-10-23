@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using ATFramework.Battle;
+using ATFramework.Battle.Content;
 using UnityEngine;
 using ATFramework.Unity.Battle.Space;
 
@@ -54,6 +56,8 @@ namespace ATFramework.Unity.Battle.Demo
         public float AttackWindowStart = 0.18f;
         public float AttackWindowEnd = 0.30f;
         public float AttackRange = 1.8f;
+        private BattleAbilityDefinition[] additionalAbilities = Array.Empty<BattleAbilityDefinition>();
+        private BattleStatusDefinition[] additionalStatuses = Array.Empty<BattleStatusDefinition>();
         public Vector2[] DeploymentOffsets =
         {
             new Vector2(-1.2f, 0), new Vector2(0, -1.2f), new Vector2(0, 1.2f),
@@ -63,13 +67,30 @@ namespace ATFramework.Unity.Battle.Demo
         };
 
         /// <summary>只在新开局捕获核心规则；本场重试复用原始快照。</summary>
-        public BattleDefinition CaptureDefinition() => new BattleDefinition(Actors.Select(actor => actor.Capture()),
-            "demo-config-v0.1", new BattleRules(attackRecovery: AttackRecovery, defendRecovery: DefendRecovery,
+        public BattleDefinition CaptureDefinition()
+        {
+            var rules = new BattleRules(attackRecovery: AttackRecovery, defendRecovery: DefendRecovery,
                 waitRecovery: WaitRecovery, fireballCast: FireballCast, fireballRecovery: FireballRecovery,
                 fireballEp: FireballEp, fireballRange: FireballRange, fireballRadius: FireballRadius,
                 movementAtPerMetre: MovementAtPerMetre, fireballBaseDamage: FireballBaseDamage,
                 fireballMagicNumerator: FireballMagicNumerator, fireballMagicDenominator: FireballMagicDenominator,
-                defenseDamageDivisor: DefenseDamageDivisor));
+                defenseDamageDivisor: DefenseDamageDivisor);
+            return new BattleDefinition(Actors.Select(actor => actor.Capture()), "demo-config-v0.1", rules,
+                BattleBuiltInAbilities.Create(rules).Concat(BattleSampleContent.CreateAbilities()).Concat(additionalAbilities),
+                BattleSampleContent.CreateStatuses().Concat(additionalStatuses));
+        }
+
+        /// <summary>向样例目录追加任意内容定义；重复 ID 由准备校验拒绝，不能静默覆盖正在使用的规则。</summary>
+        public void ConfigureDefinitions(IEnumerable<BattleAbilityDefinition> abilities,
+            IEnumerable<BattleStatusDefinition> statuses = null)
+        {
+            additionalAbilities = abilities?.ToArray() ?? Array.Empty<BattleAbilityDefinition>();
+            additionalStatuses = statuses?.ToArray() ?? Array.Empty<BattleStatusDefinition>();
+        }
+
+        // Unity 克隆只复制序列化字段；运行时注入的不可变定义需与本场配置一并冻结。
+        internal void CopyRuntimeDefinitionsFrom(BattleDemoConfiguration source) =>
+            ConfigureDefinitions(source.additionalAbilities, source.additionalStatuses);
 
         /// <summary>准备前拒绝坏调参；错误包含 Inspector 字段路径。</summary>
         public void ValidateTuning(UnityBattleSpaceConfiguration geometry)
@@ -152,6 +173,8 @@ namespace ATFramework.Unity.Battle.Demo
         public int MaxHp, MaxEp, Attack, MagicAttack, Defense, MagicDefense, Speed;
         public float MovementBudget, AttackRange;
         public bool CanUseFireball;
+        [Tooltip("在基础行动外授予的技能 ID；从冻结目录读取名称、目标规则和表现键。")]
+        public string[] AdditionalAbilityIds = Array.Empty<string>();
         public BattleAiStrategy AiStrategy;
         public BattleDemoActorTuning(int id, string name, BattleTeam team, int hp, int ep, int attack, int magic,
             int defense, int magicDefense, int speed, float move, float range, bool fireball = false, BattleAiStrategy aiStrategy = BattleAiStrategy.FullCandidates)
@@ -160,7 +183,14 @@ namespace ATFramework.Unity.Battle.Demo
             Defense = defense; MagicDefense = magicDefense; Speed = speed; MovementBudget = move;
             AttackRange = range; CanUseFireball = fireball; AiStrategy = aiStrategy;
         }
-        public ActorDefinition Capture() => new ActorDefinition(ActorId, DisplayName, Team, MaxHp, MaxEp,
-            Attack, MagicAttack, Defense, MagicDefense, Speed, MovementBudget, AttackRange, CanUseFireball, UnityBattleSpaceConfiguration.SupportedActorRadius, AiStrategy);
+        public ActorDefinition Capture()
+        {
+            var abilities = new List<string> { BattleAbilityIds.Attack, BattleAbilityIds.Defend, BattleAbilityIds.Wait };
+            if (CanUseFireball) abilities.Add(BattleAbilityIds.Fireball);
+            if (AdditionalAbilityIds != null) abilities.AddRange(AdditionalAbilityIds);
+            return new ActorDefinition(ActorId, DisplayName, Team, MaxHp, MaxEp,
+                Attack, MagicAttack, Defense, MagicDefense, Speed, MovementBudget, AttackRange, CanUseFireball,
+                UnityBattleSpaceConfiguration.SupportedActorRadius, AiStrategy, abilities);
+        }
     }
 }

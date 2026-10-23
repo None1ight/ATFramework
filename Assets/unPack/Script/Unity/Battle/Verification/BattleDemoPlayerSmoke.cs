@@ -3,6 +3,8 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
+using UnityEngine.UI;
 using ATFramework.Application;
 using ATFramework.Battle;
 using ATFramework.Unity.Battle.Demo;
@@ -52,6 +54,11 @@ namespace ATFramework.Unity.Battle.Verification
             if (!Check()) yield break;
             demo.DebugSetPaused(false);
             yield return Capture("01-exploration.png");
+            if (args.Contains("-battle-extension-smoke"))
+            {
+                yield return VerifyAbilityExtensions();
+                if (!Check()) yield break;
+            }
             foreach (var preemptive in new[] { false, true })
             {
                 var opening = preemptive ? "Preemptive" : "Normal";
@@ -81,6 +88,69 @@ namespace ATFramework.Unity.Battle.Verification
             }
             demo.DebugResetDemo();
             Finish(true);
+        }
+
+        /// <summary>显式验证目录与真实 UI；只在传入扩展烟测参数时临时替换调参，结束后恢复原配置。</summary>
+        private IEnumerator VerifyAbilityExtensions()
+        {
+            var field = typeof(BattleDemoController).GetField("configuration", BindingFlags.Instance | BindingFlags.NonPublic);
+            var original = (BattleDemoConfiguration)field.GetValue(demo);
+            var extended = Instantiate(original);
+            extended.Actors[0].MaxEp = 60;
+            extended.Actors[0].AdditionalAbilityIds = new[] { "frost", "heal", "poison", "external.restore" };
+            extended.ConfigureDefinitions(new[]
+            {
+                new BattleAbilityDefinition("external.restore", "外部恢复",
+                    new BattleTargetingDefinition(BattleTargetKind.SingleActor,
+                        BattleTargetRelation.Self | BattleTargetRelation.Ally, range: 6),
+                    new BattleTimingDefinition(50), new[] { BattleEffectDefinition.Heal(7) }, presentationKey: "heal")
+            });
+            demo.Configure(extended, demo.ViewCamera);
+            demo.AutomaticExploration = false;
+            Require(demo.DebugSetPlayerResources(2, 70, 60), "extension initial party resources");
+            Require(demo.DebugStartBattle(true), "extension encounter");
+            yield return Wait(() => demo.IsBattleInputReady, 10, "extension decision ready");
+            if (!Check()) yield break;
+            demo.AutomaticEnemyTurns = demo.AutomaticPump = false;
+            Require(demo.OpenMagicList(), "extension list opened");
+            demo.Panel.Refresh(); Canvas.ForceUpdateCanvases();
+            Require(demo.Panel.AbilityButtonCount == 4, "four granted abilities discovered");
+            var bounds = new List<Rect>();
+            foreach (var id in extended.Actors[0].AdditionalAbilityIds)
+            {
+                var button = demo.Panel.GetAbilityButton(id);
+                Require(button && button.gameObject.activeInHierarchy, "visible ability " + id);
+                if (!button) continue;
+                var rect = ScreenRect((RectTransform)button.transform);
+                Require(rect.xMin >= 0 && rect.xMax <= Screen.width && rect.yMin >= 0 && rect.yMax <= Screen.height,
+                    "ability inside viewport " + id);
+                Require(bounds.All(other => !other.Overlaps(rect)), "ability buttons do not overlap " + id);
+                bounds.Add(rect);
+            }
+            yield return Capture("04-ability-list.png");
+            demo.Panel.GetAbilityButton("heal").onClick.Invoke();
+            Require(demo.SelectTarget(2) && demo.CanConfirm, "friendly heal target accepted");
+            Require(demo.ConfirmSelection(), "heal submitted through public session");
+            yield return Wait(() => demo.Session.PendingBatch == null, 10, "heal playback complete");
+            Require(demo.Snapshot.GetActor(2).Hp == 105 && demo.Snapshot.GetActor(1).Ep == 54, "heal core HP and EP");
+            Require(demo.GetActor(2).Hp == 105 && demo.PartySnapshot.GetActor(2).Hp == 70, "view projected while party remains frozen");
+            yield return Capture("05-heal-result.png");
+            demo.Configure(original, demo.ViewCamera);
+            demo.DebugResetDemo();
+            Destroy(extended);
+        }
+
+        private static Rect ScreenRect(RectTransform transform)
+        {
+            var corners = new Vector3[4]; transform.GetWorldCorners(corners);
+            var min = new Vector2(float.PositiveInfinity, float.PositiveInfinity);
+            var max = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
+            foreach (var corner in corners)
+            {
+                var point = RectTransformUtility.WorldToScreenPoint(null, corner);
+                min = Vector2.Min(min, point); max = Vector2.Max(max, point);
+            }
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
         }
 
         private IEnumerator Drive(bool waitOnly)

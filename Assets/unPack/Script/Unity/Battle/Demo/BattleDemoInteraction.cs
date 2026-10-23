@@ -22,7 +22,8 @@ namespace ATFramework.Unity.Battle.Demo
         private BattleDemoReachableArea reachableArea;
         private int[] targetOrder = Array.Empty<int>();
         private float nextPreviewAt;
-        private string fireballOccluded = "";
+        private string occludedTargets = "";
+        private string selectedAbilityId = BattleAbilityIds.Attack, highlightedAbilityId;
         private bool previewDirty, confirmationArmed;
         private int interactionChangedFrame = -1, terminalFrame = -1;
         private Vector3 battleCameraVelocity;
@@ -34,10 +35,29 @@ namespace ATFramework.Unity.Battle.Demo
             turnDraft.Matches(session.SessionId, Snapshot, space.MapVersion);
         public int PresentedMovementCount => playback?.PresentedMovementCount ?? 0;
         public int AnimatedMovementCount => playback?.AnimatedMovementCount ?? 0;
-        public string SelectionLabel => InteractionState == BattleDemoInteractionState.MagicList ? "选择魔法" :
-            InteractionState == BattleDemoInteractionState.GroundAim ? "火球瞄准" : "自由走位 / 普攻";
+        public string SelectedAbilityId => selectedAbilityId;
+        public string HighlightedAbilityId => highlightedAbilityId;
+        public BattleAbilityDefinition SelectedAbility => Snapshot?.Definition.GetAbility(selectedAbilityId);
+        private BattleAbilityDefinition TargetingAbility => InteractionState == BattleDemoInteractionState.FreePosition ?
+            Snapshot.Definition.GetAbility(BattleAbilityIds.Attack) : SelectedAbility;
+        public IReadOnlyList<BattleAbilityDefinition> AvailableAbilities => Snapshot?.DecisionActorId == null ?
+            Array.Empty<BattleAbilityDefinition>() : Snapshot.GetActor(Snapshot.DecisionActorId.Value).Definition.Abilities
+                .Where(id => id != BattleAbilityIds.Attack && id != BattleAbilityIds.Defend && id != BattleAbilityIds.Wait)
+                .Select(id => Snapshot.Definition.GetAbility(id)).ToArray();
+        public string SelectionLabel => InteractionState == BattleDemoInteractionState.MagicList ? "选择技能" :
+            InteractionState == BattleDemoInteractionState.GroundAim || InteractionState == BattleDemoInteractionState.ActorAim ?
+                SelectedAbility.DisplayName + "瞄准" : "自由走位 / 普攻";
 
-        private IEnumerable<ActorViewSnapshot> LivingEnemies() => Snapshot.Actors.Where(actor => actor.IsAlive && actor.Team == BattleTeam.Enemy);
+        private IEnumerable<ActorViewSnapshot> TargetCandidates(BattleAbilityDefinition ability)
+        {
+            if (Snapshot == null || !Snapshot.DecisionActorId.HasValue) return Array.Empty<ActorViewSnapshot>();
+            var source = Snapshot.GetActor(Snapshot.DecisionActorId.Value);
+            return Snapshot.Actors.Where(actor => actor.IsAlive && (ability.Targeting.Relations &
+                (actor.ActorId == source.ActorId ? BattleTargetRelation.Self : actor.Team == source.Team ? BattleTargetRelation.Ally : BattleTargetRelation.Enemy)) != 0);
+        }
+        private void RebuildTargetOrder() => targetOrder = TargetCandidates(TargetingAbility)
+            .OrderBy(actor => viewCamera.WorldToScreenPoint(World(actor.Position, 0)).x)
+            .ThenBy(actor => actor.ActorId).Select(actor => actor.ActorId).ToArray();
         private void InvalidateInputLatch() { confirmationArmed = false; interactionChangedFrame = Time.frameCount; }
         private void StopTrialAnimation() { if (IsTurnDraftCurrent) GetActor(turnDraft.ActorId)?.Play(CharacterMotion.Idle); }
         private bool EnsureTurnDraft()
@@ -49,11 +69,10 @@ namespace ATFramework.Unity.Battle.Demo
             destination = turnDraft.Position;
             GetActor(turnDraft.ActorId).SetPosition(turnDraft.Position);
             GetActor(turnDraft.ActorId).SetFacing(turnDraft.FacingLeft);
-            draftSession = turnDraft.SessionId; draftToken = turnDraft.DecisionToken;
             Selection = BattleDemoSelection.Attack;
+            selectedAbilityId = BattleAbilityIds.Attack;
             InteractionState = BattleDemoInteractionState.FreePosition;
-            targetOrder = LivingEnemies().OrderBy(actor => viewCamera.WorldToScreenPoint(World(actor.Position, 0)).x)
-                .ThenBy(actor => actor.ActorId).Select(actor => actor.ActorId).ToArray();
+            RebuildTargetOrder();
             SelectInitialAttackTarget();
             reachableArea ??= new BattleDemoReachableArea(runtimeRoot, markerMaterial);
             reachableArea.Rebuild(turnDraft, Snapshot.GetActor(turnDraft.ActorId).Definition, space, Snapshot);
@@ -63,11 +82,13 @@ namespace ATFramework.Unity.Battle.Demo
         private void SelectInitialAttackTarget()
         {
             var current = Snapshot.GetActor(turnDraft.ActorId);
-            var candidates = LivingEnemies().OrderBy(actor => actor.Position.DistanceTo(turnDraft.Position)).ThenBy(actor => actor.ActorId).ToArray();
+            var ability = TargetingAbility;
+            var candidates = TargetCandidates(ability).OrderBy(actor => actor.Position.DistanceTo(turnDraft.Position)).ThenBy(actor => actor.ActorId).ToArray();
             targetActorId = null;
             foreach (var candidate in candidates)
             {
-                if (turnDraft.Position.DistanceTo(candidate.Position) <= current.Definition.AttackRange && space.HasLineOfSight(turnDraft.Position, candidate.Position))
+                if (turnDraft.Position.DistanceTo(candidate.Position) <= ability.Targeting.RangeFor(current.Definition) &&
+                    (!ability.Targeting.RequiresLineOfSight || space.HasLineOfSight(turnDraft.Position, candidate.Position)))
                 { targetActorId = candidate.ActorId; return; }
             }
             if (candidates.Length > 0) targetActorId = candidates[0].ActorId;
@@ -75,16 +96,18 @@ namespace ATFramework.Unity.Battle.Demo
         private void MaintainTargetAndPreview()
         {
             if (!IsTurnDraftCurrent) return;
-            if (!targetActorId.HasValue || !LivingEnemies().Any(actor => actor.ActorId == targetActorId.Value))
+            if (InteractionState != BattleDemoInteractionState.MagicList &&
+                (!targetActorId.HasValue || !TargetCandidates(TargetingAbility).Any(actor => actor.ActorId == targetActorId.Value)))
             {
-                targetOrder = targetOrder.Where(id => LivingEnemies().Any(actor => actor.ActorId == id)).ToArray();
+                RebuildTargetOrder();
                 SelectInitialAttackTarget(); previewDirty = true;
             }
             if (previewDirty && Time.unscaledTime >= nextPreviewAt) RefreshPreview();
         }
         public bool CycleAttackTarget(int direction)
         {
-            if (!EnsureTurnDraft() || InteractionState != BattleDemoInteractionState.FreePosition || direction == 0 || targetOrder.Length == 0) return false;
+            if (!EnsureTurnDraft() || (InteractionState != BattleDemoInteractionState.FreePosition && InteractionState != BattleDemoInteractionState.ActorAim) ||
+                direction == 0 || targetOrder.Length == 0) return false;
             var index = Array.IndexOf(targetOrder, targetActorId ?? 0);
             if (index < 0) index = direction > 0 ? -1 : 0;
             return SelectTarget(targetOrder[(index + (direction > 0 ? 1 : -1) + targetOrder.Length) % targetOrder.Length]);
@@ -103,6 +126,11 @@ namespace ATFramework.Unity.Battle.Demo
             if (fresh && keys != null)
             {
                 if (keys.escapeKey.wasPressedThisFrame) { CancelSelection(); return; }
+                if (InteractionState == BattleDemoInteractionState.MagicList)
+                {
+                    if (keys.wKey.wasPressedThisFrame || keys.upArrowKey.wasPressedThisFrame) { CycleAbility(-1); return; }
+                    if (keys.sKey.wasPressedThisFrame || keys.downArrowKey.wasPressedThisFrame) { CycleAbility(1); return; }
+                }
                 if (InteractionState == BattleDemoInteractionState.FreePosition && keys.gKey.wasPressedThisFrame) { OpenMagicList(); return; }
                 if (keys.jKey.wasPressedThisFrame || keys.enterKey.wasPressedThisFrame)
                 { if (InteractionState == BattleDemoInteractionState.FreePosition) ExecuteCommand(BattleDemoSelection.Attack); else ConfirmSelection(); return; }
@@ -114,14 +142,15 @@ namespace ATFramework.Unity.Battle.Demo
                 }
             }
             if (mouse != null && mouse.rightButton.wasPressedThisFrame) { CancelSelection(); return; }
-            if (keys != null && keys.tabKey.wasPressedThisFrame && InteractionState == BattleDemoInteractionState.FreePosition)
+            if (keys != null && keys.tabKey.wasPressedThisFrame &&
+                (InteractionState == BattleDemoInteractionState.FreePosition || InteractionState == BattleDemoInteractionState.ActorAim))
                 CycleAttackTarget(keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed ? -1 : 1);
             if (mouse != null && mouse.leftButton.wasPressedThisFrame)
             {
                 var point = mouse.position.ReadValue();
                 if (!PointerOverUi(point))
                 {
-                    if (InteractionState == BattleDemoInteractionState.FreePosition) PickTarget(point);
+                    if (InteractionState == BattleDemoInteractionState.FreePosition || InteractionState == BattleDemoInteractionState.ActorAim) PickTarget(point);
                     else if (InteractionState == BattleDemoInteractionState.GroundAim)
                     {
                         var ray = viewCamera.ScreenPointToRay(point);
@@ -150,39 +179,65 @@ namespace ATFramework.Unity.Battle.Demo
             if (value == BattleDemoSelection.Magic) return OpenMagicList();
             if (InteractionState != BattleDemoInteractionState.FreePosition) return false;
             Selection = value == BattleDemoSelection.Move ? BattleDemoSelection.Attack : value;
+            selectedAbilityId = Selection == BattleDemoSelection.Defend ? BattleAbilityIds.Defend :
+                Selection == BattleDemoSelection.Wait ? BattleAbilityIds.Wait : BattleAbilityIds.Attack;
             RefreshPreview(); return true;
         }
         public bool OpenMagicList()
         {
             if (!EnsureTurnDraft() || InteractionState != BattleDemoInteractionState.FreePosition) return false;
-            if (!Snapshot.GetActor(turnDraft.ActorId).Definition.CanUseFireball) { SetMessage("当前角色没有可用魔法。"); return false; }
+            var abilities = AvailableAbilities;
+            if (abilities.Count == 0) { SetMessage("当前角色没有可用技能。"); return false; }
             StopTrialAnimation(); Selection = BattleDemoSelection.Magic;
             InteractionState = BattleDemoInteractionState.MagicList;
+            if (!abilities.Any(ability => ability.AbilityId == highlightedAbilityId)) highlightedAbilityId = abilities[0].AbilityId;
             InvalidateInputLatch(); RefreshPreview(); return true;
         }
-        public bool ChooseFireball()
+        public bool CycleAbility(int direction)
         {
             if (!EnsureTurnDraft() || InteractionState != BattleDemoInteractionState.MagicList) return false;
-            InteractionState = BattleDemoInteractionState.GroundAim;
-            if (!groundTarget.HasValue) groundTarget = targetActorId.HasValue ? Snapshot.GetActor(targetActorId.Value).Position : turnDraft.Position;
+            var ids = AvailableAbilities.Select(ability => ability.AbilityId).ToArray();
+            if (ids.Length == 0 || direction == 0) return false;
+            var index = Array.IndexOf(ids, highlightedAbilityId);
+            highlightedAbilityId = ids[(Math.Max(index, 0) + (direction > 0 ? 1 : -1) + ids.Length) % ids.Length];
+            panel?.Refresh(); return true;
+        }
+        public bool ChooseFireball() => ChooseAbility(BattleAbilityIds.Fireball);
+
+        /// <summary>UI 与扩展测试共用的真实入口；授予目录决定可选技能，不从显示标题推断规则。</summary>
+        public bool ChooseAbility(string abilityId)
+        {
+            if (!EnsureTurnDraft() || InteractionState != BattleDemoInteractionState.MagicList ||
+                !AvailableAbilities.Any(ability => ability.AbilityId == abilityId)) return false;
+            selectedAbilityId = highlightedAbilityId = abilityId;
+            var ability = SelectedAbility;
+            InteractionState = ability.Targeting.Kind == BattleTargetKind.GroundCircle ? BattleDemoInteractionState.GroundAim : BattleDemoInteractionState.ActorAim;
+            RebuildTargetOrder(); SelectInitialAttackTarget();
+            if (ability.Targeting.Kind == BattleTargetKind.Self) targetActorId = turnDraft.ActorId;
+            if (InteractionState == BattleDemoInteractionState.GroundAim && !groundTarget.HasValue)
+                groundTarget = targetActorId.HasValue ? Snapshot.GetActor(targetActorId.Value).Position : turnDraft.Position;
             Selection = BattleDemoSelection.Magic; InvalidateInputLatch(); RefreshPreview(); return true;
         }
         /// <summary>鼠标地面选择只作用于圆心；自由态点击空地不能隐式改变站位。</summary>
         public bool ClickGround(BattlePoint point)
         {
             if (!EnsureTurnDraft() || InteractionState != BattleDemoInteractionState.GroundAim || !point.IsFinite) return false;
-            groundTarget = point; invalidPoint = null; RefreshPreview(); return true;
+            groundTarget = point; RefreshPreview(); return true;
         }
         public bool SelectTarget(int actorId)
         {
-            if (!EnsureTurnDraft() || InteractionState != BattleDemoInteractionState.FreePosition || !LivingEnemies().Any(actor => actor.ActorId == actorId)) return false;
-            targetActorId = actorId; Selection = BattleDemoSelection.Attack; RefreshPreview(); return true;
+            if (!EnsureTurnDraft() || (InteractionState != BattleDemoInteractionState.FreePosition && InteractionState != BattleDemoInteractionState.ActorAim) ||
+                !TargetCandidates(TargetingAbility).Any(actor => actor.ActorId == actorId)) return false;
+            targetActorId = actorId;
+            if (InteractionState == BattleDemoInteractionState.FreePosition)
+            { Selection = BattleDemoSelection.Attack; selectedAbilityId = BattleAbilityIds.Attack; }
+            RefreshPreview(); return true;
         }
         public int PickTarget(Vector2 screenPoint)
         {
-            if (!EnsureTurnDraft() || InteractionState != BattleDemoInteractionState.FreePosition) return 0;
+            if (!EnsureTurnDraft() || (InteractionState != BattleDemoInteractionState.FreePosition && InteractionState != BattleDemoInteractionState.ActorAim)) return 0;
             var scale = Mathf.Min(Screen.width / 1920f, Screen.height / 1080f);
-            var candidates = LivingEnemies().Where(item => ActorScreenRect(item.ActorId, scale).Contains(screenPoint))
+            var candidates = TargetCandidates(TargetingAbility).Where(item => ActorScreenRect(item.ActorId, scale).Contains(screenPoint))
                 .OrderBy(item => Vector2.SqrMagnitude((Vector2)viewCamera.WorldToScreenPoint(GetActor(item.ActorId).Root.transform.position) - screenPoint))
                 .ThenBy(item => item.ActorId).Select(item => item.ActorId).ToArray();
             if (candidates.Length == 0) return 0;
@@ -196,20 +251,26 @@ namespace ATFramework.Unity.Battle.Demo
             if (!EnsureTurnDraft()) return;
             StopTrialAnimation();
             if (InteractionState == BattleDemoInteractionState.Submitting) return;
-            InteractionState = InteractionState == BattleDemoInteractionState.GroundAim ? BattleDemoInteractionState.MagicList : BattleDemoInteractionState.FreePosition;
+            InteractionState = InteractionState == BattleDemoInteractionState.GroundAim || InteractionState == BattleDemoInteractionState.ActorAim ?
+                BattleDemoInteractionState.MagicList : BattleDemoInteractionState.FreePosition;
             Selection = InteractionState == BattleDemoInteractionState.FreePosition ? BattleDemoSelection.Attack : BattleDemoSelection.Magic;
-            invalidPoint = null; InvalidateInputLatch(); feedback?.Sound(BattleDemoSound.Cancel); RefreshPreview();
+            if (InteractionState == BattleDemoInteractionState.FreePosition)
+            { selectedAbilityId = BattleAbilityIds.Attack; RebuildTargetOrder(); SelectInitialAttackTarget(); }
+            InvalidateInputLatch(); feedback?.Sound(BattleDemoSound.Cancel); RefreshPreview();
         }
         public bool ExecuteCommand(BattleDemoSelection command)
         {
             if (!EnsureTurnDraft() || InteractionState != BattleDemoInteractionState.FreePosition) return false;
             if (command != BattleDemoSelection.Attack && command != BattleDemoSelection.Defend && command != BattleDemoSelection.Wait) return false;
-            Selection = command; return SubmitSelection();
+            Selection = command;
+            selectedAbilityId = command == BattleDemoSelection.Defend ? BattleAbilityIds.Defend :
+                command == BattleDemoSelection.Wait ? BattleAbilityIds.Wait : BattleAbilityIds.Attack;
+            return SubmitSelection();
         }
         public bool ConfirmSelection()
         {
             if (!EnsureTurnDraft()) return false;
-            if (InteractionState == BattleDemoInteractionState.MagicList) return ChooseFireball();
+            if (InteractionState == BattleDemoInteractionState.MagicList) return ChooseAbility(highlightedAbilityId);
             return SubmitSelection();
         }
         private bool SubmitSelection()
@@ -227,19 +288,24 @@ namespace ATFramework.Unity.Battle.Demo
             var reply = GameArchitecture.Interface.SendCommand(new SubmitBattleActionCommand(draft.SessionId, intent, receipt));
             if (!reply.Accepted)
             {
-                if (IsTurnDraftCurrent) { InteractionState = Selection == BattleDemoSelection.Magic ? BattleDemoInteractionState.GroundAim : BattleDemoInteractionState.FreePosition; RefreshPreview(); }
+                if (IsTurnDraftCurrent)
+                {
+                    InteractionState = Selection != BattleDemoSelection.Magic ? BattleDemoInteractionState.FreePosition :
+                        SelectedAbility.Targeting.Kind == BattleTargetKind.GroundCircle ? BattleDemoInteractionState.GroundAim : BattleDemoInteractionState.ActorAim;
+                    RefreshPreview();
+                }
                 else ClearDraft();
                 SetMessage(reply.Submission?.Message ?? reply.Reason); return false;
             }
             feedback?.Sound(BattleDemoSound.Confirm); ClearDraft(); return true;
         }
-        private BattleActionIntent Intent(BattleCommandKind kind, BattlePoint? move, int? target, BattlePoint? ground) =>
-            new BattleActionIntent(Snapshot.DecisionActorId.Value, Snapshot.DecisionToken.Value, kind, move, target, ground);
         private BattleActionIntent CurrentIntent()
         {
-            var kind = Selection == BattleDemoSelection.Magic ? BattleCommandKind.Fireball : Selection == BattleDemoSelection.Defend ? BattleCommandKind.Defend :
-                Selection == BattleDemoSelection.Wait ? BattleCommandKind.Wait : BattleCommandKind.Attack;
-            return Intent(kind, turnDraft.Position, kind == BattleCommandKind.Attack ? targetActorId : null, kind == BattleCommandKind.Fireball ? groundTarget : null);
+            var ability = SelectedAbility;
+            return BattleActionIntent.UseAbility(Snapshot.DecisionActorId.Value, Snapshot.DecisionToken.Value,
+                ability.AbilityId, turnDraft.Position,
+                ability.Targeting.Kind == BattleTargetKind.SingleActor ? targetActorId : null,
+                ability.Targeting.Kind == BattleTargetKind.GroundCircle ? groundTarget : null);
         }
         private void RefreshPreview()
         {
@@ -249,10 +315,10 @@ namespace ATFramework.Unity.Battle.Demo
                 var reply = GameArchitecture.Interface.SendQuery(new EvaluateBattleActionQuery(session.SessionId, CurrentIntent()));
                 if (!IsTurnDraftCurrent) { preview = null; return; }
                 preview = reply.Preview; turnDraft.PreviewRevision++;
-                fireballOccluded = InteractionState == BattleDemoInteractionState.GroundAim && groundTarget.HasValue ?
-                    string.Join("、", LivingEnemies().Where(enemy => enemy.Position.DistanceTo(groundTarget.Value) <= Snapshot.Definition.Rules.FireballRadius &&
+                occludedTargets = InteractionState == BattleDemoInteractionState.GroundAim && groundTarget.HasValue && SelectedAbility.Targeting.RequiresLineOfSight ?
+                    string.Join("、", TargetCandidates(SelectedAbility).Where(enemy => enemy.Position.DistanceTo(groundTarget.Value) <= SelectedAbility.Targeting.Radius &&
                         !space.HasLineOfSight(groundTarget.Value, enemy.Position)).Select(enemy => enemy.Definition.DisplayName)) : "";
-                SetMessage(InteractionState == BattleDemoInteractionState.MagicList ? "选择火球后进入瞄准；Esc 返回走位，站位保留。" :
+                SetMessage(InteractionState == BattleDemoInteractionState.MagicList ? "选择技能后进入瞄准；Esc 返回走位，站位保留。" :
                     turnDraft.PositionOccupied ? "当前位置与单位重叠，请移开后执行。" : preview?.Message ?? reply.Reason);
             }
             DrawPreview(); panel?.Refresh();
@@ -264,8 +330,9 @@ namespace ATFramework.Unity.Battle.Demo
             if (IsTurnDraftCurrent && session.Phase == BattleSessionPhase.Active) GetActor(turnDraft.ActorId).SetPosition(turnDraft.TurnOrigin);
             turnDraft = null; reachableArea?.SetVisible(false);
             Selection = BattleDemoSelection.Attack; InteractionState = BattleDemoInteractionState.FreePosition;
-            destination = groundTarget = invalidPoint = null; targetActorId = null; preview = null;
-            draftSession = draftToken = -1; targetOrder = lastPickCandidates = Array.Empty<int>(); InvalidateInputLatch(); DrawPreview();
+            selectedAbilityId = BattleAbilityIds.Attack; highlightedAbilityId = null;
+            destination = groundTarget = null; targetActorId = null; preview = null;
+            targetOrder = lastPickCandidates = Array.Empty<int>(); InvalidateInputLatch(); DrawPreview();
         }
         private bool SpatialCandidate(BattlePoint from, BattlePoint candidate, out BattlePathResult path)
         {
@@ -286,7 +353,8 @@ namespace ATFramework.Unity.Battle.Demo
         public bool MoveTacticalCursor(Vector2 input, float deltaTime)
         {
             if (!EnsureTurnDraft() || InteractionState == BattleDemoInteractionState.Submitting) return false;
-            if (InteractionState == BattleDemoInteractionState.MagicList) { StopTrialAnimation(); return false; }
+            if (InteractionState == BattleDemoInteractionState.MagicList || InteractionState == BattleDemoInteractionState.ActorAim)
+            { StopTrialAnimation(); return false; }
             if (!float.IsFinite(input.x) || !float.IsFinite(input.y) || !float.IsFinite(deltaTime) || deltaTime <= 0 || input.sqrMagnitude == 0)
             { StopTrialAnimation(); return false; }
             var normalized = Vector2.ClampMagnitude(input, 1);
@@ -300,6 +368,7 @@ namespace ATFramework.Unity.Battle.Demo
                 MaintainTargetAndPreview(); DrawPreview(); return true;
             }
             Selection = BattleDemoSelection.Attack;
+            selectedAbilityId = BattleAbilityIds.Attack;
             var start = turnDraft.Position; var position = start;
             var count = Mathf.Max(1, Mathf.CeilToInt(delta.magnitude / TrialSubstepMetres));
             var step = new BattlePoint(delta.x / count, delta.z / count);
@@ -321,7 +390,7 @@ namespace ATFramework.Unity.Battle.Demo
                 position = candidate; accepted = path;
             }
             if (position == start) { StopTrialAnimation(); return false; }
-            turnDraft.Position = turnDraft.LastValidPosition = position;
+            turnDraft.Position = position;
             turnDraft.Path = accepted.Points; turnDraft.PathLength = PathLength(accepted.Points); destination = position;
             var actorView = GetActor(turnDraft.ActorId); actorView.SetPosition(position);
             var horizontal = Vector3.Dot(World(position, 0) - World(start, 0), viewCamera.transform.right);
@@ -357,6 +426,7 @@ namespace ATFramework.Unity.Battle.Demo
             !CanAcceptBattleInput ? "行动播放中 · 等待下一角色回合" : InteractionState == BattleDemoInteractionState.MagicList ?
             "W/S 选择技能 · J/Enter 进入瞄准 · Esc/右键 返回走位" : InteractionState == BattleDemoInteractionState.GroundAim ?
             "WASD / 左键 移动圆心（角色不动）· J/Enter 施放 · Esc/右键 返回列表" :
+            InteractionState == BattleDemoInteractionState.ActorAim ? "左键 / Tab 选择目标 · J/Enter 施放 · Esc/右键 返回列表" :
             "WASD 走位 · 左键/Tab 选敌 · J/Enter 普攻 · G 魔法 · Q 防御 · R 待机";
         public string SelectionSummary
         {
@@ -367,14 +437,15 @@ namespace ATFramework.Unity.Battle.Demo
                 var text = new StringBuilder(actor.Definition.DisplayName + "  " + SelectionLabel + "    移动 " + turnDraft.PathLength.ToString("0.00") + "/" + actor.Definition.MovementBudget.ToString("0.0") + " 米");
                 text.Append("    预计移动 AT +").Append(Math.Ceiling(turnDraft.PathLength * Snapshot.Definition.Rules.MovementAtPerMetre));
                 if (preview?.NextReadyAt != null) text.Append("    预计再次就绪 ").Append(preview.NextReadyAt);
-                if (targetActorId.HasValue && InteractionState == BattleDemoInteractionState.FreePosition)
+                if (targetActorId.HasValue && (InteractionState == BattleDemoInteractionState.FreePosition || InteractionState == BattleDemoInteractionState.ActorAim))
                     text.Append("\n目标 ").Append(Snapshot.GetActor(targetActorId.Value).Definition.DisplayName).Append("    距离 ")
                         .Append(turnDraft.Position.DistanceTo(Snapshot.GetActor(targetActorId.Value).Position).ToString("0.00"));
                 if (Selection == BattleDemoSelection.Magic)
-                    text.Append("\n火球 EP ").Append(Snapshot.Definition.Rules.FireballEp).Append("    预计吟唱完成 ").Append(preview?.ResolveAt?.ToString() ?? "—").Append("（完成时重判）");
+                    text.Append("\n").Append(SelectedAbility.DisplayName).Append(" EP ").Append(SelectedAbility.EpCost)
+                        .Append(SelectedAbility.Timing.IsDelayed ? "    预计吟唱完成 " + (preview?.ResolveAt?.ToString() ?? "—") + "（完成时重判）" : "");
                 if (preview != null && preview.PredictedHits.Count > 0)
                     text.Append("    预计命中 ").Append(string.Join("、", preview.PredictedHits.Select(hit => Snapshot.GetActor(hit.TargetActorId).Definition.DisplayName + " −" + hit.Damage)));
-                if (!string.IsNullOrEmpty(fireballOccluded)) text.Append("    墙体排除 ").Append(fireballOccluded);
+                if (!string.IsNullOrEmpty(occludedTargets)) text.Append("    墙体排除 ").Append(occludedTargets);
                 text.Append("\n").Append(message).Append("    蓝色 可达 / 红色 占位 / 白点 起点 / 金圈 射程 / 彩圈 爆炸");
                 return text.ToString();
             }

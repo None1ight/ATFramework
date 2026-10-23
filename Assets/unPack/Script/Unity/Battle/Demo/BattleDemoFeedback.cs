@@ -9,7 +9,7 @@ namespace ATFramework.Unity.Battle.Demo
 {
     public enum BattleDemoSound { Confirm, Cancel, Swing, Hit, Cast, Victory, Defeat }
 
-    /// <summary>Replaceable greybox feedback. Every input is an already-applied fact or a UI intent.</summary>
+    /// <summary>可替换的占位反馈；输入只来自已提交事实或 UI 意图，没有领域写入口。</summary>
     public sealed class BattleDemoFeedback : IDisposable
     {
         private sealed class Pulse
@@ -25,7 +25,6 @@ namespace ATFramework.Unity.Battle.Demo
         private readonly Material markerMaterial;
         private readonly IDictionary<int, BattleDemoActor> actors;
         private readonly Func<BattleDemoPanel> panel;
-        private readonly Func<double> fireballRadius;
         private readonly List<Pulse> pulses = new List<Pulse>();
         private readonly Dictionary<BattleDemoSound, AudioClip> clips = new Dictionary<BattleDemoSound, AudioClip>();
         private readonly HashSet<AudioPlayer> playingSounds = new HashSet<AudioPlayer>();
@@ -34,9 +33,9 @@ namespace ATFramework.Unity.Battle.Demo
         public int ActiveSoundCount => playingSounds.Count;
 
         public BattleDemoFeedback(Transform owner, Material material, IDictionary<int, BattleDemoActor> views,
-            Func<BattleDemoPanel> currentPanel, Func<double> currentFireballRadius)
+            Func<BattleDemoPanel> currentPanel)
         {
-            parent = owner; markerMaterial = material; actors = views; panel = currentPanel; fireballRadius = currentFireballRadius;
+            parent = owner; markerMaterial = material; actors = views; panel = currentPanel;
             foreach (BattleDemoSound sound in Enum.GetValues(typeof(BattleDemoSound))) clips.Add(sound, Tone(sound));
         }
 
@@ -49,46 +48,48 @@ namespace ATFramework.Unity.Battle.Demo
             if (player != null && !player.IsRecycled) playingSounds.Add(player);
         }
 
-        public void Present(BattleEvent item)
+        public void Swing(BattleDemoActor source)
         {
-            actors.TryGetValue(item.ActorId ?? 0, out var source);
-            switch (item.Kind)
-            {
-                case BattleEventKind.ActionStarted:
-                    if (item.Command == BattleCommandKind.Attack)
-                    {
-                        Sound(BattleDemoSound.Swing);
-                        if (source != null) Burst("SwingPlaceholder", source.Root.transform.position +
-                            new Vector3(source.FacingLeft ? -0.6f : 0.6f, 0.8f, 0), new Color(1, 0.87f, 0.5f), 0.35f, 0.16f);
-                    }
-                    break;
-                case BattleEventKind.CastStarted:
-                    Sound(BattleDemoSound.Cast);
-                    if (source != null) Ring("CastStartPlaceholder", source.Root.transform.position, new Color(1, 0.7f, 0.2f), 0.7f, 0.4f);
-                    break;
-                case BattleEventKind.CastCompleted:
-                    Sound(BattleDemoSound.Cast);
-                    if (item.GroundTarget.HasValue)
-                    {
-                        var ground = new Vector3((float)item.GroundTarget.Value.X, 0.09f, (float)item.GroundTarget.Value.Z);
-                        Ring("FireballExplosionPlaceholder", ground, new Color(1, 0.43f, 0.12f), (float)fireballRadius(), 0.45f);
-                        Burst("FireballCorePlaceholder", ground + Vector3.up * 0.35f, new Color(1, 0.75f, 0.2f), 0.8f, 0.3f);
-                    }
-                    break;
-                case BattleEventKind.DamageApplied:
-                    Sound(BattleDemoSound.Hit);
-                    if (item.After != null && actors.TryGetValue(item.After.ActorId, out var target))
-                    {
-                        Burst("HitFlashPlaceholder", target.Root.transform.position + Vector3.up * 0.8f,
-                            new Color(1, 0.88f, 0.45f), 0.45f, 0.14f);
-                        panel()?.ShowDamage(target.Root.transform.position + Vector3.up * 1.65f, item.Amount);
-                    }
-                    break;
-                case BattleEventKind.BattleEnded:
-                    Sound(item.Outcome == BattleOutcome.Victory ? BattleDemoSound.Victory : BattleDemoSound.Defeat);
-                    break;
-            }
+            Sound(BattleDemoSound.Swing);
+            if (source != null) Burst("SwingPlaceholder", source.Root.transform.position +
+                new Vector3(source.FacingLeft ? -0.6f : 0.6f, 0.8f, 0), new Color(1, 0.87f, 0.5f), 0.35f, 0.16f);
         }
+
+        public void BeginCast(BattleDemoActor source, Color color)
+        {
+            Sound(BattleDemoSound.Cast);
+            if (source != null) Ring("CastStartPlaceholder", source.Root.transform.position, color, 0.7f, 0.4f);
+        }
+
+        public void AreaCast(BattlePoint? target, double radius, Color color)
+        {
+            Sound(BattleDemoSound.Cast);
+            if (!target.HasValue) return;
+            var ground = new Vector3((float)target.Value.X, 0.09f, (float)target.Value.Z);
+            Ring("AreaCastPlaceholder", ground, color, (float)radius, 0.45f);
+            Burst("AreaCastCorePlaceholder", ground + Vector3.up * 0.35f, color, 0.8f, 0.3f);
+        }
+
+        public void ResourceChanged(ActorViewSnapshot after, int amount, bool healing)
+        {
+            if (after == null || !actors.TryGetValue(after.ActorId, out var target)) return;
+            Sound(healing ? BattleDemoSound.Cast : BattleDemoSound.Hit);
+            Burst(healing ? "HealPlaceholder" : "HitFlashPlaceholder", target.Root.transform.position + Vector3.up * 0.8f,
+                healing ? new Color(0.45f, 1, 0.65f) : new Color(1, 0.88f, 0.45f), 0.45f, 0.14f);
+            var world = target.Root.transform.position + Vector3.up * 1.65f;
+            if (healing) panel()?.ShowHeal(world, amount);
+            else panel()?.ShowDamage(world, amount);
+        }
+
+        public void StatusChanged(BattleStatusChangedPayload payload)
+        {
+            if (!actors.TryGetValue(payload.Status.TargetActorId, out var target)) return;
+            var color = payload.Kind == BattleEventKind.StatusExpired ? new Color(0.5f, 0.5f, 0.5f) : new Color(0.7f, 0.45f, 1);
+            Ring("StatusStatePlaceholder", target.Root.transform.position, color, 0.6f, 0.3f);
+        }
+
+        public void BattleEnded(BattleOutcome outcome) =>
+            Sound(outcome == BattleOutcome.Victory ? BattleDemoSound.Victory : BattleDemoSound.Defeat);
 
         public void ExplorationSwing(BattleDemoActor actor)
         {

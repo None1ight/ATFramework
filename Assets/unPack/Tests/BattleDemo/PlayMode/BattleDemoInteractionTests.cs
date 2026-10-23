@@ -19,9 +19,16 @@ namespace ATFramework.Tests.BattleDemo
     {
         private BattleDemoController controller;
         private Keyboard keyboard;
+        private InputSettings.BackgroundBehavior previousBackgroundBehavior;
+        private InputSettings.EditorInputBehaviorInPlayMode previousEditorInputBehavior;
         [UnitySetUp]
         public IEnumerator SetUp()
         {
+            // 注入键盘测试不依赖 Editor 的 Game View 焦点；仅本夹具期间覆盖，结束后恢复。
+            previousBackgroundBehavior = InputSystem.settings.backgroundBehavior;
+            previousEditorInputBehavior = InputSystem.settings.editorInputBehaviorInPlayMode;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/BasePack/Scene/ATBattleDemo.unity", new LoadSceneParameters(LoadSceneMode.Single));
             yield return Until(() => (controller = UnityEngine.Object.FindAnyObjectByType<BattleDemoController>()) && controller.GameplayReady);
             controller.DebugSetPaused(false);
@@ -31,7 +38,13 @@ namespace ATFramework.Tests.BattleDemo
             keyboard = InputSystem.AddDevice<Keyboard>();
             yield return null;
         }
-        [TearDown] public void TearDown() { if (keyboard != null) InputSystem.RemoveDevice(keyboard); }
+        [TearDown]
+        public void TearDown()
+        {
+            if (keyboard != null) InputSystem.RemoveDevice(keyboard);
+            InputSystem.settings.backgroundBehavior = previousBackgroundBehavior;
+            InputSystem.settings.editorInputBehaviorInPlayMode = previousEditorInputBehavior;
+        }
         private static void Keys(Keyboard device, params Key[] keys) => InputSystem.QueueStateEvent(device, new KeyboardState(keys));
         private void Walk(Vector2 direction, int steps) { for (var i = 0; i < steps; i++) controller.MoveTacticalCursor(direction, 0.05f); }
 
@@ -42,7 +55,11 @@ namespace ATFramework.Tests.BattleDemo
             var revision = controller.Snapshot.StateRevision; var token = controller.Snapshot.DecisionToken;
             var hp = controller.Snapshot.Actors.Select(a => a.Hp).ToArray();
             Keys(keyboard, Key.S);
-            for (var i = 0; i < 20; i++) yield return null;
+            // batchmode 可能以很高帧率运行；按实际移动就绪等待，不能把 20 帧当作固定时长。
+            var deadline = Time.realtimeSinceStartup + 2;
+            var start = new Vector2((float)origin.X, (float)origin.Z);
+            while (Vector2.Distance(controller.GetActor(1).Point, start) <= 0.15f && Time.realtimeSinceStartup < deadline)
+                yield return null;
             Keys(keyboard); yield return null; yield return null;
             var position = controller.GetActor(1).Point;
             Assert.That(Vector2.Distance(position, new Vector2((float)origin.X, (float)origin.Z)), Is.GreaterThan(0.1f));

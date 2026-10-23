@@ -43,11 +43,10 @@ namespace ATFramework.Unity.Battle.Demo
         private ForestScenePresentation forestPresentation;
         private LineRenderer boundary, pathLine, destinationRing, actionRange, movementRange, fireballCircle;
         private readonly Dictionary<int, LineRenderer> lockedCastCircles = new Dictionary<int, LineRenderer>();
-        private BattlePoint? destination, groundTarget, invalidPoint;
+        private BattlePoint? destination, groundTarget;
         private int? targetActorId;
         private BattlePreview preview;
         private long bindingId;
-        private long draftSession = -1, draftToken = -1;
         private int lastUiFrame = -1;
         private float inputLockedUntil;
         private bool failNextExpansion, destroyed;
@@ -69,6 +68,8 @@ namespace ATFramework.Unity.Battle.Demo
         private Coroutine entryRoutine;
         private bool focused = true;
         private bool gameplayReady;
+        private PartyState party;
+        private long encounterPartyRevision;
         private UIRoot uiRoot;
         private Vector2 previousUiResolution;
         private float previousUiMatch;
@@ -97,6 +98,7 @@ namespace ATFramework.Unity.Battle.Demo
         public IBattleSessionSystem Session => session;
         public BattleViewSnapshot Snapshot => session?.Snapshot;
         public BattleDemoPanel Panel => panel;
+        public PartySnapshot PartySnapshot => party?.ReadSnapshot();
         public BattlePreview Preview => preview;
         public BattlePoint? DraftDestination => destination;
         public BattlePoint? DraftGroundTarget => groundTarget;
@@ -135,7 +137,9 @@ namespace ATFramework.Unity.Battle.Demo
             if (!configuration) throw new BattlePreparationException("Configuration: 缺少配置引用");
             configuration.ValidateTuning(spatialConfiguration); configuration.ValidateResources(viewCamera);
             // Unity 复制序列化数组及嵌套调参，隔离 Inspector 或调用方随后对源资产的修改。
-            return Instantiate(configuration);
+            var captured = Instantiate(configuration);
+            captured.CopyRuntimeDefinitionsFrom(configuration);
+            return captured;
         }
 
         private void CreateExploration()
@@ -186,20 +190,22 @@ namespace ATFramework.Unity.Battle.Demo
             propMaterial = CloneMaterial(activeConfiguration.SurfaceMaterial, "Investigation", new Color(0.52f, 0.56f, 0.6f));
             CreateMapViews();
             var definition = activeConfiguration.CaptureDefinition();
+            party = new PartyState(definition);
             for (var index = 0; index < BattleDemoGeometry.ActorCount; index++)
             {
                 var actor = new BattleDemoActor(index + 1, activeConfiguration.ActorPrefabs[index], runtimeRoot, viewCamera, markerMaterial);
                 if (forestPresentation) forestPresentation.BindCharacter(actor.View);
                 var stats = definition.Actors.First(item => item.ActorId == actor.ActorId);
-                actor.SetResources(stats, stats.MaxHp, stats.MaxEp);
+                var member = stats.Team == BattleTeam.Player ? party.ReadSnapshot().GetActor(stats.ActorId) : null;
+                actor.SetResources(stats, member?.Hp ?? stats.MaxHp, member?.Ep ?? stats.MaxEp);
                 actors.Add(actor.ActorId, actor);
             }
             SetSpawnPositions();
             Physics.SyncTransforms();
             CreateExploration();
-            feedback = new BattleDemoFeedback(runtimeRoot, markerMaterial, actors, () => panel,
-                () => Snapshot?.Definition.Rules.FireballRadius ?? activeConfiguration.FireballRadius);
-            playback = new BattleDemoPlayback(this, actors, activeConfiguration.PlaybackSpeed, OnObservedEvent, feedback);
+            feedback = new BattleDemoFeedback(runtimeRoot, markerMaterial, actors, () => panel);
+            playback = new BattleDemoPlayback(this, actors, activeConfiguration.PlaybackSpeed, OnObservedEvent, feedback,
+                authoritativeSnapshot: () => Snapshot);
             RebindSession();
             session.Changed += SessionChanged;
             cameraRig = viewCamera.GetComponent<BattleDemoCameraRig>();
@@ -355,9 +361,10 @@ namespace ATFramework.Unity.Battle.Demo
             if (show && IsTurnDraftCurrent)
             {
                 var current = Snapshot.GetActor(turnDraft.ActorId);
+                var ability = SelectedAbility;
                 BattleDemoDrawing.SetCircle(actionRange, World(turnDraft.Position, 0.055f),
-                    InteractionState == BattleDemoInteractionState.GroundAim ? (float)Snapshot.Definition.Rules.FireballRange : (float)current.Definition.AttackRange);
-                if (groundTarget.HasValue) BattleDemoDrawing.SetCircle(fireballCircle, World(groundTarget.Value, 0.065f), (float)Snapshot.Definition.Rules.FireballRadius);
+                    (float)ability.Targeting.RangeFor(current.Definition));
+                if (groundTarget.HasValue) BattleDemoDrawing.SetCircle(fireballCircle, World(groundTarget.Value, 0.065f), (float)ability.Targeting.Radius);
                 var color = preview != null && preview.IsValid ? new Color(0.4f, 1, 0.6f) : new Color(1, 0.4f, 0.2f);
                 fireballCircle.startColor = fireballCircle.endColor = color;
             }
@@ -372,7 +379,8 @@ namespace ATFramework.Unity.Battle.Demo
                 var current = inBattle && Snapshot != null ? actors[pair.Key] : null;
                 var visible = current != null && current.IsAlive && current.CastGroundTarget.HasValue;
                 pair.Value.gameObject.SetActive(visible);
-                if (visible) BattleDemoDrawing.SetCircle(pair.Value, World(current.CastGroundTarget.Value, 0.08f), (float)Snapshot.Definition.Rules.FireballRadius);
+                if (visible) BattleDemoDrawing.SetCircle(pair.Value, World(current.CastGroundTarget.Value, 0.08f),
+                    (float)Snapshot.Definition.GetAbility(current.CastAbilityId).Targeting.Radius);
             }
         }
 
@@ -395,13 +403,17 @@ namespace ATFramework.Unity.Battle.Demo
                 if (!TryDeploy(enemyId, out var positions))
                 { RollbackEntry("附近没有足够的战斗站位，请调整位置后重试。"); return false; }
                 var definition = activeConfiguration.CaptureDefinition();
-                var initial = new BattleInitialSnapshot(definition, actors.Values.OrderBy(actor => actor.ActorId).Select(actor =>
-                    new ActorInitialState(actor.ActorId, positions[actor.ActorId], actor.Hp, actor.Ep,
+                var partyResources = party.ReadSnapshot();
+                var initial = party.CaptureInitial(new BattleInitialSnapshot(definition, actors.Values.OrderBy(actor => actor.ActorId).Select(actor =>
+                    new ActorInitialState(actor.ActorId, positions[actor.ActorId],
+                        actor.Definition.Team == BattleTeam.Player ? partyResources.GetActor(actor.ActorId).Hp : actor.Hp,
+                        actor.Definition.Team == BattleTeam.Player ? partyResources.GetActor(actor.ActorId).Ep : actor.Ep,
                         facing: new BattlePoint(actor.FacingLeft ? -1 : 1, 0))),
-                    preemptive ? BattleOpening.Preemptive : BattleOpening.Normal, exploration.LeaderId, snapshotId: "encounter-01");
+                    preemptive ? BattleOpening.Preemptive : BattleOpening.Normal, exploration.LeaderId, snapshotId: "encounter-01"));
                 if (!EntryObjectsReady()) { RollbackEntry("创建战斗前展开表现对象缺失"); return false; }
                 var reply = session.Begin(initial);
                 if (!reply.Accepted) { RollbackEntry("入场校验失败：" + reply.Reason); return false; }
+                if (!BindPartyBattle(partyResources.Revision)) return false;
                 SetBodies(false); ClearDraft();
                 AutomaticEnemyTurns = AutomaticPump = true; stoppedAiToken = -1;
                 LastEntryFailure = "";
@@ -489,21 +501,28 @@ namespace ATFramework.Unity.Battle.Demo
             catch (Exception error) { RollbackEntry("展开动画失败：" + error.Message); return false; }
         }
 
-        private ExplorationRecovery CaptureExplorationRecovery() => new ExplorationRecovery
+        private ExplorationRecovery CaptureExplorationRecovery()
         {
-            Actors = actors.Values.ToDictionary(actor => actor.ActorId, actor => new RecoveryActor
+            var resources = party.ReadSnapshot();
+            return new ExplorationRecovery
             {
-                Definition = actor.Definition, Position = actor.Point, Hp = actor.Hp, Ep = actor.Ep,
-                FacingLeft = actor.FacingLeft, Active = !actor.Root || actor.Root.activeSelf
-            }),
-            LeaderId = exploration.LeaderId, EnemiesCleared = exploration.EnemiesCleared,
-            AutomaticExploration = AutomaticExploration, AutomaticEnemyTurns = AutomaticEnemyTurns, AutomaticPump = AutomaticPump
-        };
+                Actors = actors.Values.ToDictionary(actor => actor.ActorId, actor => new RecoveryActor
+                {
+                    Definition = actor.Definition, Position = actor.Point,
+                    Hp = actor.Definition.Team == BattleTeam.Player ? resources.GetActor(actor.ActorId).Hp : actor.Hp,
+                    Ep = actor.Definition.Team == BattleTeam.Player ? resources.GetActor(actor.ActorId).Ep : actor.Ep,
+                    FacingLeft = actor.FacingLeft, Active = !actor.Root || actor.Root.activeSelf
+                }),
+                LeaderId = exploration.LeaderId, EnemiesCleared = exploration.EnemiesCleared,
+                AutomaticExploration = AutomaticExploration, AutomaticEnemyTurns = AutomaticEnemyTurns, AutomaticPump = AutomaticPump
+            };
+        }
 
         private void RollbackEntry(string reason, int forceRebuildActorId = 0)
         {
             StopEntry();
             // Invalidate the old session before any view recreation or cancellation callback can run.
+            party?.CancelBattle(session.SessionId);
             session.End(session.SessionId);
             playback.Cancel(); feedback?.Clear();
             LastEntryFailure = reason;
@@ -524,6 +543,7 @@ namespace ATFramework.Unity.Battle.Demo
                     actor.SetPosition(saved.Position); actor.SetFacing(saved.FacingLeft);
                     actor.Root.SetActive(saved.Active); actor.Play(actor.IsAlive ? CharacterMotion.Idle : CharacterMotion.Down, true);
                 }
+                SyncPartyViews();
                 Mode = BattleDemoMode.Exploration;
                 RebindSession();
                 ClearDraft(); SetBodies(true);
@@ -563,8 +583,10 @@ namespace ATFramework.Unity.Battle.Demo
             if (!EntryObjectsReady()) { RollbackEntry("固定局面准备前必需表现对象缺失"); return false; }
             StopEntry(); playback.Cancel(); exploration.Stop(); SetBodies(false);
             RebindSession();
+            var partyRevision = party.ReadSnapshot().Revision;
             var reply = session.Begin(BattleDemoDefinitions.CreateFixture(fixture));
             if (!reply.Accepted) { SetMessage(reply.Reason); return false; }
+            if (!BindPartyBattle(partyRevision)) return false;
             SyncViews(false);
             Mode = BattleDemoMode.Entering; ClearDraft();
             AutomaticEnemyTurns = false; AutomaticPump = true; stoppedAiToken = -1;
@@ -582,10 +604,12 @@ namespace ATFramework.Unity.Battle.Demo
         public bool DebugSetPlayerResources(int actorId, int hp, int ep)
         {
             if (!GameplayReady || Mode != BattleDemoMode.Exploration || actorId < 1 || actorId > 2) return false;
-            actors[actorId].SetResourceValues(hp, ep); actors[actorId].Play(hp <= 0 ? CharacterMotion.Down : CharacterMotion.Idle, true);
+            var changed = party.SetResources(actorId, hp, ep);
+            if (!changed.Accepted) { SetMessage(changed.Reason); return false; }
+            SyncPartyViews(); actors[actorId].Play(hp <= 0 ? CharacterMotion.Down : CharacterMotion.Idle, true);
             panel.Refresh(); return true;
         }
-        public bool DebugClearEp() => DebugSetPlayerResources(2, actors.TryGetValue(2, out var actor) ? actor.Hp : 0, 0);
+        public bool DebugClearEp() => DebugSetPlayerResources(2, party?.ReadSnapshot().GetActor(2).Hp ?? 0, 0);
         public bool DebugMoveExploration(Vector2 input, bool running, float deltaTime)
         {
             if (!GameplayReady || Mode != BattleDemoMode.Exploration || Paused) return false;
@@ -607,7 +631,7 @@ namespace ATFramework.Unity.Battle.Demo
             if (!GameplayReady) return;
             // 先验证并捕获，坏配置不会先终止当前场；取消旧端口后统一更新所有调参消费者。
             var nextConfiguration = CaptureConfiguration();
-            StopEntry(); session.End(session.SessionId); ResetConfirmation = false;
+            StopEntry(); party?.CancelBattle(session.SessionId); session.End(session.SessionId); ResetConfirmation = false;
             playback.Cancel(); feedback?.Clear(); ClearDraft();
             var previousConfiguration = activeConfiguration;
             activeConfiguration = nextConfiguration;
@@ -615,11 +639,13 @@ namespace ATFramework.Unity.Battle.Demo
             CreateExploration(); RebindSession();
             if (previousConfiguration) Destroy(previousConfiguration);
             var definition = activeConfiguration.CaptureDefinition();
+            party = new PartyState(definition);
             foreach (var actor in actors.Values)
             {
                 actor.Root.SetActive(true); var stats = definition.Actors.First(item => item.ActorId == actor.ActorId);
                 actor.SetResources(stats, stats.MaxHp, stats.MaxEp); actor.SetFacing(actor.ActorId > 2); actor.Play(CharacterMotion.Idle, true);
             }
+            SyncPartyViews();
             SetSpawnPositions();
             if (investigationView) investigationView.position = new Vector3(activeConfiguration.InvestigationPoint.x, 0.45f, activeConfiguration.InvestigationPoint.y);
             SetBodies(true); exploration.Reset(); InvestigationRead = false; failNextExpansion = false;
@@ -636,6 +662,7 @@ namespace ATFramework.Unity.Battle.Demo
             Mode = BattleDemoMode.Entering;
             var reply = session.Retry(session.SessionId);
             if (!reply.Accepted) { Fault("无法恢复本场战斗，请重新开始 Demo。" + reply.Reason); return false; }
+            if (!BindPartyBattle(encounterPartyRevision)) return false;
             SyncViews(false);
             ClearDraft(); SetBodies(false); stoppedAiToken = -1;
             entryRoutine = StartCoroutine(AnimateEntry(session.InitialSnapshot.Actors.ToDictionary(actor => actor.ActorId, actor => actor.Position)));
@@ -645,7 +672,11 @@ namespace ATFramework.Unity.Battle.Demo
         public bool ContinueAfterVictory()
         {
             if (!GameplayReady || Paused || session.IsPaused || Mode != BattleDemoMode.Result || Snapshot?.Result?.Outcome != BattleOutcome.Victory) return false;
+            var handoff = party.ApplyVictory(session.SessionId, Snapshot.Result);
+            if (!handoff.Accepted) { Fault("队伍结算交接失败：" + handoff.Reason); return false; }
+            // 先投影同一终态，再释放会话；探索永远从 Party 读取保留资源。
             SyncViews(true);
+            SyncPartyViews();
             var leader = Snapshot.Actors.Where(actor => actor.Team == BattleTeam.Player && actor.IsAlive).OrderBy(actor => actor.ActorId).FirstOrDefault();
             if (leader == null) { Fault("胜利结果中没有存活队员。"); return false; }
             session.End(session.SessionId); RebindSession(); exploration.EnemiesCleared = true; exploration.SetLeader(leader.ActorId);
@@ -689,11 +720,29 @@ namespace ATFramework.Unity.Battle.Demo
         { message = text ?? "未知运行错误"; Mode = BattleDemoMode.Fault; if (GameplayReady) session?.SetPaused(bindingId, true); panel?.Refresh(); Debug.LogError("[ATBattle] " + message, this); }
         private void SyncViews(bool position)
         { if (Snapshot != null) foreach (var snapshot in Snapshot.Actors) actors[snapshot.ActorId].Apply(snapshot, position && !(IsTurnDraftCurrent && turnDraft.ActorId == snapshot.ActorId)); }
+        private void SyncPartyViews()
+        {
+            if (party == null) return;
+            foreach (var member in party.ReadSnapshot().Actors)
+                if (actors.TryGetValue(member.ActorId, out var view)) view.SetResources(member.Definition, member.Hp, member.Ep);
+        }
+        private bool BindPartyBattle(long partyRevision)
+        {
+            var bound = party.BindBattle(session.SessionId, partyRevision);
+            if (!bound.Accepted)
+            {
+                session.End(session.SessionId);
+                Fault("队伍战斗资源绑定失败：" + bound.Reason);
+                return false;
+            }
+            encounterPartyRevision = partyRevision;
+            return true;
+        }
         private void SetBodies(bool value)
         { foreach (var actor in actors.Values) actor.Body.enabled = value && actor.IsAlive && actor.Root.activeSelf; Physics.SyncTransforms(); }
         private void StopEntry() { if (entryRoutine != null) StopCoroutine(entryRoutine); entryRoutine = null; }
         private void RebindSession()
-        { session.Bind(space, playback); bindingId = session.BindingId; session.SetPaused(bindingId, Paused); }
+        { session.Bind(space, playback, new CatalogBattleDecisionPlanner()); bindingId = session.BindingId; session.SetPaused(bindingId, Paused); }
 
         private void LateUpdate()
         { if (GameplayReady && (Mode == BattleDemoMode.Entering || Mode == BattleDemoMode.Battle || Mode == BattleDemoMode.Result)) UpdateBattleCamera(); }
@@ -722,7 +771,10 @@ namespace ATFramework.Unity.Battle.Demo
         {
             destroyed = true; GameplayReady = false; ClearDraft(); reachableArea?.Dispose(); StopEntry();
             if (session != null)
-            { session.Changed -= SessionChanged; if (session.BindingId == bindingId) session.Unbind(); }
+            {
+                session.Changed -= SessionChanged;
+                if (session.BindingId == bindingId) { party?.CancelBattle(session.SessionId); session.Unbind(); }
+            }
             playback?.Cancel();
             feedback?.Dispose();
             if (panel && panel.IsBoundTo(this)) UIKit.ClosePanel<BattleDemoPanel>();

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace ATFramework.Unity.Battle.Demo
 {
-    public enum BattleDemoInteractionState { FreePosition, MagicList, GroundAim, Submitting }
+    public enum BattleDemoInteractionState { FreePosition, MagicList, GroundAim, ActorAim, Submitting }
 
     /// <summary>一张决策令牌内的显示位置；不写核心，收费始终从固定起点重算。</summary>
     public sealed class BattleDemoTurnDraft
@@ -16,7 +16,6 @@ namespace ATFramework.Unity.Battle.Demo
         public int ActorId { get; }
         public BattlePoint TurnOrigin { get; }
         public BattlePoint Position { get; internal set; }
-        public BattlePoint LastValidPosition { get; internal set; }
         public bool FacingLeft { get; internal set; }
         public bool PositionOccupied { get; internal set; }
         public double PathLength { get; internal set; }
@@ -26,7 +25,7 @@ namespace ATFramework.Unity.Battle.Demo
         {
             SessionId = sessionId; DecisionToken = snapshot.DecisionToken.Value; StateRevision = snapshot.StateRevision;
             MapVersion = mapVersion; ActorId = snapshot.DecisionActorId.Value;
-            Position = LastValidPosition = TurnOrigin = snapshot.GetActor(ActorId).Position;
+            Position = TurnOrigin = snapshot.GetActor(ActorId).Position;
             FacingLeft = snapshot.GetActor(ActorId).Facing.X < 0;
             Path = new[] { TurnOrigin };
         }
