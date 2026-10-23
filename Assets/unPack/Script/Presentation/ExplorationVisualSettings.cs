@@ -45,6 +45,7 @@ namespace ATFramework.Presentation
         [Min(0)] public float FogStartDistanceMeters = 30;
         [Min(0)] public float FogEndDistanceMeters = 55;
         [Min(0)] public float SunlightIntensity = 1.4f;
+        public Color SunlightColor = Color.white;
         public Vector3 SunlightEulerDegrees = new Vector3(50, -35, 0);
         [Min(1)] public float CameraFarClipDistanceMeters = 100;
 
@@ -69,7 +70,8 @@ namespace ATFramework.Presentation
             foreach (var value in new[] { FramingOffsetMeters.x, FramingOffsetMeters.y, FramingOffsetMeters.z,
                 SunlightEulerDegrees.x, SunlightEulerDegrees.y, SunlightEulerDegrees.z,
                 AmbientLightColor.r, AmbientLightColor.g, AmbientLightColor.b, AmbientLightColor.a,
-                FogColor.r, FogColor.g, FogColor.b, FogColor.a }) RequireFinite(value, "环境与构图参数");
+                FogColor.r, FogColor.g, FogColor.b, FogColor.a,
+                SunlightColor.r, SunlightColor.g, SunlightColor.b, SunlightColor.a }) RequireFinite(value, "环境与构图参数");
             RequireRange(FollowDeadZoneMeters.x, 0, float.MaxValue, nameof(FollowDeadZoneMeters));
             RequireRange(FollowDeadZoneMeters.y, 0, float.MaxValue, nameof(FollowDeadZoneMeters));
             RequireFinite(MinimumFocusXZ.x, nameof(MinimumFocusXZ));

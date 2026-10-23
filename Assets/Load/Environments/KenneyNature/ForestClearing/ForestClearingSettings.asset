@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3194236d0eb43f69dea6729eb41be05, type: 3}
+  m_Name: ForestClearingSettings
+  m_EditorClassIdentifier: ATFramework.Presentation::ATFramework.Presentation.ForestClearingSettings
+  GrassColor: {r: 0.3, g: 0.43, b: 0.29, a: 1}
+  LeafColor: {r: 0.2, g: 0.37, b: 0.29, a: 1}
+  DarkLeafColor: {r: 0.15, g: 0.25, b: 0.22, a: 1}
+  BarkColor: {r: 0.36, g: 0.25, b: 0.17, a: 1}
+  WoodColor: {r: 0.53, g: 0.39, b: 0.25, a: 1}
+  PathColor: {r: 0.48, g: 0.43, b: 0.34, a: 1}
+  RockColor: {r: 0.43, g: 0.48, b: 0.44, a: 1}
+  TentColor: {r: 0.58, g: 0.29, b: 0.2, a: 1}
+  DecorativeGroundSizeMeters: {x: 80, y: 64}
+  GroundSurfaceHeightMeters: -0.015
+  PathSurfaceHeightMeters: 0.006
+  PathWidthMeters: 3.2
+  PathCentersXZ:
+  - {x: -18, y: -0.4}
+  - {x: -8, y: -0.4}
+  - {x: -3, y: -2.8}
+  - {x: 3, y: -3.4}
+  - {x: 10, y: -1.6}
+  - {x: 18, y: -1.6}
+  BackgroundTreeRows: 3
+  TreesPerRow: 13
+  TreeColumnSpacingMeters: 3.7
+  TreeRowSpacingMeters: 4.8
+  FirstTreeRowDepthMeters: 11
+  TreeBaseHeightMeters: 4.2
+  TreeHeightVariationMeters: 0.7
+  RearRowElevationMeters: 0.6
+  CampDepthMeters: 5.6

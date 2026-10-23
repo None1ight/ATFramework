@@ -56,6 +56,7 @@ namespace ATFramework.Editor.Environment
             var materials = colors.ToDictionary(c => c.name,
                 c => Material(c.name, new Color(c.r, c.g, c.b), shader));
             foreach (var model in Models) CreatePrefab(model, materials);
+            ForestClearingArtAssets.Build();
             CreatePreview(shader, ConfigureRenderer(), visualSettings);
             AssetDatabase.SaveAssets();
             ValidateAssets();
@@ -143,7 +144,7 @@ namespace ATFramework.Editor.Environment
             return obj;
         }
 
-        private static int ConfigureRenderer()
+        public static int ConfigureRenderer()
         {
             Directory.CreateDirectory(RenderingRoot);
             AssetDatabase.Refresh();
@@ -195,7 +196,7 @@ namespace ATFramework.Editor.Environment
             return settings;
         }
 
-        private static Volume CreateForestDepthOfFieldVolume(ExplorationVisualSettings settings)
+        public static Volume CreateForestDepthOfFieldVolume(ExplorationVisualSettings settings)
         {
             MoveRenderingAssetIfNeeded(RenderingRoot + "/ForestVolume.asset", DepthOfFieldProfilePath);
             var path = DepthOfFieldProfilePath;
@@ -248,6 +249,7 @@ namespace ATFramework.Editor.Environment
             var light = new GameObject("ForestSunlight").AddComponent<Light>();
             light.type = LightType.Directional;
             light.intensity = visualSettings.SunlightIntensity;
+            light.color = visualSettings.SunlightColor;
             light.shadows = LightShadows.Soft;
             light.transform.rotation = Quaternion.Euler(visualSettings.SunlightEulerDegrees);
 
@@ -258,27 +260,9 @@ namespace ATFramework.Editor.Environment
             ground.transform.position = new Vector3(0, -0.16f, 0);
             ground.transform.localScale = new Vector3(24, 0.3f, 16);
             ground.GetComponent<Renderer>().sharedMaterial = Material("PreviewGround", new Color(0.31f, 0.47f, 0.23f), shader);
-            var tiles = new GameObject("GroundTiles_Decoration").transform;
-            tiles.SetParent(level);
-            for (var x = -10; x <= 10; x += 4)
-                for (var z = -6; z <= 6; z += 4)
-                {
-                    var source = AssetDatabase.LoadAssetAtPath<GameObject>(Root + "/Prefabs/ground_grass.prefab");
-                    var tile = (GameObject)PrefabUtility.InstantiatePrefab(source, tiles);
-                    var b = BoundsOf(tile);
-                    // 官方草地是零厚度平面，只缩放 XZ，避免除以零高度。
-                    tile.transform.localScale = new Vector3(4 / b.size.x, 1, 4 / b.size.z);
-                    tile.transform.position = new Vector3(x, 0, z);
-                }
-
-            // 低斜视会看到远处，延伸纯装饰地面隐藏陈列台边沿；可移动区域仍为 24×16。
-            var backdrop = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            backdrop.name = "Backdrop_Decoration_NoCollision";
-            backdrop.transform.SetParent(level);
-            backdrop.transform.position = new Vector3(0, -0.06f, 8);
-            backdrop.transform.localScale = new Vector3(64, 0.06f, 64);
-            backdrop.GetComponent<Renderer>().sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(Root + "/Materials/grass.mat");
-            UnityEngine.Object.DestroyImmediate(backdrop.GetComponent<Collider>());
+            ground.GetComponent<Renderer>().enabled = false;
+            var scenery = AssetDatabase.LoadAssetAtPath<GameObject>(ForestClearingArtAssets.SceneryPath);
+            PrefabUtility.InstantiatePrefab(scenery, level);
 
             var wall = new GameObject("CentralObstacle_1x4");
             wall.transform.SetParent(level);
@@ -289,44 +273,20 @@ namespace ATFramework.Editor.Environment
             for (var z = -1.5f; z <= 1.5f; z += 1)
             {
                 var rock = Place("rock_largeA", wall.transform, new Vector3(0.5f, 0, z), 1.3f);
+                foreach (var rockRenderer in rock.GetComponentsInChildren<Renderer>())
+                    rockRenderer.sharedMaterials = rockRenderer.sharedMaterials.Select(_ => AssetDatabase.LoadAssetAtPath<Material>(ForestClearingArtAssets.Root + "/Materials/Forest_stone.mat")).ToArray();
                 var size = BoundsOf(rock).size;
                 rock.transform.localScale = Vector3.Scale(rock.transform.localScale, new Vector3(0.95f / size.x, 1, 0.98f / size.z));
                 var nested = rock.GetComponent<Collider>();
                 if (nested) nested.enabled = false;
             }
 
-            var trees = new GameObject("PerimeterTrees").transform;
-            trees.SetParent(level);
-            for (var i = 0; i < 9; i++)
-            {
-                var x = -10.5f + i * 2.6f;
-                Place(i % 2 == 0 ? "tree_oak" : "tree_pineRoundA", trees, new Vector3(x, 0, 6.9f), 3.1f + i % 3 * 0.3f, i * 31);
-            }
-            foreach (var x in new[] { -11f, 11f })
-                foreach (var z in new[] { -5f, 0f, 4f })
-                    Place("tree_default", trees, new Vector3(x, 0, z), 3.3f, z * 15);
-            Place("tree_oak", trees, new Vector3(-9.5f, 0, -6.4f), 3.1f);
-            Place("tree_oak", trees, new Vector3(7, 0, -6.2f), 3.4f, 60);
-            for (var row = 0; row < 2; row++)
-                for (var i = 0; i < 13; i++)
-                {
-                    var tree = Place(i % 3 == 0 ? "tree_oak" : "tree_pineRoundA", trees,
-                        new Vector3(-19 + i * 3.2f + row, 0, 11 + row * 4), 3.8f + i % 3 * 0.4f, i * 47);
-                    UnityEngine.Object.DestroyImmediate(tree.GetComponent<Collider>());
-                }
-
-            var props = new GameObject("Props").transform;
-            props.SetParent(level);
-            Place("sign", props, new Vector3(-8, 0, -4), 1.2f, 180).name = "InvestigationSign_VisualOnly";
-            Place("tent_smallOpen", props, new Vector3(-8, 0, 4), 1.8f, 160);
-            Place("log", props, new Vector3(-6, 0, 4), 0.65f, 60);
-            Place("stump_round", props, new Vector3(-8.5f, 0, 2), 0.45f);
-            Place("stone_tallA", props, new Vector3(8.5f, 0, 4.5f), 1.8f);
-            foreach (var p in new[] { new Vector3(-6, 0, -5), new Vector3(5.5f, 0, 5), new Vector3(9, 0, -4.8f) })
-            {
-                Place("plant_bush", props, p, 0.6f);
-                Place("flower_redA", props, p + Vector3.right * 0.9f, 0.4f);
-            }
+            var signPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ForestClearingArtAssets.SignPath);
+            var sign = (GameObject)PrefabUtility.InstantiatePrefab(signPrefab, level);
+            sign.name = "InvestigationTrailSign";
+            sign.transform.position = new Vector3(-8, 0, -4);
+            const float InvestigationSignHeightMeters = 1.2f;
+            sign.transform.localScale *= InvestigationSignHeightMeters;
 
             var markers = new GameObject("LayoutMarkers_TransformsOnly").transform;
             markers.SetParent(level);
@@ -401,11 +361,11 @@ namespace ATFramework.Editor.Environment
             return actor;
         }
 
-        private static void ConfigureCharacterLighting(SpineCharacterView view, ExplorationVisualSettings visualSettings)
+        public static void ConfigureCharacterLighting(SpineCharacterView view, ExplorationVisualSettings visualSettings)
         {
             var shader = Shader.Find(CharacterLitShaderName);
             if (!shader || !shader.isSupported) throw new InvalidOperationException("Spine 官方 URP 3D Shader 不可用。");
-            view.Animation.addNormals = true;
+            view.Animation.addNormals = false;
             view.Animation.pmaVertexColors = true;
             var renderer = view.Animation.GetComponent<MeshRenderer>();
             var replacements = new Dictionary<Material, Material>();

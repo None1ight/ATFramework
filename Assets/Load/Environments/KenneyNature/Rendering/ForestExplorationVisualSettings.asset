@@ -27,10 +27,11 @@ MonoBehaviour:
   SpineSlotDepthSpacingMeters: -0.001
   CharacterDepthAlphaCutoff: 0.05
   CharacterShadowAlphaCutoff: 0.1
-  AmbientLightColor: {r: 0.6, g: 0.65, b: 0.67, a: 1}
-  FogColor: {r: 0.22, g: 0.36, b: 0.32, a: 1}
-  FogStartDistanceMeters: 30
-  FogEndDistanceMeters: 55
-  SunlightIntensity: 1.4
+  AmbientLightColor: {r: 0.55, g: 0.62, b: 0.67, a: 1}
+  FogColor: {r: 0.3, g: 0.39, b: 0.4, a: 1}
+  FogStartDistanceMeters: 35
+  FogEndDistanceMeters: 72
+  SunlightIntensity: 1.5
+  SunlightColor: {r: 1, g: 0.96, b: 0.86, a: 1}
   SunlightEulerDegrees: {x: 50, y: -35, z: 0}
   CameraFarClipDistanceMeters: 100

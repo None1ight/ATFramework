@@ -11,6 +11,7 @@
 | 模型、颜色表、URP 材质、Prefab、许可 | `Assets/Load/Environments/KenneyNature` | 原型环境发布资源 |
 | 生成与校验工具 | `Assets/unPack/Editor/Environment` | Editor 独立程序集 |
 | 独立预览场景 | `Assets/unPack/Scene/ForestEnvironmentPreview.unity` | 地面、障碍、树木和四名 Spine 角色比例参考 |
+| 共用森林空地 | `Assets/Load/Environments/KenneyNature/ForestClearing` | 两个 Demo 的派生配色、平滑道路、后景缓坡与无碰撞布景 |
 | 来源与 SHA-256 清单 | `docs/forest-environment-assets.json` | 追溯模型原文件 |
 | 原始下载包与验证输出 | `work/forest-environment` | 本机审查文件，不入库 |
 
@@ -33,6 +34,8 @@
 `ATFramework > 美术 > 生成原型森林资源与预览场景`
 
 工具重新生成本模块的材质、Prefab 和预览场景；手工调整预览场景前先另存副本。重复生成复用已有资产 GUID，不修改官方 FBX 文件和已有角色 Prefab。角色通过 `CharacterAnimationProfile.CharacterId` 查找唯一 Prefab，支持中文目录和显示名调整。交互式调用会先询问是否保存当前场景修改。
+
+两个场景的布景共用 `ForestClearingScenery.prefab`。调整 `ForestClearing/ForestClearingSettings.asset` 的林地配色、道路节点／宽度、林带间距与高度后，先生成森林预览，再执行 `ATFramework > Battle > Update Forest Scene Art Only` 更新可玩场景。后一个菜单保留玩法配置与界面 Prefab，不重建按钮和绑定。
 
 ### Step 3: 查看结构与相机预览校验
 
@@ -64,6 +67,8 @@ Logs/KenneyNature-integration.log
 
 3C 调校后增加无碰撞远景地面与树木，隐藏低斜视下可见的场地边沿；可走范围仍由试走控制器限制为原 24×16 米区域。主角脚底标记现在随逻辑根移动。
 
+2026-10-23 起，两个 Demo 使用独立的自然林地派生材质，源色表和模型 Prefab 保持原样。上表的碰撞说明针对源模型 Prefab；`ForestClearing` 布景及派生岩石／路牌 Prefab 不含碰撞体。路面、坡地、营地、灌木和远景树林均是装饰，不扩大地图，也不参与射线或导航。森林预览的中央障碍仍为 1×1.3×4 米；可玩 Demo 按其 1×2×4 米规则墙生成等高岩石外观，逻辑墙和地面碰撞保持独立。
+
 森林相机使用独立 Forward Renderer、URP Bokeh Volume 和逻辑根深度对焦；四名场景角色使用官方 Spine URP 3D 材质接收灯光、投射轮廓阴影并写入深度。`Rendering` 目录保存这些生成资产，PC／Mobile 管线仅追加 Renderer，不更换默认 Renderer，原始角色 Prefab 和图集不改。参数与验证口径见[探索 3C 调校指南](exploration-3c.md)。
 
 ## 来源与许可
@@ -75,6 +80,12 @@ Logs/KenneyNature-integration.log
 - 许可原文保存在资源目录，允许个人、教育和商业项目使用；本次未从第三方镜像取得 Unity 商店素材。
 
 ## 验证记录
+
+2026-10-23 场景优化：在 `framework/work/demo-scene-polish` 的独立工程快照中重新生成两个场景，40 项 PlayMode 与 31 项 EditMode 通过。覆盖探索／入场／战斗／恢复、原有 3C 测试、生成场景无缺失脚本、布景无 Collider、中央岩石等高及所有角色受光绑定。原主工程的 UI 与输入逻辑有并行修改，本次同步只包含美术生成资产，没有覆盖其面板 Prefab、玩法配置或全局渲染设置。
+
+证据为 `work/scene-polish/playmode-results.xml`、`editmode-results.xml`；前后对比为 `before-exploration.png`／`after-exploration.png` 与 `before-battle.png`／`after-battle.png`；森林预览为 `after-forest-preview.png`。截图均为离屏相机渲染，不包含 Overlay HUD，不代表主工程人工 Game View、Player 或性能验收。
+
+提交前 CR 已补齐非法配色和相邻重复道路节点校验、重复角色材质绑定的幂等处理，以及资产 writer 在写入前保存／取消未保存场景的保护。新增回归后独立工程 41 项 PlayMode、31 项 EditMode 通过，结果为 `work/scene-polish/cr-playmode-results.xml`、`cr-editmode-results.xml`。提交只包含美术模块，工作区并行的目标切换、键位、按钮文案和全局工程设置不在本次范围内。
 
 2026-10-20：使用 Unity `6000.6.6f1`／URP 完成以下验证：
 
