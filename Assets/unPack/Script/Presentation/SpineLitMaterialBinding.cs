@@ -35,7 +35,9 @@ namespace ATFramework.Presentation
             if (!skeletonAnimation || atlasMaterials == null || sceneLitMaterials == null) return;
             if (atlasMaterials.Length != sceneLitMaterials.Length)
                 throw new InvalidOperationException(name + "：图集材质与受光材质数量不一致。");
-            skeletonAnimation.addNormals = true;
+            // 官方材质使用 _FIXED_NORMALS_MODELSPACE，无需生成逐顶点法线。
+            // Spine 3.6 的法线缓存不会随换装缩短，动态顶点数下开启会触发 Mesh 越界。
+            skeletonAnimation.addNormals = false;
             skeletonAnimation.zSpacing = visualSettings ? visualSettings.SpineSlotDepthSpacingMeters : ExplorationVisualSettings.DefaultSpineSlotDepthSpacingMeters;
             for (var i = 0; i < atlasMaterials.Length; i++)
                 if (atlasMaterials[i] && sceneLitMaterials[i]) skeletonAnimation.CustomMaterialOverride[atlasMaterials[i]] = sceneLitMaterials[i];
