@@ -5,14 +5,17 @@ using ATFramework.Unity.Battle.Demo;
 using ATFramework.Battle;
 using ATFramework.Presentation;
 using ATFramework.Unity.Battle.UI;
+using ATFramework.Editor.Environment;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace ATFramework.Editor.Battle
 {
-    /// <summary>The only asset writer for the isolated sample. Existing forest assets and project settings are not touched.</summary>
+    /// <summary>可玩样例的场景与界面 writer；森林美术复用共享生成器，玩法配置保留调校值。</summary>
     public static class BattleDemoAssets
     {
         public const string ScenePath = "Assets/BasePack/Scene/ATBattleDemo.unity";
@@ -23,6 +26,7 @@ namespace ATFramework.Editor.Battle
         [MenuItem("ATFramework/Battle/Create Or Update Demo")]
         public static void CreateOrUpdate()
         {
+            if (!CanWriteDemoAssets()) return;
             Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
             Directory.CreateDirectory(Path.GetDirectoryName(ConfigurationPath));
             Directory.CreateDirectory(Path.GetDirectoryName(PanelPath));
@@ -51,6 +55,7 @@ namespace ATFramework.Editor.Battle
             ConfigureMarkerMaterial(configuration.MarkerMaterial);
             configuration.SurfaceMaterial = WriteMaterial("BattleSurface", "Universal Render Pipeline/Lit");
             EditorUtility.SetDirty(configuration);
+            ForestClearingArtAssets.Build();
             WriteScene(configuration);
             AssetDatabase.SaveAssets();
             Debug.Log("[ATBattle] Demo writer complete: " + ScenePath);
@@ -67,6 +72,26 @@ namespace ATFramework.Editor.Battle
             else if (material.shader != shader) material.shader = shader;
             EditorUtility.SetDirty(material);
             return material;
+        }
+
+        [MenuItem("ATFramework/Battle/Update Forest Scene Art Only")]
+        public static void UpdateForestSceneArtOnly()
+        {
+            if (!CanWriteDemoAssets()) return;
+            var configuration = AssetDatabase.LoadAssetAtPath<BattleDemoConfiguration>(ConfigurationPath);
+            if (!configuration) throw new InvalidOperationException("请先生成可玩 Demo 的配置和界面。");
+            ForestClearingArtAssets.Build();
+            WriteScene(configuration);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[ATBattle] Forest scene art updated; gameplay configuration and UI prefab preserved.");
+        }
+
+        private static bool CanWriteDemoAssets()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+                throw new InvalidOperationException("请退出 Play 后更新 Demo 资源。");
+            // 在任何资产写入之前处理未保存场景；取消时保留当前编辑器状态和资源。
+            return UnityEngine.Application.isBatchMode || EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo();
         }
 
         private static void ConfigureMarkerMaterial(Material material)
@@ -111,20 +136,54 @@ namespace ATFramework.Editor.Battle
             try
             {
                 UnityEngine.SceneManagement.SceneManager.SetActiveScene(scene);
+                var visualSettings = AssetDatabase.LoadAssetAtPath<ExplorationVisualSettings>(
+                    ForestEnvironmentAssets.Root + "/Rendering/ForestExplorationVisualSettings.asset");
+                visualSettings.ValidateOrThrow();
+                RenderSettings.ambientMode = AmbientMode.Flat;
+                RenderSettings.ambientLight = visualSettings.AmbientLightColor;
+                RenderSettings.fog = true;
+                RenderSettings.fogMode = FogMode.Linear;
+                RenderSettings.fogColor = visualSettings.FogColor;
+                RenderSettings.fogStartDistance = visualSettings.FogStartDistanceMeters;
+                RenderSettings.fogEndDistance = visualSettings.FogEndDistanceMeters;
                 var camera = new GameObject("ATBattleDemo.Camera").AddComponent<Camera>();
                 camera.tag = "MainCamera";
                 camera.clearFlags = CameraClearFlags.SolidColor;
-                camera.backgroundColor = new Color(0.085f, 0.105f, 0.13f);
+                camera.backgroundColor = visualSettings.FogColor;
                 camera.nearClipPlane = 0.1f; camera.farClipPlane = 150;
                 camera.gameObject.AddComponent<AudioListener>();
                 var rig = camera.gameObject.AddComponent<BattleDemoCameraRig>();
+                rig.SetVisualSettings(visualSettings);
+                var cameraData = camera.gameObject.AddComponent<UniversalAdditionalCameraData>();
+                cameraData.SetRenderer(ForestEnvironmentAssets.ConfigureRenderer());
+                cameraData.renderPostProcessing = true;
+                cameraData.requiresDepthTexture = true;
+                var volume = ForestEnvironmentAssets.CreateForestDepthOfFieldVolume(visualSettings);
                 camera.fieldOfView = rig.VerticalFieldOfView;
                 camera.transform.rotation = Quaternion.Euler(rig.Pitch, 0, 0);
                 camera.transform.position = new Vector3(-8, 0.65f, 1.1f) - camera.transform.forward * rig.Distance;
                 var light = new GameObject("ATBattleDemo.Light").AddComponent<Light>();
-                light.type = LightType.Directional; light.intensity = 1.25f;
-                light.transform.rotation = Quaternion.Euler(55, -25, 0);
-                new GameObject("ATBattleDemo.Controller").AddComponent<BattleDemoController>().Configure(configuration, camera);
+                light.type = LightType.Directional; light.intensity = visualSettings.SunlightIntensity;
+                light.color = visualSettings.SunlightColor;
+                light.shadows = LightShadows.Soft;
+                light.transform.rotation = Quaternion.Euler(visualSettings.SunlightEulerDegrees);
+                var controller = new GameObject("ATBattleDemo.Controller").AddComponent<BattleDemoController>();
+                controller.Configure(configuration, camera);
+                var art = controller.gameObject.AddComponent<ForestScenePresentation>();
+                art.SceneryPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ForestClearingArtAssets.SceneryPath);
+                art.RockPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ForestClearingArtAssets.RockPath);
+                art.InvestigationSignPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ForestClearingArtAssets.SignPath);
+                art.VisualSettings = visualSettings;
+                art.DepthOfFieldVolume = volume;
+                foreach (var prefab in configuration.ActorPrefabs)
+                {
+                    var reference = UnityEngine.Object.Instantiate(prefab);
+                    try { ForestEnvironmentAssets.ConfigureCharacterLighting(reference.GetComponent<SpineCharacterView>(), visualSettings); }
+                    finally { UnityEngine.Object.DestroyImmediate(reference); }
+                }
+                art.CharacterLitMaterials = configuration.ActorPrefabs.Select(prefab => prefab.GetComponent<SpineCharacterView>().Profile)
+                    .Select(profile => AssetDatabase.LoadAssetAtPath<Material>(ForestEnvironmentAssets.Root + "/Rendering/" +
+                        profile.DisplayName + "_" + profile.CharacterId + "_SceneLit.mat")).ToArray();
                 EditorSceneManager.SaveScene(scene, ScenePath);
             }
             finally

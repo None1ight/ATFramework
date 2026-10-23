@@ -1,4 +1,5 @@
 using UnityEngine;
+using ATFramework.Presentation;
 
 namespace ATFramework.Unity.Battle.Demo
 {
@@ -14,14 +15,20 @@ namespace ATFramework.Unity.Battle.Demo
         [SerializeField, Min(0.01f)] private float smoothTime = 0.22f;
         [SerializeField] private Vector2 minFocus = new Vector2(-8, -4.5f);
         [SerializeField] private Vector2 maxFocus = new Vector2(8, 4.5f);
+        [SerializeField] private ExplorationVisualSettings visualSettings;
         private Transform target;
         private Camera viewCamera;
         private Vector3 focus, velocity;
         private bool initialized;
 
-        public float Pitch => pitch;
-        public float VerticalFieldOfView => verticalFieldOfView;
-        public float Distance => distance;
+        public float Pitch => visualSettings ? visualSettings.CameraPitchDegrees : pitch;
+        public float VerticalFieldOfView => visualSettings ? visualSettings.VerticalFieldOfViewDegrees : verticalFieldOfView;
+        public float Distance => visualSettings ? visualSettings.FollowDistanceMeters : distance;
+        private Vector3 FramingOffset => visualSettings ? visualSettings.FramingOffsetMeters : framingOffset;
+        private Vector2 DeadZone => visualSettings ? visualSettings.FollowDeadZoneMeters : deadZone;
+
+        public void SetVisualSettings(ExplorationVisualSettings settings)
+        { settings.ValidateOrThrow(); visualSettings = settings; }
 
         public void Configure(Transform follow)
         {
@@ -37,7 +44,7 @@ namespace ATFramework.Unity.Battle.Demo
         public void SnapToTarget()
         {
             if (!target) return;
-            focus = ClampFocus(target.position + framingOffset);
+            focus = ClampFocus(target.position + FramingOffset);
             velocity = Vector3.zero;
             initialized = true;
             ApplyPose();
@@ -47,12 +54,12 @@ namespace ATFramework.Unity.Battle.Demo
         {
             if (!target || deltaTime <= 0) return;
             if (!initialized) { SnapToTarget(); return; }
-            var desired = ClampFocus(target.position + framingOffset);
+            var desired = ClampFocus(target.position + FramingOffset);
             var outside = focus;
-            outside.x = desired.x - Mathf.Clamp(desired.x - focus.x, -deadZone.x, deadZone.x);
-            outside.z = desired.z - Mathf.Clamp(desired.z - focus.z, -deadZone.y, deadZone.y);
+            outside.x = desired.x - Mathf.Clamp(desired.x - focus.x, -DeadZone.x, DeadZone.x);
+            outside.z = desired.z - Mathf.Clamp(desired.z - focus.z, -DeadZone.y, DeadZone.y);
             outside.y = desired.y;
-            focus = Vector3.SmoothDamp(focus, outside, ref velocity, smoothTime,
+            focus = Vector3.SmoothDamp(focus, outside, ref velocity, visualSettings ? visualSettings.FollowSmoothTimeSeconds : smoothTime,
                 Mathf.Infinity, Mathf.Min(deltaTime, 0.05f));
             focus = ClampFocus(focus);
             ApplyPose();
@@ -60,8 +67,10 @@ namespace ATFramework.Unity.Battle.Demo
 
         private Vector3 ClampFocus(Vector3 value)
         {
-            value.x = Mathf.Clamp(value.x, minFocus.x, maxFocus.x);
-            value.z = Mathf.Clamp(value.z, minFocus.y, maxFocus.y);
+            var minimum = visualSettings ? visualSettings.MinimumFocusXZ : minFocus;
+            var maximum = visualSettings ? visualSettings.MaximumFocusXZ : maxFocus;
+            value.x = Mathf.Clamp(value.x, minimum.x, maximum.x);
+            value.z = Mathf.Clamp(value.z, minimum.y, maximum.y);
             return value;
         }
 
@@ -69,9 +78,9 @@ namespace ATFramework.Unity.Battle.Demo
         {
             if (!viewCamera) viewCamera = GetComponent<Camera>();
             viewCamera.orthographic = false;
-            viewCamera.fieldOfView = verticalFieldOfView;
-            transform.rotation = Quaternion.Euler(pitch, 0, 0);
-            transform.position = focus - transform.forward * distance;
+            viewCamera.fieldOfView = VerticalFieldOfView;
+            transform.rotation = Quaternion.Euler(Pitch, 0, 0);
+            transform.position = focus - transform.forward * Distance;
         }
     }
 }

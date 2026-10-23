@@ -53,6 +53,8 @@ ATFramework → Battle → Open Demo
 
 writer只生成这些新内容，不改已有森林预览。重复运行保留配置调校值；场景和面板结构由writer重建，修改它们的结构应修改 `BattleDemoAssets.cs` 再生成。
 
+2026-10-23 场景美术接入：可玩 Demo 复用森林预览的 `ForestClearingScenery`、自然配色、角色受光／投影和 Bokeh。仅更新场景美术时使用 `ATFramework → Battle → Update Forest Scene Art Only`，保留玩法配置和 UI Prefab。完整 writer 会同步共享布景与材质，但不重建森林预览场景。布景尺寸与配色见[森林素材接入指南](forest-environment-integration.md)，镜头与景深见[探索 3C 调校指南](exploration-3c.md)。
+
 ### Step 2: 进入Play
 
 Console出现以下日志，且面板可见时，才表示必需绑定准备完成：

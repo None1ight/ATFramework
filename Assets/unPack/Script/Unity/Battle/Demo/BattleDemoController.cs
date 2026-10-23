@@ -40,6 +40,7 @@ namespace ATFramework.Unity.Battle.Demo
         private Transform battleFocus;
         private Transform investigationView;
         private Material markerMaterial, groundMaterial, wallMaterial, propMaterial;
+        private ForestScenePresentation forestPresentation;
         private LineRenderer boundary, pathLine, destinationRing, actionRange, movementRange, fireballCircle;
         private readonly Dictionary<int, LineRenderer> lockedCastCircles = new Dictionary<int, LineRenderer>();
         private BattlePoint? destination, groundTarget, invalidPoint;
@@ -176,6 +177,7 @@ namespace ATFramework.Unity.Battle.Demo
             activeConfiguration = CaptureConfiguration();
             runtimeRoot = new GameObject("ATBattleDemo.Runtime").transform;
             runtimeRoot.SetParent(transform, false);
+            forestPresentation = GetComponent<ForestScenePresentation>();
             space = new UnityBattleSpace(spatialConfiguration, runtimeRoot);
             markerMaterial = CloneMaterial(activeConfiguration.MarkerMaterial, "BattleMarkers", Color.white);
             groundMaterial = CloneMaterial(activeConfiguration.SurfaceMaterial, "BattleGround", new Color(0.25f, 0.29f, 0.29f));
@@ -186,6 +188,7 @@ namespace ATFramework.Unity.Battle.Demo
             for (var index = 0; index < BattleDemoGeometry.ActorCount; index++)
             {
                 var actor = new BattleDemoActor(index + 1, activeConfiguration.ActorPrefabs[index], runtimeRoot, viewCamera, markerMaterial);
+                if (forestPresentation) forestPresentation.BindCharacter(actor.View);
                 var stats = definition.Actors.First(item => item.ActorId == actor.ActorId);
                 actor.SetResources(stats, stats.MaxHp, stats.MaxEp);
                 actors.Add(actor.ActorId, actor);
@@ -201,6 +204,7 @@ namespace ATFramework.Unity.Battle.Demo
             cameraRig = viewCamera.GetComponent<BattleDemoCameraRig>();
             if (!cameraRig) cameraRig = viewCamera.gameObject.AddComponent<BattleDemoCameraRig>();
             cameraRig.Configure(actors[1].Root.transform);
+            if (forestPresentation) forestPresentation.FollowFocus(viewCamera, actors[1].Root.transform);
             battleFocus = new GameObject("BattleFocus").transform;
             battleFocus.SetParent(runtimeRoot, false);
             panelLoader = new BattleDemoPanelLoader(activeConfiguration.PanelPrefab);
@@ -225,6 +229,17 @@ namespace ATFramework.Unity.Battle.Demo
                 new Vector3(0.25f, 0.6f, 0.25f), wallMaterial, false);
             Primitive("ForegroundOcclusionCanopy_VisualOnly", PrimitiveType.Sphere, new Vector3(-3, 1.8f, 3.6f),
                 new Vector3(2.1f, 1.3f, 1.4f), groundMaterial, false);
+            if (forestPresentation)
+            {
+                forestPresentation.CreateScenery(runtimeRoot);
+                foreach (Transform child in runtimeRoot)
+                {
+                    if (child.name == "WalkableGround" || child.name.StartsWith("ForegroundOcclusion", StringComparison.Ordinal))
+                        child.GetComponent<Renderer>().enabled = false;
+                    else if (child.name == "RuleWallVisual") forestPresentation.DressObstacle(child.gameObject);
+                }
+                forestPresentation.DressInvestigation(investigationView.gameObject);
+            }
             boundary = Line("BattleArea", new Color(0.65f, 0.7f, 0.8f), 0.04f);
             var battle = spatialConfiguration.BattleArea;
             boundary.loop = true; boundary.positionCount = 4;
@@ -632,6 +647,7 @@ namespace ATFramework.Unity.Battle.Demo
                     {
                         if (actor.Root) { actor.Root.SetActive(false); Destroy(actor.Root); }
                         actor = new BattleDemoActor(pair.Key, activeConfiguration.ActorPrefabs[pair.Key - 1], runtimeRoot, viewCamera, markerMaterial);
+                        if (forestPresentation) forestPresentation.BindCharacter(actor.View);
                         actors[pair.Key] = actor;
                     }
                     actor.SetResources(saved.Definition, saved.Hp, saved.Ep);
@@ -646,6 +662,7 @@ namespace ATFramework.Unity.Battle.Demo
                 AutomaticExploration = entryRecovery.AutomaticExploration;
                 AutomaticEnemyTurns = entryRecovery.AutomaticEnemyTurns; AutomaticPump = entryRecovery.AutomaticPump;
                 cameraRig.enabled = true; cameraRig.Configure(actors[entryRecovery.LeaderId].Root.transform);
+                if (forestPresentation) forestPresentation.FollowFocus(viewCamera, actors[entryRecovery.LeaderId].Root.transform);
                 inputLockedUntil = Time.unscaledTime + 0.15f;
                 SetMessage(reason + "；已恢复探索，请调整位置后重试。"); panel?.Refresh();
             }
@@ -738,6 +755,7 @@ namespace ATFramework.Unity.Battle.Demo
             SetBodies(true); exploration.Reset(); InvestigationRead = false; failNextExpansion = false;
             missingNextEntryView = false; entryRecovery = null; LastEntryFailure = "";
             Mode = BattleDemoMode.Exploration; cameraRig.enabled = true; cameraRig.Configure(actors[1].Root.transform);
+            if (forestPresentation) forestPresentation.FollowFocus(viewCamera, actors[1].Root.transform);
             AutomaticEnemyTurns = AutomaticPump = AutomaticExploration = true; stoppedAiToken = -1;
             inputLockedUntil = Time.unscaledTime + 0.15f; DrawPreview(); SetMessage("Demo 已重置。"); panel.Refresh();
         }
@@ -764,6 +782,7 @@ namespace ATFramework.Unity.Battle.Demo
             actors[3].Root.SetActive(false); actors[4].Root.SetActive(false); SetBodies(true);
             foreach (var actor in actors.Values) if (actor.ActorId <= 2) actor.Play(actor.IsAlive ? CharacterMotion.Idle : CharacterMotion.Down, true);
             Mode = BattleDemoMode.Exploration; ClearDraft(); cameraRig.enabled = true; cameraRig.Configure(actors[leader.ActorId].Root.transform);
+            if (forestPresentation) forestPresentation.FollowFocus(viewCamera, actors[leader.ActorId].Root.transform);
             inputLockedUntil = Time.unscaledTime + 0.15f; SetMessage("胜利 · 保留 HP / EP，恢复探索。"); panel.Refresh(); return true;
         }
 
