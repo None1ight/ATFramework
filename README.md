@@ -62,4 +62,5 @@ Demo 的范围和玩家行为以需求策划案为准，框架设计稿用于架
 
 - [框架开发指南与操作方法](docs/battle-framework.md)
 - [技能、效果与状态扩展](docs/battle-extension-guide.md)
+- [本轮重构前后对照与设计原因](docs/battle-refactor-before-after.md)
 - [实际验证记录与待人工验收项](docs/battle-framework-validation.md)
