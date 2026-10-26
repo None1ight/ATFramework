@@ -146,7 +146,7 @@ namespace ATFramework.Unity.Battle.Demo
             paused = value;
             feedback?.SetPaused(value);
             foreach (var actor in actors.Values)
-                if (actor.View && actor.View.Animation) actor.View.Animation.timeScale = value ? 0 : 1;
+                if (actor.View && actor.View.Animation) actor.View.SetPaused(value);
         }
 
         /// <summary>只重送已保存的旧回调，用于验证会话代际门禁，不触碰当前播放器的完成状态。</summary>

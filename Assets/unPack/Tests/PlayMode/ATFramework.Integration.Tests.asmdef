@@ -1,10 +1,22 @@
 {
   "name": "ATFramework.Integration.Tests",
   "references": [
-    "ATFramework.Application", "ATFramework.Unity", "QFramework", "QFramework.CoreKit",
-    "ResKit", "UIKit", "Unity.InputSystem", "Unity.ugui",
-    "ATFramework.Presentation", "Spine36.CSharp", "Spine36.Unity",
-    "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"
+    "ATFramework.Application",
+    "ATFramework.Unity",
+    "QFramework",
+    "QFramework.CoreKit",
+    "ResKit",
+    "UIKit",
+    "Unity.InputSystem",
+    "Unity.ugui",
+    "ATFramework.Presentation",
+    "Spine36.CSharp",
+    "Spine36.Unity",
+    "Unity.RenderPipelines.Core.Runtime",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Animancer"
   ],
-  "optionalUnityReferences": ["TestAssemblies"]
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
 }

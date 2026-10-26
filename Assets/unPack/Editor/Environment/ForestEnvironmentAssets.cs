@@ -346,9 +346,13 @@ namespace ATFramework.Editor.Environment
             pivot.SetParent(actor.transform, false);
             view.Animation.transform.SetParent(pivot, false);
             actor.AddComponent<SpineCameraBillboard>().Configure(camera, pivot);
-            view.Play(CharacterMotion.Idle);
-            view.SetFacing(left);
-            view.Animation.Update(0);
+            // 生成的是静态场景预览姿态，不在 EditMode 创建或序列化运行时播放图。
+            var skeleton = view.Animation.Skeleton;
+            skeleton.SetToSetupPose();
+            skeleton.FlipX = left;
+            var idle = view.Profile.Find(CharacterMotion.Idle);
+            skeleton.Data.FindAnimation(idle.Animation).Apply(skeleton, 0, 0, idle.Loop, null, 1, Spine.MixPose.Setup, Spine.MixDirection.In);
+            skeleton.UpdateWorldTransform();
             view.Animation.LateUpdate();
             var ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             ring.name = "FootReference";

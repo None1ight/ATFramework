@@ -191,7 +191,7 @@ namespace ATFramework.Tests
             var speeds = new float[animations.Length];
             try
             {
-                for (var i = 0; i < animations.Length; i++) { speeds[i] = animations[i].Animation.timeScale; animations[i].Animation.timeScale = 0; }
+                for (var i = 0; i < animations.Length; i++) { speeds[i] = animations[i].PlaybackSpeed; animations[i].PlaybackSpeed = 0; }
                 camera.GetComponent<ExplorationDepthOfFieldFocus>().RefreshFocus();
                 dof.mode.Override(DepthOfFieldMode.Off);
                 yield return null;
@@ -224,7 +224,7 @@ namespace ATFramework.Tests
             finally
             {
                 dof.mode.Override(previous);
-                for (var i = 0; i < animations.Length; i++) animations[i].Animation.timeScale = speeds[i];
+                for (var i = 0; i < animations.Length; i++) animations[i].PlaybackSpeed = speeds[i];
                 if (sharp) Object.DestroyImmediate(sharp);
                 if (blurred) Object.DestroyImmediate(blurred);
             }
@@ -311,13 +311,13 @@ namespace ATFramework.Tests
             for (var i = 0; i < 30; i++) controller.Move(Vector2.right, false, 1 / 60f);
             Assert.That(Vector3.ProjectOnPlane(controller.transform.position - start, Vector3.up).magnitude,
                 Is.EqualTo(1.25f).Within(0.03));
-            Assert.That(controller.GetComponent<SpineCharacterView>().Animation.AnimationName, Is.EqualTo("04_walk"));
+            Assert.That(controller.GetComponent<SpineCharacterView>().CurrentAnimationName, Is.EqualTo("04_walk"));
             ResetPosition(new Vector3(-6, 0, -1));
             start = controller.transform.position;
             for (var i = 0; i < 30; i++) controller.Move(Vector2.one, true, 1 / 60f);
             Assert.That(Vector3.ProjectOnPlane(controller.transform.position - start, Vector3.up).magnitude,
                 Is.EqualTo(2).Within(0.03));
-            Assert.That(controller.GetComponent<SpineCharacterView>().Animation.AnimationName, Is.EqualTo("04_run"));
+            Assert.That(controller.GetComponent<SpineCharacterView>().CurrentAnimationName, Is.EqualTo("04_run"));
         }
 
         [Test]
@@ -386,7 +386,7 @@ namespace ATFramework.Tests
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.D));
                 for (var i = 0; i < 3; i++) yield return null;
                 Assert.That(controller.transform.position.x, Is.GreaterThan(start.x));
-                Assert.That(controller.GetComponent<SpineCharacterView>().Animation.AnimationName, Is.EqualTo("04_walk"));
+                Assert.That(controller.GetComponent<SpineCharacterView>().CurrentAnimationName, Is.EqualTo("04_walk"));
                 for (var i = 0; i < 117; i++) yield return null;
                 Assert.That(controller.transform.position.x, Is.InRange(-0.4f, -0.3f));
                 CaptureRuntimeCamera("play-side.png");
@@ -395,7 +395,7 @@ namespace ATFramework.Tests
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.W, Key.LeftShift));
                 for (var i = 0; i < 60; i++) yield return null;
                 Assert.That(controller.transform.position.z - depthStart, Is.InRange(3.8f, 4.1f));
-                Assert.That(controller.GetComponent<SpineCharacterView>().Animation.AnimationName, Is.EqualTo("04_run"));
+                Assert.That(controller.GetComponent<SpineCharacterView>().CurrentAnimationName, Is.EqualTo("04_run"));
                 CaptureRuntimeCamera("play-depth.png");
 
                 controller.SendMessage("OnApplicationFocus", false);
@@ -403,7 +403,7 @@ namespace ATFramework.Tests
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.D));
                 for (var i = 0; i < 3; i++) yield return null;
                 Assert.That(controller.transform.position, Is.EqualTo(start));
-                Assert.That(controller.GetComponent<SpineCharacterView>().Animation.AnimationName, Is.EqualTo("04_idle"));
+                Assert.That(controller.GetComponent<SpineCharacterView>().CurrentAnimationName, Is.EqualTo("04_idle"));
             }
             finally
             {

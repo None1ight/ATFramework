@@ -12,14 +12,27 @@ namespace ATFramework.Presentation
         [SerializeField] private SkeletonAnimation skeletonAnimation;
         public CharacterAnimationProfile Profile => profile;
         public SkeletonAnimation Animation => skeletonAnimation;
+        private SpineAnimancerDriver driver;
+        public SpineAnimancerDriver Driver { get { EnsureInitialized(); return driver; } }
+        public string CurrentAnimationName => driver?.CurrentState?.SpineAnimation.Name;
+        public float CurrentAnimationDurationSeconds => driver?.CurrentState?.Length ?? 0;
+        public float PlaybackSpeed { get => Driver.PlaybackSpeed; set => Driver.PlaybackSpeed = value; }
 
         public void Configure(CharacterAnimationProfile value, SkeletonAnimation renderer)
         {
+            if (profile == value && skeletonAnimation == renderer) return;
+            // 重配会取消旧代回调；复用 Animator，避免 Destroy 的帧末延迟误删新图的输出目标。
+            var previous = driver;
+            driver = null;
             profile = value;
             skeletonAnimation = renderer;
+            previous?.Dispose(false);
         }
 
-        private void Start() => Play(CharacterMotion.Idle);
+        private void Start() { if (driver?.CurrentState == null) Play(CharacterMotion.Idle); }
+        private void Update() => driver?.Tick(Mathf.Min(Time.unscaledDeltaTime, SpineAnimancerDriver.MaximumAnimationStepSeconds));
+        private void LateUpdate() => driver?.RenderMesh();
+        private void OnDestroy() { driver?.Dispose(); driver = null; }
 
         public void SetFacing(bool left)
         {
@@ -28,18 +41,21 @@ namespace ATFramework.Presentation
             skeletonAnimation.Skeleton.FlipX = left;
         }
 
-        public void Play(CharacterMotion motion)
+        public void Play(CharacterMotion motion) => Play(motion, true);
+
+        public CharacterAnimationPlayback Play(CharacterMotion motion, bool restart)
         {
             EnsureInitialized();
-            var binding = profile.Find(motion);
-            if (binding == null)
-                throw new InvalidOperationException($"{profile.DisplayName} ({profile.CharacterId}) 未配置动作 {motion}");
-            if (skeletonAnimation.Skeleton.Data.FindAnimation(binding.Animation) == null)
-                throw new InvalidOperationException($"{profile.DisplayName} ({profile.CharacterId}) 缺少动画 {binding.Animation}");
+            return driver.Play(motion, restart);
+        }
 
-            var entry = skeletonAnimation.AnimationState.SetAnimation(0, binding.Animation, binding.Loop);
-            entry.MixDuration = profile.MixDuration;
-            entry.TimeScale = binding.Speed;
+        public void SetPaused(bool paused) => Driver.SetPaused(paused);
+        public void AdvanceAnimation(float seconds)
+        {
+            EnsureInitialized();
+            driver.Tick(seconds);
+            // 动画事件可以同步重配／销毁角色；只渲染回调结束后仍存在的当前播放器。
+            driver?.RenderMesh();
         }
 
         private void EnsureInitialized()
@@ -49,6 +65,7 @@ namespace ATFramework.Presentation
             skeletonAnimation.Initialize(false);
             if (skeletonAnimation.AnimationState == null)
                 throw new InvalidOperationException($"{profile.DisplayName} ({profile.CharacterId}) 骨骼初始化失败");
+            if (driver == null) driver = new SpineAnimancerDriver(gameObject, skeletonAnimation, profile);
         }
     }
 }

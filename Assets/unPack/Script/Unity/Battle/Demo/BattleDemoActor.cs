@@ -102,7 +102,7 @@ namespace ATFramework.Unity.Battle.Demo
                 if (missingMotions.Add(requested)) Debug.LogWarning("[ATBattle] " + AnimationDiagnostic, Root);
             }
             if (!HasAnimation(selected)) throw new System.InvalidOperationException("Actor " + ActorId + " has no usable " + selected + " animation.");
-            View.Play(selected); motion = selected;
+            View.Play(selected, force); motion = selected;
         }
 
         private bool HasAnimation(CharacterMotion value)

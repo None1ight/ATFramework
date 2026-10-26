@@ -1,6 +1,6 @@
 {
   "name": "ATFramework.EnvironmentImport.Editor",
   "rootNamespace": "ATFramework.Editor.Environment",
-  "references": ["ATFramework.Presentation", "Spine36.Unity", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
+  "references": ["ATFramework.Presentation", "Spine36.Unity", "Spine36.CSharp", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
   "includePlatforms": ["Editor"]
 }

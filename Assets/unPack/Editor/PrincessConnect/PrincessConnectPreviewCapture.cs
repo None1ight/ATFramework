@@ -63,11 +63,11 @@ namespace ATFramework.Editor
                 s_Preview.ShowMotion(motion, left);
                 foreach (var view in UnityEngine.Object.FindObjectsByType<SpineCharacterView>(FindObjectsSortMode.None))
                 {
-                    view.Animation.timeScale = 1;
-                    var duration = view.Animation.AnimationState.GetCurrent(0).Animation.Duration;
-                    view.Animation.Update(Mathf.Max(view.Profile.MixDuration, duration * 0.5f));
+                    view.PlaybackSpeed = 1;
+                    var duration = view.CurrentAnimationDurationSeconds;
+                    view.AdvanceAnimation(Mathf.Max(view.Profile.MixDuration, duration * 0.5f));
                     view.Animation.LateUpdate();
-                    view.Animation.timeScale = 0;
+                    view.PlaybackSpeed = 0;
                 }
                 s_CaptureNext = true;
                 s_Deadline = EditorApplication.timeSinceStartup + 0.5;
@@ -87,7 +87,7 @@ namespace ATFramework.Editor
             Application.logMessageReceived -= OnLog;
             if (EditorApplication.isPlaying)
                 foreach (var view in UnityEngine.Object.FindObjectsByType<SpineCharacterView>(FindObjectsSortMode.None))
-                    view.Animation.timeScale = 1;
+                    view.PlaybackSpeed = 1;
         }
     }
 }

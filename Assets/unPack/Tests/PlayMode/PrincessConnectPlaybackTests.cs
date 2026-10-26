@@ -40,10 +40,10 @@ namespace ATFramework.Tests
                         view.Play(motion);
                         view.SetFacing(true);
                         // 采样动作全时段，验证一次性动作、混合和内部位移。
-                        var duration = view.Animation.AnimationState.GetCurrent(0).Animation.Duration;
+                        var duration = view.CurrentAnimationDurationSeconds;
                         for (var i = 0; i < 24; i++)
                         {
-                            view.Animation.Update(duration / 24f);
+                            view.AdvanceAnimation(duration / 24f);
                             view.Animation.LateUpdate();
                             Assert.That(instance.transform.position, Is.EqualTo(position), motion.ToString());
                         }
