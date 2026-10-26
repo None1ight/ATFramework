@@ -1,0 +1,1055 @@
+{
+  "source": "Local Goose project Assets/Plugins/Animancer",
+  "version": "7.3.0",
+  "changes": [
+    "Remove unresolved source-project asmdef GUID reference",
+    "Omit inactive Animancer.Lite.dll binaries",
+    "Unity 6.6: AnimatorUpdateMode.AnimatePhysics -> Fixed",
+    "Unity 6.6 editor object references: int instance ID -> EntityId APIs"
+  ],
+  "license": "Unity Asset Store EULA; upstream License.txt retained",
+  "files": [
+    {
+      "path": "Animancer.asmdef",
+      "source_sha256": "b4781f82b0d5c2daa0d7f05d128600c25bdf60ed4ed2cf95298a1be504be7e18",
+      "included": true,
+      "local_sha256": "77496984b5a75d740e7582d2acce84a10c022763ef9715655b733987be23dffd"
+    },
+    {
+      "path": "AnimancerComponent.cs",
+      "source_sha256": "1286b3eefc3cb6dba87e1f9ba6bf54caca9e528443381a64baf517846a2e987f",
+      "included": true,
+      "local_sha256": "e6ba05808078ca844c9bd775a9e8d85225b3fe07eca8e8146dc816292feafea1"
+    },
+    {
+      "path": "HybridAnimancerComponent.cs",
+      "source_sha256": "e2800e4f9c86867df83d6341ff90c5e0cb5f8a52c5abac36d994ffa1db748e40",
+      "included": true,
+      "local_sha256": "e2800e4f9c86867df83d6341ff90c5e0cb5f8a52c5abac36d994ffa1db748e40"
+    },
+    {
+      "path": "Internal/Animancer.Lite.dll",
+      "source_sha256": "624ada253f53f9559d38705a417e6bc50fbbde36e34b9e721c67fb3b87d90511",
+      "included": false
+    },
+    {
+      "path": "Internal/Collections/FastComparer.cs",
+      "source_sha256": "8d829cb90711e7caf0b04e73b7864fec88181fc3f3a37bf78716853cfe972305",
+      "included": true,
+      "local_sha256": "8d829cb90711e7caf0b04e73b7864fec88181fc3f3a37bf78716853cfe972305"
+    },
+    {
+      "path": "Internal/Collections/FastEnumerator.cs",
+      "source_sha256": "e53cfcf81ee5fe4389f4eee44801f0f3ae6f0ba090462c9868f8281abe2c51cf",
+      "included": true,
+      "local_sha256": "e53cfcf81ee5fe4389f4eee44801f0f3ae6f0ba090462c9868f8281abe2c51cf"
+    },
+    {
+      "path": "Internal/Collections/KeyedList.cs",
+      "source_sha256": "a2124e8d9d9ec57d41c191a07e9082fcfd110bc5502eeae664f6c6a56ea3c750",
+      "included": true,
+      "local_sha256": "a2124e8d9d9ec57d41c191a07e9082fcfd110bc5502eeae664f6c6a56ea3c750"
+    },
+    {
+      "path": "Internal/Collections/LazyStack.cs",
+      "source_sha256": "48d38cb7d85b433e970b9caada3c9f4acd9ce7fbf90a862ec55638f7cbd91dbb",
+      "included": true,
+      "local_sha256": "48d38cb7d85b433e970b9caada3c9f4acd9ce7fbf90a862ec55638f7cbd91dbb"
+    },
+    {
+      "path": "Internal/Collections/ObjectPool.cs",
+      "source_sha256": "ba0fc33db0bd0c343ee96d1db94790f452c4918e56e91829bebde167feba48cc",
+      "included": true,
+      "local_sha256": "ba0fc33db0bd0c343ee96d1db94790f452c4918e56e91829bebde167feba48cc"
+    },
+    {
+      "path": "Internal/Controller States/ControllerState.DampedFloatParameter.cs",
+      "source_sha256": "15643ac1d4103076d6c4e0dd5a21eac8755cdf579261ffcc9ca6a670e0cd2d6e",
+      "included": true,
+      "local_sha256": "15643ac1d4103076d6c4e0dd5a21eac8755cdf579261ffcc9ca6a670e0cd2d6e"
+    },
+    {
+      "path": "Internal/Controller States/ControllerState.Drawer.cs",
+      "source_sha256": "8102e2bfac5f8b8df35ae5453bd982ad6e790d3cfc714aab1c8c8f25a515a5f9",
+      "included": true,
+      "local_sha256": "8102e2bfac5f8b8df35ae5453bd982ad6e790d3cfc714aab1c8c8f25a515a5f9"
+    },
+    {
+      "path": "Internal/Controller States/ControllerState.ParameterID.cs",
+      "source_sha256": "c4c261b2d5a2470c54c7461bc5f541a7cf094cc18f1b363737532265bc8e3e5e",
+      "included": true,
+      "local_sha256": "c4c261b2d5a2470c54c7461bc5f541a7cf094cc18f1b363737532265bc8e3e5e"
+    },
+    {
+      "path": "Internal/Controller States/ControllerState.cs",
+      "source_sha256": "571becff14fb26834bfd63c894ad2ac8e58e4f520d61e3c851121b71dcf935a7",
+      "included": true,
+      "local_sha256": "571becff14fb26834bfd63c894ad2ac8e58e4f520d61e3c851121b71dcf935a7"
+    },
+    {
+      "path": "Internal/Controller States/Float1ControllerState.cs",
+      "source_sha256": "2f7c26a3f6de0ced80cfcef8a58a761c18b28bca1d54714b9f41e78524f4396f",
+      "included": true,
+      "local_sha256": "2f7c26a3f6de0ced80cfcef8a58a761c18b28bca1d54714b9f41e78524f4396f"
+    },
+    {
+      "path": "Internal/Controller States/Float2ControllerState.cs",
+      "source_sha256": "2dd8954e7995e7bda90b3b12dd17c7fb360126e8df3705007382e358ced516ab",
+      "included": true,
+      "local_sha256": "2dd8954e7995e7bda90b3b12dd17c7fb360126e8df3705007382e358ced516ab"
+    },
+    {
+      "path": "Internal/Controller States/Float3ControllerState.cs",
+      "source_sha256": "9fd7bfd372f4c130c70c4bdb885e66ec34bfe49eebfaccd74b08c8503985f1a7",
+      "included": true,
+      "local_sha256": "9fd7bfd372f4c130c70c4bdb885e66ec34bfe49eebfaccd74b08c8503985f1a7"
+    },
+    {
+      "path": "Internal/Core/Animancer.Lite.dll",
+      "source_sha256": "624ada253f53f9559d38705a417e6bc50fbbde36e34b9e721c67fb3b87d90511",
+      "included": false
+    },
+    {
+      "path": "Internal/Core/Animancer.Lite.xml",
+      "source_sha256": "67b270bb26c2096665b8e06cd3af63520747ed4fa86436bf07f3d14fac79eba8",
+      "included": true,
+      "local_sha256": "67b270bb26c2096665b8e06cd3af63520747ed4fa86436bf07f3d14fac79eba8"
+    },
+    {
+      "path": "Internal/Core/AnimancerEvent.Sequence.Serializable.cs",
+      "source_sha256": "03d8966ba56adc4275e1f759942b010ff5afc409ca4e35cc02324247dce60d83",
+      "included": true,
+      "local_sha256": "03d8966ba56adc4275e1f759942b010ff5afc409ca4e35cc02324247dce60d83"
+    },
+    {
+      "path": "Internal/Core/AnimancerEvent.Sequence.cs",
+      "source_sha256": "9c07ed22253c093767753b4d1a7798e9be670fa18e8430c29cb47dbd7402311d",
+      "included": true,
+      "local_sha256": "9c07ed22253c093767753b4d1a7798e9be670fa18e8430c29cb47dbd7402311d"
+    },
+    {
+      "path": "Internal/Core/AnimancerEvent.cs",
+      "source_sha256": "3f9528897bcb517ef0c3a32864827f2de5a0b67df13ae039be4d2ceb5a93a583",
+      "included": true,
+      "local_sha256": "3f9528897bcb517ef0c3a32864827f2de5a0b67df13ae039be4d2ceb5a93a583"
+    },
+    {
+      "path": "Internal/Core/AnimancerLayer.cs",
+      "source_sha256": "bb1e7922d9d324f6851e3119ee91e94063cd9a918a52f9da6143dc99c27374fb",
+      "included": true,
+      "local_sha256": "bb1e7922d9d324f6851e3119ee91e94063cd9a918a52f9da6143dc99c27374fb"
+    },
+    {
+      "path": "Internal/Core/AnimancerNode.cs",
+      "source_sha256": "00afc7985c0579dc5b667fe4226d94294f60d1248cd07a8395dc735b1d72076d",
+      "included": true,
+      "local_sha256": "00afc7985c0579dc5b667fe4226d94294f60d1248cd07a8395dc735b1d72076d"
+    },
+    {
+      "path": "Internal/Core/AnimancerPlayable.LayerList.cs",
+      "source_sha256": "d09d90a0ba7fafe92afc28cc77988d4846116a61fb53eb36f76c55b43855492d",
+      "included": true,
+      "local_sha256": "d09d90a0ba7fafe92afc28cc77988d4846116a61fb53eb36f76c55b43855492d"
+    },
+    {
+      "path": "Internal/Core/AnimancerPlayable.StateDictionary.cs",
+      "source_sha256": "2ff42cc72c962801e59a335032fdc7f1e623e7d7cc0b069cdefc5467742e280d",
+      "included": true,
+      "local_sha256": "2ff42cc72c962801e59a335032fdc7f1e623e7d7cc0b069cdefc5467742e280d"
+    },
+    {
+      "path": "Internal/Core/AnimancerPlayable.cs",
+      "source_sha256": "c6bbe2932c45a4a30f79312370a83168c4e173adc6da47a09daa983209b470c7",
+      "included": true,
+      "local_sha256": "5384211b67630b5ff6e652a0019dfd103d966e9ba574bd1bd4a087fa892719e2"
+    },
+    {
+      "path": "Internal/Core/AnimancerState.DelayedPause.cs",
+      "source_sha256": "e7b6cf61cb6069f8e2b6463cc01bf9017e68de46a9d8b847257c3e781ae54beb",
+      "included": true,
+      "local_sha256": "e7b6cf61cb6069f8e2b6463cc01bf9017e68de46a9d8b847257c3e781ae54beb"
+    },
+    {
+      "path": "Internal/Core/AnimancerState.EventDispatcher.cs",
+      "source_sha256": "50c64a2b5dffb966aefd4306affaefd899cab0de71462f0b283beaea4981a7b9",
+      "included": true,
+      "local_sha256": "50c64a2b5dffb966aefd4306affaefd899cab0de71462f0b283beaea4981a7b9"
+    },
+    {
+      "path": "Internal/Core/AnimancerState.cs",
+      "source_sha256": "0d8e14024ce7610a9363f76b25488b5160368f0acf4dbfc0d1a3ac801551ef3e",
+      "included": true,
+      "local_sha256": "0d8e14024ce7610a9363f76b25488b5160368f0acf4dbfc0d1a3ac801551ef3e"
+    },
+    {
+      "path": "Internal/Core/AnimancerUtilities.cs",
+      "source_sha256": "8dd403baeac947d0fc28a65e4fdf56cb00682cd6b14c2f87020c1d328b236b82",
+      "included": true,
+      "local_sha256": "8dd403baeac947d0fc28a65e4fdf56cb00682cd6b14c2f87020c1d328b236b82"
+    },
+    {
+      "path": "Internal/Core/ClipState.cs",
+      "source_sha256": "c0f46284b8f9eb35e6558e1305efef8d3ef3fc058d47da2d41b665f530bfa1e3",
+      "included": true,
+      "local_sha256": "c0f46284b8f9eb35e6558e1305efef8d3ef3fc058d47da2d41b665f530bfa1e3"
+    },
+    {
+      "path": "Internal/Core/FadeMode.cs",
+      "source_sha256": "efbffd6bd5b7bec917d178b5a081bb9f5e369907750cda7ccdd5cd0cfe45692b",
+      "included": true,
+      "local_sha256": "efbffd6bd5b7bec917d178b5a081bb9f5e369907750cda7ccdd5cd0cfe45692b"
+    },
+    {
+      "path": "Internal/Core/PlayableAssetState.cs",
+      "source_sha256": "a0c2604e3b379f4e790a50def9b130b3c3b8d2941fc2e372bdbf4f5dec6977d6",
+      "included": true,
+      "local_sha256": "a0c2604e3b379f4e790a50def9b130b3c3b8d2941fc2e372bdbf4f5dec6977d6"
+    },
+    {
+      "path": "Internal/Core/SoloAnimation.cs",
+      "source_sha256": "f23957803270bf5ffccc5cb425f4bcf296c2a9f51caab0f9096ce3925e0b0b8a",
+      "included": true,
+      "local_sha256": "f23957803270bf5ffccc5cb425f4bcf296c2a9f51caab0f9096ce3925e0b0b8a"
+    },
+    {
+      "path": "Internal/Editor/Animancer Icon.png",
+      "source_sha256": "43f915364b979aba7f1738080cc4ff388a69d0fdc42f4f103178a452e051f55a",
+      "included": true,
+      "local_sha256": "43f915364b979aba7f1738080cc4ff388a69d0fdc42f4f103178a452e051f55a"
+    },
+    {
+      "path": "Internal/Editor/Animancer Settings.asset",
+      "source_sha256": "1b1952bea7e8b6b825a9d6040f1e54e5c7e30ab767b5f80d2a4af32228b1a2d6",
+      "included": true,
+      "local_sha256": "1b1952bea7e8b6b825a9d6040f1e54e5c7e30ab767b5f80d2a4af32228b1a2d6"
+    },
+    {
+      "path": "Internal/Editor/Animancer Tools/AnimancerSettingsTool.cs",
+      "source_sha256": "03a5c0ca8ba0ea09c72ab2add8c0491795598cd77fea9f89ec3acf5f25e3c065",
+      "included": true,
+      "local_sha256": "03a5c0ca8ba0ea09c72ab2add8c0491795598cd77fea9f89ec3acf5f25e3c065"
+    },
+    {
+      "path": "Internal/Editor/Animancer Tools/AnimancerToolsWindow.cs",
+      "source_sha256": "cdd1163a134be855e36e8635d841c38d3c162c77a0639f71639711c5930eb868",
+      "included": true,
+      "local_sha256": "cdd1163a134be855e36e8635d841c38d3c162c77a0639f71639711c5930eb868"
+    },
+    {
+      "path": "Internal/Editor/Animancer Tools/AnimationModifierTool.cs",
+      "source_sha256": "b49fce0201caf5cf2d40870fe14257a5b028babbd8bef7a1ca7fabe48a4f4e1b",
+      "included": true,
+      "local_sha256": "b49fce0201caf5cf2d40870fe14257a5b028babbd8bef7a1ca7fabe48a4f4e1b"
+    },
+    {
+      "path": "Internal/Editor/Animancer Tools/GenerateSpriteAnimationsTool.cs",
+      "source_sha256": "2a0afef2ed92e840de59df9be21144cbf219fe93766d81b2139b1f8e02197690",
+      "included": true,
+      "local_sha256": "2a0afef2ed92e840de59df9be21144cbf219fe93766d81b2139b1f8e02197690"
+    },
+    {
+      "path": "Internal/Editor/Animancer Tools/ModifySpritesTool.cs",
+      "source_sha256": "e40a769ff29133bb90b8f08eaa27abc2897428b6c828819d29464cbfaf9c29f9",
+      "included": true,
+      "local_sha256": "e40a769ff29133bb90b8f08eaa27abc2897428b6c828819d29464cbfaf9c29f9"
+    },
+    {
+      "path": "Internal/Editor/Animancer Tools/PackTexturesTool.cs",
+      "source_sha256": "65fd192615b98f760e39b9cf670e9c3c25e285c81db5155bb1b7325fb3be8e69",
+      "included": true,
+      "local_sha256": "65fd192615b98f760e39b9cf670e9c3c25e285c81db5155bb1b7325fb3be8e69"
+    },
+    {
+      "path": "Internal/Editor/Animancer Tools/RemapAnimationBindingsTool.cs",
+      "source_sha256": "563f0e56a6c6f847d5152ea8270adf522895e067f458febf5be3470cc15856cb",
+      "included": true,
+      "local_sha256": "563f0e56a6c6f847d5152ea8270adf522895e067f458febf5be3470cc15856cb"
+    },
+    {
+      "path": "Internal/Editor/Animancer Tools/RemapSpriteAnimationTool.cs",
+      "source_sha256": "29410e8dafc3e165729d2b6a39e8254f03431f7a215d24f99a8fb457e69f5dfe",
+      "included": true,
+      "local_sha256": "29410e8dafc3e165729d2b6a39e8254f03431f7a215d24f99a8fb457e69f5dfe"
+    },
+    {
+      "path": "Internal/Editor/Animancer Tools/RenameSpritesTool.cs",
+      "source_sha256": "43e106de705f32b38a1d41a1ad0862d5815bcd19797bf5991fa2129ff84ebdd0",
+      "included": true,
+      "local_sha256": "43e106de705f32b38a1d41a1ad0862d5815bcd19797bf5991fa2129ff84ebdd0"
+    },
+    {
+      "path": "Internal/Editor/Animancer Tools/SpriteDataEditor.cs",
+      "source_sha256": "579e57dce849f73e8a6eb627578d8704b72377fa776baae5f14c0025bd02398c",
+      "included": true,
+      "local_sha256": "579e57dce849f73e8a6eb627578d8704b72377fa776baae5f14c0025bd02398c"
+    },
+    {
+      "path": "Internal/Editor/Animancer Tools/SpriteModifierTool.cs",
+      "source_sha256": "8376f3acb884d036f61ea8d90ca7da4a96eb0ed9031f8dd27e1922a2c2cbd4a0",
+      "included": true,
+      "local_sha256": "8376f3acb884d036f61ea8d90ca7da4a96eb0ed9031f8dd27e1922a2c2cbd4a0"
+    },
+    {
+      "path": "Internal/Editor/Animancer Tools/Tool.cs",
+      "source_sha256": "22d771a29225c31fe6c7516569b3b1b115d0a2b4ac0e8f6c3baa6f2dd3e4a062",
+      "included": true,
+      "local_sha256": "22d771a29225c31fe6c7516569b3b1b115d0a2b4ac0e8f6c3baa6f2dd3e4a062"
+    },
+    {
+      "path": "Internal/Editor/AnimancerEditorUtilities.cs",
+      "source_sha256": "e1ed9242b03c00a078998a29d2196d284fb58a3f824ec24fb7d318ff310a17d3",
+      "included": true,
+      "local_sha256": "e1ed9242b03c00a078998a29d2196d284fb58a3f824ec24fb7d318ff310a17d3"
+    },
+    {
+      "path": "Internal/Editor/AnimancerSettings.cs",
+      "source_sha256": "d8786df636d60329b6f3c590339d963497d8c186b8963717af947f51209606aa",
+      "included": true,
+      "local_sha256": "d8786df636d60329b6f3c590339d963497d8c186b8963717af947f51209606aa"
+    },
+    {
+      "path": "Internal/Editor/AnimationBindings.cs",
+      "source_sha256": "67fefea762bb8f17022633810f24d093243bc4078d72ef8d4cffc465ea6c8f41",
+      "included": true,
+      "local_sha256": "67fefea762bb8f17022633810f24d093243bc4078d72ef8d4cffc465ea6c8f41"
+    },
+    {
+      "path": "Internal/Editor/AnimationGatherer.cs",
+      "source_sha256": "084f3d605e95bb66f0e67816be83de4441603fbf8da33b07fdcd96cf29cc8fa7",
+      "included": true,
+      "local_sha256": "084f3d605e95bb66f0e67816be83de4441603fbf8da33b07fdcd96cf29cc8fa7"
+    },
+    {
+      "path": "Internal/Editor/AssemblyInfo.cs",
+      "source_sha256": "740d6a802b7d51def706a2cbd43681a7c1e3935df978a30fbab1734b599cc459",
+      "included": true,
+      "local_sha256": "740d6a802b7d51def706a2cbd43681a7c1e3935df978a30fbab1734b599cc459"
+    },
+    {
+      "path": "Internal/Editor/Attributes/AttributeCache.cs",
+      "source_sha256": "ceed6250ff24e04777af51657854317b8131a3294fad78be9034237d4001d464",
+      "included": true,
+      "local_sha256": "ceed6250ff24e04777af51657854317b8131a3294fad78be9034237d4001d464"
+    },
+    {
+      "path": "Internal/Editor/Attributes/DefaultFadeValueAttribute.cs",
+      "source_sha256": "6d1c1e3f89826ed60ae616567bff4eeb24b689a8be79767c565b9d5f0a52f68d",
+      "included": true,
+      "local_sha256": "6d1c1e3f89826ed60ae616567bff4eeb24b689a8be79767c565b9d5f0a52f68d"
+    },
+    {
+      "path": "Internal/Editor/Attributes/DefaultValueAttribute.cs",
+      "source_sha256": "2740242e5e21fcb213d7f15ae6475fba65d0b0eaf219f41074a85e9afb3ad813",
+      "included": true,
+      "local_sha256": "2740242e5e21fcb213d7f15ae6475fba65d0b0eaf219f41074a85e9afb3ad813"
+    },
+    {
+      "path": "Internal/Editor/Attributes/DrawAfterEventsAttribute.cs",
+      "source_sha256": "ac0ee43045cfeb6297b2939a2333a93a7309cdade2790de4b6c13c50a73bdb76",
+      "included": true,
+      "local_sha256": "ac0ee43045cfeb6297b2939a2333a93a7309cdade2790de4b6c13c50a73bdb76"
+    },
+    {
+      "path": "Internal/Editor/Attributes/EventNamesAttribute.cs",
+      "source_sha256": "32a2575b842e9ec9f023c1cb75b81b034df847f864f36c8e04c831081c0d1604",
+      "included": true,
+      "local_sha256": "32a2575b842e9ec9f023c1cb75b81b034df847f864f36c8e04c831081c0d1604"
+    },
+    {
+      "path": "Internal/Editor/Attributes/SelfDrawerAttribute.cs",
+      "source_sha256": "fd7ee15d627215059fdd866164d8c59f3831f97f47d4d3ea51c64000882097c4",
+      "included": true,
+      "local_sha256": "fd7ee15d627215059fdd866164d8c59f3831f97f47d4d3ea51c64000882097c4"
+    },
+    {
+      "path": "Internal/Editor/Attributes/ThresholdLabelAttribute.cs",
+      "source_sha256": "0dfa2512eb1b3b8d0ee5891418b427252a9a1f2e9ade25de15122ded12ad2e87",
+      "included": true,
+      "local_sha256": "0dfa2512eb1b3b8d0ee5891418b427252a9a1f2e9ade25de15122ded12ad2e87"
+    },
+    {
+      "path": "Internal/Editor/Attributes/Units/AnimationSpeedAttribute.cs",
+      "source_sha256": "122481333003b1a77857050522b1de19578c364eef2bfc8de18b7fbfd7f02371",
+      "included": true,
+      "local_sha256": "122481333003b1a77857050522b1de19578c364eef2bfc8de18b7fbfd7f02371"
+    },
+    {
+      "path": "Internal/Editor/Attributes/Units/AnimationTimeAttribute.cs",
+      "source_sha256": "18e07bcd8a6c970a5a06ac9d117604afaa20ab0cb325fdabbb8865f65a17768f",
+      "included": true,
+      "local_sha256": "18e07bcd8a6c970a5a06ac9d117604afaa20ab0cb325fdabbb8865f65a17768f"
+    },
+    {
+      "path": "Internal/Editor/Attributes/Units/Units.cs",
+      "source_sha256": "3f1d168eedfeb07277cd8d8f60f9884e8cbf1b2dc8419a9e0476a629b1cf08d3",
+      "included": true,
+      "local_sha256": "3f1d168eedfeb07277cd8d8f60f9884e8cbf1b2dc8419a9e0476a629b1cf08d3"
+    },
+    {
+      "path": "Internal/Editor/Attributes/Units/UnitsAttribute.cs",
+      "source_sha256": "055e113612d58e3a22048a227bdc8f5534e4d9e64121c2a9877f936b11c0fcc3",
+      "included": true,
+      "local_sha256": "055e113612d58e3a22048a227bdc8f5534e4d9e64121c2a9877f936b11c0fcc3"
+    },
+    {
+      "path": "Internal/Editor/CompactUnitConversionCache.cs",
+      "source_sha256": "4125203d38de9445ebd68d5a17e22f93c6eb183c89605510df43e8aca2e409c2",
+      "included": true,
+      "local_sha256": "4125203d38de9445ebd68d5a17e22f93c6eb183c89605510df43e8aca2e409c2"
+    },
+    {
+      "path": "Internal/Editor/ConversionCache.cs",
+      "source_sha256": "6a840bf6120e67354dc08f2c9573840c57d90fccc5ef5c2f24fa1fed9e0af176",
+      "included": true,
+      "local_sha256": "6a840bf6120e67354dc08f2c9573840c57d90fccc5ef5c2f24fa1fed9e0af176"
+    },
+    {
+      "path": "Internal/Editor/GUI/AnimancerComponentEditor.cs",
+      "source_sha256": "04365f15dd6c04c13ea298dbb2dfe7512a6e62acb45194a8cebda25974d16162",
+      "included": true,
+      "local_sha256": "74b5a2bed520e8aff31471fd90a39e0ab3fadb331a816ab6fa838e70eb357e81"
+    },
+    {
+      "path": "Internal/Editor/GUI/AnimancerGUI.cs",
+      "source_sha256": "46ca005be0332601512690bb2d28575abe7e43c2ad569daa5c440f623b152d61",
+      "included": true,
+      "local_sha256": "46ca005be0332601512690bb2d28575abe7e43c2ad569daa5c440f623b152d61"
+    },
+    {
+      "path": "Internal/Editor/GUI/AnimancerLayerDrawer.cs",
+      "source_sha256": "1e93562cd4d64372f2d18f7ae9ff5d79a284346cef3e0bf444be4295dda46331",
+      "included": true,
+      "local_sha256": "1e93562cd4d64372f2d18f7ae9ff5d79a284346cef3e0bf444be4295dda46331"
+    },
+    {
+      "path": "Internal/Editor/GUI/AnimancerNodeDrawer.cs",
+      "source_sha256": "9c6f54f72e8548516ab643196f53f64d9dd91fa668e32f5346819a719d5e396b",
+      "included": true,
+      "local_sha256": "9c6f54f72e8548516ab643196f53f64d9dd91fa668e32f5346819a719d5e396b"
+    },
+    {
+      "path": "Internal/Editor/GUI/AnimancerPlayableDrawer.cs",
+      "source_sha256": "3001442f546b3560ea80599ddc83ca4015401b44bdb3e452bd38c1ddc2c4e439",
+      "included": true,
+      "local_sha256": "3001442f546b3560ea80599ddc83ca4015401b44bdb3e452bd38c1ddc2c4e439"
+    },
+    {
+      "path": "Internal/Editor/GUI/AnimancerStateDrawer.cs",
+      "source_sha256": "be56efd781e249e94bfd71508db3200c3fdf3b1f15ab8d86b3edc33f6a161704",
+      "included": true,
+      "local_sha256": "be56efd781e249e94bfd71508db3200c3fdf3b1f15ab8d86b3edc33f6a161704"
+    },
+    {
+      "path": "Internal/Editor/GUI/AnimationClipEditor.cs",
+      "source_sha256": "a68d8875b01749ce3e6da163848f4956b49269f7dcfa168160b45e3303eac738",
+      "included": true,
+      "local_sha256": "a68d8875b01749ce3e6da163848f4956b49269f7dcfa168160b45e3303eac738"
+    },
+    {
+      "path": "Internal/Editor/GUI/BaseAnimancerComponentEditor.cs",
+      "source_sha256": "ddcb641046f8a68a94c8c9187b820bb9825101f2f73454a093b55190ba36856d",
+      "included": true,
+      "local_sha256": "ddcb641046f8a68a94c8c9187b820bb9825101f2f73454a093b55190ba36856d"
+    },
+    {
+      "path": "Internal/Editor/GUI/DummySerializableCallback.cs",
+      "source_sha256": "068284cdc1b15087ec703e9958c60a6a0f71bc23fc0528774666cc60e3655e89",
+      "included": true,
+      "local_sha256": "068284cdc1b15087ec703e9958c60a6a0f71bc23fc0528774666cc60e3655e89"
+    },
+    {
+      "path": "Internal/Editor/GUI/EventSequenceDrawer.cs",
+      "source_sha256": "5d841d8b054011e12cb8cb0a2705d9200b10fca30d28b600abea8950336c741b",
+      "included": true,
+      "local_sha256": "5d841d8b054011e12cb8cb0a2705d9200b10fca30d28b600abea8950336c741b"
+    },
+    {
+      "path": "Internal/Editor/GUI/NamedAnimancerComponentEditor.cs",
+      "source_sha256": "4e08223bf124a17068e12563650c007bd4aca2c8b7445f0a70016f3a4586a0dc",
+      "included": true,
+      "local_sha256": "4e08223bf124a17068e12563650c007bd4aca2c8b7445f0a70016f3a4586a0dc"
+    },
+    {
+      "path": "Internal/Editor/GUI/ParametizedAnimancerStateDrawer.cs",
+      "source_sha256": "19327c822817c1d46207def0db80fe0d9689ae6d5f239251ca8b9fda94f6cc61",
+      "included": true,
+      "local_sha256": "19327c822817c1d46207def0db80fe0d9689ae6d5f239251ca8b9fda94f6cc61"
+    },
+    {
+      "path": "Internal/Editor/GUI/ScriptableObjectEditor.cs",
+      "source_sha256": "e1d6b708f1900fb4d8593f4cde44ed19ed3501c0e62a9675658c7dac150e93b7",
+      "included": true,
+      "local_sha256": "e1d6b708f1900fb4d8593f4cde44ed19ed3501c0e62a9675658c7dac150e93b7"
+    },
+    {
+      "path": "Internal/Editor/GUI/SerializableEventSequenceDrawer.cs",
+      "source_sha256": "f5632e64fbf5234615962c011022d00df41160259b932130188c92d0fd57e733",
+      "included": true,
+      "local_sha256": "f5632e64fbf5234615962c011022d00df41160259b932130188c92d0fd57e733"
+    },
+    {
+      "path": "Internal/Editor/GUI/SpriteEditor.cs",
+      "source_sha256": "307d32c7c8a4cf7e2b599545198f5387823b10712627a963ec54268045f008b6",
+      "included": true,
+      "local_sha256": "307d32c7c8a4cf7e2b599545198f5387823b10712627a963ec54268045f008b6"
+    },
+    {
+      "path": "Internal/Editor/GUI/TimelineGUI.cs",
+      "source_sha256": "b8f0549fe04f68f8c203b0a44e8bb7613b52ede36cbba2e3beebec538ac41d77",
+      "included": true,
+      "local_sha256": "b8f0549fe04f68f8c203b0a44e8bb7613b52ede36cbba2e3beebec538ac41d77"
+    },
+    {
+      "path": "Internal/Editor/GUI/TransitionDrawer.cs",
+      "source_sha256": "64f2625eb98d13a08ceb637c30b2d18432aefb01debc428da3b3d763a686d750",
+      "included": true,
+      "local_sha256": "64f2625eb98d13a08ceb637c30b2d18432aefb01debc428da3b3d763a686d750"
+    },
+    {
+      "path": "Internal/Editor/OptionalWarning.cs",
+      "source_sha256": "f7f68404e64506a3f07825c2f7e74d791aa1c8d2c2ef4655b2a9897890f66641",
+      "included": true,
+      "local_sha256": "f7f68404e64506a3f07825c2f7e74d791aa1c8d2c2ef4655b2a9897890f66641"
+    },
+    {
+      "path": "Internal/Editor/ReadMe.cs",
+      "source_sha256": "c3de52ec6168e8171ab60c2ef9b843502e24c160e799422813818216d9a841ea",
+      "included": true,
+      "local_sha256": "c3de52ec6168e8171ab60c2ef9b843502e24c160e799422813818216d9a841ea"
+    },
+    {
+      "path": "Internal/Editor/ScriptingDefineSymbols.cs",
+      "source_sha256": "455d50e446aca7db9d29b4998cd9a69028e48958440e8a4281c77d8805504df2",
+      "included": true,
+      "local_sha256": "455d50e446aca7db9d29b4998cd9a69028e48958440e8a4281c77d8805504df2"
+    },
+    {
+      "path": "Internal/Editor/Serialization/BoolPref.cs",
+      "source_sha256": "4b149e3c9adedc2bde3a8c69ca4645b48da289e3889964f9bfbf0200a2586c6f",
+      "included": true,
+      "local_sha256": "4b149e3c9adedc2bde3a8c69ca4645b48da289e3889964f9bfbf0200a2586c6f"
+    },
+    {
+      "path": "Internal/Editor/Serialization/Polymorphic.cs",
+      "source_sha256": "ee4261bb7a201709b110b69132f8d866e1f4c4f47396080a44c229494560bee0",
+      "included": true,
+      "local_sha256": "ee4261bb7a201709b110b69132f8d866e1f4c4f47396080a44c229494560bee0"
+    },
+    {
+      "path": "Internal/Editor/Serialization/Serialization.ObjectReference.cs",
+      "source_sha256": "ee569e83c4da1adcaf94c86b2bced717c66b0e68d19bfd1fe11f232173a97ade",
+      "included": true,
+      "local_sha256": "f692f1fd69309ab26b44112d4d90b3dc66a1f5f3b3e236f759ab64aa01e57d67"
+    },
+    {
+      "path": "Internal/Editor/Serialization/Serialization.PropertyReference.cs",
+      "source_sha256": "6c207a73c68a08332d786c9646cbab78369656bc8551a04ea48512ec3957b2d3",
+      "included": true,
+      "local_sha256": "6c207a73c68a08332d786c9646cbab78369656bc8551a04ea48512ec3957b2d3"
+    },
+    {
+      "path": "Internal/Editor/Serialization/Serialization.cs",
+      "source_sha256": "8478169f7e32e6bc756bce517bf3ae018ff2b560074048b4037c706bc0358a67",
+      "included": true,
+      "local_sha256": "8478169f7e32e6bc756bce517bf3ae018ff2b560074048b4037c706bc0358a67"
+    },
+    {
+      "path": "Internal/Editor/Serialization/SerializedArrayProperty.cs",
+      "source_sha256": "42e4f2b79a2381920122900dfb7c756c2df09a6465ce463ef91bf3c27f3795fd",
+      "included": true,
+      "local_sha256": "42e4f2b79a2381920122900dfb7c756c2df09a6465ce463ef91bf3c27f3795fd"
+    },
+    {
+      "path": "Internal/Editor/Serialization/TemporarySettings.cs",
+      "source_sha256": "e7a441054efb4791255bc372c322f8c88637be9de83d1b3437734b7efb94b3bb",
+      "included": true,
+      "local_sha256": "e7a441054efb4791255bc372c322f8c88637be9de83d1b3437734b7efb94b3bb"
+    },
+    {
+      "path": "Internal/Editor/Serialization/TypeSelectionButton.cs",
+      "source_sha256": "ae24e0062203dba855c81d8889de35f6e8e9579c6a30ecacf7cca0b7c7a971fd",
+      "included": true,
+      "local_sha256": "ae24e0062203dba855c81d8889de35f6e8e9579c6a30ecacf7cca0b7c7a971fd"
+    },
+    {
+      "path": "Internal/Editor/Strings.cs",
+      "source_sha256": "edc301d74fd6197ed5d68773d8e79a6441ca927b7f08c2dbc47afd973c1ef727",
+      "included": true,
+      "local_sha256": "edc301d74fd6197ed5d68773d8e79a6441ca927b7f08c2dbc47afd973c1ef727"
+    },
+    {
+      "path": "Internal/Editor/Transition Preview Window/AnimationClipPreview.cs",
+      "source_sha256": "a187f1d3acc67ac82bbb21e4c4d0ac464b53febe099eba912506a6785004c9c2",
+      "included": true,
+      "local_sha256": "a187f1d3acc67ac82bbb21e4c4d0ac464b53febe099eba912506a6785004c9c2"
+    },
+    {
+      "path": "Internal/Editor/Transition Preview Window/TransitionPreviewWindow.Animations.cs",
+      "source_sha256": "741350a8424dc41ec317c3032635905b06a279acdebcc248c1431fcc13fe2069",
+      "included": true,
+      "local_sha256": "741350a8424dc41ec317c3032635905b06a279acdebcc248c1431fcc13fe2069"
+    },
+    {
+      "path": "Internal/Editor/Transition Preview Window/TransitionPreviewWindow.Inspector.cs",
+      "source_sha256": "42cf221271c39ec59ea09269411f704754fefa9572b4f0b88a9d80da80c46bd1",
+      "included": true,
+      "local_sha256": "42cf221271c39ec59ea09269411f704754fefa9572b4f0b88a9d80da80c46bd1"
+    },
+    {
+      "path": "Internal/Editor/Transition Preview Window/TransitionPreviewWindow.Scene.cs",
+      "source_sha256": "c734af039804ef16d9656974238f9ffb8bb617c1f66117f55a9f1f8a02e87fdf",
+      "included": true,
+      "local_sha256": "c734af039804ef16d9656974238f9ffb8bb617c1f66117f55a9f1f8a02e87fdf"
+    },
+    {
+      "path": "Internal/Editor/Transition Preview Window/TransitionPreviewWindow.Settings.cs",
+      "source_sha256": "468843bd909f3b61a4793dc672c20d3955e0c2094536cf432937fa20a8de1ebc",
+      "included": true,
+      "local_sha256": "468843bd909f3b61a4793dc672c20d3955e0c2094536cf432937fa20a8de1ebc"
+    },
+    {
+      "path": "Internal/Editor/Transition Preview Window/TransitionPreviewWindow.cs",
+      "source_sha256": "af62072f771277813bf77c4d419748b7911cf72a799cfc888cbe3a4c61b3a626",
+      "included": true,
+      "local_sha256": "af62072f771277813bf77c4d419748b7911cf72a799cfc888cbe3a4c61b3a626"
+    },
+    {
+      "path": "Internal/Editor/Validate.Value.cs",
+      "source_sha256": "cb15edc0a3c29d3d55c9430b654a6b23bbb8cd1609d52df3619c891e851f52cd",
+      "included": true,
+      "local_sha256": "cb15edc0a3c29d3d55c9430b654a6b23bbb8cd1609d52df3619c891e851f52cd"
+    },
+    {
+      "path": "Internal/Editor/Validate.cs",
+      "source_sha256": "446f395ce427f37c97d97c37ee516d67881e66ca9b049e6033867fd1e4f6ab9b",
+      "included": true,
+      "local_sha256": "446f395ce427f37c97d97c37ee516d67881e66ca9b049e6033867fd1e4f6ab9b"
+    },
+    {
+      "path": "Internal/Interfaces/IAnimancerComponent.cs",
+      "source_sha256": "4a05842406e021cae3cdc20bd91975814fe804fa6a75635429f4fd1df2ee1f30",
+      "included": true,
+      "local_sha256": "7e568856e7d74f44f48aa40ab61ccf5c9812c9a3aa40da84c4d6a6760a1d3758"
+    },
+    {
+      "path": "Internal/Interfaces/IAnimationClipCollection.cs",
+      "source_sha256": "51f250364ce39aac7a4fa63e0e9268cabf046f38ee72c982cecae5c66b30a1dd",
+      "included": true,
+      "local_sha256": "51f250364ce39aac7a4fa63e0e9268cabf046f38ee72c982cecae5c66b30a1dd"
+    },
+    {
+      "path": "Internal/Interfaces/ICharacterRoot.cs",
+      "source_sha256": "685f6f9d9af3728ad69d3dd37164c56e78a310997a6fca2d97b7bc59b6c138e6",
+      "included": true,
+      "local_sha256": "685f6f9d9af3728ad69d3dd37164c56e78a310997a6fca2d97b7bc59b6c138e6"
+    },
+    {
+      "path": "Internal/Interfaces/ICopyable.cs",
+      "source_sha256": "2d07bb9e429fcb713e2d7bfe7c91e1d071776534a8973ec59b888f0ef3f9c1f4",
+      "included": true,
+      "local_sha256": "2d07bb9e429fcb713e2d7bfe7c91e1d071776534a8973ec59b888f0ef3f9c1f4"
+    },
+    {
+      "path": "Internal/Interfaces/IHasEvents.cs",
+      "source_sha256": "de65165367effa08379d4db8cd518583dc990f606f30d100a53604439b5e5f1c",
+      "included": true,
+      "local_sha256": "de65165367effa08379d4db8cd518583dc990f606f30d100a53604439b5e5f1c"
+    },
+    {
+      "path": "Internal/Interfaces/IHasKey.cs",
+      "source_sha256": "80c4854ccb2274b3607ae9a80ddace42ece35a2eea5b2bfa893fcf43a6fa9263",
+      "included": true,
+      "local_sha256": "80c4854ccb2274b3607ae9a80ddace42ece35a2eea5b2bfa893fcf43a6fa9263"
+    },
+    {
+      "path": "Internal/Interfaces/IMotion.cs",
+      "source_sha256": "64673d54fbae7058f75ffea9b8ada00ba194a6408c3d92c0fb80d64b1af64d4b",
+      "included": true,
+      "local_sha256": "64673d54fbae7058f75ffea9b8ada00ba194a6408c3d92c0fb80d64b1af64d4b"
+    },
+    {
+      "path": "Internal/Interfaces/IPlayableWrapper.cs",
+      "source_sha256": "bc7c752827edaa3eda271f10fa33c27af0dc38d855805c5b61069f208c9c88d3",
+      "included": true,
+      "local_sha256": "bc7c752827edaa3eda271f10fa33c27af0dc38d855805c5b61069f208c9c88d3"
+    },
+    {
+      "path": "Internal/Interfaces/ITransition.cs",
+      "source_sha256": "6aed84f5cb620c4674179df0ee8357483de1a09cb9592bd983b329fa75bf7960",
+      "included": true,
+      "local_sha256": "6aed84f5cb620c4674179df0ee8357483de1a09cb9592bd983b329fa75bf7960"
+    },
+    {
+      "path": "Internal/Interfaces/ITransitionDetailed.cs",
+      "source_sha256": "43175d63b773e5f9d581fce958153468225f8f58d5c026c360e63f2f2f0918e9",
+      "included": true,
+      "local_sha256": "43175d63b773e5f9d581fce958153468225f8f58d5c026c360e63f2f2f0918e9"
+    },
+    {
+      "path": "Internal/Interfaces/ITransitionGUI.cs",
+      "source_sha256": "faeaefa0e526e4c85d1083b4d6d2d3b93c821a89d310647ddb4244e85c247210",
+      "included": true,
+      "local_sha256": "faeaefa0e526e4c85d1083b4d6d2d3b93c821a89d310647ddb4244e85c247210"
+    },
+    {
+      "path": "Internal/Interfaces/IUpdatable.cs",
+      "source_sha256": "d293ca8b0002d9819d109b9ef8d720f9c4de9bf907031577c2d7a57797e674aa",
+      "included": true,
+      "local_sha256": "d293ca8b0002d9819d109b9ef8d720f9c4de9bf907031577c2d7a57797e674aa"
+    },
+    {
+      "path": "Internal/Interfaces/IWrapper.cs",
+      "source_sha256": "0674b4fa9b726ad6ee9572455b41fbc9c419409aaa49c763cd757944bd3742ac",
+      "included": true,
+      "local_sha256": "0674b4fa9b726ad6ee9572455b41fbc9c419409aaa49c763cd757944bd3742ac"
+    },
+    {
+      "path": "Internal/Mixer States/CartesianMixerState.cs",
+      "source_sha256": "c22fb4e1f259b06478e084dea40153836ba145886444d8fdd7a9d1f78f127f95",
+      "included": true,
+      "local_sha256": "c22fb4e1f259b06478e084dea40153836ba145886444d8fdd7a9d1f78f127f95"
+    },
+    {
+      "path": "Internal/Mixer States/DirectionalMixerState.cs",
+      "source_sha256": "36e3e7259620b28847ae2b56274063f02f160cd94b9a9ab3a9feb8754982a9c2",
+      "included": true,
+      "local_sha256": "36e3e7259620b28847ae2b56274063f02f160cd94b9a9ab3a9feb8754982a9c2"
+    },
+    {
+      "path": "Internal/Mixer States/LinearMixerState.cs",
+      "source_sha256": "b5102d2061a3cf9e805b9d45e8dec1471726a323e8df0b91429a196fe56be26d",
+      "included": true,
+      "local_sha256": "b5102d2061a3cf9e805b9d45e8dec1471726a323e8df0b91429a196fe56be26d"
+    },
+    {
+      "path": "Internal/Mixer States/ManualMixerState.cs",
+      "source_sha256": "504623fc9872d2019113681475408fa0763d1620536d07d7b971e1e45ff9aae7",
+      "included": true,
+      "local_sha256": "504623fc9872d2019113681475408fa0763d1620536d07d7b971e1e45ff9aae7"
+    },
+    {
+      "path": "Internal/Mixer States/MixerState.Drawer.cs",
+      "source_sha256": "a4db9d76c7db538c3616740bb75e212a4abb9fa3b77115c1fee3192139f765b0",
+      "included": true,
+      "local_sha256": "a4db9d76c7db538c3616740bb75e212a4abb9fa3b77115c1fee3192139f765b0"
+    },
+    {
+      "path": "Internal/Mixer States/MixerState.cs",
+      "source_sha256": "7ca183d1d2931bbfa4dc85ea969d036b47096d7c5a54f8aa17a1a1c18505fe77",
+      "included": true,
+      "local_sha256": "7ca183d1d2931bbfa4dc85ea969d036b47096d7c5a54f8aa17a1a1c18505fe77"
+    },
+    {
+      "path": "Internal/Mixer States/MixerStateT.cs",
+      "source_sha256": "79b177e99665ab39d747efaf895ac193866383a852254079c2a10f519ede82a6",
+      "included": true,
+      "local_sha256": "79b177e99665ab39d747efaf895ac193866383a852254079c2a10f519ede82a6"
+    },
+    {
+      "path": "License.txt",
+      "source_sha256": "33d4badfc67da8f9038a64b563e32d8be420ce7902f75c41616d083ed8b4ff20",
+      "included": true,
+      "local_sha256": "33d4badfc67da8f9038a64b563e32d8be420ce7902f75c41616d083ed8b4ff20"
+    },
+    {
+      "path": "NamedAnimancerComponent.cs",
+      "source_sha256": "3468df7cd4ca622a99cd39539917fecb76b31f8c43083ebdea077069eff28578",
+      "included": true,
+      "local_sha256": "3468df7cd4ca622a99cd39539917fecb76b31f8c43083ebdea077069eff28578"
+    },
+    {
+      "path": "Utilities/Animation Jobs/AnimancerJob.cs",
+      "source_sha256": "45534d12476755707958bdbe3995ff23baa654787d2f46d996ebeb2e14447eb9",
+      "included": true,
+      "local_sha256": "45534d12476755707958bdbe3995ff23baa654787d2f46d996ebeb2e14447eb9"
+    },
+    {
+      "path": "Utilities/Animation Jobs/AnimatedBool.cs",
+      "source_sha256": "50d3044a6cd5770dcf041fd7cf9770d3c7e2a6fd6d04530bc63515f175e4b67a",
+      "included": true,
+      "local_sha256": "50d3044a6cd5770dcf041fd7cf9770d3c7e2a6fd6d04530bc63515f175e4b67a"
+    },
+    {
+      "path": "Utilities/Animation Jobs/AnimatedFloat.cs",
+      "source_sha256": "31d3812f024d0de4f787dd5e91687397c43946d17d3c21dc64af790308c4d435",
+      "included": true,
+      "local_sha256": "31d3812f024d0de4f787dd5e91687397c43946d17d3c21dc64af790308c4d435"
+    },
+    {
+      "path": "Utilities/Animation Jobs/AnimatedInt.cs",
+      "source_sha256": "a084f70ebb0b357d2e38b5003ac20ec861c863082904c033fddc62a03ecda482",
+      "included": true,
+      "local_sha256": "a084f70ebb0b357d2e38b5003ac20ec861c863082904c033fddc62a03ecda482"
+    },
+    {
+      "path": "Utilities/Animation Jobs/AnimatedProperty.cs",
+      "source_sha256": "2b7dcebf9ef0322dfc3df8b356d070575f065f3accf437228cf8cbfa906b2ab8",
+      "included": true,
+      "local_sha256": "2b7dcebf9ef0322dfc3df8b356d070575f065f3accf437228cf8cbfa906b2ab8"
+    },
+    {
+      "path": "Utilities/Custom Fade/CustomFade.Curve.cs",
+      "source_sha256": "0fa9e3290ed92123c9dee338a6fc7ebe9701e5312c1734ca4a0895c1fd533dcf",
+      "included": true,
+      "local_sha256": "0fa9e3290ed92123c9dee338a6fc7ebe9701e5312c1734ca4a0895c1fd533dcf"
+    },
+    {
+      "path": "Utilities/Custom Fade/CustomFade.Delegate.cs",
+      "source_sha256": "d65c688ecc5c3e9564f7ffaa0d992a96658403e1fa86be0338e828b159931643",
+      "included": true,
+      "local_sha256": "d65c688ecc5c3e9564f7ffaa0d992a96658403e1fa86be0338e828b159931643"
+    },
+    {
+      "path": "Utilities/Custom Fade/CustomFade.cs",
+      "source_sha256": "9255948269655688ccc2e39074378545616cef6bd101659a0bb03feca46672d7",
+      "included": true,
+      "local_sha256": "9255948269655688ccc2e39074378545616cef6bd101659a0bb03feca46672d7"
+    },
+    {
+      "path": "Utilities/Custom Fade/DontAllowFade.cs",
+      "source_sha256": "c6cb790a8e51f4b03dc6a9ca4904a71d391886c45b326f5ad0059be6cddc5032",
+      "included": true,
+      "local_sha256": "c6cb790a8e51f4b03dc6a9ca4904a71d391886c45b326f5ad0059be6cddc5032"
+    },
+    {
+      "path": "Utilities/Custom Fade/Easing.cs",
+      "source_sha256": "a560660dcc77a827459ed8330384541f326ccfc9927f93d6111df59af34b81cd",
+      "included": true,
+      "local_sha256": "a560660dcc77a827459ed8330384541f326ccfc9927f93d6111df59af34b81cd"
+    },
+    {
+      "path": "Utilities/Custom Fade/MixerParameterTween.cs",
+      "source_sha256": "9a9e3e20599fe5a093d4be447522b6ce547a52acfc6482e9f877c46f79b0d79b",
+      "included": true,
+      "local_sha256": "9a9e3e20599fe5a093d4be447522b6ce547a52acfc6482e9f877c46f79b0d79b"
+    },
+    {
+      "path": "Utilities/DirectionalAnimationSet.cs",
+      "source_sha256": "294d2f9fe99e84905ddd14e532f32b45f1ba08745aaa3bd6ffa50a25eb61374f",
+      "included": true,
+      "local_sha256": "294d2f9fe99e84905ddd14e532f32b45f1ba08745aaa3bd6ffa50a25eb61374f"
+    },
+    {
+      "path": "Utilities/DirectionalAnimationSet8.cs",
+      "source_sha256": "483205f2d4afe5fde76853488c95cb0c508e29e0efddbffac33e6a3e5628941e",
+      "included": true,
+      "local_sha256": "483205f2d4afe5fde76853488c95cb0c508e29e0efddbffac33e6a3e5628941e"
+    },
+    {
+      "path": "Utilities/ExitEvent.cs",
+      "source_sha256": "d9022204fe4e29514a022275c6f6b8bc8f0ef333615b2194a61697d9a934fc00",
+      "included": true,
+      "local_sha256": "d9022204fe4e29514a022275c6f6b8bc8f0ef333615b2194a61697d9a934fc00"
+    },
+    {
+      "path": "Utilities/FSM/Animancer.FSM.asmdef",
+      "source_sha256": "dd3147ac6bc842c44ff0450c8d8ed4a8853739aa028ab5d81264725b502f38ae",
+      "included": true,
+      "local_sha256": "dd3147ac6bc842c44ff0450c8d8ed4a8853739aa028ab5d81264725b502f38ae"
+    },
+    {
+      "path": "Utilities/FSM/AssemblyInfo.cs",
+      "source_sha256": "e8f1dbc18b0761a463f384f3a9b891c33c0eea98b167c9d5f0372da42018979a",
+      "included": true,
+      "local_sha256": "e8f1dbc18b0761a463f384f3a9b891c33c0eea98b167c9d5f0372da42018979a"
+    },
+    {
+      "path": "Utilities/FSM/DelegateState.cs",
+      "source_sha256": "3ee9dea9ca478b98825d77c82d3c207e884775153659804d1b3671a46b97e6b1",
+      "included": true,
+      "local_sha256": "3ee9dea9ca478b98825d77c82d3c207e884775153659804d1b3671a46b97e6b1"
+    },
+    {
+      "path": "Utilities/FSM/IState.cs",
+      "source_sha256": "03ddf4a06c9e5493e1ffb6975b343eb3fbd40f9d22d2d645c13f05cdb1cb2868",
+      "included": true,
+      "local_sha256": "03ddf4a06c9e5493e1ffb6975b343eb3fbd40f9d22d2d645c13f05cdb1cb2868"
+    },
+    {
+      "path": "Utilities/FSM/KeyChange.cs",
+      "source_sha256": "24e86e8704ce9a2cc37a1ea132e21b624f5c18593cabd326ba3a3cc1a8daba3d",
+      "included": true,
+      "local_sha256": "24e86e8704ce9a2cc37a1ea132e21b624f5c18593cabd326ba3a3cc1a8daba3d"
+    },
+    {
+      "path": "Utilities/FSM/StateBehaviour.cs",
+      "source_sha256": "33845b58a8a5834fa2fe9f373c9bd39715788fb66b09aa0ce50009937d225f36",
+      "included": true,
+      "local_sha256": "33845b58a8a5834fa2fe9f373c9bd39715788fb66b09aa0ce50009937d225f36"
+    },
+    {
+      "path": "Utilities/FSM/StateChange.cs",
+      "source_sha256": "6f5a5a50342fe67aa5fbf2912eb79e43d02de1472841b65e1e8ca2109f2256ec",
+      "included": true,
+      "local_sha256": "6f5a5a50342fe67aa5fbf2912eb79e43d02de1472841b65e1e8ca2109f2256ec"
+    },
+    {
+      "path": "Utilities/FSM/StateMachine1.InputBuffer.cs",
+      "source_sha256": "a0dd9b9c8a735fc048d3ebf1af78b9ccf00411fbfd6f06b51bf88cf28c618009",
+      "included": true,
+      "local_sha256": "a0dd9b9c8a735fc048d3ebf1af78b9ccf00411fbfd6f06b51bf88cf28c618009"
+    },
+    {
+      "path": "Utilities/FSM/StateMachine1.StateSelector.cs",
+      "source_sha256": "5f66c8999f576957cf84debbd6119cc23e6b110e0dc8687a782ba3267f0a1c96",
+      "included": true,
+      "local_sha256": "5f66c8999f576957cf84debbd6119cc23e6b110e0dc8687a782ba3267f0a1c96"
+    },
+    {
+      "path": "Utilities/FSM/StateMachine1.WithDefault.cs",
+      "source_sha256": "dd20f2582ad166ddca402c31d5a887fecfd5883f6f3cebbfcbbc692580f497b6",
+      "included": true,
+      "local_sha256": "dd20f2582ad166ddca402c31d5a887fecfd5883f6f3cebbfcbbc692580f497b6"
+    },
+    {
+      "path": "Utilities/FSM/StateMachine1.cs",
+      "source_sha256": "2b36caeea72f4294a9305897d972c63d207bc133a911dedb0f4bc653499998f4",
+      "included": true,
+      "local_sha256": "2b36caeea72f4294a9305897d972c63d207bc133a911dedb0f4bc653499998f4"
+    },
+    {
+      "path": "Utilities/FSM/StateMachine2.InputBuffer.cs",
+      "source_sha256": "2a21e53a875c947b24e1a3fbd075306067599a40de6b82527b8fa4070430d695",
+      "included": true,
+      "local_sha256": "2a21e53a875c947b24e1a3fbd075306067599a40de6b82527b8fa4070430d695"
+    },
+    {
+      "path": "Utilities/FSM/StateMachine2.WithDefault.cs",
+      "source_sha256": "d1c30cb5b14bb1003b1ceac47ac544e1e7a9a3fe7ecfe4a1fd3f8a4d2cfad7b9",
+      "included": true,
+      "local_sha256": "d1c30cb5b14bb1003b1ceac47ac544e1e7a9a3fe7ecfe4a1fd3f8a4d2cfad7b9"
+    },
+    {
+      "path": "Utilities/FSM/StateMachine2.cs",
+      "source_sha256": "622e15b65b3a126322b839cadc7d527ac6e5df455be1128d174fa877f61689f4",
+      "included": true,
+      "local_sha256": "622e15b65b3a126322b839cadc7d527ac6e5df455be1128d174fa877f61689f4"
+    },
+    {
+      "path": "Utilities/FSM/StateMachineUtilities.cs",
+      "source_sha256": "250e99ed67648bbebf4adff28329a1d791a2ee0a2042d36fb9f60cdd4eb2cffb",
+      "included": true,
+      "local_sha256": "250e99ed67648bbebf4adff28329a1d791a2ee0a2042d36fb9f60cdd4eb2cffb"
+    },
+    {
+      "path": "Utilities/SpriteRendererTextureSwap.cs",
+      "source_sha256": "6a4cd5e670c1094a08f4ceed4391bf18e978ad187937f6eb8d4793077e0a1fdd",
+      "included": true,
+      "local_sha256": "6a4cd5e670c1094a08f4ceed4391bf18e978ad187937f6eb8d4793077e0a1fdd"
+    },
+    {
+      "path": "Utilities/TimeSynchronizationGroup.cs",
+      "source_sha256": "66ed7b12866445c9d736be6b8b4b82b4471c6506bc0c8930f794b421f4e44253",
+      "included": true,
+      "local_sha256": "66ed7b12866445c9d736be6b8b4b82b4471c6506bc0c8930f794b421f4e44253"
+    },
+    {
+      "path": "Utilities/Transitions/AnimancerTransition.cs",
+      "source_sha256": "981c42212e2384063d6e0551d4fbbeb13d551c72f1e346ac4bdb165704f328bb",
+      "included": true,
+      "local_sha256": "981c42212e2384063d6e0551d4fbbeb13d551c72f1e346ac4bdb165704f328bb"
+    },
+    {
+      "path": "Utilities/Transitions/AnimancerTransitionAsset.cs",
+      "source_sha256": "c50d4284db573473a67d8530cdbf20de5650a53bb0b6043de60ccfb654d30e09",
+      "included": true,
+      "local_sha256": "c50d4284db573473a67d8530cdbf20de5650a53bb0b6043de60ccfb654d30e09"
+    },
+    {
+      "path": "Utilities/Transitions/AnimancerTransitionAssetBase.UnShared.cs",
+      "source_sha256": "6a2186af76197a5a789574f300dddc4dd07e4db26b2a339302ac499e9fc3d80d",
+      "included": true,
+      "local_sha256": "6a2186af76197a5a789574f300dddc4dd07e4db26b2a339302ac499e9fc3d80d"
+    },
+    {
+      "path": "Utilities/Transitions/AnimancerTransitionAssetBase.cs",
+      "source_sha256": "6206ef734cbeb6dc857272427e68f6268e15bb4c57309b9ff0a53e1b3572f7e8",
+      "included": true,
+      "local_sha256": "6206ef734cbeb6dc857272427e68f6268e15bb4c57309b9ff0a53e1b3572f7e8"
+    },
+    {
+      "path": "Utilities/Transitions/AnimancerTransitionAssetT.cs",
+      "source_sha256": "75bb280019eec78314cd5fdddb1e77ee6b50837d4a29a65f2a5be884e0bc55fb",
+      "included": true,
+      "local_sha256": "75bb280019eec78314cd5fdddb1e77ee6b50837d4a29a65f2a5be884e0bc55fb"
+    },
+    {
+      "path": "Utilities/Transitions/ClipTransitionAsset.cs",
+      "source_sha256": "83dd9c4c2167a49efc01ec3beddeecff75f05bcf6d160a7666900e9d5112cf16",
+      "included": true,
+      "local_sha256": "83dd9c4c2167a49efc01ec3beddeecff75f05bcf6d160a7666900e9d5112cf16"
+    },
+    {
+      "path": "Utilities/Transitions/ClipTransitionSequence.cs",
+      "source_sha256": "69e9adeb4c6a1565831489a91957d57c52144f6fda6c376004648520c3a42226",
+      "included": true,
+      "local_sha256": "69e9adeb4c6a1565831489a91957d57c52144f6fda6c376004648520c3a42226"
+    },
+    {
+      "path": "Utilities/Transitions/ControllerTransitionAsset.cs",
+      "source_sha256": "b0e6a0e08ad52e5e14cdcb9d9472d840b5b596e3bbe21608a1cf11ffe75a42eb",
+      "included": true,
+      "local_sha256": "b0e6a0e08ad52e5e14cdcb9d9472d840b5b596e3bbe21608a1cf11ffe75a42eb"
+    },
+    {
+      "path": "Utilities/Transitions/Float1ControllerTransitionAsset.cs",
+      "source_sha256": "53cb091c0f1783c929b4f0ddb439db079e04233ea3c87d7ea2704f9753d42047",
+      "included": true,
+      "local_sha256": "53cb091c0f1783c929b4f0ddb439db079e04233ea3c87d7ea2704f9753d42047"
+    },
+    {
+      "path": "Utilities/Transitions/Float2ControllerTransitionAsset.cs",
+      "source_sha256": "4e08e43e793785141ef48b840668927bac50755119d6b1ab9aefb182709ec2c5",
+      "included": true,
+      "local_sha256": "4e08e43e793785141ef48b840668927bac50755119d6b1ab9aefb182709ec2c5"
+    },
+    {
+      "path": "Utilities/Transitions/Float3ControllerTransitionAsset.cs",
+      "source_sha256": "e27373fba4a86d64f1cd99bb4219445d02b8e22bfed8bacd00ab0e76f4802f5b",
+      "included": true,
+      "local_sha256": "e27373fba4a86d64f1cd99bb4219445d02b8e22bfed8bacd00ab0e76f4802f5b"
+    },
+    {
+      "path": "Utilities/Transitions/LinearMixerTransitionAsset.cs",
+      "source_sha256": "ef06270f1f4239a8b2a730d6a2cf6134c2d1351559c42df53cbb406da1af1f73",
+      "included": true,
+      "local_sha256": "ef06270f1f4239a8b2a730d6a2cf6134c2d1351559c42df53cbb406da1af1f73"
+    },
+    {
+      "path": "Utilities/Transitions/ManualMixerTransition.cs",
+      "source_sha256": "f718d5e57baa03be885a39d0a648484402feeabd6d45d8973e2dfbfc14da5bbb",
+      "included": true,
+      "local_sha256": "f718d5e57baa03be885a39d0a648484402feeabd6d45d8973e2dfbfc14da5bbb"
+    },
+    {
+      "path": "Utilities/Transitions/ManualMixerTransitionAsset.cs",
+      "source_sha256": "38e0fa7c73cf40e5cf5ab45fcdb21a6da7e89770501bd23b0f2fd6396d684a48",
+      "included": true,
+      "local_sha256": "38e0fa7c73cf40e5cf5ab45fcdb21a6da7e89770501bd23b0f2fd6396d684a48"
+    },
+    {
+      "path": "Utilities/Transitions/MixerTransition.cs",
+      "source_sha256": "8a28c8c30aa0df3eaefc221bbec6c281b6173f2bf379e7bb49359df303640194",
+      "included": true,
+      "local_sha256": "8a28c8c30aa0df3eaefc221bbec6c281b6173f2bf379e7bb49359df303640194"
+    },
+    {
+      "path": "Utilities/Transitions/MixerTransition2DAsset.cs",
+      "source_sha256": "bcff4f366a207fe2a51d90cc7543d42cae15ce02c1957cbe3577e44a57fb223f",
+      "included": true,
+      "local_sha256": "bcff4f366a207fe2a51d90cc7543d42cae15ce02c1957cbe3577e44a57fb223f"
+    },
+    {
+      "path": "Utilities/Transitions/PlayableAssetTransitionAsset.cs",
+      "source_sha256": "74db6d92cca0ac990d4af80f6e9ab8b05758d336156a8dbee32f0cd6fb6378f4",
+      "included": true,
+      "local_sha256": "74db6d92cca0ac990d4af80f6e9ab8b05758d336156a8dbee32f0cd6fb6378f4"
+    },
+    {
+      "path": "Utilities/Transitions/TransitionGenerator.cs",
+      "source_sha256": "6e1439e7980a83150d50e0af9543a42a879617f435aef242595d31304202feb5",
+      "included": true,
+      "local_sha256": "6e1439e7980a83150d50e0af9543a42a879617f435aef242595d31304202feb5"
+    }
+  ]
+}

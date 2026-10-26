@@ -2,3 +2,4 @@
 Assets/Load/Characters/PrincessConnect/**/*.atlas.txt -text
 Assets/Load/Characters/PrincessConnect/**/*.skel.bytes binary
 Assets/unPack/ThirdParty/Spine36/** -text
+Assets/unPack/ThirdParty/Animancer/** -text
