@@ -2,7 +2,7 @@
 
 ## 概述
 
-已接入用户提供的 9 名角色／形态：每人包含骨骼、图集、PMA 纹理、URP 材质、动作配置和 Prefab，并提供九宫格预览场景。当前是角色表现接入，不包含探索移动或战斗逻辑。
+已接入用户提供的 9 名角色／形态：每人包含骨骼、图集、PMA 纹理、URP 材质、动作配置和 Prefab，并提供九宫格预览场景。本页记录资源与预览；探索和战斗通过同一套角色表现接口播放，动画核心现为 Animancer + Spine 桥接，见[动画开发指南](animancer-spine-animation.md)。
 
 | 角色 | 素材 ID | 基础动作前缀 | 胜利 / 技能动作前缀 |
 |---|---|---|---|
@@ -58,15 +58,16 @@ Assets/
 
 ```mermaid
 flowchart LR
-    Logic[后续探索 / 战斗表现适配] -->|语义动作与朝向| View[SpineCharacterView]
+    Logic[探索 / 战斗表现适配] -->|语义动作与朝向| View[SpineCharacterView]
     Profile[CharacterAnimationProfile] --> View
-    View --> Renderer[Visual / SkeletonAnimation]
+    View --> Driver[SpineAnimancerDriver / AnimancerPlayable]
+    Driver --> Renderer[Spine 采样 / 网格]
     Data[SkeletonData + Atlas + Material] --> Renderer
     Logic -->|权威位置| Root[角色根 Transform]
     Root --> Renderer
 ```
 
-`ATFramework.Presentation` 仅依赖 Spine 运行库和 Unity，没有引用 QF、应用状态或战斗程序集。根对象由外部逻辑定位；`SetFacing` 仅翻转骨骼，内部动作不会修改根 Transform。动画事件与播放完成都不执行伤害或 AT 结算。
+`ATFramework.Presentation` 依赖 Animancer、Spine 运行库和 Unity，没有引用 QF、应用状态或战斗程序集。根对象由外部逻辑定位；`SetFacing` 仅翻转骨骼，内部动作不会修改根 Transform。动画事件与播放完成都不执行伤害或 AT 结算。
 
 ## 使用预览场景
 

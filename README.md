@@ -8,6 +8,8 @@
 
 已接入怜、优衣、蕾姆、拉姆、爱蜜莉雅、夏日佩可、夏日可可萝、夏日黑猫和春黑，共 9 名 Spine 2D 角色／形态及 URP 预览场景。爱梅斯待提供素材，操作见 [角色素材接入指南](docs/princess-connect-integration.md)。
 
+角色播放已接入 Animancer `7.3.0`，通过自定义 Spine 桥接统一管理播放时间、淡变与回调，操作和边界见 [动画开发指南](docs/animancer-spine-animation.md)。
+
 已接入 QFramework `v1.0.246` 官方工具集，提供应用入口与资源、UI、音频等基础能力。
 使用方式、版本来源和兼容修改见 [QFramework 接入指南](docs/qframework-integration.md)。
 

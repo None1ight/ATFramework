@@ -136,6 +136,7 @@ HybridCLR 的本机输出继续使用包约定路径，现有 `.gitignore` 对 `
 |---|---|
 | [QFramework 接入指南](qframework-integration.md) | 应用入口、资源/UI 工具和兼容修改 |
 | [HybridCLR 接入指南](hybridclr-integration.md) | 预接入流程、程序集边界与原生运行条件 |
+| [动画开发指南](animancer-spine-animation.md) | Animancer + Spine 播放、暂停、回调、来源与兼容范围 |
 | [角色素材接入指南](princess-connect-integration.md) | Spine 角色、动作配置、URP 与预览验证 |
 | [原型森林素材接入指南](forest-environment-integration.md) | Kenney CC0 模型、URP 材质、原型地图与角色比例预览 |
 | [探索 3C 调校指南](exploration-3c.md) | 单角色试走、避障、角色姿态、固定低斜视镜头与验证 |
