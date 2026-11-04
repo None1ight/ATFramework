@@ -32,7 +32,7 @@ namespace ATFramework.Application
         {
             foreach (var target in Snapshot.Actors)
             {
-                if (!target.IsAlive || !Allows(Actor, target, Ability.Targeting.Relations)) continue;
+                if (!target.IsAlive || !Ability.Targeting.AllowsTarget(Actor.Definition, target.Definition)) continue;
                 if (Ability.Targeting.Kind == BattleTargetKind.Self && target.ActorId != Actor.ActorId) continue;
                 if (Ability.Targeting.Kind == BattleTargetKind.SingleActor && target.ActorId != Intent.TargetActorId) continue;
                 if (Ability.Targeting.Kind == BattleTargetKind.GroundCircle &&
@@ -41,12 +41,6 @@ namespace ATFramework.Application
             }
         }
 
-        internal static bool Allows(ActorViewSnapshot source, ActorViewSnapshot target, BattleTargetRelation relations)
-        {
-            var relation = source.ActorId == target.ActorId ? BattleTargetRelation.Self :
-                source.Team == target.Team ? BattleTargetRelation.Ally : BattleTargetRelation.Enemy;
-            return (relations & relation) != 0;
-        }
     }
 
     /// <summary>可替换的决策评分；新效果可以在调用方注入自己的规则，无需修改会话或候选生成器。</summary>
@@ -212,7 +206,7 @@ namespace ATFramework.Application
             }
             var targets = new List<ActorViewSnapshot>();
             foreach (var target in snapshot.Actors)
-                if (target.IsAlive && BattleAbilityCandidate.Allows(actor, target, ability.Targeting.Relations)) targets.Add(target);
+                if (target.IsAlive && ability.Targeting.AllowsTarget(actor.Definition, target.Definition)) targets.Add(target);
             targets.Sort((left, right) => left.ActorId.CompareTo(right.ActorId));
             foreach (var target in targets)
             {

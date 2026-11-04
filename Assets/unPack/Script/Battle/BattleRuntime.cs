@@ -352,7 +352,7 @@ namespace ATFramework.Battle
             if (targeting.Kind == BattleTargetKind.SingleActor)
             {
                 if (intent.GroundTarget.HasValue) return Rejected(plan, BattleRejectCode.UnexpectedTarget);
-                if (!intent.TargetActorId.HasValue || !_byId.TryGetValue(intent.TargetActorId.Value, out var target) || !target.Alive || !Matches(actor, target, targeting.Relations))
+                if (!intent.TargetActorId.HasValue || !_byId.TryGetValue(intent.TargetActorId.Value, out var target) || !target.Alive || !targeting.AllowsTarget(actor.Definition, target.Definition))
                     return Rejected(plan, BattleRejectCode.InvalidTarget);
             }
             else if (targeting.Kind == BattleTargetKind.GroundCircle)
@@ -399,11 +399,6 @@ namespace ATFramework.Battle
         }
         private ActionPlan Rejected(ActionPlan plan, BattleRejectCode code)
         { plan.Preview = new BattlePreview(code, _revision); return plan; }
-        private static bool Matches(ActorState source, ActorState target, BattleTargetRelation relations)
-        {
-            var relation = source == target ? BattleTargetRelation.Self : source.Definition.Team == target.Definition.Team ? BattleTargetRelation.Ally : BattleTargetRelation.Enemy;
-            return (relations & relation) != 0;
-        }
         private List<BattleEffectOutcome> ResolveAbility(ActorState source, BattleAbilityDefinition ability, BattlePoint sourcePosition,
             int? targetActorId, BattlePoint? ground, IBattleSpace space, int sourceEp)
         {
@@ -411,7 +406,7 @@ namespace ATFramework.Battle
             if (targeting.Kind == BattleTargetKind.Self) targets.Add(source);
             else if (targeting.Kind == BattleTargetKind.SingleActor)
             {
-                if (targetActorId.HasValue && _byId.TryGetValue(targetActorId.Value, out var target) && target.Alive && Matches(source, target, targeting.Relations))
+                if (targetActorId.HasValue && _byId.TryGetValue(targetActorId.Value, out var target) && target.Alive && targeting.AllowsTarget(source.Definition, target.Definition))
                 {
                     var targetPosition = target == source ? sourcePosition : target.Position;
                     if (sourcePosition.DistanceTo(targetPosition) <= targeting.RangeFor(source.Definition) &&
@@ -423,7 +418,7 @@ namespace ATFramework.Battle
                 foreach (var target in _actors)
                 {
                     var position = target == source ? sourcePosition : target.Position;
-                    if (target.Alive && Matches(source, target, targeting.Relations) && ground.Value.DistanceTo(position) <= targeting.Radius &&
+                    if (target.Alive && targeting.AllowsTarget(source.Definition, target.Definition) && ground.Value.DistanceTo(position) <= targeting.Radius &&
                         (!targeting.RequiresLineOfSight || space.HasLineOfSight(ground.Value, position))) targets.Add(target);
                 }
             }

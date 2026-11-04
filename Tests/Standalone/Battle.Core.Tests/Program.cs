@@ -23,7 +23,8 @@ internal static class Program
             BattleCoreScenarios.C12_CompleteStandaloneTwoVersusTwo,
             BattleCoreScenarios.C13_DefinitionAbilitiesAndFiniteStatus,
             BattleCoreScenarios.C14_StagedFailuresAndTypedPayloadSchemas,
-            BattleCoreScenarios.C15_FrozenCatalogAndPreparationValidation
+            BattleCoreScenarios.C15_FrozenCatalogAndPreparationValidation,
+            BattleCoreScenarios.C16_TargetRelationsStayConsistentAcrossPreviewAndSubmit
         };
         foreach (var scenario in scenarios)
         {

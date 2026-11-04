@@ -679,6 +679,72 @@ namespace ATFramework.Battle.Tests
                 "Abilities[schema].Effects[schema-overflow]");
         }
 
+        public static void C16_TargetRelationsStayConsistentAcrossPreviewAndSubmit()
+        {
+            var cases = new[]
+            {
+                (Relations: BattleTargetRelation.Self, Allowed: new[] { 1 }),
+                (Relations: BattleTargetRelation.Ally, Allowed: new[] { 2 }),
+                (Relations: BattleTargetRelation.Enemy, Allowed: new[] { 3 }),
+                (Relations: BattleTargetRelation.Self | BattleTargetRelation.Ally, Allowed: new[] { 1, 2 }),
+                (Relations: BattleTargetRelation.Self | BattleTargetRelation.Enemy, Allowed: new[] { 1, 3 }),
+                (Relations: BattleTargetRelation.Ally | BattleTargetRelation.Enemy, Allowed: new[] { 2, 3 }),
+                (Relations: BattleTargetRelation.Self | BattleTargetRelation.Ally | BattleTargetRelation.Enemy, Allowed: new[] { 1, 2, 3 })
+            };
+            foreach (var sourceTeam in new[] { BattleTeam.Player, BattleTeam.Enemy })
+                foreach (var test in cases)
+                {
+                    var single = RelationRuntime(sourceTeam, BattleTargetKind.SingleActor, test.Relations);
+                    var state = single.ReadSnapshot(); var source = state.GetActor(1).Definition;
+                    var targeting = state.Definition.GetAbility("relations").Targeting;
+                    var allowed = new HashSet<int>(test.Allowed);
+                    foreach (var target in state.Actors)
+                    {
+                        var expected = allowed.Contains(target.ActorId);
+                        Equal(expected, targeting.AllowsTarget(source, target.Definition), "定义关系与明确目标集合一致");
+                        var preview = single.Evaluate(FeatureIntent(single, "relations", target: target.ActorId));
+                        Equal(expected ? BattleRejectCode.None : BattleRejectCode.InvalidTarget, preview.RejectCode,
+                            "单体预览只接受允许的身份/阵营；Ally 不含自身");
+                        var submitRuntime = RelationRuntime(sourceTeam, BattleTargetKind.SingleActor, test.Relations);
+                        var submitted = submitRuntime.Submit(FeatureIntent(submitRuntime, "relations", target: target.ActorId));
+                        Equal(expected, submitted.Accepted, "正式提交与预览关系一致");
+                        Equal(expected ? 13 : 10, submitRuntime.ReadSnapshot().GetActor(target.ActorId).Hp, "拒绝不改变资源");
+                    }
+                    var area = RelationRuntime(sourceTeam, BattleTargetKind.GroundCircle, test.Relations);
+                    var areaState = area.ReadSnapshot();
+                    var areaIntent = BattleActionIntent.UseAbility(1, areaState.DecisionToken.Value, "relations", groundTarget: P(0, 0));
+                    var areaPreview = area.Evaluate(areaIntent);
+                    Require(areaPreview.IsValid, "地面技能接受合法圆心");
+                    var predictedTargets = new HashSet<int>();
+                    foreach (var outcome in areaPreview.PredictedEffects) predictedTargets.Add(outcome.TargetActorId);
+                    Require(predictedTargets.SetEquals(allowed), "范围效果预览使用相同关系集合");
+                    Require(area.Submit(areaIntent).Accepted, "范围效果可提交");
+                    foreach (var target in area.ReadSnapshot().Actors)
+                        Equal(allowed.Contains(target.ActorId) ? 13 : 10, target.Hp, "范围结算仅影响允许关系");
+                }
+        }
+
+        private static BattleRuntime RelationRuntime(BattleTeam sourceTeam, BattleTargetKind kind, BattleTargetRelation relations)
+        {
+            var ability = new BattleAbilityDefinition("relations", "关系契约回归",
+                new BattleTargetingDefinition(kind, relations, range: 5, radius: 3, requiresLineOfSight: false),
+                new BattleTimingDefinition(5), new[] { BattleEffectDefinition.Heal(3) });
+            var otherTeam = sourceTeam == BattleTeam.Player ? BattleTeam.Enemy : BattleTeam.Player;
+            var actors = new[]
+            {
+                new ActorDefinition(1, "来源", sourceTeam, 30, 0, 1, 0, 0, 0, 100, 2, 1, abilities: new[] { ability.AbilityId }),
+                new ActorDefinition(2, "同队其他角色", sourceTeam, 30, 0, 1, 0, 0, 0, 100, 2, 1, abilities: new[] { ability.AbilityId }),
+                new ActorDefinition(3, "对方角色", otherTeam, 30, 0, 1, 0, 0, 0, 100, 2, 1, abilities: new[] { ability.AbilityId })
+            };
+            var initial = new BattleInitialSnapshot(new BattleDefinition(actors, abilities: new[] { ability }), new[]
+            {
+                new ActorInitialState(1, P(0, 0), 10, 0, 0),
+                new ActorInitialState(2, P(0, 2), 10, 0, 1000),
+                new ActorInitialState(3, P(2, 0), 10, 0, 1000)
+            }, BattleOpening.FixedFixture);
+            var runtime = BattleRuntime.Create(initial, new TestSpace()); runtime.Advance(); return runtime;
+        }
+
         private sealed class OverflowSchemaHandler : IBattleEffectHandler
         {
             public string EffectId => "schema-overflow";

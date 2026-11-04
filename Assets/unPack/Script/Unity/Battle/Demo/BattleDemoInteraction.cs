@@ -52,8 +52,7 @@ namespace ATFramework.Unity.Battle.Demo
         {
             if (Snapshot == null || !Snapshot.DecisionActorId.HasValue) return Array.Empty<ActorViewSnapshot>();
             var source = Snapshot.GetActor(Snapshot.DecisionActorId.Value);
-            return Snapshot.Actors.Where(actor => actor.IsAlive && (ability.Targeting.Relations &
-                (actor.ActorId == source.ActorId ? BattleTargetRelation.Self : actor.Team == source.Team ? BattleTargetRelation.Ally : BattleTargetRelation.Enemy)) != 0);
+            return Snapshot.Actors.Where(actor => actor.IsAlive && ability.Targeting.AllowsTarget(source.Definition, actor.Definition));
         }
         private void RebuildTargetOrder() => targetOrder = TargetCandidates(TargetingAbility)
             .OrderBy(actor => viewCamera.WorldToScreenPoint(World(actor.Position, 0)).x)

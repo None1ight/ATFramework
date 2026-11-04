@@ -414,16 +414,40 @@ internal static class Program
 
     private static void CatalogPlanner()
     {
-        var s = Registered(); var p = new Player();
-        s.Bind(new OpenSpace(), p, new CatalogBattleDecisionPlanner()); s.Begin(ExtendedInitial(true)); s.Pump(s.SessionId); p.Finish();
+        var s = Registered(); var p = new Player(); var scorer = new CheckingTargetScorer();
+        s.Bind(new OpenSpace(), p, new CatalogBattleDecisionPlanner(scorer)); s.Begin(ExtendedInitial(true)); s.Pump(s.SessionId); p.Finish();
         var heal = s.PlanAi(s.SessionId, new ZeroClock());
         Check(heal.Accepted && heal.Intent.AbilityId == "mend" && heal.Intent.TargetActorId == 4, "definition-driven scorer selects wounded ally heal");
         Check(s.Submit(s.SessionId, heal.Intent).Accepted && s.Snapshot.GetActor(4).Hp == 45, "chosen heal reaches actual settlement");
-        s.Unbind(); s.Bind(new OpenSpace(), p, new CatalogBattleDecisionPlanner()); s.Begin(ExtendedInitial(false)); s.Pump(s.SessionId); p.Finish();
+        s.Unbind(); s.Bind(new OpenSpace(), p, new CatalogBattleDecisionPlanner(scorer)); s.Begin(ExtendedInitial(false)); s.Pump(s.SessionId); p.Finish();
         var status = s.PlanAi(s.SessionId, new ZeroClock());
         Check(status.Accepted && status.Intent.AbilityId == "venom", "full party makes finite periodic ability preferable");
         Check(s.Submit(s.SessionId, status.Intent).Accepted && s.Snapshot.GetActor(status.Intent.TargetActorId.Value).Statuses.Count == 1,
             "chosen periodic content creates actual scheduled state");
+        Check(scorer.Seen.SetEquals(new[] { "wait", "mend", "venom" }), "scorer checked self, ally and enemy candidate targets");
+    }
+
+    private sealed class CheckingTargetScorer : IBattleAbilityScorer
+    {
+        internal readonly HashSet<string> Seen = new HashSet<string>();
+        private readonly DefaultBattleAbilityScorer source = new DefaultBattleAbilityScorer();
+        public double Score(BattleAbilityCandidate candidate)
+        {
+            // 此局由敌方 3 决策：自身是 3，盟友是 4，敌人是 1/2。
+            var targets = new HashSet<int>();
+            foreach (var target in candidate.Targets()) targets.Add(target.ActorId);
+            if (candidate.Ability.AbilityId == "wait")
+                Check(targets.SetEquals(new[] { 3 }), "self candidate must contain only the caster");
+            else if (candidate.Ability.AbilityId == "mend")
+                Check(targets.SetEquals(new[] { 4 }), "ally candidate excludes the caster and the other team");
+            else if (candidate.Ability.AbilityId == "venom")
+                Check(candidate.Intent.TargetActorId.HasValue &&
+                    (candidate.Intent.TargetActorId.Value == 1 || candidate.Intent.TargetActorId.Value == 2) &&
+                    targets.SetEquals(new[] { candidate.Intent.TargetActorId.Value }), "enemy candidate follows its selected target");
+            else throw new Exception("unexpected candidate in relation fixture");
+            Seen.Add(candidate.Ability.AbilityId);
+            return source.Score(candidate);
+        }
     }
 
     private static BattleInitialSnapshot OnlyHealInitial(int ep)

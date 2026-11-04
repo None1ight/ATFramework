@@ -52,6 +52,19 @@ namespace ATFramework.Battle
             RequireWalkableGround = requireWalkableGround;
         }
         public double RangeFor(ActorDefinition actor) => UseActorAttackRange ? actor.AttackRange : Range;
+
+        /// <summary>
+        /// 仅判断身份和阵营关系：同一 ActorId 为 Self，同队其他角色为 Ally。
+        /// 存活、目标形状、射程和视线由调用方继续校验，不属于关系掩码。
+        /// </summary>
+        public bool AllowsTarget(ActorDefinition source, ActorDefinition target)
+        {
+            if (source == null) throw new ArgumentNullException(nameof(source));
+            if (target == null) throw new ArgumentNullException(nameof(target));
+            var relation = source.ActorId == target.ActorId ? BattleTargetRelation.Self :
+                source.Team == target.Team ? BattleTargetRelation.Ally : BattleTargetRelation.Enemy;
+            return (Relations & relation) != 0;
+        }
     }
 
     public sealed class BattleTimingDefinition
