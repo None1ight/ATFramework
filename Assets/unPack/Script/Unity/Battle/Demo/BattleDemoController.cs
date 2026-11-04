@@ -428,39 +428,9 @@ namespace ATFramework.Unity.Battle.Demo
         {
             positions = new Dictionary<int, BattlePoint>();
             if (failNextExpansion) { failNextExpansion = false; return false; }
-            var leader = actors[exploration.LeaderId];
-            var contact = actors[enemyId];
-            if (!space.IsPointWalkable(Point(leader.Point), BattleDemoGeometry.NavigationRadius) || !space.IsPointWalkable(Point(contact.Point), BattleDemoGeometry.NavigationRadius) ||
-                Vector2.Distance(leader.Point, contact.Point) < BattleDemoGeometry.MinimumSeparation ||
-                space.FindPath(Point(leader.Point), Point(contact.Point), BattleDemoGeometry.NavigationRadius).Status != BattlePathStatus.Complete) return false;
-            positions.Add(leader.ActorId, Point(leader.Point)); positions.Add(contact.ActorId, Point(contact.Point));
-            foreach (var actor in actors.Values.OrderBy(item => item.ActorId))
-            {
-                if (positions.ContainsKey(actor.ActorId)) continue;
-                var candidateList = new List<BattlePoint> { Point(actor.Point) };
-                candidateList.AddRange(activeConfiguration.DeploymentOffsets.Select(offset => Point(leader.Point + offset)));
-                if (actor.ActorId > 2)
-                {
-                    var area = spatialConfiguration.BattleArea;
-                    for (var x = area.xMin + activeConfiguration.DeploymentGridSpacing / 2; x < area.xMax; x += activeConfiguration.DeploymentGridSpacing)
-                        for (var z = area.yMin + activeConfiguration.DeploymentGridSpacing / 2; z < area.yMax; z += activeConfiguration.DeploymentGridSpacing) candidateList.Add(new BattlePoint(x, z));
-                }
-                var legal = new List<Tuple<BattlePoint, double, int>>();
-                for (var index = 0; index < candidateList.Count; index++)
-                {
-                    var candidate = candidateList[index];
-                    if (!space.IsPointWalkable(candidate, BattleDemoGeometry.NavigationRadius) || positions.Values.Any(other => other.DistanceTo(candidate) < BattleDemoGeometry.MinimumSeparation)) continue;
-                    var path = space.FindPath(Point(leader.Point), candidate, BattleDemoGeometry.NavigationRadius);
-                    if (path.Status != BattlePathStatus.Complete) continue;
-                    var length = PathLength(path.Points);
-                    if (actor.ActorId <= 2 && length > activeConfiguration.DeploymentPlayerPathLimit) continue;
-                    if (index == 0) { legal.Insert(0, Tuple.Create(candidate, -1d, index)); break; }
-                    legal.Add(Tuple.Create(candidate, length, index));
-                }
-                if (legal.Count == 0) return false;
-                positions.Add(actor.ActorId, legal.OrderBy(item => item.Item2).ThenBy(item => item.Item3).First().Item1);
-            }
-            return true;
+            var currentPositions = actors.Values.ToDictionary(actor => actor.ActorId, actor => actor.Point);
+            return new BattleDemoDeployment(activeConfiguration, spatialConfiguration, space)
+                .TryPlan(currentPositions, exploration.LeaderId, enemyId, out positions);
         }
 
         private IEnumerator AnimateEntry(Dictionary<int, BattlePoint> positions)
