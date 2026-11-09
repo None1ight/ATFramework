@@ -1,7 +1,7 @@
 # 自有 C# 代码的编辑约定；第三方和生成代码不在此范围。
 root = true
 
-[Assets/unPack/Script/**/*.cs]
+[Assets/unPack/{Script,Tests}/**/*.cs]
 charset = utf-8
 end_of_line = lf
 insert_final_newline = true
@@ -35,3 +35,28 @@ csharp_space_before_comma = false
 csharp_space_around_binary_operators = before_and_after
 dotnet_diagnostic.IDE0011.severity = warning
 dotnet_diagnostic.IDE0055.severity = warning
+
+# 命名约定以建议提示呈现；兼容的公开 API 与既有私有字段不自动重命名。
+dotnet_naming_rule.interfaces_use_i_prefix.severity = suggestion
+dotnet_naming_rule.interfaces_use_i_prefix.symbols = interfaces
+dotnet_naming_rule.interfaces_use_i_prefix.style = interface_pascal_case
+dotnet_naming_symbols.interfaces.applicable_kinds = interface
+dotnet_naming_style.interface_pascal_case.required_prefix = I
+dotnet_naming_style.interface_pascal_case.capitalization = pascal_case
+
+dotnet_naming_rule.types_use_pascal_case.severity = suggestion
+dotnet_naming_rule.types_use_pascal_case.symbols = named_types
+dotnet_naming_rule.types_use_pascal_case.style = pascal_case
+dotnet_naming_symbols.named_types.applicable_kinds = class, struct, enum, delegate
+
+dotnet_naming_rule.members_use_pascal_case.severity = suggestion
+dotnet_naming_rule.members_use_pascal_case.symbols = named_members
+dotnet_naming_rule.members_use_pascal_case.style = pascal_case
+dotnet_naming_symbols.named_members.applicable_kinds = method, property, event
+
+dotnet_naming_rule.constants_use_pascal_case.severity = suggestion
+dotnet_naming_rule.constants_use_pascal_case.symbols = constants
+dotnet_naming_rule.constants_use_pascal_case.style = pascal_case
+dotnet_naming_symbols.constants.applicable_kinds = field, local
+dotnet_naming_symbols.constants.required_modifiers = const
+dotnet_naming_style.pascal_case.capitalization = pascal_case

@@ -6,6 +6,8 @@
 
 核心实现依据为《AT 战斗框架实现 Spec v0.1》和 Demo CR 修订 1；玩家交互按 2026-10-23《交互改版方案 v0.2》替换。当前代码是学习原型，数值延续 Demo 暂定规则。
 
+自有 C# 的排版、中文说明与命名遵守[代码规范](csharp-code-style.md)；本轮生产脚本和新增回归的检查入口见 `Tools/CodeStyle/README.md`。
+
 ## 架构
 
 ```text
