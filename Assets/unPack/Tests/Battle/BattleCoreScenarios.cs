@@ -745,6 +745,101 @@ namespace ATFramework.Battle.Tests
             var runtime = BattleRuntime.Create(initial, new TestSpace()); runtime.Advance(); return runtime;
         }
 
+        public static void C17_WorldIsolationAcrossContinuousTransactions()
+        {
+            var left = FeatureRuntime();
+            var right = BattleRuntime.Create(left.InitialSnapshot, new TestSpace()); right.Advance();
+            var original = Fingerprint(right.ReadSnapshot());
+            var first = left.Submit(FeatureIntent(left, "venom", target: 3, destination: P(1, 0)));
+            Require(first.Accepted, "左 World 首次状态行动接受");
+            Equal(original, Fingerprint(right.ReadSnapshot()), "共享冻结定义不共享角色或时间轴");
+            var firstSnapshot = first.Step.Snapshot;
+            Equal(1L, firstSnapshot.GetActor(3).Statuses[0].InstanceId, "左 World 状态序号从1开始");
+            Require(right.Submit(FeatureIntent(right, "venom", target: 3)).Accepted, "右 World 独立施加状态");
+            left.Advance(); right.Advance();
+            Equal(94, left.ReadSnapshot().GetActor(3).Hp, "左 World 周期通过当前索引写入当前列表");
+            Equal(94, right.ReadSnapshot().GetActor(3).Hp, "右 World 独立执行首跳");
+            var rightPaused = Fingerprint(right.ReadSnapshot());
+            var leftBeforeReject = Fingerprint(left.ReadSnapshot());
+            Equal(BattleRejectCode.NotAwaitingDecision, left.Submit(BattleActionIntent.UseAbility(1, 1, "venom", targetActorId: 3)).RejectCode, "周期之间拒绝旧行动");
+            Equal(leftBeforeReject, Fingerprint(left.ReadSnapshot()), "拒绝不接纳候选数据");
+            left.Advance(); left.Advance();
+            Equal(82, left.ReadSnapshot().GetActor(3).Hp, "多次推进接纳同一角色的后续状态变更");
+            Equal(0, left.ReadSnapshot().GetActor(3).Statuses.Count, "左 World 第一状态准确到期");
+            Equal(1, left.Advance().DecisionActorId.Value, "状态结束后恢复原就绪计划");
+            var second = left.Submit(FeatureIntent(left, "venom", target: 3, destination: P(0, 0)));
+            Require(second.Accepted, "连续行动重新获取当前角色");
+            Equal(2L, second.Step.Snapshot.GetActor(3).Statuses[0].InstanceId, "状态序号跨多笔事务保留");
+            Equal(26, second.Step.Snapshot.GetActor(1).Ep, "连续扣费累计到同一份当前数据");
+            Equal(P(0, 0), second.Step.Snapshot.GetActor(1).Position, "后续移动不写入已抛弃的 Actor");
+            left.Advance(); left.Advance(); left.Advance(); left.Advance();
+            Require(left.Submit(FeatureIntent(left, "bolt", target: 3)).Accepted, "状态到期后仍可连续提交普通效果");
+            Equal(41, left.ReadSnapshot().GetActor(3).Hp, "两轮状态和普通伤害累计一致");
+            Equal(rightPaused, Fingerprint(right.ReadSnapshot()), "另一 World 暂停后不被连续事务污染");
+            Equal(100, firstSnapshot.GetActor(3).Hp, "旧 Step 的 HP 快照保持首笔提交终态");
+            Equal(3, firstSnapshot.GetActor(3).Statuses[0].RemainingTicks, "旧 Step 的状态快照不随新事务递减");
+            Equal(3, first.Step.Batch.Events[first.Step.Batch.Events.Count - 1].After.Statuses[0].RemainingTicks,
+                "已交付批次中的 After 仍保持当时状态");
+            Equal(30, left.ReadSnapshot().GetActor(2).Hp, "左 World 盟友初态保留");
+            right.Advance(); right.Advance(); right.Advance();
+            Require(right.Submit(FeatureIntent(right, "mend", target: 2)).Accepted, "右 World 可按自己的决策继续");
+            Equal(65, right.ReadSnapshot().GetActor(2).Hp, "右 World 治疗独立落地");
+            Equal(30, left.ReadSnapshot().GetActor(2).Hp, "右 World 治疗不跨场写入");
+        }
+
+        public static void C18_FailedCompletionPreservesCastAndExistingStatus()
+        {
+            var handler = new StatusBurstHandler();
+            var abilities = new List<BattleAbilityDefinition>(BattleBuiltInAbilities.Create())
+            {
+                new BattleAbilityDefinition("quick-poison", "快速毒印", new BattleTargetingDefinition(BattleTargetKind.SingleActor, range: 5),
+                    new BattleTimingDefinition(1), new[] { BattleEffectDefinition.ApplyStatus("poison", 2) }, 2),
+                new BattleAbilityDefinition("cast-burst", "延迟事务压力", new BattleTargetingDefinition(BattleTargetKind.SingleActor, range: 5),
+                    new BattleTimingDefinition(100, 10), new[] { BattleEffectDefinition.DirectDamage(7), new BattleEffectDefinition(handler.EffectId) }, 4)
+            };
+            var definition = new BattleDefinition(new[]
+            {
+                new ActorDefinition(1, "施法者", BattleTeam.Player, 100, 30, 20, 10, 3, 2, 100, 4, 2,
+                    abilities: new[] { "quick-poison", "cast-burst" }),
+                new ActorDefinition(3, "敌人", BattleTeam.Enemy, 100, 0, 10, 0, 3, 2, 100, 4, 2)
+            }, abilities: abilities, statuses: new[] { new BattleStatusDefinition("poison", "中毒", 10, 3,
+                new[] { BattleEffectDefinition.DirectDamage(3) }, 2) });
+            var initial = new BattleInitialSnapshot(definition, new[] { new ActorInitialState(1, P(0, 0), 100, 30, 0),
+                new ActorInitialState(3, P(2, 0), 100, 0, 1000) }, BattleOpening.FixedFixture);
+            var registry = new BattleEffectRegistry(new[] { handler });
+            var runtime = BattleRuntime.Create(initial, new TestSpace(), registry); runtime.Advance();
+            var untouched = BattleRuntime.Create(initial, new TestSpace(), registry); untouched.Advance();
+            var untouchedBefore = Fingerprint(untouched.ReadSnapshot());
+            Require(runtime.Submit(FeatureIntent(runtime, "quick-poison", target: 3)).Accepted, "先保留一个真实状态实例");
+            Equal(1L, runtime.Advance().At, "状态首跳前获得下一次行动");
+            var cast = runtime.Submit(FeatureIntent(runtime, "cast-burst", target: 3, destination: P(1, 0)));
+            Require(cast.Accepted, "延迟提交先接受扣费、移动和吟唱事实");
+            Equal(10L, runtime.Advance().At, "吟唱期间先完成原状态首跳");
+            var before = runtime.ReadSnapshot();
+            Equal(2, before.GetActor(3).Statuses[0].RemainingTicks, "故障前状态已通过另一事务递减");
+            var fault = runtime.Advance();
+            Equal(BattlePhase.Faulted, fault.Phase, "落地新增状态超限终止本场");
+            Equal(before.At, fault.At, "失败不接纳落地AT");
+            Equal(before.GetActor(1).CastingActionId, fault.Snapshot.GetActor(1).CastingActionId, "失败不泄漏已清除的吟唱");
+            Equal(before.GetActor(1).CastResolveAt, fault.Snapshot.GetActor(1).CastResolveAt, "保留原吟唱截止AT");
+            Equal(before.GetActor(1).Ep, fault.Snapshot.GetActor(1).Ep, "已接受起手扣费仍保留");
+            Equal(before.GetActor(1).Position, fault.Snapshot.GetActor(1).Position, "已接受起手移动仍保留");
+            Equal(before.GetActor(3).Hp, fault.Snapshot.GetActor(3).Hp, "落地前序直伤整体丢弃");
+            Equal(1, fault.Snapshot.GetActor(3).Statuses.Count, "落地新增实例整体丢弃并保留旧实例");
+            Equal(2, fault.Snapshot.GetActor(3).Statuses[0].RemainingTicks, "保留上次成功事务的状态次数");
+            Equal(20L, fault.Snapshot.GetActor(3).Statuses[0].NextTickAt.Value, "保留上次成功事务的周期AT");
+            Equal(before.LastActionId, fault.Snapshot.LastActionId, "失败不新增行动号");
+            Equal(before.LastCreationSequence, fault.Snapshot.LastCreationSequence, "失败不泄漏新增排程序号");
+            Equal(before.LastEventSequence + 1, fault.Snapshot.LastEventSequence, "失败只增加故障事实序号");
+            Equal(before.LastBatchId + 1, fault.Snapshot.LastBatchId, "失败只发布一个故障批次");
+            Equal(before.Timeline.Count, fault.Snapshot.Timeline.Count, "失败保留原有有效排程");
+            Equal(11L, fault.Snapshot.Timeline[0].At, "被候选弹出的吟唱条目仍在权威数据中");
+            Equal(1, fault.Batch.Events.Count, "候选移动/伤害/状态事实都不能交付");
+            Require(fault.Batch.Events[0].Payload is BattleFaultedPayload, "只交付故障事实");
+            Equal(null, runtime.Advance().Batch, "故障之后不重复交付");
+            Equal(untouchedBefore, Fingerprint(untouched.ReadSnapshot()), "失败也不污染使用同一定义和注册表的 World");
+        }
+
         private sealed class OverflowSchemaHandler : IBattleEffectHandler
         {
             public string EffectId => "schema-overflow";

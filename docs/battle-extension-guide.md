@@ -13,7 +13,7 @@
 ```text
 内容程序集：技能/状态定义、sealed Effect Spec、无状态 Processor
                   ↓ 按稳定 ID＋精确 Spec 类型注册并冻结
-BattleRuntime：准备校验 → 只读公式 → 副本落地 → 快照与类型化事实
+BattleRuntime / BattleWorld：准备校验 → 只读公式 → 副本落地 → 快照与类型化事实
                   ↓
 QF Session：输入代际、暂停、故障通知、待播放批次
                   ↓
@@ -23,7 +23,7 @@ Unity：技能发现、交互草稿、事实投影与注册的表现步骤
 | 层 | 状态归属 |
 |---|---|
 | PartyState | 跨战斗玩家 HP/EP；开战显式捕获、胜利显式一次写回 |
-| BattleRuntime | 本场角色资源、位置、状态实例、吟唱和 AT；在当前事务副本内写入 |
+| BattleRuntime / BattleWorld | 本场角色资源、位置、状态实例、吟唱和 AT；按领域组件在当前事务内写入 |
 | Effect Spec / Processor | 不可变配置和只读公式；没有 World、ActorState 或可写上下文入口 |
 | BattleSessionSystem | 会话/绑定编号、暂停、待播放批次、诊断 |
 | 交互草稿 | 选中技能、目标、试走位置；绑定 session/token/revision/mapVersion |

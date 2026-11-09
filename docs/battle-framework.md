@@ -31,6 +31,24 @@ BattleRuntime → IBattleSpace ← UnityBattleSpace/NavMesh
 
 表中 `Script/` 相对于 `Assets/unPack/`。核心无Unity/QF引用；基础程序集不编译依赖HotUpdate。
 
+### 组件与事务实现
+
+`BattleRuntime` 保留公开入口，内部由每场独立的 `BattleWorld` 承接。World 在构造时显式注册七个组件；事务替换状态数据，组件实例保持稳定。
+
+| 位置 | 阅读重点 |
+| --- | --- |
+| `Battle/World/BattleWorld.cs` | 组装、准备、只读预览及 Submit / Advance 的事务边界 |
+| `Battle/World/BattleWorldData.cs` | 本场可变事实和唯一复制入口，角色列表与索引共享同一份复制对象 |
+| `Battle/World/BattleContext.cs` | 当前调用的只读快照与仅限事务内使用的可写上下文 |
+| `Battle/Components` | Actor、Targeting、Action、Timeline、Effect、Status、Resolution 的领域操作 |
+| `Battle/Effects` | 类型化 Spec、Processor 和旧效果入口适配，接入方式见[效果扩展指南](battle-extension-guide.md) |
+
+按“数据表达事实、组件操作领域数据、处理器表达变化逻辑”的方式扩展。组件不保存 Actor、可变集合或当前上下文引用；跨步骤行动计划使用角色 ID 和修订标识。冻结定义可以共享，事务数据必须独立复制。
+
+`Submit` 在副本重新规划，执行移动、扣费、效果和后续排程，完成快照及事实构造后整体接纳。`Advance` 同样在副本处理一个有效时间轴条目。普通拒绝不提交；内部异常丢弃局部玩法变化，再按既有契约记录故障。处理器只取得 `BattleEffectContext`，没有可写上下文或 World 入口。
+
+效果按同批快照计算，再依次落地，最后统一清理死亡；时间轴仍按 `CastComplete → StatusTick → ActorReady` 排序，延迟技能落地重查目标。播放完成只解会话门禁，后续由显式 `Pump` 推进。实施范围和验收约定见[组件化重构计划](battle-world-refactor-plan.md)。
+
 ## 打开和运行样例
 
 ### Step 1: 生成独立内容

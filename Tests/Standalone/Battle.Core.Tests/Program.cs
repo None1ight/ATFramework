@@ -24,7 +24,9 @@ internal static class Program
             BattleCoreScenarios.C13_DefinitionAbilitiesAndFiniteStatus,
             BattleCoreScenarios.C14_StagedFailuresAndTypedPayloadSchemas,
             BattleCoreScenarios.C15_FrozenCatalogAndPreparationValidation,
-            BattleCoreScenarios.C16_TargetRelationsStayConsistentAcrossPreviewAndSubmit
+            BattleCoreScenarios.C16_TargetRelationsStayConsistentAcrossPreviewAndSubmit,
+            BattleCoreScenarios.C17_WorldIsolationAcrossContinuousTransactions,
+            BattleCoreScenarios.C18_FailedCompletionPreservesCastAndExistingStatus
         };
         foreach (var scenario in scenarios)
         {

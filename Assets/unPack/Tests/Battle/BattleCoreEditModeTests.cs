@@ -21,5 +21,7 @@ namespace ATFramework.Battle.Tests
         [Test] public void C14_StagedFailuresAndTypedPayloadSchemas() => BattleCoreScenarios.C14_StagedFailuresAndTypedPayloadSchemas();
         [Test] public void C15_FrozenCatalogAndPreparationValidation() => BattleCoreScenarios.C15_FrozenCatalogAndPreparationValidation();
         [Test] public void C16_TargetRelationsStayConsistentAcrossPreviewAndSubmit() => BattleCoreScenarios.C16_TargetRelationsStayConsistentAcrossPreviewAndSubmit();
+        [Test] public void C17_WorldIsolationAcrossContinuousTransactions() => BattleCoreScenarios.C17_WorldIsolationAcrossContinuousTransactions();
+        [Test] public void C18_FailedCompletionPreservesCastAndExistingStatus() => BattleCoreScenarios.C18_FailedCompletionPreservesCastAndExistingStatus();
     }
 }
