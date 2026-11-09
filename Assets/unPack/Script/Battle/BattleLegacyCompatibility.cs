@@ -2,9 +2,12 @@ using System;
 
 namespace ATFramework.Battle
 {
-    /// <summary>旧规则构造器的准备适配。显式能力目录不读取这些已被定义取代的专用字段。</summary>
+    /// <summary>旧四指令规则的准备适配；保留既有诊断和取整顺序，显式能力目录不依赖这些专用字段。</summary>
     internal static class BattleLegacyCompatibility
     {
+        /// <summary>
+        /// 仅为旧默认目录检查专用四指令规则；在运行态创建前确认 AT、距离及火球倍率合法。
+        /// </summary>
         internal static void ValidateRules(BattleRules rules)
         {
             At(rules.AttackRecovery, "Rules.AttackRecovery");
@@ -20,6 +23,10 @@ namespace ATFramework.Battle
             Check(rules.FireballMagicDenominator > 0, "Rules.FireballMagicDenominator", "必须大于零");
         }
 
+        /// <summary>
+        /// 检查旧四指令与角色属性组合的伤害、移动恢复和吟唱 AT 上界；保留既有拒绝顺序与诊断路径。
+        /// </summary>
+        /// <remarks>movementAt 是按移动预算计算并向上取整的基础 AT，尚未按速度折算。</remarks>
         internal static void ValidateActor(ActorDefinition actor, BattleRules rules, double movementAt, string path)
         {
             // 保留旧四指令准备诊断与取整顺序；通用目录另按实际授予定义校验。
@@ -63,11 +70,17 @@ namespace ATFramework.Battle
             }
         }
 
+        /// <summary>
+        /// 检查基础 AT 非负且乘速度基准不会溢出；path 用于定位原始配置字段。
+        /// </summary>
         private static void At(long value, string path)
         {
             Check(value >= 0 && value <= long.MaxValue / BattleRuleConstants.SpeedReference, path, "必须非负且乘速度基准后不溢出");
         }
 
+        /// <summary>
+        /// 检查米制距离有限非负且转换毫米不溢出；不进行任何空间查询。
+        /// </summary>
         private static void Distance(double value, string path)
         {
             Check(
@@ -81,6 +94,9 @@ namespace ATFramework.Battle
             );
         }
 
+        /// <summary>
+        /// 条件失败时按原字段路径抛出准备异常，保持旧输入诊断格式。
+        /// </summary>
         private static void Check(bool valid, string path, string reason)
         {
             if (!valid)

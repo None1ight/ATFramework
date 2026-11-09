@@ -6,21 +6,28 @@ using System.Text;
 
 namespace ATFramework.Battle
 {
+    /// <summary>一次 AI 规划的冻结预算；候选数、空间查询数和活动耗时均有上限，查询预算含最终提交预留。</summary>
     public sealed class BattleAiOptions
     {
+        /// <summary>去重后允许保存的候选落点数，合法范围 1 至 64。</summary>
         public int MaxCandidates
         {
             get;
         }
+        /// <summary>空间查询总预算口径，范围 4 至 512；规划最多使用扣除最终提交预留 4 次后的部分。</summary>
         public int MaxQueries
         {
             get;
         }
+        /// <summary>本次规划允许的活动耗时上限，单位毫秒；必须有限且为正。</summary>
         public double TimeoutMilliseconds
         {
             get;
         }
 
+        /// <summary>
+        /// 保存规划预算并立即校验范围；查询预算最少覆盖最终提交保留的四次校验。
+        /// </summary>
         public BattleAiOptions(int maxCandidates = 64, int maxQueries = 512, double timeoutMilliseconds = 100)
         {
             if (maxCandidates
@@ -46,34 +53,43 @@ namespace ATFramework.Battle
         }
     }
 
+    /// <summary>一次当前决策的只读规划结果；携带意图与统计，不赋予之后决策的行动权。</summary>
     public sealed class BattleAiPlan
     {
+        /// <summary>为生成时角色和决策令牌创建的行动意图；提交时仍须检查它是否有效。</summary>
         public BattleActionIntent Intent
         {
             get;
         }
+        /// <summary>为真表示规划因异常或预算中止而生成应急原地待机，不代表已经提交成功。</summary>
         public bool IsFallback
         {
             get;
         }
+        /// <summary>方案选择或退化原因，用于诊断本次规划。</summary>
         public string Diagnostic
         {
             get;
         }
+        /// <summary>本次已生成并去重保存的候选数；原地优先直接命中时记为 1。</summary>
         public int CandidateCount
         {
             get;
         }
-        /// <summary>仅统计规划查询；最终提交另预留完整校验预算。</summary>
+        /// <summary>仅统计规划期间真实调用的空间查询；缓存命中不计数，最终提交另预留预算。</summary>
         public int QueryCount
         {
             get;
         }
+        /// <summary>规划最后一次检查到的活动耗时，单位毫秒；不是包含暂停时间的墙钟耗时。</summary>
         public double ElapsedMilliseconds
         {
             get;
         }
 
+        /// <summary>
+        /// 保存意图、退化标记和规划统计；此构造器不校验或提交意图。
+        /// </summary>
         public BattleAiPlan(
             BattleActionIntent intent,
             bool fallback,
@@ -92,68 +108,108 @@ namespace ATFramework.Battle
         }
     }
 
+    /// <summary>可暂停的活动耗时实现；由调用方在应用暂停时调用 Pause，并在恢复时继续计时。</summary>
     public sealed class BattleStopwatchClock : IBattlePlanningClock
     {
+        /// <summary>从构造时开始累计的活动计时器；Pause 期间不推进，Resume 继续累计。</summary>
         private readonly Stopwatch _stopwatch = Stopwatch.StartNew();
+        /// <summary>累计的活动耗时，单位毫秒；暂停时保持不变。</summary>
         public double ElapsedMilliseconds => _stopwatch.Elapsed.TotalMilliseconds;
 
+        /// <summary>
+        /// 停止累计活动耗时；调用方应与应用暂停状态同步。
+        /// </summary>
         public void Pause()
         {
             _stopwatch.Stop();
         }
 
+        /// <summary>
+        /// 继续累计活动耗时，不清空此前读数，保持规划时钟的单调累计语义。
+        /// </summary>
         public void Resume()
         {
             _stopwatch.Start();
         }
     }
 
-    /// <summary>有预算上限的确定性策略；计划只属于生成时的角色及决策令牌。</summary>
+    /// <summary>按固定候选生成与排序规则选择普攻、接近或防御；外部空间和时钟仍可能触发预算中止与待机退化。</summary>
     public static class BattleAiPlanner
     {
         // 普攻最终校验最多查询落点、寻路、整段路径和视线；原地待机只需其中两次。
+        /// <summary>为最终普通攻击提交预留的最大空间查询次数：落点、寻路、整段路径和视线。</summary>
         internal const int ReservedSubmitQueryCount = 4;
+        /// <summary>围绕目标生成候选点时的射程内缩量，单位米，避免落在浮点边界外。</summary>
         private const double AttackRangeInsetMetres = 0.01;
+        /// <summary>候选点去重的米制距离阈值；保留先生成点及其排序编号。</summary>
         private const double CandidateMergeDistanceMetres = 0.01;
+        /// <summary>接近方案至少缩短的静态路径长度，单位米，避免无收益移动。</summary>
         private const double MinimumApproachGainMetres = 0.01;
+        /// <summary>可预期的规划中止信号；由规划入口统一转为一次原地待机意图。</summary>
         private sealed class PlanningAbort : Exception
         {
+            /// <summary>
+            /// 保留中止原因；由 Plan 的统一异常出口生成待机退化诊断。
+            /// </summary>
             internal PlanningAbort(string reason) : base(reason)
             {
             }
         }
 
+        /// <summary>本次规划中的候选落点与移动预览；仅在当前角色和决策内有效。</summary>
         private sealed class Candidate
         {
+            /// <summary>本次生成顺序编号；去重后允许不连续，用于最终同分决胜。</summary>
             internal int Id;
+            /// <summary>候选地面落点，单位米。</summary>
             internal BattlePoint Point;
+            /// <summary>在当前决策上通过待机意图得到的移动预览；候选评估阶段赋值。</summary>
             internal BattlePreview Movement;
         }
 
+        /// <summary>可比较的攻击或接近方案；距离先换成毫米再排序，以固定同分决胜顺序。</summary>
         private sealed class Choice
         {
+            /// <summary>用于攻击或接近排序的敌方只读快照。</summary>
             internal ActorViewSnapshot Target;
+            /// <summary>方案使用的本次候选落点及移动预览。</summary>
             internal Candidate Candidate;
+            /// <summary>对应当前角色和决策令牌的可提交请求。</summary>
             internal BattleActionIntent Intent;
+            /// <summary>此方案实际移动路径长度的毫米投影，用于整数排序。</summary>
             internal long MoveMillimetres;
+            /// <summary>移动后到目标的静态路径长度毫米投影，仅接近方案使用。</summary>
             internal long RemainingMillimetres;
         }
 
+        /// <summary>单次规划专用的空间代理；按地图版本、状态修订和角色隔离缓存，统计未命中查询并检查活动耗时。</summary>
         private sealed class BudgetSpace : IBattleSpace
         {
+            /// <summary>借用的真实静态空间端口；本代理不拥有其生命周期。</summary>
             private readonly IBattleSpace _source;
+            /// <summary>调用方提供的单调活动毫秒时钟；每次查询前后检查。</summary>
             private readonly IBattlePlanningClock _clock;
+            /// <summary>本次规划冻结的候选、查询和活动耗时预算。</summary>
             private readonly BattleAiOptions _options;
+            /// <summary>本次规划开始的活动毫秒读数，用于计算相对耗时。</summary>
             private readonly double _started;
+            /// <summary>仅本次规划有效的查询结果缓存；命中不增加真实查询数。</summary>
             private readonly Dictionary<string, object> _cache = new Dictionary<string, object>();
+            /// <summary>由地图版本、状态修订和当前角色组成的缓存作用域前缀。</summary>
             private readonly string _scope;
+            /// <summary>已真实调用的空间查询数；查询发起前递增，失败查询也消耗预算。</summary>
             internal int Queries;
+            /// <summary>最近一次检查的相对活动耗时，单位毫秒。</summary>
             internal double Elapsed;
+            /// <summary>构造时捕获的静态地图版本；查询前后发现变化即中止规划。</summary>
             public long MapVersion
             {
                 get;
             }
 
+            /// <summary>
+            /// 捕获地图版本、活动起点和缓存作用域；非有限时钟读数立即中止本次规划。
+            /// </summary>
             internal BudgetSpace(
                 IBattleSpace source,
                 IBattlePlanningClock clock,
@@ -181,6 +237,9 @@ namespace ATFramework.Battle
                 ) + "/";
             }
 
+            /// <summary>
+            /// 检查活动时钟有限且不早于本次起点，更新相对毫秒；达到超时上限即中止。
+            /// </summary>
             internal void CheckTime()
             {
                 var now = _clock.ElapsedMilliseconds;
@@ -196,6 +255,9 @@ namespace ATFramework.Battle
                 }
             }
 
+            /// <summary>
+            /// 查询前后检查时钟与地图版本；先查缓存，仅未命中才消耗规划预算并访问真实空间端口。
+            /// </summary>
             private T Query<T>(string key, Func<T> query)
             {
                 CheckTime();
@@ -226,6 +288,9 @@ namespace ATFramework.Battle
                 return result;
             }
 
+            /// <summary>
+            /// 用不丢失 double 表示精度的固定文化格式拼接坐标，避免地区格式影响本次缓存键。
+            /// </summary>
             private static string P(BattlePoint point)
             {
                 return point.X.ToString(
@@ -237,6 +302,9 @@ namespace ATFramework.Battle
                 );
             }
 
+            /// <summary>
+            /// 按起点、终点和米制角色半径缓存静态寻路结果，并统一消耗预算。
+            /// </summary>
             public BattlePathResult FindPath(BattlePoint start, BattlePoint destination, double actorRadius)
             {
                 return Query(
@@ -252,6 +320,9 @@ namespace ATFramework.Battle
                 );
             }
 
+            /// <summary>
+            /// 按点和米制角色半径缓存可走性结果，并统一消耗预算。
+            /// </summary>
             public bool IsPointWalkable(BattlePoint point, double actorRadius)
             {
                 return Query(
@@ -260,6 +331,9 @@ namespace ATFramework.Battle
                 );
             }
 
+            /// <summary>
+            /// 按整条路径各点与米制半径生成缓存键；缓存和预算均限定在本次规划。
+            /// </summary>
             public bool IsPathWalkable(IReadOnlyList<BattlePoint> path, double actorRadius)
             {
                 var key = new StringBuilder("whole/").Append(actorRadius.ToString("R", CultureInfo.InvariantCulture));
@@ -271,6 +345,9 @@ namespace ATFramework.Battle
                 return Query(key.ToString(), () => _source.IsPathWalkable(path, actorRadius));
             }
 
+            /// <summary>
+            /// 按起终点缓存静态视线结果，并统一消耗预算。
+            /// </summary>
             public bool HasLineOfSight(BattlePoint start, BattlePoint destination)
             {
                 return Query(
@@ -280,6 +357,11 @@ namespace ATFramework.Battle
             }
         }
 
+        /// <summary>
+        /// 只为当前等待决策的角色规划；按策略尝试原地攻击、有限候选普攻、接近后待机，最后原地防御。
+        /// 预算、地图、时钟或计算异常均生成同一决策的一次待机退化意图，调用方仍须提交。
+        /// </summary>
+        /// <exception cref="InvalidOperationException">运行时当前没有有效决策者或决策令牌。</exception>
         public static BattleAiPlan Plan(
             BattleRuntime runtime,
             IBattlePlanningClock clock,
@@ -522,7 +604,9 @@ namespace ATFramework.Battle
             }
         }
 
-        /// <summary>旧计划正常拒绝；仅当前决策的应急待机不合法时报告规则或空间故障。</summary>
+        /// <summary>
+        /// 提交计划意图并遵守当前行动权校验；旧计划正常拒绝，只有当前决策的应急待机被拒绝才报告战斗故障。
+        /// </summary>
         public static SubmitResult Submit(BattleRuntime runtime, BattleAiPlan plan)
         {
             if (runtime == null || plan == null)
@@ -565,6 +649,9 @@ namespace ATFramework.Battle
             return result;
         }
 
+        /// <summary>
+        /// 将正常选择的意图和最后一次活动计时、真实查询统计组成结果；不执行提交。
+        /// </summary>
         private static BattleAiPlan Result(
             BattleActionIntent intent,
             bool fallback,
@@ -576,6 +663,9 @@ namespace ATFramework.Battle
             return new BattleAiPlan(intent, fallback, diagnostic, candidates, queries.Queries, queries.Elapsed);
         }
 
+        /// <summary>
+        /// 按米制阈值去重并保留先生成编号；新增点超过预算则中止整次规划，不使用不完整集合择优。
+        /// </summary>
         private static void AddCandidate(List<Candidate> candidates, BattlePoint point, int id, BattleAiOptions options)
         {
             foreach (var existing in candidates)
@@ -594,12 +684,18 @@ namespace ATFramework.Battle
             candidates.Add(new Candidate { Id = id, Point = point });
         }
 
+        /// <summary>
+        /// 以方向编号每次旋转四十五度，在地面 X/Z 平面生成米制半径上的候选点。
+        /// </summary>
         private static BattlePoint Radial(BattlePoint center, double radius, int direction)
         {
             var angle = direction * Math.PI / 4;
             return new BattlePoint(center.X + radius * Math.Cos(angle), center.Z + radius * Math.Sin(angle));
         }
 
+        /// <summary>
+        /// 查询到目标的完整静态路径并校验端点、有限坐标和整段可走性；不完整或不可走返回空值。
+        /// </summary>
         private static IReadOnlyList<BattlePoint> StaticPath(
             IBattleSpace space,
             BattlePoint start,
@@ -634,6 +730,9 @@ namespace ATFramework.Battle
             return space.IsPathWalkable(result.Points, radius) ? result.Points : null;
         }
 
+        /// <summary>
+        /// 沿已验证的非空路径消耗米制预算，在线段内插值；预算足够时返回末点。
+        /// </summary>
         private static BattlePoint PointAlong(IReadOnlyList<BattlePoint> path, double budget)
         {
             var remaining = budget;
@@ -655,6 +754,9 @@ namespace ATFramework.Battle
             return path[path.Count - 1];
         }
 
+        /// <summary>
+        /// 把米制距离按远离零的四舍五入转换为毫米长整数，供方案稳定比较使用。
+        /// </summary>
         private static long Millimetres(double metres)
         {
             return checked((long)Math.Round(
@@ -663,6 +765,9 @@ namespace ATFramework.Battle
             ));
         }
 
+        /// <summary>
+        /// 依次比较目标绝对 HP、移动毫米数、目标 ActorId 和候选生成编号，值越小越优先。
+        /// </summary>
         private static int CompareAttack(Choice a, Choice b)
         {
             var c = a.Target.Hp.CompareTo(b.Target.Hp);
@@ -681,6 +786,9 @@ namespace ATFramework.Battle
             return c != 0 ? c : a.Candidate.Id.CompareTo(b.Candidate.Id);
         }
 
+        /// <summary>
+        /// 依次比较目标绝对 HP、剩余路径毫米数、移动毫米数、目标 ActorId 和候选生成编号。
+        /// </summary>
         private static int CompareApproach(Choice a, Choice b)
         {
             var c = a.Target.Hp.CompareTo(b.Target.Hp);

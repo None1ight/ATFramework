@@ -3,9 +3,18 @@ using System.Collections.Generic;
 
 namespace ATFramework.Battle
 {
-    /// <summary>角色事实写入边界；每次按 ID 取得当前事务对象，不持有上一笔事务的角色引用。</summary>
+    /// <summary>
+    /// 建立和修改当前事务中的角色事实，并在对应状态改变时捕获 Before／After 快照。
+    /// World 复用此组件，方法每次按 ActorId 从上下文索引取得本事务角色；
+    /// 组件不持有角色引用，死亡后的状态移除和胜负判断由其他领域组件编排。
+    /// </summary>
     internal sealed class BattleActorComponent : IBattleWorldComponent
     {
+        /// <summary>
+        /// 把已校验初态转换成可变角色，令权威列表和 ID 索引指向同一对象，并按 ActorId 排序。
+        /// 仅对存活角色检查空间可走性和相互占位；准备失败直接抛出异常，未发布战斗步骤。
+        /// </summary>
+        /// <exception cref="BattlePreparationException">存活角色初始位置不可走或与另一存活角色重叠。</exception>
         internal void Initialize(BattleExecutionContext context)
         {
             foreach (var definition in context.Initial.Definition.Actors)
@@ -32,7 +41,9 @@ namespace ATFramework.Battle
                 context.Data.ActorsById.Add(definition.ActorId, actor);
             }
 
+            // 列表顺序也是后续目标展开和批末死亡清理的顺序，索引只负责按 ID 定位。
             context.Data.Actors.Sort((a, b) => a.Definition.ActorId.CompareTo(b.Definition.ActorId));
+
             var actors = context.Actors();
             foreach (var actor in actors)
             {
@@ -60,6 +71,11 @@ namespace ATFramework.Battle
             }
         }
 
+        /// <summary>
+        /// 把当前角色和每个状态实例复制为只读快照，供事件、查询和纯计算使用。
+        /// 死亡角色隐藏 ReadyAt；吟唱信息仍按此刻事实捕获，因此死亡清理前后快照可不同。
+        /// </summary>
+        /// <remarks>每次调用都创建角色视图与状态列表，不返回当前事务的可变对象。</remarks>
         internal ActorViewSnapshot View(BattleActorState actor)
         {
             var statuses = new List<BattleStatusSnapshot>();
@@ -84,6 +100,10 @@ namespace ATFramework.Battle
             );
         }
 
+        /// <summary>
+        /// 创建仅替换位置、EP 与朝向的计算视图，其余事实沿用输入快照。
+        /// 供效果预览使用移动后、扣费后的施法者，不写入角色或消耗真实资源。
+        /// </summary>
         internal ActorViewSnapshot Project(ActorViewSnapshot actor, BattlePoint position, int ep, BattlePoint facing)
         {
             return new ActorViewSnapshot(
@@ -102,6 +122,15 @@ namespace ATFramework.Battle
             );
         }
 
+        /// <summary>
+        /// 把已验证目的地写入当前角色，并按起终点更新朝向，产生移动前后快照与移动事实。
+        /// 角色已经在目的地时不写入也不产出事件；本方法不重算路径和移动预算。
+        /// </summary>
+        /// <param name="context">当前候选事务及事件序号来源。</param>
+        /// <param name="actorId">本次行动的角色 ID。</param>
+        /// <param name="preview">同一事务中验证得到的目的地与路径。</param>
+        /// <param name="abilityId">触发移动的能力 ID，写入事实用于追溯。</param>
+        /// <param name="events">本次行动的有序事实列表，由调用方最终发布。</param>
         internal void Move(
             BattleExecutionContext context,
             int actorId,
@@ -116,13 +145,17 @@ namespace ATFramework.Battle
                 return;
             }
 
-            var before = View(actor);
-            var previous = actor.Position;
+            var actorBeforeMovement = View(actor);
+            var previousPosition = actor.Position;
             actor.Position = preview.Destination;
-            actor.Facing = BattleMath.Direction(previous, actor.Position, actor.Facing);
-            events.Add(context.Event(new BattleMovedPayload(actorId, before, View(actor), preview.Path, abilityId)));
+            actor.Facing = BattleMath.Direction(previousPosition, actor.Position, actor.Facing);
+            events.Add(context.Event(new BattleMovedPayload(actorId, actorBeforeMovement, View(actor), preview.Path, abilityId)));
         }
 
+        /// <summary>
+        /// 在当前角色扣除已校验的 EP 代价，并产出包含实际资源差值的事实。
+        /// 零代价不生成事件；代价是否可支付由行动规划器先行验证。
+        /// </summary>
         internal void SpendEp(
             BattleExecutionContext context,
             int actorId,
@@ -137,11 +170,15 @@ namespace ATFramework.Battle
             }
 
             var actor = context.Data.ActorsById[actorId];
-            var before = View(actor);
+            var actorBeforeSpending = View(actor);
             actor.Ep = checked(actor.Ep - cost);
-            events.Add(context.Event(new BattleResourceChangedPayload(actorId, before, View(actor), -cost, abilityId)));
+            events.Add(context.Event(new BattleResourceChangedPayload(actorId, actorBeforeSpending, View(actor), -cost, abilityId)));
         }
 
+        /// <summary>
+        /// 在移动之后按输入更新瞄准朝向，单体目标优先于地面中心；没有目标或零距离时保留旧朝向。
+        /// 朝向直接进入后续行动快照，本方法不单独发布转向事实。
+        /// </summary>
         internal void FaceInput(BattleExecutionContext context, int actorId, int? targetActorId, BattlePoint? ground)
         {
             var actor = context.Data.ActorsById[actorId];
@@ -159,6 +196,17 @@ namespace ATFramework.Battle
             }
         }
 
+        /// <summary>
+        /// 为延迟行动建立待落地容器，保存行动 ID、能力及目标输入，并产出吟唱开始事实。
+        /// 调用前移动和 EP 扣费已完成；此处不冻结命中目标或伤害，也不追加时间轴条目。
+        /// </summary>
+        /// <param name="context">当前提交事务。</param>
+        /// <param name="actorId">开始吟唱的角色 ID。</param>
+        /// <param name="actionId">当前行动已分配的 ID，后续落地批次沿用。</param>
+        /// <param name="ability">本场冻结的延迟能力定义。</param>
+        /// <param name="intent">已通过规划验证的目标输入。</param>
+        /// <param name="resolveAt">已按速度折算的绝对落地 AT。</param>
+        /// <param name="events">当前行动的有序事实列表。</param>
         internal void StartCast(
             BattleExecutionContext context,
             int actorId,
@@ -170,7 +218,7 @@ namespace ATFramework.Battle
         )
         {
             var actor = context.Data.ActorsById[actorId];
-            var before = View(actor);
+            var actorBeforeCast = View(actor);
             actor.Cast = new BattlePendingCast
             {
                 ActionId = actionId,
@@ -185,7 +233,7 @@ namespace ATFramework.Battle
                         BattleEventKind.CastStarted,
                         actorId,
                         ability.AbilityId,
-                        before,
+                        actorBeforeCast,
                         View(actor),
                         intent.TargetActorId,
                         intent.GroundTarget
@@ -194,32 +242,48 @@ namespace ATFramework.Battle
             );
         }
 
+        /// <summary>
+        /// 读取当前事务角色的待落地吟唱，供行动组件在同一调用栈内完成落地。
+        /// </summary>
+        /// <remarks>返回可变容器引用，调用者不得跨事务缓存；有效 CastComplete 条目已保证它存在。</remarks>
         internal BattlePendingCast PendingCast(BattleExecutionContext context, int actorId)
         {
             return context.Data.ActorsById[actorId].Cast;
         }
 
+        /// <summary>
+        /// 清空当前吟唱并先产出 CastCompleted 事实；能力效果随后由行动组件应用。
+        /// 调用前必须已有对应吟唱；本方法保留行动输入用于完成事件，不重新扣除 EP。
+        /// </summary>
         internal void CompleteCast(BattleExecutionContext context, int actorId, List<BattleEvent> events)
         {
             var actor = context.Data.ActorsById[actorId];
-            var pending = actor.Cast;
-            var before = View(actor);
+            var pendingCast = actor.Cast;
+            var actorBeforeCompletion = View(actor);
             actor.Cast = null;
             events.Add(
                 context.Event(
                     new BattleActionPayload(
                         BattleEventKind.CastCompleted,
                         actorId,
-                        pending.Ability.AbilityId,
-                        before,
+                        pendingCast.Ability.AbilityId,
+                        actorBeforeCompletion,
                         View(actor),
-                        pending.TargetActorId,
-                        pending.GroundTarget
+                        pendingCast.TargetActorId,
+                        pendingCast.GroundTarget
                     )
                 )
             );
         }
 
+        /// <summary>
+        /// 递增角色就绪代数并写入绝对 ReadyAt，使该角色之前的就绪条目失效。
+        /// 调用方须用返回代数追加新 ActorReady 条目，本方法本身不改动时间轴列表。
+        /// </summary>
+        /// <param name="context">包含当前角色的执行事务。</param>
+        /// <param name="actorId">需要安排下一次决策的角色 ID。</param>
+        /// <param name="at">下一次就绪的绝对 AT。</param>
+        /// <returns>新就绪条目必须携带的代数。</returns>
         internal long SetReady(BattleExecutionContext context, int actorId, long at)
         {
             var actor = context.Data.ActorsById[actorId];
@@ -228,6 +292,11 @@ namespace ATFramework.Battle
             return actor.ReadyGeneration;
         }
 
+        /// <summary>
+        /// 消费有效角色就绪条目：先解除上一轮防御，再清空 ReadyAt 并分配新的决策令牌。
+        /// 随后进入 AwaitDecision 并发布角色快照；旧输入即使 ActorId 相同也无法匹配新令牌。
+        /// </summary>
+        /// <exception cref="InvalidOperationException">就绪角色仍持有未完成吟唱，违反排程前提。</exception>
         internal void OpenDecision(BattleExecutionContext context, int actorId, List<BattleEvent> events)
         {
             var actor = context.Data.ActorsById[actorId];
@@ -241,6 +310,7 @@ namespace ATFramework.Battle
                 SetDefense(context, actorId, false, null, events);
             }
 
+            // 令牌来自全场递增序列，不用 ActorId 或 ReadyGeneration 代替决策身份。
             actor.ReadyAt = null;
             context.Data.DecisionActorId = actorId;
             context.Data.DecisionSequence = checked(context.Data.DecisionSequence + 1);
@@ -251,6 +321,10 @@ namespace ATFramework.Battle
             );
         }
 
+        /// <summary>
+        /// 向存活目标应用已验证的非负伤害，将 HP 下限截到零并记录伤害事实。
+        /// 事件 Amount 保留计算伤害，可能大于实际扣除 HP；死亡清理延后到整批结果全部处理后。
+        /// </summary>
         internal void Damage(
             BattleExecutionContext context,
             int sourceId,
@@ -261,15 +335,19 @@ namespace ATFramework.Battle
         )
         {
             var actor = context.Data.ActorsById[targetId];
-            var before = View(actor);
+            var targetBeforeDamage = View(actor);
             actor.Hp = Math.Max(0, actor.Hp - amount);
             events.Add(
                 context.Event(
-                    new BattleDamageAppliedPayload(sourceId, targetId, before, View(actor), amount, abilityId)
+                    new BattleDamageAppliedPayload(sourceId, targetId, targetBeforeDamage, View(actor), amount, abilityId)
                 )
             );
         }
 
+        /// <summary>
+        /// 向存活目标应用已验证的非负治疗，限制到 MaxHp，并以实际增加量记录治疗事实。
+        /// 本方法不复活已死亡角色，结果组件在调用前会跳过死亡目标。
+        /// </summary>
         internal void Heal(
             BattleExecutionContext context,
             int sourceId,
@@ -280,14 +358,18 @@ namespace ATFramework.Battle
         )
         {
             var actor = context.Data.ActorsById[targetId];
-            var before = View(actor);
-            var actual = (int)Math.Min((long)actor.Definition.MaxHp - actor.Hp, amount);
-            actor.Hp += actual;
+            var targetBeforeHealing = View(actor);
+            var actualHealing = (int)Math.Min((long)actor.Definition.MaxHp - actor.Hp, amount);
+            actor.Hp += actualHealing;
             events.Add(
-                context.Event(new BattleHealedPayload(sourceId, targetId, before, View(actor), actual, abilityId))
+                context.Event(new BattleHealedPayload(sourceId, targetId, targetBeforeHealing, View(actor), actualHealing, abilityId))
             );
         }
 
+        /// <summary>
+        /// 写入当前防御标志并记录前后快照；效果、防御回合结束和死亡清理共用此入口。
+        /// 即使输入值与当前值相同也会产出事实，调用方负责决定是否需要调用。
+        /// </summary>
         internal void SetDefense(
             BattleExecutionContext context,
             int actorId,
@@ -297,11 +379,16 @@ namespace ATFramework.Battle
         )
         {
             var actor = context.Data.ActorsById[actorId];
-            var before = View(actor);
+            var actorBeforeDefenseChange = View(actor);
             actor.Defending = defending;
-            events.Add(context.Event(new BattleDefenseChangedPayload(actorId, before, View(actor), abilityId)));
+            events.Add(context.Event(new BattleDefenseChangedPayload(actorId, actorBeforeDefenseChange, View(actor), abilityId)));
         }
 
+        /// <summary>
+        /// 在整批效果已结算之后撤销死亡角色的就绪排程、防御和当前吟唱。
+        /// 就绪代数递增使旧条目失效；吟唱取消保留已支付 EP，并先生成取消事实。
+        /// 状态移除与 ActorDied 事实由结果组件在此方法返回后继续完成。
+        /// </summary>
         internal void ClearOnDeath(BattleExecutionContext context, int actorId, List<BattleEvent> events)
         {
             var actor = context.Data.ActorsById[actorId];
@@ -317,19 +404,19 @@ namespace ATFramework.Battle
                 return;
             }
 
-            var before = View(actor);
-            var pending = actor.Cast;
+            var actorBeforeCancellation = View(actor);
+            var pendingCast = actor.Cast;
             actor.Cast = null;
             events.Add(
                 context.Event(
                     new BattleActionPayload(
                         BattleEventKind.CastCancelled,
                         actorId,
-                        pending.Ability.AbilityId,
-                        before,
+                        pendingCast.Ability.AbilityId,
+                        actorBeforeCancellation,
                         View(actor),
-                        pending.TargetActorId,
-                        pending.GroundTarget,
+                        pendingCast.TargetActorId,
+                        pendingCast.GroundTarget,
                         "施法者死亡，已扣EP不返还"
                     )
                 )

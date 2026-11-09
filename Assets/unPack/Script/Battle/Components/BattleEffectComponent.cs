@@ -3,9 +3,25 @@ using System.Collections.Generic;
 
 namespace ATFramework.Battle
 {
-    /// <summary>向冻结处理器分发只读快照并校验受控结果；计算阶段从不写入玩法事实。</summary>
+    /// <summary>
+    /// 以只读快照调用冻结注册表中的效果处理器，并把输出限制为核心支持的受控结果。
+    /// 计算不写入玩法事实；结果随后由结算组件在候选事务中应用，处理器也无法取得执行上下文。
+    /// </summary>
     internal sealed class BattleEffectComponent : IBattleWorldComponent
     {
+        /// <summary>
+        /// 重新选择本次命中目标，构造移动后、扣费后及瞄准后的施法者投影视图，再按目标与效果顺序展开。
+        /// 同一目标的多个效果使用同一份读取快照，不把前一项结果提前写入供后一项计算。
+        /// 预览和延迟落地共用此入口，区别由传入的位置、EP 和当前事务事实决定。
+        /// </summary>
+        /// <param name="context">当前规划或落地读取视角。</param>
+        /// <param name="sourceId">施法者 ID。</param>
+        /// <param name="ability">本场冻结能力定义。</param>
+        /// <param name="sourcePosition">本次计算假定的施法位置，单位米。</param>
+        /// <param name="targetActorId">输入锁定的单体目标 ID；实际命中仍重新筛选。</param>
+        /// <param name="ground">输入锁定的地面中心，单位米。</param>
+        /// <param name="sourceEp">投影视图中的 EP；预览传扣费后值，延迟落地传当前已扣费事实。</param>
+        /// <returns>按目标和效果顺序展开并校验的受控结果；无命中时为空列表。</returns>
         internal List<BattleEffectOutcome> ResolveAbility(
             BattleReadContext context,
             int sourceId,
@@ -41,6 +57,7 @@ namespace ATFramework.Battle
                 facing = BattleMath.Direction(sourcePosition, ground.Value, facing);
             }
 
+            // 投影只替换本次计算需要的来源事实；不把移动、扣费或朝向写入角色。
             var sourceView = context.Get<BattleActorComponent>().Project(source, sourcePosition, sourceEp, facing);
             foreach (var targetId in targets)
             {
@@ -56,6 +73,14 @@ namespace ATFramework.Battle
             return outcomes;
         }
 
+        /// <summary>
+        /// 以本跳递减次数之前的状态快照构造效果上下文，展开该状态的周期效果。
+        /// 来源按实例原 ID 读取，允许已死亡；此入口不推进跳数，也不移除状态。
+        /// </summary>
+        /// <param name="context">已移动到周期 AT 的读取视角。</param>
+        /// <param name="status">本跳计算前的状态快照，包含层数与剩余次数。</param>
+        /// <param name="definition">实例绑定的冻结状态定义。</param>
+        /// <param name="abilityId">最初施加状态的能力 ID，供计算与事实追溯。</param>
         internal List<BattleEffectOutcome> ResolveStatus(
             BattleReadContext context,
             BattleStatusSnapshot status,
@@ -80,6 +105,16 @@ namespace ATFramework.Battle
             return outcomes;
         }
 
+        /// <summary>
+        /// 按定义顺序调用处理器，校验输出数量、目标、受控类型、非负数值及状态层数后追加到同一结果表。
+        /// 每个结果只能作用于当前选定目标；周期上下文禁止递归施加新状态，并预检新状态的时间区间。
+        /// 任何处理器异常或契约违例继续抛出，由调用方事务边界统一处理。
+        /// </summary>
+        /// <param name="context">提供冻结注册表、定义及角色存在性检查的读取视角。</param>
+        /// <param name="effectContext">仅包含当前来源、目标和规则快照的受限计算上下文。</param>
+        /// <param name="effects">当前能力或状态的有序效果定义。</param>
+        /// <param name="outcomes">本次完整展开的累积列表，上限按所有已展开目标共同计算。</param>
+        /// <exception cref="InvalidOperationException">处理器输出为空或违反结果数量、目标、类型和状态约束。</exception>
         private void ResolveEffects(
             BattleReadContext context,
             BattleEffectContext effectContext,
@@ -89,6 +124,7 @@ namespace ATFramework.Battle
         {
             foreach (var effect in effects)
             {
+                // 处理器只返回候选结果，逐项校验通过后才能进入稍后的真实落地阶段。
                 var produced = context.Effects.Get(effect.EffectId).Resolve(effectContext, effect);
                 if (produced == null)
                 {
