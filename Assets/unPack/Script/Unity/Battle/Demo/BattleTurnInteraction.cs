@@ -479,7 +479,7 @@ namespace ATFramework.Unity.Battle.Demo
         /// <summary>
         /// 仅在当前玩家决策可输入时复用或创建草稿，过期草稿先清理并重新检查门禁。
         /// 从快照固定起点建立显示所有权，默认普攻目标并重建导航可达区，再刷新占位与预演。
-        /// 返回值反映建立流程完成；同步预演可能使草稿失效，调用方仍须复核身份。
+        /// 同步预演返回后仍须拥有本次创建的草稿，且输入门禁有效，才返回真。
         /// </summary>
         public bool EnsureTurnDraft()
         {
@@ -493,13 +493,21 @@ namespace ATFramework.Unity.Battle.Demo
                 return true;
             }
 
+            var expectedBindingId = bindingId;
+            var expectedSessionId = session.SessionId;
             ClearDraft();
-            if (!CanAcceptBattleInput)
+            // 清理通知也能在同一会话内重入建草稿；槽位已被新调用占用时不再覆盖它。
+            if (turnDraft != null
+                || !CanAcceptBattleInput
+                || bindingId != expectedBindingId
+                || session.BindingId != expectedBindingId
+                || session.SessionId != expectedSessionId)
             {
                 return false;
             }
 
-            turnDraft = new BattleDemoTurnDraft(session.SessionId, Snapshot, space.MapVersion);
+            var createdDraft = new BattleDemoTurnDraft(session.SessionId, Snapshot, space.MapVersion);
+            turnDraft = createdDraft;
             destination = turnDraft.Position;
             GetActor(turnDraft.ActorId).SetPosition(turnDraft.Position);
             GetActor(turnDraft.ActorId).SetFacing(turnDraft.FacingLeft);
@@ -513,7 +521,25 @@ namespace ATFramework.Unity.Battle.Demo
             UpdateDraftOccupancy();
             InvalidateInputLatch();
             RefreshPreview();
-            return true;
+            // 查询会同步通知观察者；旧建立调用不能把故障清理或换绑后的草稿当作自己的结果。
+            return CanAcceptBattleInput && OwnsDraft(createdDraft, expectedBindingId);
+        }
+
+        /// <summary>
+        /// 核对一次同步调用开始时捕获的草稿，防止通知清理或换绑后接管新草稿。
+        /// 决策令牌、修订与地图版本仍由 IsTurnDraftCurrent 检查；对象身份不能仅用这些数值替代。
+        /// </summary>
+        /// <param name="expectedDraft">本次调用实际创建或准备使用的草稿对象。</param>
+        /// <param name="expectedBindingId">进入同步调用前拥有的绑定编号。</param>
+        private bool OwnsDraft(BattleDemoTurnDraft expectedDraft, long expectedBindingId)
+        {
+            return !disposed
+                && expectedDraft != null
+                && bindingId == expectedBindingId
+                && session.BindingId == expectedBindingId
+                && session.SessionId == expectedDraft.SessionId
+                && ReferenceEquals(turnDraft, expectedDraft)
+                && IsTurnDraftCurrent;
         }
 
         /// <summary>
@@ -1091,17 +1117,23 @@ namespace ATFramework.Unity.Battle.Demo
                 return false;
             }
 
+            var submittedDraft = turnDraft;
+            var submittedBindingId = bindingId;
             StopTrialAnimation();
             // 终结操作同步重算，不信任 20 Hz 缓存；无效位置不改站位、不扣费。
             UpdateDraftOccupancy();
             RefreshPreview();
-            if (!CanConfirm)
+            if (!CanAcceptBattleInput || !OwnsDraft(submittedDraft, submittedBindingId))
             {
-                SetMessage(turnDraft.PositionOccupied ? "当前位置与单位重叠，请移开后执行。" : preview?.Message ?? "请先选择有效目标。");
                 return false;
             }
 
-            var submittedDraft = turnDraft;
+            if (!CanConfirm)
+            {
+                SetMessage(submittedDraft.PositionOccupied ? "当前位置与单位重叠，请移开后执行。" : preview?.Message ?? "请先选择有效目标。");
+                return false;
+            }
+
             var submittedIntent = CurrentIntent();
             // 凭证描述本回合已显示的精确移动；会话接纳后播放端仅可省略匹配的那一段。
             var presentedMovement = new BattlePresentedMovement(
@@ -1181,10 +1213,12 @@ namespace ATFramework.Unity.Battle.Demo
             nextPreviewAt = Time.unscaledTime + PreviewIntervalSeconds;
             if (CanAcceptBattleInput && IsTurnDraftCurrent)
             {
+                var evaluatedDraft = turnDraft;
+                var evaluatedBindingId = bindingId;
                 var previewReply = evaluate(session.SessionId, CurrentIntent());
-                if (!IsTurnDraftCurrent)
+                if (!OwnsDraft(evaluatedDraft, evaluatedBindingId))
                 {
-                    preview = null;
+                    // 回调可能已经为新绑定建立了合法预演；旧回复不能再清空或覆盖共享显示状态。
                     return;
                 }
 
