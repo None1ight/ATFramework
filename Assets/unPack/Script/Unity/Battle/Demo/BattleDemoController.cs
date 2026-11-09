@@ -10,7 +10,6 @@ using ATFramework.Unity.Battle.Space;
 using ATFramework.Unity.Battle.UI;
 using QFramework;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace ATFramework.Unity.Battle.Demo
@@ -23,13 +22,19 @@ namespace ATFramework.Unity.Battle.Demo
     {
         public const string ReadyLog = "[ATFramework] Battle Demo gameplay ready.";
         [SerializeField] private BattleDemoConfiguration configuration;
-        private BattleDemoConfiguration activeConfiguration;
+        private BattleDemoConfiguration preparedConfiguration;
+        private BattleDemoConfiguration activeConfiguration => encounter?.Configuration ?? preparedConfiguration;
+        private BattleTurnInteraction interaction;
+        private BattleEncounterFlow encounter;
+        private readonly BattleDemoAutomation automation = new BattleDemoAutomation();
+        private BattleDemoMode preparationMode = BattleDemoMode.Preparing;
+        private Vector3 battleCameraVelocity;
         [SerializeField] private Camera viewCamera;
         private readonly Dictionary<int, BattleDemoActor> actors = new Dictionary<int, BattleDemoActor>();
         private readonly Queue<string> eventLog = new Queue<string>();
         private UnityBattleSpace space;
         private UnityBattleSpaceConfiguration spatialConfiguration;
-        private BattleDemoExploration exploration;
+        private BattleDemoExploration exploration => encounter?.Exploration;
         private BattleDemoPlayback playback;
         private BattleDemoFeedback feedback;
         private BattleDemoPanelLoader panelLoader;
@@ -43,73 +48,43 @@ namespace ATFramework.Unity.Battle.Demo
         private ForestScenePresentation forestPresentation;
         private LineRenderer boundary, pathLine, destinationRing, actionRange, movementRange, fireballCircle;
         private readonly Dictionary<int, LineRenderer> lockedCastCircles = new Dictionary<int, LineRenderer>();
-        private BattlePoint? destination, groundTarget;
-        private int? targetActorId;
-        private BattlePreview preview;
-        private long bindingId;
-        private int lastUiFrame = -1;
-        private float inputLockedUntil;
-        private bool failNextExpansion, destroyed;
-        private bool missingNextEntryView;
-        private sealed class RecoveryActor
-        {
-            public ActorDefinition Definition;
-            public Vector2 Position;
-            public int Hp, Ep;
-            public bool FacingLeft, Active;
-        }
-        private sealed class ExplorationRecovery
-        {
-            public Dictionary<int, RecoveryActor> Actors;
-            public int LeaderId;
-            public bool EnemiesCleared, AutomaticExploration, AutomaticEnemyTurns, AutomaticPump;
-        }
-        private ExplorationRecovery entryRecovery;
-        private Coroutine entryRoutine;
+        private long bindingId => encounter?.BindingId ?? 0;
+        private bool destroyed;
         private bool focused = true;
         private bool gameplayReady;
-        private PartyState party;
-        private long encounterPartyRevision;
         private UIRoot uiRoot;
         private Vector2 previousUiResolution;
         private float previousUiMatch;
         private RenderMode previousUiRenderMode;
         private bool previousUiCameraActive;
-        private float lastPickTime = -1;
-        private Vector2 lastPickPosition;
-        private int[] lastPickCandidates = Array.Empty<int>();
-        private int pickCycle;
         private readonly PlanningClock planningClock = new PlanningClock();
         private long stoppedAiToken = -1;
         private string message = "正在准备地图、角色与战斗会话…";
-        public bool GameplayReady { get => gameplayReady && session != null && session.BindingId == bindingId; private set => gameplayReady = value; }
-        public BattleDemoMode Mode { get; private set; } = BattleDemoMode.Preparing;
-        public BattleDemoSelection Selection { get; private set; } = BattleDemoSelection.Move;
-        public bool InvestigationRead { get; private set; }
+        public bool GameplayReady { get => gameplayReady && session != null && encounter != null && session.BindingId == bindingId; private set => gameplayReady = value; }
+        public BattleDemoMode Mode => encounter?.Mode ?? preparationMode;
+        public BattleDemoSelection Selection => interaction?.Selection ?? BattleDemoSelection.Move;
+        public bool InvestigationRead => encounter?.InvestigationRead ?? false;
         public bool ResetConfirmation { get; private set; }
         public bool DebugVisible { get; private set; }
-        public bool AutomaticEnemyTurns { get; set; } = true;
-        public bool AutomaticPump { get; set; } = true;
-        public bool AutomaticExploration { get; set; } = true;
+        public bool AutomaticEnemyTurns { get => automation.EnemyTurns; set => automation.EnemyTurns = value; }
+        public bool AutomaticPump { get => automation.Pump; set => automation.Pump = value; }
+        public bool AutomaticExploration { get => automation.Exploration; set => automation.Exploration = value; }
         public bool Paused => !focused || ResetConfirmation;
         public string LastMessage => message;
-        public string LastEntryFailure { get; private set; } = "";
+        public string LastEntryFailure => encounter?.LastEntryFailure ?? "";
         public Camera ViewCamera => viewCamera;
         public IBattleSessionSystem Session => session;
         public BattleViewSnapshot Snapshot => session?.Snapshot;
         public BattleDemoPanel Panel => panel;
-        public PartySnapshot PartySnapshot => party?.ReadSnapshot();
-        public BattlePreview Preview => preview;
-        public BattlePoint? DraftDestination => destination;
-        public BattlePoint? DraftGroundTarget => groundTarget;
-        public int? DraftTargetActorId => targetActorId;
+        public PartySnapshot PartySnapshot => encounter?.PartySnapshot;
+        public BattlePreview Preview => interaction?.Preview;
+        public BattlePoint? DraftDestination => interaction?.Destination;
+        public BattlePoint? DraftGroundTarget => interaction?.GroundTarget;
+        public int? DraftTargetActorId => interaction?.TargetActorId;
         public int LeaderActorId => exploration?.LeaderId ?? 1;
         public long OldPlaybackCallbackSessionId => playback?.OldCallbackSessionId ?? 0;
-        public bool CanAcceptBattleInput => GameplayReady && Mode == BattleDemoMode.Battle && !Paused &&
-            session != null && !session.IsPaused && session.Phase == BattleSessionPhase.Active && Snapshot?.Phase == BattlePhase.AwaitDecision &&
-            Snapshot.DecisionActorId.HasValue && Snapshot.GetActor(Snapshot.DecisionActorId.Value).Team == BattleTeam.Player;
-        public bool CanConfirm => CanAcceptBattleInput && IsTurnDraftCurrent && InteractionState != BattleDemoInteractionState.MagicList &&
-            InteractionState != BattleDemoInteractionState.Submitting && !turnDraft.PositionOccupied && preview != null && preview.IsValid;
+        public bool CanAcceptBattleInput => interaction?.CanAcceptBattleInput ?? false;
+        public bool CanConfirm => interaction?.CanConfirm ?? false;
         public string EventLogText => "Session " + session?.SessionId + " / Binding " + bindingId + " / " + session?.Phase +
             "\n" + string.Join("\n", actors.Values.OrderBy(actor => actor.ActorId).Select(actor => actor.ActorId + " 逻辑脚底 " + actor.Point.ToString("F2"))) +
             "\n" + string.Join("\n", eventLog.ToArray());
@@ -142,11 +117,6 @@ namespace ATFramework.Unity.Battle.Demo
             return captured;
         }
 
-        private void CreateExploration()
-        {
-            exploration = new BattleDemoExploration(activeConfiguration, actors, viewCamera, space, TryEncounter, SetMessage, spatialConfiguration);
-            exploration.Reset();
-        }
         public BattleDemoActor GetActor(int actorId) => actors.TryGetValue(actorId, out var actor) ? actor : null;
 
         private IEnumerator Start()
@@ -170,7 +140,7 @@ namespace ATFramework.Unity.Battle.Demo
             if (!panel || !panel.IsBound || session.Phase != BattleSessionPhase.Ready)
             { Fault("地图或界面绑定未完成。"); yield break; }
             GameplayReady = true;
-            Mode = BattleDemoMode.Exploration;
+            encounter.MarkReady();
             SetMessage("WASD 移动 · Shift 跑步 · E 调查 · J 原野先制攻击");
             Debug.Log(ReadyLog, this);
             panel.Refresh();
@@ -179,7 +149,7 @@ namespace ATFramework.Unity.Battle.Demo
         private void Prepare()
         {
             spatialConfiguration = UnityBattleSpaceConfiguration.CreateDemo();
-            activeConfiguration = CaptureConfiguration();
+            preparedConfiguration = CaptureConfiguration();
             runtimeRoot = new GameObject("ATBattleDemo.Runtime").transform;
             runtimeRoot.SetParent(transform, false);
             forestPresentation = GetComponent<ForestScenePresentation>();
@@ -190,7 +160,7 @@ namespace ATFramework.Unity.Battle.Demo
             propMaterial = CloneMaterial(activeConfiguration.SurfaceMaterial, "Investigation", new Color(0.52f, 0.56f, 0.6f));
             CreateMapViews();
             var definition = activeConfiguration.CaptureDefinition();
-            party = new PartyState(definition);
+            var party = new PartyState(definition);
             for (var index = 0; index < BattleDemoGeometry.ActorCount; index++)
             {
                 var actor = new BattleDemoActor(index + 1, activeConfiguration.ActorPrefabs[index], runtimeRoot, viewCamera, markerMaterial);
@@ -202,12 +172,23 @@ namespace ATFramework.Unity.Battle.Demo
             }
             SetSpawnPositions();
             Physics.SyncTransforms();
-            CreateExploration();
             feedback = new BattleDemoFeedback(runtimeRoot, markerMaterial, actors, () => panel);
             playback = new BattleDemoPlayback(this, actors, activeConfiguration.PlaybackSpeed, OnObservedEvent, feedback,
                 authoritativeSnapshot: () => Snapshot);
-            RebindSession();
-            session.Changed += SessionChanged;
+            interaction = new BattleTurnInteraction(session, space, actors, viewCamera,
+                () => GameplayReady && Mode == BattleDemoMode.Battle && !Paused,
+                runtimeRoot, markerMaterial,
+                (id, intent) => GameArchitecture.Interface.SendQuery(new EvaluateBattleActionQuery(id, intent)),
+                (id, intent, movement) => GameArchitecture.Interface.SendCommand(new SubmitBattleActionCommand(id, intent, movement)),
+                sound => feedback?.Sound(sound), SetMessage, () => message, activeConfiguration.TacticalMoveSpeed);
+            interaction.Changed += RefreshInteractionView;
+            encounter = new BattleEncounterFlow(session, space, actors, viewCamera, activeConfiguration, spatialConfiguration,
+                party, playback, feedback, interaction, automation,
+                new BattleEncounterPresentation(StartCoroutine, StopCoroutine, RecreateActor, FollowLeader,
+                    UpdateBattleCamera, ResetFieldViews, RefreshInteractionView),
+                () => GameplayReady, () => Paused, SetMessage, ReportEncounterFault);
+            encounter.BattlePrepared += ResetEnemyDecision;
+            encounter.BindSession();
             cameraRig = viewCamera.GetComponent<BattleDemoCameraRig>();
             if (!cameraRig) cameraRig = viewCamera.gameObject.AddComponent<BattleDemoCameraRig>();
             cameraRig.Configure(actors[1].Root.transform);
@@ -284,8 +265,8 @@ namespace ATFramework.Unity.Battle.Demo
         private void Update()
         {
             if (!GameplayReady) return;
-            if (Mode == BattleDemoMode.Entering && !EntryObjectsReady())
-            { RollbackEntry("展开动画中必需表现对象缺失"); return; }
+            if (Mode == BattleDemoMode.Entering && !encounter.EntryObjectsReady())
+            { encounter.RollbackEntry("展开动画中必需表现对象缺失"); return; }
             feedback?.Tick(Time.unscaledDeltaTime);
             var keys = Keyboard.current;
             if (keys != null && keys.f1Key.wasPressedThisFrame) DebugVisible = !DebugVisible;
@@ -296,10 +277,10 @@ namespace ATFramework.Unity.Battle.Demo
             {
                 if (keys != null && (keys.eKey.wasPressedThisFrame || keys.enterKey.wasPressedThisFrame || keys.escapeKey.wasPressedThisFrame)) CloseModal();
             }
-            else if (Mode == BattleDemoMode.Exploration && Time.unscaledTime >= inputLockedUntil)
+            else if (Mode == BattleDemoMode.Exploration && (interaction?.IsInputUnlocked ?? false))
             {
                 if (keys != null && keys.eKey.wasPressedThisFrame && CanInvestigate())
-                { InvestigationRead = true; Mode = BattleDemoMode.Investigation; exploration.Stop(); }
+                { encounter.Investigate(); }
                 else
                 {
                     if (keys != null && keys.jKey.wasPressedThisFrame) DebugBeginFieldAttack();
@@ -311,18 +292,14 @@ namespace ATFramework.Unity.Battle.Demo
             else if (Mode == BattleDemoMode.Battle)
             {
                 UpdateBattle();
-                if (CanAcceptBattleInput && Time.unscaledTime >= inputLockedUntil) ReadBattleInput(keys);
+                if (CanAcceptBattleInput && (interaction?.IsInputUnlocked ?? false)) ReadBattleInput(keys);
             }
             panel.Refresh();
         }
 
         private void UpdateBattle()
         {
-            if (session.Phase == BattleSessionPhase.Faulted || Snapshot?.Phase == BattlePhase.Faulted)
-            { Fault(session.Diagnostic + " " + Snapshot?.Fault); return; }
-            if (session.Phase == BattleSessionPhase.Ended && Snapshot?.Result != null)
-            { Mode = BattleDemoMode.Result; ClearDraft(); return; }
-            if (session.Phase != BattleSessionPhase.Active || Snapshot == null) return;
+            if (encounter == null || !encounter.CheckBattlePhase()) return;
             if (Snapshot.Phase == BattlePhase.CanAdvance) { if (AutomaticPump) session.Pump(session.SessionId); return; }
             if (Snapshot.Phase != BattlePhase.AwaitDecision || !Snapshot.DecisionActorId.HasValue) return;
             if (Snapshot.GetActor(Snapshot.DecisionActorId.Value).Team == BattleTeam.Enemy)
@@ -350,28 +327,28 @@ namespace ATFramework.Unity.Battle.Demo
             var inBattle = Mode == BattleDemoMode.Entering || Mode == BattleDemoMode.Battle || Mode == BattleDemoMode.Result;
             boundary.gameObject.SetActive(inBattle);
             var show = CanAcceptBattleInput;
-            reachableArea?.SetVisible(show && IsTurnDraftCurrent);
-            pathLine.gameObject.SetActive(show && IsTurnDraftCurrent && turnDraft.Path.Count > 1);
-            if (IsTurnDraftCurrent) BattleDemoDrawing.SetPath(pathLine, turnDraft.Path);
+            interaction?.SetReachableAreaVisible(show && IsTurnDraftCurrent);
+            pathLine.gameObject.SetActive(show && IsTurnDraftCurrent && TurnDraft.Path.Count > 1);
+            if (IsTurnDraftCurrent) BattleDemoDrawing.SetPath(pathLine, TurnDraft.Path);
             destinationRing.gameObject.SetActive(show && IsTurnDraftCurrent);
-            if (IsTurnDraftCurrent) BattleDemoDrawing.SetCircle(destinationRing, World(turnDraft.TurnOrigin, 0.07f), 0.15f);
+            if (IsTurnDraftCurrent) BattleDemoDrawing.SetCircle(destinationRing, World(TurnDraft.TurnOrigin, 0.07f), 0.15f);
             movementRange.gameObject.SetActive(false); // 实际导航可达区由缓存网格填色，不能用完整圆冒充。
             actionRange.gameObject.SetActive(show && InteractionState != BattleDemoInteractionState.MagicList);
-            fireballCircle.gameObject.SetActive(show && InteractionState == BattleDemoInteractionState.GroundAim && groundTarget.HasValue);
+            fireballCircle.gameObject.SetActive(show && InteractionState == BattleDemoInteractionState.GroundAim && DraftGroundTarget.HasValue);
             if (show && IsTurnDraftCurrent)
             {
-                var current = Snapshot.GetActor(turnDraft.ActorId);
+                var current = Snapshot.GetActor(TurnDraft.ActorId);
                 var ability = SelectedAbility;
-                BattleDemoDrawing.SetCircle(actionRange, World(turnDraft.Position, 0.055f),
+                BattleDemoDrawing.SetCircle(actionRange, World(TurnDraft.Position, 0.055f),
                     (float)ability.Targeting.RangeFor(current.Definition));
-                if (groundTarget.HasValue) BattleDemoDrawing.SetCircle(fireballCircle, World(groundTarget.Value, 0.065f), (float)ability.Targeting.Radius);
-                var color = preview != null && preview.IsValid ? new Color(0.4f, 1, 0.6f) : new Color(1, 0.4f, 0.2f);
+                if (DraftGroundTarget.HasValue) BattleDemoDrawing.SetCircle(fireballCircle, World(DraftGroundTarget.Value, 0.065f), (float)ability.Targeting.Radius);
+                var color = Preview != null && Preview.IsValid ? new Color(0.4f, 1, 0.6f) : new Color(1, 0.4f, 0.2f);
                 fireballCircle.startColor = fireballCircle.endColor = color;
             }
             foreach (var actor in actors.Values)
             {
-                actor.Highlight(show && Snapshot.DecisionActorId == actor.ActorId, show && targetActorId == actor.ActorId);
-                if (show && IsTurnDraftCurrent && actor.ActorId == turnDraft.ActorId && turnDraft.PositionOccupied)
+                actor.Highlight(show && Snapshot.DecisionActorId == actor.ActorId, show && DraftTargetActorId == actor.ActorId);
+                if (show && IsTurnDraftCurrent && actor.ActorId == TurnDraft.ActorId && TurnDraft.PositionOccupied)
                     actor.FootRing.startColor = actor.FootRing.endColor = Color.red;
             }
             foreach (var pair in lockedCastCircles)
@@ -384,202 +361,17 @@ namespace ATFramework.Unity.Battle.Demo
             }
         }
 
-        private void TryEncounter(int enemyId, bool preemptive) => StartEncounter(enemyId, preemptive);
-        private bool StartEncounter(int enemyId, bool preemptive)
-        {
-            if (!GameplayReady || Mode != BattleDemoMode.Exploration || exploration.EnemiesCleared || Paused || session.IsPaused) return false;
-            entryRecovery = CaptureExplorationRecovery();
-            Mode = BattleDemoMode.Entering;
-            try
-            {
-                if (missingNextEntryView)
-                {
-                    missingNextEntryView = false;
-                    if (actors[2].View) Destroy(actors[2].View);
-                    RollbackEntry("展开表现对象缺失：H02 View", 2); return false;
-                }
-                if (!EntryObjectsReady()) { RollbackEntry("展开表现对象缺失"); return false; }
-                exploration.Stop();
-                if (!TryDeploy(enemyId, out var positions))
-                { RollbackEntry("附近没有足够的战斗站位，请调整位置后重试。"); return false; }
-                var definition = activeConfiguration.CaptureDefinition();
-                var partyResources = party.ReadSnapshot();
-                var initial = party.CaptureInitial(new BattleInitialSnapshot(definition, actors.Values.OrderBy(actor => actor.ActorId).Select(actor =>
-                    new ActorInitialState(actor.ActorId, positions[actor.ActorId],
-                        actor.Definition.Team == BattleTeam.Player ? partyResources.GetActor(actor.ActorId).Hp : actor.Hp,
-                        actor.Definition.Team == BattleTeam.Player ? partyResources.GetActor(actor.ActorId).Ep : actor.Ep,
-                        facing: new BattlePoint(actor.FacingLeft ? -1 : 1, 0))),
-                    preemptive ? BattleOpening.Preemptive : BattleOpening.Normal, exploration.LeaderId, snapshotId: "encounter-01"));
-                if (!EntryObjectsReady()) { RollbackEntry("创建战斗前展开表现对象缺失"); return false; }
-                var reply = session.Begin(initial);
-                if (!reply.Accepted) { RollbackEntry("入场校验失败：" + reply.Reason); return false; }
-                if (!BindPartyBattle(partyResources.Revision)) return false;
-                SetBodies(false); ClearDraft();
-                AutomaticEnemyTurns = AutomaticPump = true; stoppedAiToken = -1;
-                LastEntryFailure = "";
-                SetMessage(preemptive ? "先制成功 · 领队首先行动" : "进入战斗 · 正常开局");
-                entryRoutine = StartCoroutine(AnimateEntry(positions));
-                return true;
-            }
-            catch (Exception error) { RollbackEntry("入场准备失败：" + error.Message); return false; }
-        }
-
-        private bool TryDeploy(int enemyId, out Dictionary<int, BattlePoint> positions)
-        {
-            positions = new Dictionary<int, BattlePoint>();
-            if (failNextExpansion) { failNextExpansion = false; return false; }
-            var currentPositions = actors.Values.ToDictionary(actor => actor.ActorId, actor => actor.Point);
-            return new BattleDemoDeployment(activeConfiguration, spatialConfiguration, space)
-                .TryPlan(currentPositions, exploration.LeaderId, enemyId, out positions);
-        }
-
-        private IEnumerator AnimateEntry(Dictionary<int, BattlePoint> positions)
-        {
-            if (!RunEntryPresentation(() => { })) yield break;
-            var before = actors.Values.ToDictionary(actor => actor.ActorId, actor => actor.Point);
-            var duration = activeConfiguration.EntryDuration;
-            var elapsed = 0f;
-            if (!RunEntryPresentation(() =>
-            {
-                foreach (var actor in actors.Values)
-                    if (actor.IsAlive && Vector2.Distance(before[actor.ActorId], Vec(positions[actor.ActorId])) > 0.01f) actor.Play(CharacterMotion.Walk, true);
-            })) yield break;
-            while (elapsed < duration)
-            {
-                if (!Paused) elapsed += Mathf.Min(Time.unscaledDeltaTime, BattleDemoGeometry.MaximumTickSeconds);
-                if (!RunEntryPresentation(() =>
-                {
-                    foreach (var actor in actors.Values) actor.SetPosition(Vector2.Lerp(before[actor.ActorId], Vec(positions[actor.ActorId]), Mathf.Clamp01(elapsed / duration)));
-                    UpdateBattleCamera();
-                })) yield break;
-                yield return null;
-            }
-            if (!RunEntryPresentation(() =>
-            {
-                SyncViews(true);
-                foreach (var actor in actors.Values) actor.Play(actor.IsAlive ? CharacterMotion.Idle : CharacterMotion.Down, true);
-            })) yield break;
-            Mode = BattleDemoMode.Battle; entryRoutine = null; inputLockedUntil = Time.unscaledTime + 0.1f; DrawPreview();
-        }
-
-        private bool EntryObjectsReady() => actors.Count == BattleDemoGeometry.ActorCount && actors.Values.All(actor => actor.PresentationReady);
-
-        private bool RunEntryPresentation(Action presentation)
-        {
-            if (!EntryObjectsReady()) { RollbackEntry("展开动画中必需表现对象缺失"); return false; }
-            try { presentation(); return true; }
-            catch (Exception error) { RollbackEntry("展开动画失败：" + error.Message); return false; }
-        }
-
-        private ExplorationRecovery CaptureExplorationRecovery()
-        {
-            var resources = party.ReadSnapshot();
-            return new ExplorationRecovery
-            {
-                Actors = actors.Values.ToDictionary(actor => actor.ActorId, actor => new RecoveryActor
-                {
-                    Definition = actor.Definition, Position = actor.Point,
-                    Hp = actor.Definition.Team == BattleTeam.Player ? resources.GetActor(actor.ActorId).Hp : actor.Hp,
-                    Ep = actor.Definition.Team == BattleTeam.Player ? resources.GetActor(actor.ActorId).Ep : actor.Ep,
-                    FacingLeft = actor.FacingLeft, Active = !actor.Root || actor.Root.activeSelf
-                }),
-                LeaderId = exploration.LeaderId, EnemiesCleared = exploration.EnemiesCleared,
-                AutomaticExploration = AutomaticExploration, AutomaticEnemyTurns = AutomaticEnemyTurns, AutomaticPump = AutomaticPump
-            };
-        }
-
-        private void RollbackEntry(string reason, int forceRebuildActorId = 0)
-        {
-            StopEntry();
-            // Invalidate the old session before any view recreation or cancellation callback can run.
-            party?.CancelBattle(session.SessionId);
-            session.End(session.SessionId);
-            playback.Cancel(); feedback?.Clear();
-            LastEntryFailure = reason;
-            try
-            {
-                if (entryRecovery == null) throw new InvalidOperationException("缺少入场前探索恢复快照");
-                foreach (var pair in entryRecovery.Actors)
-                {
-                    var actor = actors[pair.Key]; var saved = pair.Value;
-                    if (pair.Key == forceRebuildActorId || !actor.PresentationReady)
-                    {
-                        if (actor.Root) { actor.Root.SetActive(false); Destroy(actor.Root); }
-                        actor = new BattleDemoActor(pair.Key, activeConfiguration.ActorPrefabs[pair.Key - 1], runtimeRoot, viewCamera, markerMaterial);
-                        if (forestPresentation) forestPresentation.BindCharacter(actor.View);
-                        actors[pair.Key] = actor;
-                    }
-                    actor.SetResources(saved.Definition, saved.Hp, saved.Ep);
-                    actor.SetPosition(saved.Position); actor.SetFacing(saved.FacingLeft);
-                    actor.Root.SetActive(saved.Active); actor.Play(actor.IsAlive ? CharacterMotion.Idle : CharacterMotion.Down, true);
-                }
-                SyncPartyViews();
-                Mode = BattleDemoMode.Exploration;
-                RebindSession();
-                ClearDraft(); SetBodies(true);
-                exploration.EnemiesCleared = entryRecovery.EnemiesCleared;
-                exploration.SetLeader(entryRecovery.LeaderId); exploration.SuppressFailedEncounter();
-                AutomaticExploration = entryRecovery.AutomaticExploration;
-                AutomaticEnemyTurns = entryRecovery.AutomaticEnemyTurns; AutomaticPump = entryRecovery.AutomaticPump;
-                cameraRig.enabled = true; cameraRig.Configure(actors[entryRecovery.LeaderId].Root.transform);
-                if (forestPresentation) forestPresentation.FollowFocus(viewCamera, actors[entryRecovery.LeaderId].Root.transform);
-                inputLockedUntil = Time.unscaledTime + 0.15f;
-                SetMessage(reason + "；已恢复探索，请调整位置后重试。"); panel?.Refresh();
-            }
-            catch (Exception error)
-            {
-                RebindSession();
-                Fault("入场回滚失败：" + error.Message);
-            }
-        }
-
-        public bool DebugStartBattle(bool preemptive = false)
-        {
-            if (!GameplayReady || Mode != BattleDemoMode.Exploration || Paused || session.IsPaused) return false;
-            if (!EntryObjectsReady())
-            { entryRecovery = CaptureExplorationRecovery(); RollbackEntry("入场准备前必需表现对象缺失"); return false; }
-            // A debug start establishes a reproducible legal encounter before using the ordinary entry flow.
-            actors[exploration.LeaderId].SetPosition(new Vector2(4.2f, -1));
-            actors[3].SetPosition(new Vector2(5, -1));
-            actors[exploration.LeaderId == 1 ? 2 : 1].SetPosition(new Vector2(3, -1));
-            actors[4].SetPosition(new Vector2(7, 2));
-            Physics.SyncTransforms();
-            return StartEncounter(3, preemptive);
-        }
-        public bool DebugLoadFixture(BattleDemoFixture fixture)
-        {
-            if (!GameplayReady || Paused || session.IsPaused) return false;
-            if (Mode == BattleDemoMode.Exploration || entryRecovery == null) entryRecovery = CaptureExplorationRecovery();
-            if (!EntryObjectsReady()) { RollbackEntry("固定局面准备前必需表现对象缺失"); return false; }
-            StopEntry(); playback.Cancel(); exploration.Stop(); SetBodies(false);
-            RebindSession();
-            var partyRevision = party.ReadSnapshot().Revision;
-            var reply = session.Begin(BattleDemoDefinitions.CreateFixture(fixture));
-            if (!reply.Accepted) { SetMessage(reply.Reason); return false; }
-            if (!BindPartyBattle(partyRevision)) return false;
-            SyncViews(false);
-            Mode = BattleDemoMode.Entering; ClearDraft();
-            AutomaticEnemyTurns = false; AutomaticPump = true; stoppedAiToken = -1;
-            var positions = session.InitialSnapshot.Actors.ToDictionary(actor => actor.ActorId, actor => actor.Position);
-            entryRoutine = StartCoroutine(AnimateEntry(positions));
-            SetMessage("固定局面 " + fixture + " · 通过公共指令入口验证"); return true;
-        }
-        public void DebugFailNextExpansion() => failNextExpansion = true;
-        public void DebugMissingNextEntryView() => missingNextEntryView = true;
+        public bool DebugStartBattle(bool preemptive = false) => encounter?.DebugStartBattle(preemptive) ?? false;
+        public bool DebugLoadFixture(BattleDemoFixture fixture) => encounter?.DebugLoadFixture(fixture) ?? false;
+        public void DebugFailNextExpansion() => encounter?.FailNextExpansion();
+        public void DebugMissingNextEntryView() => encounter?.MissNextEntryView();
         public void DebugSuppressNextPlaybackCompletion() { if (playback != null) playback.SuppressNextCompletion = true; }
         public bool DebugDeliverLateCallback() => playback != null && playback.DeliverOldCallback();
         public bool DebugDeliverLateCallback(long oldSessionId) => playback != null && playback.DeliverOldCallback(oldSessionId);
         public string DebugExportDiagnostics() => session?.ExportDiagnostics() ?? "Demo not prepared";
         public void DebugSetPaused(bool value) { InvalidateInputLatch(); StopTrialAnimation(); focused = !value; planningClock.SetPaused(value); session?.SetPaused(bindingId, value); }
-        public bool DebugSetPlayerResources(int actorId, int hp, int ep)
-        {
-            if (!GameplayReady || Mode != BattleDemoMode.Exploration || actorId < 1 || actorId > 2) return false;
-            var changed = party.SetResources(actorId, hp, ep);
-            if (!changed.Accepted) { SetMessage(changed.Reason); return false; }
-            SyncPartyViews(); actors[actorId].Play(hp <= 0 ? CharacterMotion.Down : CharacterMotion.Idle, true);
-            panel.Refresh(); return true;
-        }
-        public bool DebugClearEp() => DebugSetPlayerResources(2, party?.ReadSnapshot().GetActor(2).Hp ?? 0, 0);
+        public bool DebugSetPlayerResources(int actorId, int hp, int ep) => encounter?.DebugSetPlayerResources(actorId, hp, ep) ?? false;
+        public bool DebugClearEp() => DebugSetPlayerResources(2, PartySnapshot?.GetActor(2).Hp ?? 0, 0);
         public bool DebugMoveExploration(Vector2 input, bool running, float deltaTime)
         {
             if (!GameplayReady || Mode != BattleDemoMode.Exploration || Paused) return false;
@@ -599,83 +391,27 @@ namespace ATFramework.Unity.Battle.Demo
         public void DebugResetDemo()
         {
             if (!GameplayReady) return;
-            // 先验证并捕获，坏配置不会先终止当前场；取消旧端口后统一更新所有调参消费者。
+            // 先捕获并校验；对象交接成功后才释放上一份配置，Retry 继续使用本场冻结值。
             var nextConfiguration = CaptureConfiguration();
-            StopEntry(); party?.CancelBattle(session.SessionId); session.End(session.SessionId); ResetConfirmation = false;
-            playback.Cancel(); feedback?.Clear(); ClearDraft();
             var previousConfiguration = activeConfiguration;
-            activeConfiguration = nextConfiguration;
-            playback.UpdateSettings(activeConfiguration.PlaybackSpeed);
-            CreateExploration(); RebindSession();
-            if (previousConfiguration) Destroy(previousConfiguration);
-            var definition = activeConfiguration.CaptureDefinition();
-            party = new PartyState(definition);
-            foreach (var actor in actors.Values)
-            {
-                actor.Root.SetActive(true); var stats = definition.Actors.First(item => item.ActorId == actor.ActorId);
-                actor.SetResources(stats, stats.MaxHp, stats.MaxEp); actor.SetFacing(actor.ActorId > 2); actor.Play(CharacterMotion.Idle, true);
-            }
-            SyncPartyViews();
-            SetSpawnPositions();
-            if (investigationView) investigationView.position = new Vector3(activeConfiguration.InvestigationPoint.x, 0.45f, activeConfiguration.InvestigationPoint.y);
-            SetBodies(true); exploration.Reset(); InvestigationRead = false; failNextExpansion = false;
-            missingNextEntryView = false; entryRecovery = null; LastEntryFailure = "";
-            Mode = BattleDemoMode.Exploration; cameraRig.enabled = true; cameraRig.Configure(actors[1].Root.transform);
-            if (forestPresentation) forestPresentation.FollowFocus(viewCamera, actors[1].Root.transform);
-            AutomaticEnemyTurns = AutomaticPump = AutomaticExploration = true; stoppedAiToken = -1;
-            inputLockedUntil = Time.unscaledTime + 0.15f; DrawPreview(); SetMessage("Demo 已重置。"); panel.Refresh();
+            ResetConfirmation = false;
+            if (encounter.Reset(nextConfiguration))
+            { if (previousConfiguration) Destroy(previousConfiguration); }
+            else Destroy(nextConfiguration);
         }
-
-        public bool RetryBattle()
-        {
-            if (!GameplayReady || Paused || session.IsPaused || Mode != BattleDemoMode.Result || Snapshot?.Result?.Outcome != BattleOutcome.Defeat) return false;
-            Mode = BattleDemoMode.Entering;
-            var reply = session.Retry(session.SessionId);
-            if (!reply.Accepted) { Fault("无法恢复本场战斗，请重新开始 Demo。" + reply.Reason); return false; }
-            if (!BindPartyBattle(encounterPartyRevision)) return false;
-            SyncViews(false);
-            ClearDraft(); SetBodies(false); stoppedAiToken = -1;
-            entryRoutine = StartCoroutine(AnimateEntry(session.InitialSnapshot.Actors.ToDictionary(actor => actor.ActorId, actor => actor.Position)));
-            return true;
-        }
-
-        public bool ContinueAfterVictory()
-        {
-            if (!GameplayReady || Paused || session.IsPaused || Mode != BattleDemoMode.Result || Snapshot?.Result?.Outcome != BattleOutcome.Victory) return false;
-            var handoff = party.ApplyVictory(session.SessionId, Snapshot.Result);
-            if (!handoff.Accepted) { Fault("队伍结算交接失败：" + handoff.Reason); return false; }
-            // 先投影同一终态，再释放会话；探索永远从 Party 读取保留资源。
-            SyncViews(true);
-            SyncPartyViews();
-            var leader = Snapshot.Actors.Where(actor => actor.Team == BattleTeam.Player && actor.IsAlive).OrderBy(actor => actor.ActorId).FirstOrDefault();
-            if (leader == null) { Fault("胜利结果中没有存活队员。"); return false; }
-            session.End(session.SessionId); RebindSession(); exploration.EnemiesCleared = true; exploration.SetLeader(leader.ActorId);
-            actors[3].Root.SetActive(false); actors[4].Root.SetActive(false); SetBodies(true);
-            foreach (var actor in actors.Values) if (actor.ActorId <= 2) actor.Play(actor.IsAlive ? CharacterMotion.Idle : CharacterMotion.Down, true);
-            Mode = BattleDemoMode.Exploration; ClearDraft(); cameraRig.enabled = true; cameraRig.Configure(actors[leader.ActorId].Root.transform);
-            if (forestPresentation) forestPresentation.FollowFocus(viewCamera, actors[leader.ActorId].Root.transform);
-            inputLockedUntil = Time.unscaledTime + 0.15f; SetMessage("胜利 · 保留 HP / EP，恢复探索。"); panel.Refresh(); return true;
-        }
+        public bool RetryBattle() => encounter?.RetryBattle() ?? false;
+        public bool ContinueAfterVictory() => encounter?.ContinueAfterVictory() ?? false;
 
         public void CloseModal()
         {
             if (ResetConfirmation) { ResetConfirmation = false; InvalidateInputLatch(); session.SetPaused(bindingId, !focused); return; }
-            if (Mode == BattleDemoMode.Investigation)
-            { Mode = BattleDemoMode.Exploration; inputLockedUntil = Time.unscaledTime + 0.1f; }
+            encounter?.CloseInvestigation();
         }
-        private bool CanInvestigate() => exploration != null && Vector2.Distance(exploration.Leader.Point, activeConfiguration.InvestigationPoint) <= activeConfiguration.InvestigationRadius &&
-            space.HasLineOfSight(Point(exploration.Leader.Point), Point(activeConfiguration.InvestigationPoint));
-        public bool DebugInvestigate()
-        {
-            if (!GameplayReady || Mode != BattleDemoMode.Exploration || !CanInvestigate()) return false;
-            InvestigationRead = true; Mode = BattleDemoMode.Investigation; exploration.Stop(); panel.Refresh(); return true;
-        }
+        private bool CanInvestigate() => encounter?.CanInvestigate() ?? false;
+        public bool DebugInvestigate() => encounter?.Investigate() ?? false;
+        private void RefreshInteractionView() { DrawPreview(); panel?.Refresh(); }
+        private void ResetEnemyDecision() => stoppedAiToken = -1;
 
-        private void SessionChanged()
-        {
-            if (turnDraft != null && !IsTurnDraftCurrent) ClearDraft();
-            DrawPreview();
-        }
         private void OnObservedEvent(BattleEvent item)
         {
             var text = "AT " + session.PendingBatch?.At + " #" + item.Sequence + " " + item.Kind + " A" + item.ActorId +
@@ -687,32 +423,30 @@ namespace ATFramework.Unity.Battle.Demo
         }
         private void SetMessage(string text) { message = text ?? ""; }
         private void Fault(string text)
-        { message = text ?? "未知运行错误"; Mode = BattleDemoMode.Fault; if (GameplayReady) session?.SetPaused(bindingId, true); panel?.Refresh(); Debug.LogError("[ATBattle] " + message, this); }
-        private void SyncViews(bool position)
-        { if (Snapshot != null) foreach (var snapshot in Snapshot.Actors) actors[snapshot.ActorId].Apply(snapshot, position && !(IsTurnDraftCurrent && turnDraft.ActorId == snapshot.ActorId)); }
-        private void SyncPartyViews()
         {
-            if (party == null) return;
-            foreach (var member in party.ReadSnapshot().Actors)
-                if (actors.TryGetValue(member.ActorId, out var view)) view.SetResources(member.Definition, member.Hp, member.Ep);
+            if (encounter != null) encounter.Fault(text);
+            else { preparationMode = BattleDemoMode.Fault; ReportEncounterFault(text); }
         }
-        private bool BindPartyBattle(long partyRevision)
+        private void ReportEncounterFault(string text)
+        { message = text ?? "未知运行错误"; panel?.Refresh(); Debug.LogError("[ATBattle] " + message, this); }
+        private BattleDemoActor RecreateActor(int actorId)
         {
-            var bound = party.BindBattle(session.SessionId, partyRevision);
-            if (!bound.Accepted)
-            {
-                session.End(session.SessionId);
-                Fault("队伍战斗资源绑定失败：" + bound.Reason);
-                return false;
-            }
-            encounterPartyRevision = partyRevision;
-            return true;
+            var previous = GetActor(actorId);
+            if (previous?.Root) { previous.Root.SetActive(false); Destroy(previous.Root); }
+            var actor = new BattleDemoActor(actorId, activeConfiguration.ActorPrefabs[actorId - 1], runtimeRoot, viewCamera, markerMaterial);
+            if (forestPresentation) forestPresentation.BindCharacter(actor.View);
+            return actor;
         }
-        private void SetBodies(bool value)
-        { foreach (var actor in actors.Values) actor.Body.enabled = value && actor.IsAlive && actor.Root.activeSelf; Physics.SyncTransforms(); }
-        private void StopEntry() { if (entryRoutine != null) StopCoroutine(entryRoutine); entryRoutine = null; }
-        private void RebindSession()
-        { session.Bind(space, playback, new CatalogBattleDecisionPlanner()); bindingId = session.BindingId; session.SetPaused(bindingId, Paused); }
+        private void FollowLeader(int actorId)
+        {
+            cameraRig.enabled = true; cameraRig.Configure(actors[actorId].Root.transform);
+            if (forestPresentation) forestPresentation.FollowFocus(viewCamera, actors[actorId].Root.transform);
+        }
+        private void ResetFieldViews()
+        {
+            SetSpawnPositions();
+            if (investigationView) investigationView.position = new Vector3(activeConfiguration.InvestigationPoint.x, 0.45f, activeConfiguration.InvestigationPoint.y);
+        }
 
         private void LateUpdate()
         { if (GameplayReady && (Mode == BattleDemoMode.Entering || Mode == BattleDemoMode.Battle || Mode == BattleDemoMode.Result)) UpdateBattleCamera(); }
@@ -739,12 +473,9 @@ namespace ATFramework.Unity.Battle.Demo
         { focused = value; InvalidateInputLatch(); StopTrialAnimation(); planningClock.SetPaused(!value); session?.SetPaused(bindingId, !value || ResetConfirmation); }
         private void OnDestroy()
         {
-            destroyed = true; GameplayReady = false; ClearDraft(); reachableArea?.Dispose(); StopEntry();
-            if (session != null)
-            {
-                session.Changed -= SessionChanged;
-                if (session.BindingId == bindingId) { party?.CancelBattle(session.SessionId); session.Unbind(); }
-            }
+            destroyed = true; GameplayReady = false; ClearDraft();
+            if (interaction != null) { interaction.Changed -= RefreshInteractionView; interaction.Dispose(); }
+            if (encounter != null) { encounter.BattlePrepared -= ResetEnemyDecision; encounter.Dispose(); }
             playback?.Cancel();
             feedback?.Dispose();
             if (panel && panel.IsBoundTo(this)) UIKit.ClosePanel<BattleDemoPanel>();

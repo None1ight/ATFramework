@@ -49,6 +49,9 @@ BattleRuntime → IBattleSpace ← UnityBattleSpace/NavMesh
 
 效果按同批快照计算，再依次落地，最后统一清理死亡；时间轴仍按 `CastComplete → StatusTick → ActorReady` 排序，延迟技能落地重查目标。播放完成只解会话门禁，后续由显式 `Pump` 推进。实施范围和验收约定见[组件化重构计划](battle-world-refactor-plan.md)。
 
+Demo 场景的 `BattleDemoController` 保留 UI、Debug 和 Unity 生命周期入口，通过 `BattleTurnInteraction` 管理选择、试走草稿、输入锁和提交，通过 `BattleEncounterFlow` 管理探索接敌、入场恢复、Party 绑定、Retry 和胜利交接。两个对象持有各自状态并有独立 `Dispose`；场景只提供协程调度、角色重建、镜头跟随等明确的表现操作。销毁时先撤销订阅，再按当前 binding 所有权解绑，旧入场枚举器不能写入替换后的会话。
+
+
 ## 打开和运行样例
 
 ### Step 1: 生成独立内容
