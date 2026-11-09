@@ -4,13 +4,28 @@ using System.Collections.ObjectModel;
 
 namespace ATFramework.Battle
 {
-    public enum BattlePathStatus { Complete, Partial, Invalid }
+    public enum BattlePathStatus
+    {
+        Complete,
+        Partial,
+        Invalid
+    }
 
     public sealed class BattlePathResult
     {
-        public BattlePathStatus Status { get; }
-        public IReadOnlyList<BattlePoint> Points { get; }
-        public string Diagnostic { get; }
+        public BattlePathStatus Status
+        {
+            get;
+        }
+        public IReadOnlyList<BattlePoint> Points
+        {
+            get;
+        }
+        public string Diagnostic
+        {
+            get;
+        }
+
         public BattlePathResult(BattlePathStatus status, IEnumerable<BattlePoint> points, string diagnostic = "")
         {
             Status = status;
@@ -22,7 +37,11 @@ namespace ATFramework.Battle
     /// <summary>Static ground, area and wall queries. Actor occupancy belongs exclusively to BattleRuntime.</summary>
     public interface IBattleSpace
     {
-        long MapVersion { get; }
+        long MapVersion
+        {
+            get;
+        }
+
         BattlePathResult FindPath(BattlePoint start, BattlePoint destination, double actorRadius);
         bool IsPointWalkable(BattlePoint point, double actorRadius);
         /// <summary>Checks every complete segment against the inset battle area and static volume.</summary>
@@ -31,5 +50,11 @@ namespace ATFramework.Battle
     }
 
     /// <summary>Monotonic active planning milliseconds; callers pause their clock while the app is paused.</summary>
-    public interface IBattlePlanningClock { double ElapsedMilliseconds { get; } }
+    public interface IBattlePlanningClock
+    {
+        double ElapsedMilliseconds
+        {
+            get;
+        }
+    }
 }
