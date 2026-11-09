@@ -76,7 +76,7 @@ namespace ATFramework.Battle
         { RecoveryAt = recoveryAt; CastAt = castAt; IsDelayed = delayed || castAt > 0; }
     }
 
-    /// <summary>配置只保存有限标量与稳定 ID；扩展处理器不能把可写对象藏入定义。</summary>
+    /// <summary>兼容旧标量定义；新内容通过 FromSpec 携带不可变类型化配置，内置旧输入也走同一 Processor。</summary>
     public sealed class BattleEffectDefinition
     {
         public string EffectId { get; }
@@ -85,9 +85,23 @@ namespace ATFramework.Battle
         public int Denominator { get; }
         public string StatusId { get; }
         public int Stacks { get; }
+        /// <summary>内置旧定义已规范化为 Spec；旧自定义标量定义保持为空，交给 legacy handler 适配。</summary>
+        public BattleEffectSpec Spec { get; }
+        internal bool IsLegacyDefinition { get; }
         public BattleEffectDefinition(string effectId, int amount = 0, int numerator = 1, int denominator = 1,
             string statusId = null, int stacks = 1)
-        { EffectId = effectId; Amount = amount; Numerator = numerator; Denominator = denominator; StatusId = statusId; Stacks = stacks; }
+        {
+            EffectId = effectId; Amount = amount; Numerator = numerator; Denominator = denominator; StatusId = statusId; Stacks = stacks;
+            IsLegacyDefinition = true; Spec = BattleBuiltInEffectSpecs.FromLegacy(this);
+        }
+        private BattleEffectDefinition(BattleEffectSpec spec)
+        {
+            Spec = spec ?? throw new ArgumentNullException(nameof(spec)); EffectId = spec.EffectId;
+            BattleBuiltInEffectSpecs.Project(spec, out var amount, out var numerator, out var denominator, out var statusId, out var stacks);
+            Amount = amount; Numerator = numerator; Denominator = denominator; StatusId = statusId; Stacks = stacks;
+        }
+        // 使用命名工厂，避免新增构造器重载导致旧 new BattleEffectDefinition(null) 调用歧义。
+        public static BattleEffectDefinition FromSpec(BattleEffectSpec spec) => new BattleEffectDefinition(spec);
         public static BattleEffectDefinition PhysicalDamage(int amount = 0, int numerator = 1, int denominator = 1) =>
             new BattleEffectDefinition(BattleEffectIds.PhysicalDamage, amount, numerator, denominator);
         public static BattleEffectDefinition MagicDamage(int amount = 0, int numerator = 1, int denominator = 1) =>
@@ -163,15 +177,15 @@ namespace ATFramework.Battle
             {
                 new BattleAbilityDefinition(BattleAbilityIds.Attack, "攻击",
                     new BattleTargetingDefinition(BattleTargetKind.SingleActor, useActorAttackRange: true),
-                    new BattleTimingDefinition(rules.AttackRecovery), new[] { BattleEffectDefinition.PhysicalDamage() }),
+                    new BattleTimingDefinition(rules.AttackRecovery), new[] { BattleEffectDefinition.FromSpec(new BattlePhysicalDamageSpec()) }),
                 new BattleAbilityDefinition(BattleAbilityIds.Defend, "防御", self,
-                    new BattleTimingDefinition(rules.DefendRecovery), new[] { BattleEffectDefinition.Defend() }),
+                    new BattleTimingDefinition(rules.DefendRecovery), new[] { BattleEffectDefinition.FromSpec(new BattleDefendSpec()) }),
                 new BattleAbilityDefinition(BattleAbilityIds.Wait, "待机", self,
                     new BattleTimingDefinition(rules.WaitRecovery), Array.Empty<BattleEffectDefinition>()),
                 new BattleAbilityDefinition(BattleAbilityIds.Fireball, "火球",
                     new BattleTargetingDefinition(BattleTargetKind.GroundCircle, range: rules.FireballRange, radius: rules.FireballRadius),
                     new BattleTimingDefinition(rules.FireballRecovery, rules.FireballCast, true),
-                    new[] { BattleEffectDefinition.MagicDamage(rules.FireballBaseDamage, rules.FireballMagicNumerator, rules.FireballMagicDenominator) }, rules.FireballEp)
+                    new[] { BattleEffectDefinition.FromSpec(new BattleMagicDamageSpec(rules.FireballBaseDamage, rules.FireballMagicNumerator, rules.FireballMagicDenominator)) }, rules.FireballEp)
             });
         }
     }
@@ -233,22 +247,35 @@ namespace ATFramework.Battle
         IReadOnlyList<BattleEffectOutcome> Resolve(BattleEffectContext context, BattleEffectDefinition effect);
     }
 
-    /// <summary>构造时复制并冻结映射；不存在开战后注册入口，重试复用同一处理器集合。</summary>
+    /// <summary>构造时复制并冻结 ID/精确类型映射；映射冻结不替代处理器的无状态、无副作用契约。</summary>
     public sealed class BattleEffectRegistry
     {
         private readonly Dictionary<string, IBattleEffectHandler> _handlers = new Dictionary<string, IBattleEffectHandler>(StringComparer.Ordinal);
+        private readonly Dictionary<Type, string> _specTypes = new Dictionary<Type, string>();
         public BattleEffectRegistry(IEnumerable<IBattleEffectHandler> handlers = null, bool includeBuiltIns = true)
         {
-            if (includeBuiltIns)
-                foreach (var id in new[] { BattleEffectIds.PhysicalDamage, BattleEffectIds.MagicDamage, BattleEffectIds.DirectDamage,
-                    BattleEffectIds.Heal, BattleEffectIds.Defend, BattleEffectIds.ApplyStatus }) Add(new StandardHandler(id));
-            if (handlers != null) foreach (var handler in handlers) Add(handler);
+            if (includeBuiltIns) foreach (var registration in BattleBuiltInEffectProcessors.Create()) Add(registration);
+            if (handlers != null) foreach (var handler in handlers) AddLegacy(handler);
         }
-        private void Add(IBattleEffectHandler handler)
+        /// <summary>新注册使用命名工厂，既有 new BattleEffectRegistry(null) 的重载解析保持不变。</summary>
+        public static BattleEffectRegistry CreateWithProcessors(IEnumerable<BattleEffectProcessorRegistration> processors,
+            IEnumerable<IBattleEffectHandler> handlers = null, bool includeBuiltIns = true)
+        {
+            var registry = new BattleEffectRegistry(handlers, includeBuiltIns);
+            if (processors != null) foreach (var registration in processors) registry.Add(registration);
+            return registry;
+        }
+        private void Add(BattleEffectProcessorRegistration registration)
+        {
+            if (registration == null || _handlers.ContainsKey(registration.EffectId) || _specTypes.ContainsKey(registration.SpecType))
+                throw new BattlePreparationException("EffectRegistry: Processor ID 或 Spec 类型重复/非法");
+            _handlers.Add(registration.EffectId, registration.Handler); _specTypes.Add(registration.SpecType, registration.EffectId);
+        }
+        private void AddLegacy(IBattleEffectHandler handler)
         {
             if (handler == null || !BattleContentValidator.ValidId(handler.EffectId) || _handlers.ContainsKey(handler.EffectId))
                 throw new BattlePreparationException("EffectRegistry: 处理器 ID 非法或重复");
-            _handlers.Add(handler.EffectId, handler);
+            _handlers.Add(handler.EffectId, new BattleLegacyEffectHandlerAdapter(handler));
         }
         public BattleEffectRegistry Freeze() => this;
         public bool Contains(string effectId) => effectId != null && _handlers.ContainsKey(effectId);
@@ -257,41 +284,6 @@ namespace ATFramework.Battle
             if (effectId == null || !_handlers.TryGetValue(effectId, out var handler))
                 throw new BattlePreparationException("Effects[" + effectId + "]: 缺少处理器");
             return handler;
-        }
-
-        private sealed class StandardHandler : IBattleEffectHandler
-        {
-            public string EffectId { get; }
-            internal StandardHandler(string id) { EffectId = id; }
-            public void Validate(BattleEffectDefinition effect)
-            {
-                if (effect.Amount < 0 || effect.Numerator < 0 || effect.Denominator <= 0 || effect.Stacks <= 0)
-                    throw new BattlePreparationException("Effects[" + EffectId + "]: 数量和倍率 schema 非法");
-                if (EffectId == BattleEffectIds.ApplyStatus && !BattleContentValidator.ValidId(effect.StatusId))
-                    throw new BattlePreparationException("Effects.apply-status.StatusId: 非法 ID");
-            }
-            public IReadOnlyList<BattleEffectOutcome> Resolve(BattleEffectContext context, BattleEffectDefinition effect)
-            {
-                var id = context.Target.ActorId; var stacks = context.Status?.Stacks ?? 1;
-                BattleEffectOutcome outcome;
-                if (EffectId == BattleEffectIds.ApplyStatus) outcome = new BattleApplyStatusOutcome(id, effect.StatusId, effect.Stacks);
-                else if (EffectId == BattleEffectIds.Defend) outcome = new BattleDefenseOutcome(id);
-                else if (EffectId == BattleEffectIds.Heal) outcome = new BattleHealOutcome(id, checked(effect.Amount * stacks));
-                else
-                {
-                    long raw;
-                    if (EffectId == BattleEffectIds.PhysicalDamage)
-                        raw = Math.Max(1L, checked((long)effect.Amount + (long)context.Source.Definition.Attack * effect.Numerator / effect.Denominator - context.Target.Definition.Defense));
-                    else if (EffectId == BattleEffectIds.MagicDamage)
-                        raw = Math.Max(1L, checked((long)effect.Amount + (long)context.Source.Definition.MagicAttack * effect.Numerator / effect.Denominator - context.Target.Definition.MagicDefense));
-                    else raw = effect.Amount;
-                    raw = checked(raw * stacks);
-                    if (context.Target.IsDefending && EffectId != BattleEffectIds.DirectDamage)
-                        raw = Math.Max(1L, checked(raw + context.Rules.DefenseDamageDivisor - 1) / context.Rules.DefenseDamageDivisor);
-                    outcome = new BattleDamageOutcome(id, checked((int)raw));
-                }
-                return Frozen.Copy(new[] { outcome });
-            }
         }
     }
 
@@ -386,16 +378,11 @@ namespace ATFramework.Battle
         private static void ValidateMaximumAmount(BattleEffectDefinition effect, ActorDefinition source, int stacks,
             string effectPath, string actorPath)
         {
-            if (effect.EffectId != BattleEffectIds.PhysicalDamage && effect.EffectId != BattleEffectIds.MagicDamage &&
-                effect.EffectId != BattleEffectIds.DirectDamage && effect.EffectId != BattleEffectIds.Heal) return;
-            var path = effect.EffectId == BattleEffectIds.MagicDamage ? actorPath + ".MagicAttack / " + effectPath :
-                effect.EffectId == BattleEffectIds.PhysicalDamage ? actorPath + ".Attack / " + effectPath : effectPath;
+            var path = effect.Spec is BattleMagicDamageSpec ? actorPath + ".MagicAttack / " + effectPath :
+                effect.Spec is BattlePhysicalDamageSpec ? actorPath + ".Attack / " + effectPath : effectPath;
             try
             {
-                long maximum = effect.Amount;
-                if (effect.EffectId == BattleEffectIds.MagicDamage) maximum = checked(maximum + (long)source.MagicAttack * effect.Numerator / effect.Denominator);
-                if (effect.EffectId == BattleEffectIds.PhysicalDamage) maximum = checked(maximum + (long)source.Attack * effect.Numerator / effect.Denominator);
-                if (effect.EffectId == BattleEffectIds.MagicDamage || effect.EffectId == BattleEffectIds.PhysicalDamage) maximum = Math.Max(1, maximum);
+                if (!BattleEffectAmounts.TryMaximum(effect.Spec, source, out var maximum)) return;
                 Check(checked(maximum * stacks) <= int.MaxValue, path + ": 效果数量乘层数后溢出");
             }
             catch (OverflowException) { throw new BattlePreparationException(path + ": 效果数量乘层数后溢出"); }

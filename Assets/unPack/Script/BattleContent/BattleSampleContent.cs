@@ -15,23 +15,23 @@ namespace ATFramework.Battle.Content
             new BattleAbilityDefinition(FrostAbilityId, "冰弹",
                 new BattleTargetingDefinition(BattleTargetKind.GroundCircle, range: 6, radius: 1.8),
                 new BattleTimingDefinition(100, 20),
-                new[] { BattleEffectDefinition.MagicDamage(6) }, 8, "frost"),
+                new[] { BattleEffectDefinition.FromSpec(new BattleMagicDamageSpec(6)) }, 8, "frost"),
             new BattleAbilityDefinition(HealAbilityId, "治疗术",
                 new BattleTargetingDefinition(BattleTargetKind.SingleActor,
                     BattleTargetRelation.Self | BattleTargetRelation.Ally, range: 6),
                 new BattleTimingDefinition(80),
-                new[] { BattleEffectDefinition.Heal(35) }, 6, "heal"),
+                new[] { BattleEffectDefinition.FromSpec(new BattleHealSpec(35)) }, 6, "heal"),
             new BattleAbilityDefinition(PoisonAbilityId, "毒刺",
                 new BattleTargetingDefinition(BattleTargetKind.SingleActor, range: 6),
                 new BattleTimingDefinition(100),
-                new[] { BattleEffectDefinition.ApplyStatus(PoisonStatusId) }, 8, "status")
+                new[] { BattleEffectDefinition.FromSpec(new BattleApplyStatusSpec(PoisonStatusId)) }, 8, "status")
         };
 
         /// <summary>周期以逻辑 AT 计算；伤害仍由标准效果和状态提交链路执行。</summary>
         public static IReadOnlyList<BattleStatusDefinition> CreateStatuses() => new[]
         {
             new BattleStatusDefinition(PoisonStatusId, "中毒", 30, 3,
-                new[] { BattleEffectDefinition.DirectDamage(6) }, maxStacks: 2)
+                new[] { BattleEffectDefinition.FromSpec(new BattleDirectDamageSpec(6)) }, maxStacks: 2)
         };
     }
 }

@@ -18,6 +18,11 @@ namespace ATFramework.Tests.BattleExtensions
             Run(nameof(ContentAndGrantsAreFrozen), ContentAndGrantsAreFrozen);
             Run(nameof(BadCatalogsFailBeforePlay), BadCatalogsFailBeforePlay);
             Run(nameof(DelayedPluginFaultKeepsStateAtomic), DelayedPluginFaultKeepsStateAtomic);
+            Run(nameof(TypedProcessorUsesExternalAssembly), TypedProcessorUsesExternalAssembly);
+            Run(nameof(TypedRegistrationsRejectMissingAndDuplicate), TypedRegistrationsRejectMissingAndDuplicate);
+            Run(nameof(TypedSpecMismatchFailsBeforeSpace), TypedSpecMismatchFailsBeforeSpace);
+            Run(nameof(TypedBatchKeepsSnapshotAndDeathOrder), TypedBatchKeepsSnapshotAndDeathOrder);
+            Run(nameof(LegacyHandlerCanOverrideProjectedBuiltIn), LegacyHandlerCanOverrideProjectedBuiltIn);
         }
         private static void Run(string name, Action action) { action(); Console.WriteLine("PASS " + name); }
         private static void Require(bool value, string reason) { if (!value) throw new Exception(reason); }
@@ -152,6 +157,160 @@ namespace ATFramework.Tests.BattleExtensions
             Equal(before.GetActor(3).Hp, after.GetActor(3).Hp, "延迟结算不暴露半批效果");
             Equal(before.GetActor(1).CastAbilityId, after.GetActor(1).CastAbilityId, "异常前的吟唱状态不能只清一半");
         }
+
+        public static void TypedProcessorUsesExternalAssembly()
+        {
+            Require(typeof(TypedHealSpec).Assembly != typeof(BattleRuntime).Assembly, "Spec 来自真实外部程序集");
+            Require(typeof(TypedHealProcessor).Assembly != typeof(BattleRuntime).Assembly, "Processor 来自真实外部程序集");
+            Require(typeof(BattleSampleContent).Assembly != typeof(BattleRuntime).Assembly, "内容与核心分别编译");
+            var bindings = new List<BattleEffectProcessorRegistration>
+            { BattleEffectProcessorRegistration.Create(TypedHealSpec.Id, new TypedHealProcessor()) };
+            var registry = BattleEffectRegistry.CreateWithProcessors(bindings); bindings.Clear();
+            Require(ReferenceEquals(registry, registry.Freeze()) && registry.Contains(TypedHealSpec.Id), "注册复制输入并冻结映射");
+            var catalog = Catalog();
+            catalog.Add(TypedAbility("external.typed", BattleTargetRelation.Ally, new TypedHealSpec(2, 2)));
+            var runtime = Ready(Definition(catalog), registry); var before = runtime.ReadSnapshot();
+            var intent = Intent(runtime, "external.typed", target: 2);
+            Require(runtime.Evaluate(intent).IsValid, "外部类型化效果可预览");
+            Equal(before.GetActor(2).Hp, runtime.ReadSnapshot().GetActor(2).Hp, "类型化预览不改 HP");
+            var reply = runtime.Submit(intent); Require(reply.Accepted, "真实外部 Processor 被正式调用");
+            Equal(82, reply.Step.Snapshot.GetActor(2).Hp, "专用 Spec 字段参与公式，不能投影回旧 Amount 默认值");
+            Require(reply.Step.Batch.Events.Any(e => e.Payload is BattleHealedPayload && e.Amount == 62), "类型化公式复用已提交事实");
+        }
+
+        public static void TypedRegistrationsRejectMissingAndDuplicate()
+        {
+            var catalog = Catalog(); catalog.Add(TypedAbility("external.typed", BattleTargetRelation.Ally, new TypedHealSpec(2, 2)));
+            var space = new OpenSpace();
+            ExpectPreparation(() => BattleRuntime.Create(Initial(Definition(catalog)), space));
+            Equal(0, space.QueryCount, "类型化效果缺 Processor 必须在空间查询前失败");
+            var binding = BattleEffectProcessorRegistration.Create(TypedHealSpec.Id, new TypedHealProcessor());
+            ExpectPreparation(() => BattleEffectRegistry.CreateWithProcessors(new[] { binding, binding }));
+            ExpectPreparation(() => BattleEffectRegistry.CreateWithProcessors(new[]
+            {
+                binding, BattleEffectProcessorRegistration.Create("extension.other", new TypedHealProcessor())
+            }));
+            ExpectPreparation(() => BattleEffectRegistry.CreateWithProcessors(new[]
+            {
+                binding, BattleEffectProcessorRegistration.Create(TypedHealSpec.Id, new MismatchedHealProcessor())
+            }));
+            ExpectPreparation(() => BattleEffectProcessorRegistration.Create("invalid id", new TypedHealProcessor()));
+            ExpectPreparation(() => BattleEffectRegistry.CreateWithProcessors(new BattleEffectProcessorRegistration[] { null }));
+            ExpectPreparation(() => BattleEffectProcessorRegistration.Create(BattleEffectIds.Heal, new TypedHealProcessor()));
+
+            // 保留旧 null 调用的源码兼容：不增加可能与现有签名竞争的公开构造器重载。
+            Require(new BattleEffectRegistry(null).Contains(BattleEffectIds.Heal), "旧 null 注册构造器仍可用");
+            var invalid = new BattleEffectDefinition(null);
+            var nullEffects = new BattleAbilityDefinition("compat.empty", "空效果", new BattleTargetingDefinition(BattleTargetKind.Self,
+                BattleTargetRelation.Self), new BattleTimingDefinition(40), null);
+            Require(invalid.EffectId == null && nullEffects.Effects.Count == 0, "旧 null 定义和 effects 调用不产生重载歧义");
+        }
+
+        public static void TypedSpecMismatchFailsBeforeSpace()
+        {
+            var registry = BattleEffectRegistry.CreateWithProcessors(new[]
+            { BattleEffectProcessorRegistration.Create(TypedHealSpec.Id, new TypedHealProcessor()) });
+            foreach (var effect in new BattleEffectSpec[] { new MismatchedHealSpec(), new TypedHealSpec(-1, 2) })
+            {
+                var catalog = Catalog(); catalog.Add(TypedAbility("external.bad-typed", BattleTargetRelation.Ally, effect));
+                var space = new OpenSpace();
+                ExpectPreparation(() => BattleRuntime.Create(Initial(Definition(catalog)), space, registry));
+                Equal(0, space.QueryCount, "Spec 精确类型不匹配和非法专用字段都在空间查询前失败");
+            }
+            var legacyCatalog = Catalog();
+            legacyCatalog.Add(TypedAbility("external.legacy-mismatch", BattleTargetRelation.Ally, new LegacyIdSpec()));
+            var legacySpace = new OpenSpace();
+            ExpectPreparation(() => BattleRuntime.Create(Initial(Definition(legacyCatalog)), legacySpace,
+                new BattleEffectRegistry(new[] { new ExternalHealHandler() })));
+            Equal(0, legacySpace.QueryCount, "新 Spec 不得经旧 handler 静默丢失专用字段");
+        }
+
+        public static void TypedBatchKeepsSnapshotAndDeathOrder()
+        {
+            var catalog = Catalog();
+            catalog.Add(TypedAbility("typed.defend-damage", BattleTargetRelation.Enemy,
+                new BattleDefendSpec(), new BattlePhysicalDamageSpec()));
+            var runtime = Ready(Definition(catalog)); var intent = Intent(runtime, "typed.defend-damage", target: 3);
+            var preview = runtime.Evaluate(intent); Equal(15, preview.PredictedHits.Single().Damage, "同批公式使用落地前只读目标");
+            var reply = runtime.Submit(intent); Require(reply.Accepted, "类型化组合效果可提交");
+            Equal(985, reply.Step.Snapshot.GetActor(3).Hp, "前序防御不会改变已计算的同批伤害");
+            Require(reply.Step.Snapshot.GetActor(3).IsDefending, "防御结果按原顺序落地");
+            var transitions = reply.Step.Batch.Events.Where(e => e.Payload is BattleDefenseChangedPayload || e.Payload is BattleDamageAppliedPayload).ToArray();
+            Require(transitions[0].Payload is BattleDefenseChangedPayload && transitions[1].Payload is BattleDamageAppliedPayload,
+                "事实保留防御后伤害的落地顺序");
+
+            catalog = Catalog();
+            catalog.Add(TypedAbility("typed.lethal-heal-status", BattleTargetRelation.Ally,
+                new BattleDirectDamageSpec(100), new BattleHealSpec(35), new BattleApplyStatusSpec(BattleSampleContent.PoisonStatusId)));
+            runtime = Ready(Definition(catalog)); intent = Intent(runtime, "typed.lethal-heal-status", target: 2);
+            preview = runtime.Evaluate(intent); Equal(0, preview.PredictedHits.Single().HpAfter, "预览先伤害致死后不复活");
+            reply = runtime.Submit(intent); Require(reply.Accepted, "致死组合事务成功");
+            var target = reply.Step.Snapshot.GetActor(2);
+            Equal(0, target.Hp, "同批后续治疗跳过死者"); Equal(0, target.Statuses.Count, "死者不再施加状态");
+            Require(!target.ReadyAt.HasValue, "整批后死亡清理就绪权");
+            Require(!reply.Step.Batch.Events.Any(e => e.Payload is BattleHealedPayload || e.Payload is BattleStatusChangedPayload), "跳过效果不发布伪事实");
+            Equal(1, reply.Step.Batch.Events.Count(e => e.Payload is BattleActorDiedPayload), "死亡只清理并发布一次");
+        }
+
+        public static void LegacyHandlerCanOverrideProjectedBuiltIn()
+        {
+            foreach (var effect in new[] { BattleEffectDefinition.Heal(9), BattleEffectDefinition.FromSpec(new BattleHealSpec(9)) })
+            {
+                var ability = new BattleAbilityDefinition("compat.heal", "旧替换公式",
+                    new BattleTargetingDefinition(BattleTargetKind.SingleActor, BattleTargetRelation.Ally, range: 6),
+                    new BattleTimingDefinition(40), new[] { effect });
+                var definition = new BattleDefinition(new[]
+                {
+                    new ActorDefinition(1, "Caster", BattleTeam.Player, 100, 60, 20, 30, 5, 4, 100, 5, 5, abilities: new[] { ability.AbilityId }),
+                    new ActorDefinition(2, "Ally", BattleTeam.Player, 100, 0, 20, 0, 5, 4, 100, 5, 5, abilities: Array.Empty<string>()),
+                    new ActorDefinition(3, "Enemy", BattleTeam.Enemy, 1000, 0, 20, 0, 5, 4, 100, 5, 5, abilities: Array.Empty<string>())
+                }, abilities: new[] { ability });
+                var runtime = Ready(definition, new BattleEffectRegistry(new[] { new LegacyBuiltInHealHandler() }, includeBuiltIns: false));
+                var reply = runtime.Submit(Intent(runtime, ability.AbilityId, target: 2)); Require(reply.Accepted, "旧 handler 仍可显式替换内置公式");
+                Equal(30, reply.Step.Snapshot.GetActor(2).Hp, "旧与类型化内置配置均精确投影原 Amount");
+            }
+        }
+
+        private static BattleAbilityDefinition TypedAbility(string id, BattleTargetRelation relation, params BattleEffectSpec[] effects) =>
+            new BattleAbilityDefinition(id, id, new BattleTargetingDefinition(BattleTargetKind.SingleActor, relation, range: 6),
+                new BattleTimingDefinition(40), effects.Select(BattleEffectDefinition.FromSpec));
+
+        private sealed class TypedHealSpec : BattleEffectSpec
+        {
+            internal const string Id = "extension.typed-heal";
+            public int FlatRecovery { get; }
+            public int MagicMultiplier { get; }
+            internal TypedHealSpec(int flatRecovery, int magicMultiplier) : base(Id)
+            { FlatRecovery = flatRecovery; MagicMultiplier = magicMultiplier; }
+        }
+        private sealed class TypedHealProcessor : IBattleEffectProcessor<TypedHealSpec>
+        {
+            public void Validate(TypedHealSpec effect)
+            {
+                if (effect.FlatRecovery < 0 || effect.MagicMultiplier < 0)
+                    throw new BattlePreparationException("FlatRecovery / MagicMultiplier: 必须非负");
+            }
+            public IReadOnlyList<BattleEffectOutcome> Resolve(BattleEffectContext context, TypedHealSpec effect) => new BattleEffectOutcome[]
+            { new BattleHealOutcome(context.Target.ActorId, checked(effect.FlatRecovery + context.Source.Definition.MagicAttack * effect.MagicMultiplier)) };
+        }
+        private sealed class MismatchedHealSpec : BattleEffectSpec
+        { internal MismatchedHealSpec() : base(TypedHealSpec.Id) { } }
+        private sealed class MismatchedHealProcessor : IBattleEffectProcessor<MismatchedHealSpec>
+        {
+            public void Validate(MismatchedHealSpec effect) { }
+            public IReadOnlyList<BattleEffectOutcome> Resolve(BattleEffectContext context, MismatchedHealSpec effect) =>
+                new BattleEffectOutcome[] { new BattleHealOutcome(context.Target.ActorId, 1) };
+        }
+        private sealed class LegacyBuiltInHealHandler : IBattleEffectHandler
+        {
+            public string EffectId => BattleEffectIds.Heal;
+            public void Validate(BattleEffectDefinition effect)
+            { if (effect.Amount < 0) throw new BattlePreparationException("Amount"); }
+            public IReadOnlyList<BattleEffectOutcome> Resolve(BattleEffectContext context, BattleEffectDefinition effect) =>
+                new BattleEffectOutcome[] { new BattleHealOutcome(context.Target.ActorId, checked(effect.Amount + 1)) };
+        }
+        private sealed class LegacyIdSpec : BattleEffectSpec
+        { internal LegacyIdSpec() : base("extension.heal") { } }
 
         private static BattleAbilityDefinition CustomAbility(string id, string effect, BattleTargetRelation relation, int ep = 0, long cast = 0) =>
             new BattleAbilityDefinition(id, id, new BattleTargetingDefinition(BattleTargetKind.SingleActor, relation, range: 6),

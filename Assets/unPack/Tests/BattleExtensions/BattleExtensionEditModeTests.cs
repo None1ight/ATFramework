@@ -11,5 +11,10 @@ namespace ATFramework.Tests.BattleExtensions
         [Test] public void ContentAndGrantsAreFrozen() => BattleExtensionScenarios.ContentAndGrantsAreFrozen();
         [Test] public void BadCatalogsFailBeforePlay() => BattleExtensionScenarios.BadCatalogsFailBeforePlay();
         [Test] public void DelayedPluginFaultKeepsStateAtomic() => BattleExtensionScenarios.DelayedPluginFaultKeepsStateAtomic();
+        [Test] public void TypedProcessorUsesExternalAssembly() => BattleExtensionScenarios.TypedProcessorUsesExternalAssembly();
+        [Test] public void TypedRegistrationsRejectMissingAndDuplicate() => BattleExtensionScenarios.TypedRegistrationsRejectMissingAndDuplicate();
+        [Test] public void TypedSpecMismatchFailsBeforeSpace() => BattleExtensionScenarios.TypedSpecMismatchFailsBeforeSpace();
+        [Test] public void TypedBatchKeepsSnapshotAndDeathOrder() => BattleExtensionScenarios.TypedBatchKeepsSnapshotAndDeathOrder();
+        [Test] public void LegacyHandlerCanOverrideProjectedBuiltIn() => BattleExtensionScenarios.LegacyHandlerCanOverrideProjectedBuiltIn();
     }
 }

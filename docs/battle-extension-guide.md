@@ -2,7 +2,7 @@
 
 ## 概述
 
-通过能力定义和效果处理器增加玩法内容；核心统一提交状态并发布事实，QF 会话控制生命周期和表现门禁。
+通过不可变 Effect Spec 和类型化 Processor 增加玩法内容；核心在本场事务内落地受控结果并发布事实，QF 会话控制生命周期和表现门禁。
 
 本轮以连续空间 AT 为领域边界，支持伤害、治疗和防御。已有有限周期中毒代码用于扩展接口验证；正式 Buff 系统尚未开始，后续单独设计。新世界实体、反击/复活链和通用存档不在本版范围。
 
@@ -11,9 +11,9 @@
 ## 架构
 
 ```text
-内容程序集：技能/状态定义、扩展效果公式
-                  ↓ 注册并冻结
-BattleRuntime：校验 → 只读解析 → 副本提交 → 发布快照与类型化事实
+内容程序集：技能/状态定义、sealed Effect Spec、无状态 Processor
+                  ↓ 按稳定 ID＋精确 Spec 类型注册并冻结
+BattleRuntime：准备校验 → 只读公式 → 副本落地 → 快照与类型化事实
                   ↓
 QF Session：输入代际、暂停、故障通知、待播放批次
                   ↓
@@ -23,7 +23,8 @@ Unity：技能发现、交互草稿、事实投影与注册的表现步骤
 | 层 | 状态归属 |
 |---|---|
 | PartyState | 跨战斗玩家 HP/EP；开战显式捕获、胜利显式一次写回 |
-| BattleRuntime | 本场角色资源、位置、状态实例、吟唱和 AT；唯一玩法写入口 |
+| BattleRuntime | 本场角色资源、位置、状态实例、吟唱和 AT；在当前事务副本内写入 |
+| Effect Spec / Processor | 不可变配置和只读公式；没有 World、ActorState 或可写上下文入口 |
 | BattleSessionSystem | 会话/绑定编号、暂停、待播放批次、诊断 |
 | 交互草稿 | 选中技能、目标、试走位置；绑定 session/token/revision/mapVersion |
 | 表现投影 | 已显示的资源、状态、动画和位置；不能决定伤害 |
@@ -38,7 +39,7 @@ var heal = new BattleAbilityDefinition("game.heal", "治疗术",
     new BattleTargetingDefinition(BattleTargetKind.SingleActor,
         BattleTargetRelation.Self | BattleTargetRelation.Ally, range: 6),
     new BattleTimingDefinition(recoveryAt: 80),
-    new[] { BattleEffectDefinition.Heal(35) },
+    new[] { BattleEffectDefinition.FromSpec(new BattleHealSpec(35)) },
     epCost: 6, presentationKey: "heal");
 ```
 
@@ -66,35 +67,107 @@ if (preview.Accepted) session.Submit(session.SessionId, intent);
 
 正常预览不写玩法状态；正式提交重新校验。同一条解析链产生预览和提交结果，延迟技能在完成时按实际局面重查目标。
 
-## 注册自定义效果
+## 注册类型化效果
+
+### Step 1: 定义不可变 Spec
 
 ```csharp
-// 放在游戏内容程序集；不引用 UnityEngine 或 BattleRuntime 内部状态。
-public sealed class RecoverByMagic : IBattleEffectHandler
+// 示例：游戏内容程序集中的 RecoverByMagicSpec.cs
+// 可参考 Assets/unPack/Tests/BattleExtensions/BattleExtensionScenarios.cs 的真实外部程序集样例。
+public sealed class RecoverByMagicSpec : BattleEffectSpec
 {
-    public string EffectId => "game.recover-by-magic";
-    public void Validate(BattleEffectDefinition effect)
+    public const string Id = "game.recover-by-magic";
+    public int FlatRecovery { get; }
+    public int MagicMultiplier { get; }
+    public RecoverByMagicSpec(int flatRecovery, int magicMultiplier) : base(Id)
+    { FlatRecovery = flatRecovery; MagicMultiplier = magicMultiplier; }
+}
+```
+
+Spec 必须是 sealed、不可变的数据对象，只保存标量和稳定 ID。内置 Spec 已满足此约定；外部实现不要带入 World、Actor、服务或可变集合，核心不会深复制任意自定义对象。
+
+### Step 2: 编写无状态 Processor
+
+```csharp
+// 与 RecoverByMagicSpec 放在同一内容程序集；using System.Collections.Generic; using ATFramework.Battle;
+public sealed class RecoverByMagicProcessor : IBattleEffectProcessor<RecoverByMagicSpec>
+{
+    public void Validate(RecoverByMagicSpec effect)
     {
-        if (effect.Amount < 0)
-            throw new BattlePreparationException("Amount: 必须非负");
+        if (effect.FlatRecovery < 0 || effect.MagicMultiplier < 0)
+            throw new BattlePreparationException("FlatRecovery / MagicMultiplier: 必须非负");
     }
-    public IReadOnlyList<BattleEffectOutcome> Resolve(
-        BattleEffectContext context, BattleEffectDefinition effect)
+    public IReadOnlyList<BattleEffectOutcome> Resolve(BattleEffectContext context, RecoverByMagicSpec effect)
     {
         return new BattleEffectOutcome[]
         {
             new BattleHealOutcome(context.Target.ActorId,
-                checked(effect.Amount + context.Source.Definition.MagicAttack))
+                checked(effect.FlatRecovery + context.Source.Definition.MagicAttack * effect.MagicMultiplier))
         };
     }
 }
 ```
 
-将处理器传给 `new BattleEffectRegistry(new[] { new RecoverByMagic() })`，再经 `BattleRuntime.Create(initial, space, registry)` 或会话 `Bind` 的效果注册参数接入。技能效果配置使用同一个 `EffectId`。
+`Validate` 在准备阶段校验专用字段。`Resolve` 可被预览、提交和重试重复调用，只读当前 `Source / Target / Rules / At / Status` 快照；不要保存上下文、读取外部时钟或使用外部随机数。
 
-处理器必须无状态、无副作用，只能返回指向当前目标的受控结果。注册表冻结的是映射，无法替调用方阻止处理器访问静态变量、时间或外部随机数。
+### Step 3: 注册并使用
 
-核心在隔离副本中应用全部效果、调度和死亡处理，成功后统一发布。扩展异常不会提交半套 HP/EP、位移或调度；本场进入明确的 Faulted，不能继续推进。
+```csharp
+// 稳定 ID 和精确类型共同绑定；默认同时包含六种内置 Processor。
+var registry = BattleEffectRegistry.CreateWithProcessors(new[]
+{
+    BattleEffectProcessorRegistration.Create(RecoverByMagicSpec.Id, new RecoverByMagicProcessor())
+});
+var effect = BattleEffectDefinition.FromSpec(new RecoverByMagicSpec(2, 2));
+var ability = new BattleAbilityDefinition("game.magic-heal", "魔力治疗",
+    new BattleTargetingDefinition(BattleTargetKind.SingleActor, BattleTargetRelation.Ally, range: 6),
+    new BattleTimingDefinition(80), new[] { effect }, epCost: 6, presentationKey: "heal");
+// 将 ability 加入 BattleDefinition.abilities，并向角色显式授予 "game.magic-heal"。
+// 最后传给 BattleRuntime.Create(initial, space, registry)，或会话 Bind 的效果注册参数。
+```
+
+注册表复制输入集合，`Freeze()` 后没有新增/替换入口。重复 ID、重复 Spec 类型和内置 ID/类型错配在注册时拒绝；目录缺少 Processor、实际 Spec 类型不符或专用字段非法，在开战准备时拒绝。映射冻结不能替调用方阻止 Processor 访问静态状态或外部服务。
+
+## 兼容旧定义和 handler
+
+现有 `BattleEffectDefinition(string, ...)`、六个静态工厂、`IBattleEffectHandler` 和 `new BattleEffectRegistry(handlers)` 保持可用。没有新增竞争的公开构造器重载，既有 `null` / `null effects` 调用仍按原签名解析。
+
+| 旧入口 | 当前执行路径 | 迁移方式 |
+|---|---|---|
+| 内置字符串定义、旧工厂 | 规范化为对应 Spec，调用同一内置 Processor | 新内容改用 `FromSpec` |
+| 自定义标量定义＋旧 handler | handler 适配器，经统一目标与结果校验落地 | 可先保持原代码，再迁到专用 Spec / Processor |
+| 类型化 Spec＋新 Processor | 按 ID 取绑定，再校验精确类型 | 推荐入口 |
+| 自定义 Spec＋旧 handler | 准备失败，避免专用字段静默变成默认标量 | 为该 Spec 注册 Processor |
+
+六种内置 Spec 有精确的旧字段投影；既有 `includeBuiltIns: false`＋旧 handler 显式替换内置公式的用法继续可用。
+
+旧 handler 与新 Processor 可放入同一注册表：
+
+```csharp
+var registry = BattleEffectRegistry.CreateWithProcessors(
+    new[] { BattleEffectProcessorRegistration.Create(RecoverByMagicSpec.Id, new RecoverByMagicProcessor()) },
+    handlers: new IBattleEffectHandler[] { legacyHandler });
+// 旧 handler 的技能定义继续使用 new BattleEffectDefinition(legacyHandler.EffectId, amount: 7)。
+```
+
+`BattleEffectDefinition.Spec` 为内置旧定义和新类型化定义提供只读 Spec；旧自定义标量定义的 Spec 为 null。旧 `Amount / Numerator / Denominator / StatusId / Stacks` 字段只保证内置 Spec 的精确兼容投影，不承载外部 Spec 的专用配置。
+
+## 效果与结果速查
+
+| Spec | 专用字段 | 受控结果 |
+|---|---|---|
+| `BattlePhysicalDamageSpec` | Amount、Numerator、Denominator | 物攻倍率减物防，至少 1，再处理状态层数和防御 |
+| `BattleMagicDamageSpec` | Amount、Numerator、Denominator | 魔攻倍率减魔防，至少 1，再处理状态层数和防御 |
+| `BattleDirectDamageSpec` | Amount | 固定直接伤害，忽略双防和防御姿态 |
+| `BattleHealSpec` | Amount | 请求治疗量；落地时截到 MaxHp，事实记录实际恢复量 |
+| `BattleDefendSpec` | 无 | 开启防御姿态 |
+| `BattleApplyStatusSpec` | StatusId、Stacks | 创建已注册有限状态的独立实例 |
+
+现有落地原语仅为 `BattleDamageOutcome / BattleHealOutcome / BattleDefenseOutcome / BattleApplyStatusOutcome`，结果必须指向当前 `context.Target`。新增公式可以组合这四类结果；新增护盾、复活等原语须同步核心校验、领域落地与事件契约。
+
+同一批先使用只读上下文计算全部结果，再依次落地。前序“开启防御”不会改变同批已算出的伤害；前序伤害致死后，后续治疗和施加状态均跳过，整批结束统一死亡清理，再判胜负。延迟技能落地时重新选择目标、计算结果。
+
+处理器不负责死亡、状态调度或事件发布。扩展异常会丢弃当前事务的 HP/EP、位移和调度变更，本场进入 Faulted；不会把前半批结果发布成事实。
 
 ## 有限周期验证样例
 
@@ -103,9 +176,9 @@ public sealed class RecoverByMagic : IBattleEffectHandler
 ```csharp
 var poison = new BattleStatusDefinition("game.poison", "中毒",
     intervalAt: 30, tickCount: 3,
-    tickEffects: new[] { BattleEffectDefinition.DirectDamage(6) },
+    tickEffects: new[] { BattleEffectDefinition.FromSpec(new BattleDirectDamageSpec(6)) },
     maxStacks: 2);
-var apply = BattleEffectDefinition.ApplyStatus("game.poison", stacks: 1);
+var apply = BattleEffectDefinition.FromSpec(new BattleApplyStatusSpec("game.poison", stacks: 1));
 ```
 
 每次施加创建独立实例，记录来源、目标、层数、下一次触发、剩余次数和到期 AT。层数上限限制本次实例，不隐含同名合并、刷新时长或替换旧实例。
@@ -136,16 +209,28 @@ dotnet run --project Tests/Standalone/Battle.Session.Tests/Battle.Session.Tests.
 dotnet run --project Tests/Standalone/Battle.Extension.Tests/Battle.Extension.Tests.csproj --configuration Release
 ```
 
-外部扩展 runner 将核心、内容、测试分别编译成独立程序集，验证注册的处理器、治疗、有限中毒、冻结与异常原子性。Unity 中还有真实导航、UI 发现、播放和资源交接回归。
+外部扩展 runner 将核心、内容、测试分别编译成独立程序集。真实外部 Spec 与 Processor 不依赖核心内部类型；回归覆盖专用字段、旧 handler、冻结注册、准备失败、同批计算顺序、有限中毒和异常原子性。Unity 中另有真实导航、UI 发现、播放和资源交接回归；独立 runner 不替代这些验收。
 
 Development Player 同时传入 `-battle-smoke -battle-extension-smoke` 可验证动态四技能列表和治疗，再继续运行原胜负烟测。该开关会临时克隆配置并在结束后恢复，不改变正常游玩入口。
 
-本轮实际结果为核心 16/16、会话 22/22、外部扩展 7/7、EditMode 108/108、图形 PlayMode 68/68，两个分辨率 Player 均通过。隔离范围、复审补修和平台限制见 [重构验证记录](battle-domain-refactor-2026-10-24.md)。
+2026-10-24 的历史结果为核心 16/16、会话 22/22、外部扩展 7/7、EditMode 108/108、图形 PlayMode 68/68，两个分辨率 Player 均通过，见 [历史重构验证记录](battle-domain-refactor-2026-10-24.md)。当前组件化候选须独立运行验证，不能沿用历史通过数；本轮范围见 [实施计划](battle-world-refactor-plan.md)。
 
 ## 最佳实践
 
 1. 将新技能配置放在内容层；已有部件能够表达时，不增加核心指令枚举。
-2. 只让核心应用玩法结果，UI 和事件监听者不能改共享战斗状态。
+2. 让 Spec 保持不可变、Processor 保持无状态；不要缓存当前上下文或绕过所属领域组件写状态。
 3. 为新内容检查定义、授权、注册、UI/AI 意图、提交和表现的完整链路。
 4. 保留会话、决策、状态和地图版本校验；试走草稿不能直接成为权威位置。
 5. 只对已确定的新基础机制扩展核心；通用世界、反击复活和网络协议另定范围。
+
+## 关键文件索引
+
+| 文件 | 内容 |
+|---|---|
+| `Assets/unPack/Script/Battle/Effects/BattleEffectSpecs.cs` | 六种内置 Spec、旧标量转换与内置类型约束 |
+| `Assets/unPack/Script/Battle/Effects/BattleEffectProcessorRegistration.cs` | 类型化协议、精确类型适配和旧 handler 适配 |
+| `Assets/unPack/Script/Battle/Effects/BattleBuiltInEffectProcessors.cs` | 唯一内置公式与准备阶段上界校验 |
+| `Assets/unPack/Script/Battle/BattleAbilities.cs` | 兼容包装、注册表、内容准备校验 |
+| `Assets/unPack/Script/BattleContent/BattleSampleContent.cs` | 类型化技能与有限状态样例 |
+| `Assets/unPack/Tests/BattleExtensions/BattleExtensionScenarios.cs` | 真实外部程序集和兼容黑盒回归 |
+| `Tests/Standalone/Battle.Extension.Tests/Program.cs` | 核心、内容、测试分程序集的独立 runner |
