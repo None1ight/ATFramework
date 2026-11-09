@@ -83,13 +83,9 @@ namespace ATFramework.Battle
         /// </summary>
         public override string ToString()
         {
-            return "(" + X.ToString(
-                "R",
-                System.Globalization.CultureInfo.InvariantCulture
-            ) + ", " + Z.ToString(
-                "R",
-                System.Globalization.CultureInfo.InvariantCulture
-            ) + ")";
+            return "("
+                + X.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + ", "
+                + Z.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + ")";
         }
     }
 }

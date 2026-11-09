@@ -285,9 +285,7 @@ namespace ATFramework.Unity.Battle.Demo
             this.space = space ?? throw new ArgumentNullException(nameof(space));
             this.actors = actors ?? throw new ArgumentNullException(nameof(actors));
             this.viewCamera = viewCamera ? viewCamera : throw new ArgumentNullException(nameof(viewCamera));
-            activeConfiguration = configuration ? configuration : throw new ArgumentNullException(
-                nameof(configuration)
-            );
+            activeConfiguration = configuration ? configuration : throw new ArgumentNullException(nameof(configuration));
             this.spatialConfiguration = spatialConfiguration ?? throw new ArgumentNullException(
                 nameof(spatialConfiguration)
             );
@@ -650,18 +648,12 @@ namespace ATFramework.Unity.Battle.Demo
                 var initial = party.CaptureInitial(
                     new BattleInitialSnapshot(
                         definition,
-                        actors.Values.OrderBy(
-                            actor => actor.ActorId
-                        ).Select(
+                        actors.Values.OrderBy(actor => actor.ActorId).Select(
                             actor => new ActorInitialState(
                                 actor.ActorId,
                                 positions[actor.ActorId],
-                                actor.Definition.Team == BattleTeam.Player ? partyResources.GetActor(
-                                    actor.ActorId
-                                ).Hp : actor.Hp,
-                                actor.Definition.Team == BattleTeam.Player ? partyResources.GetActor(
-                                    actor.ActorId
-                                ).Ep : actor.Ep,
+                                actor.Definition.Team == BattleTeam.Player ? partyResources.GetActor(actor.ActorId).Hp : actor.Hp,
+                                actor.Definition.Team == BattleTeam.Player ? partyResources.GetActor(actor.ActorId).Ep : actor.Ep,
                                 facing: new BattlePoint(actor.FacingLeft ? -1 : 1, 0)
                             )
                         ),
@@ -732,11 +724,7 @@ namespace ATFramework.Unity.Battle.Demo
             }
 
             var currentPositions = actors.Values.ToDictionary(actor => actor.ActorId, actor => actor.Point);
-            return new BattleDemoDeployment(
-                activeConfiguration,
-                spatialConfiguration,
-                space
-            ).TryPlan(
+            return new BattleDemoDeployment(activeConfiguration, spatialConfiguration, space).TryPlan(
                 currentPositions,
                 exploration.LeaderId,
                 enemyId,
@@ -887,14 +875,9 @@ namespace ATFramework.Unity.Battle.Demo
                     {
                         Definition = actor.Definition,
                         Position = actor.Point,
-                        Hp = actor.Definition.Team
-                        == BattleTeam.Player
-                        ? resources.GetActor(
-                        actor.ActorId
-                    ).Hp : actor.Hp,
-                        Ep = actor.Definition.Team == BattleTeam.Player ? resources.GetActor(
-                        actor.ActorId
-                    ).Ep : actor.Ep,
+                        Hp = actor.Definition.Team == BattleTeam.Player
+                        ? resources.GetActor(actor.ActorId).Hp : actor.Hp,
+                        Ep = actor.Definition.Team == BattleTeam.Player ? resources.GetActor(actor.ActorId).Ep : actor.Ep,
                         FacingLeft = actor.FacingLeft,
                         Active = !actor.Root || actor.Root.activeSelf
                     }
@@ -1092,10 +1075,7 @@ namespace ATFramework.Unity.Battle.Demo
                 return false;
             }
 
-            var positions = session.InitialSnapshot.Actors.ToDictionary(
-                actor => actor.ActorId,
-                actor => actor.Position
-            );
+            var positions = session.InitialSnapshot.Actors.ToDictionary(actor => actor.ActorId, actor => actor.Position);
             StartEntry(positions);
             SetMessage("固定局面 " + fixture + " · 通过公共指令入口验证");
             return true;
@@ -1130,13 +1110,8 @@ namespace ATFramework.Unity.Battle.Demo
         /// </summary>
         public bool RetryBattle()
         {
-            if (!IsReady
-                || IsPaused
-                || session.IsPaused
-                || Mode
-                != BattleDemoMode.Result
-                || Snapshot?.Result?.Outcome
-                != BattleOutcome.Defeat)
+            if (!IsReady || IsPaused || session.IsPaused || Mode != BattleDemoMode.Result
+                || Snapshot?.Result?.Outcome != BattleOutcome.Defeat)
             {
                 return false;
             }
@@ -1185,13 +1160,8 @@ namespace ATFramework.Unity.Battle.Demo
         /// </summary>
         public bool ContinueAfterVictory()
         {
-            if (!IsReady
-                || IsPaused
-                || session.IsPaused
-                || Mode
-                != BattleDemoMode.Result
-                || Snapshot?.Result?.Outcome
-                != BattleOutcome.Victory)
+            if (!IsReady || IsPaused || session.IsPaused || Mode != BattleDemoMode.Result
+                || Snapshot?.Result?.Outcome != BattleOutcome.Victory)
             {
                 return false;
             }
@@ -1207,9 +1177,7 @@ namespace ATFramework.Unity.Battle.Demo
             // 先投影同一终态，再释放会话；探索永远从 Party 读取保留资源。
             SyncViews(true);
             SyncPartyViews();
-            var leader = Snapshot.Actors.Where(
-                actor => actor.Team == BattleTeam.Player && actor.IsAlive
-            ).OrderBy(
+            var leader = Snapshot.Actors.Where(actor => actor.Team == BattleTeam.Player && actor.IsAlive).OrderBy(
                 actor => actor.ActorId
             ).FirstOrDefault();
             if (leader == null)
@@ -1351,16 +1319,9 @@ namespace ATFramework.Unity.Battle.Demo
         /// </summary>
         private bool IsEntryCurrent(long version, long sessionId, long binding)
         {
-            return !disposed
-                && version
-                == generation
-                && OwnsBinding
-                && BindingId
-                == binding
-                && session.SessionId
-                == sessionId
-                && Mode
-                == BattleDemoMode.Entering;
+            return !disposed && version == generation && OwnsBinding && BindingId == binding
+                && session.SessionId == sessionId
+                && Mode == BattleDemoMode.Entering;
         }
 
         /// <summary>

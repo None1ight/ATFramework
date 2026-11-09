@@ -11,6 +11,7 @@ namespace ATFramework.Battle
         /// 只校验 Spec 的静态 schema；不读取战斗，非法值抛出 BattlePreparationException。
         /// </summary>
         void Validate(TSpec effect);
+
         /// <summary>
         /// 基于当前只读输入计算四类受控结果；所有结果只能指向 context.Target，不可缓存输入或修改外部状态。
         /// </summary>
@@ -96,14 +97,7 @@ namespace ATFramework.Battle
                 var spec = RequireSpec(effect);
                 // 旧标量入口仍校验曾公开的全部字段，避免兼容包装悄悄放宽原有非法配置。
                 if (effect.IsLegacyDefinition
-                    && (effect.Amount
-                    < 0
-                    || effect.Numerator
-                    < 0
-                    || effect.Denominator
-                    <= 0
-                    || effect.Stacks
-                    <= 0))
+                    && (effect.Amount < 0 || effect.Numerator < 0 || effect.Denominator <= 0 || effect.Stacks <= 0))
                 {
                     throw new BattlePreparationException("Effects[" + EffectId + "]: 数量和倍率 schema 非法");
                 }
@@ -127,16 +121,9 @@ namespace ATFramework.Battle
             /// </summary>
             private TSpec RequireSpec(BattleEffectDefinition effect)
             {
-                if (effect
-                    == null
-                    || effect.EffectId
-                    != EffectId
-                    || effect.Spec
-                    == null
-                    || effect.Spec.GetType()
-                    != typeof(TSpec)
-                    || effect.Spec.EffectId
-                    != EffectId)
+                if (effect == null || effect.EffectId != EffectId || effect.Spec == null
+                    || effect.Spec.GetType() != typeof(TSpec)
+                    || effect.Spec.EffectId != EffectId)
                 {
                     throw new BattlePreparationException("Effects[" + EffectId + "]: Spec 与已注册的精确类型不匹配");
                 }
@@ -189,14 +176,8 @@ namespace ATFramework.Battle
         /// </summary>
         private void RequireLegacy(BattleEffectDefinition effect)
         {
-            if (effect
-                == null
-                || effect.EffectId
-                != EffectId
-                || !effect.IsLegacyDefinition
-                && !BattleBuiltInEffectSpecs.HasLegacyProjection(
-                effect.Spec
-            ))
+            if (effect == null || effect.EffectId != EffectId
+                || !effect.IsLegacyDefinition && !BattleBuiltInEffectSpecs.HasLegacyProjection(effect.Spec))
             {
                 throw new BattlePreparationException("Effects[" + EffectId + "]: 类型化 Spec 需要注册对应 Processor");
             }

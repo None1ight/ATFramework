@@ -61,14 +61,17 @@ namespace ATFramework.Battle
         /// <param name="destination">目标地面点，坐标单位米。</param>
         /// <param name="actorRadius">角色占位半径，单位米，用于静态区域内缩与障碍避让。</param>
         BattlePathResult FindPath(BattlePoint start, BattlePoint destination, double actorRadius);
+
         /// <summary>
         /// 检查米制角色半径能否放入指定地面点的静态可走区域；不包含其他角色的动态占位。
         /// </summary>
         bool IsPointWalkable(BattlePoint point, double actorRadius);
+
         /// <summary>
         /// 按米制角色半径检查路径每一完整线段的边界内缩和静态障碍；不能仅检查路径点。
         /// </summary>
         bool IsPathWalkable(IReadOnlyList<BattlePoint> path, double actorRadius);
+
         /// <summary>
         /// 检查两地面点之间的静态墙体视线；是否要求此查询由能力目标规则决定。
         /// </summary>

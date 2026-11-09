@@ -139,18 +139,26 @@ namespace ATFramework.Battle
                         continue;
                     }
 
-                    var ready = initial.Opening
-                        == BattleOpening.Preemptive
-                        && source.ActorId
-                        == initial.LeaderActorId
-                        ? initial.At
-                        : source.ReadyAt
-                        ?? checked(initial.At
-                        + BattleMath.SpeedAdjusted(
-                        context.Rules.InitialReadyBase,
-                        actor.Definition.Speed
-                    ));
-                    world.Get<BattleTimelineComponent>().ScheduleReady(context, actor.ActorId, ready, null);
+                    // 先制领队优先；其余角色先采用显式绝对 AT，再按冻结规则折算基础就绪代价。
+                    long readyAt;
+                    if (initial.Opening == BattleOpening.Preemptive && source.ActorId == initial.LeaderActorId)
+                    {
+                        readyAt = initial.At;
+                    }
+                    else if (source.ReadyAt.HasValue)
+                    {
+                        readyAt = source.ReadyAt.Value;
+                    }
+                    else
+                    {
+                        var initialReadyCostAt = BattleMath.SpeedAdjusted(
+                            context.Rules.InitialReadyBase,
+                            actor.Definition.Speed
+                        );
+                        readyAt = checked(initial.At + initialReadyCostAt);
+                    }
+
+                    world.Get<BattleTimelineComponent>().ScheduleReady(context, actor.ActorId, readyAt, null);
                 }
 
                 return world;
@@ -196,13 +204,14 @@ namespace ATFramework.Battle
             var initialIds = new HashSet<int>();
             foreach (var actor in initial.Actors)
             {
-                if (actor == null || !ids.Contains(
-                    actor.ActorId
-                ) || !initialIds.Add(
-                    actor.ActorId
-                ) || !actor.Position.IsFinite || !actor.Facing.IsFinite || actor.Facing.DistanceTo(
-                    default
-                ) == 0 || (actor.ReadyAt.HasValue && actor.ReadyAt.Value < initial.At))
+                if (actor == null
+                    || !ids.Contains(actor.ActorId)
+                    || !initialIds.Add(actor.ActorId)
+                    || !actor.Position.IsFinite
+                    || !actor.Facing.IsFinite
+                    || actor.Facing.DistanceTo(default) == 0
+                    || (actor.ReadyAt.HasValue
+                    && actor.ReadyAt.Value < initial.At))
                 {
                     throw new BattlePreparationException("非法或重复角色初态");
                 }

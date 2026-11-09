@@ -31,9 +31,7 @@ namespace ATFramework.Battle
         {
             // 保留旧四指令准备诊断与取整顺序；通用目录另按实际授予定义校验。
             var maximumMagicDamage = (long)rules.FireballBaseDamage
-                + (long)actor.MagicAttack
-                * rules.FireballMagicNumerator
-                / rules.FireballMagicDenominator;
+                + (long)actor.MagicAttack * rules.FireballMagicNumerator / rules.FireballMagicDenominator;
             Check(maximumMagicDamage <= int.MaxValue, path + ".MagicAttack", "与 Rules 火球倍率组合后的伤害超过 Int32 上限");
             var maximumRecovery = Math.Max(
                 Math.Max(rules.AttackRecovery, rules.DefendRecovery),
@@ -84,11 +82,10 @@ namespace ATFramework.Battle
         private static void Distance(double value, string path)
         {
             Check(
-                !double.IsNaN(
-                    value
-                ) && !double.IsInfinity(
-                    value
-                ) && value >= 0 && value * BattleRuleConstants.MillimetresPerMetre < (double)long.MaxValue,
+                !double.IsNaN(value)
+                    && !double.IsInfinity(value)
+                    && value >= 0
+                    && value * BattleRuleConstants.MillimetresPerMetre < (double)long.MaxValue,
                 path,
                 "必须为有限非负数且毫米换算不溢出"
             );

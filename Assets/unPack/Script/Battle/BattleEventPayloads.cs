@@ -230,14 +230,9 @@ namespace ATFramework.Battle
             diagnostic: diagnostic
         )
         {
-            if (kind
-                != BattleEventKind.ActionStarted
-                && kind
-                != BattleEventKind.CastStarted
-                && kind
-                != BattleEventKind.CastCompleted
-                && kind
-                != BattleEventKind.CastCancelled)
+            if (kind != BattleEventKind.ActionStarted && kind != BattleEventKind.CastStarted
+                && kind != BattleEventKind.CastCompleted
+                && kind != BattleEventKind.CastCancelled)
             {
                 throw new ArgumentException("非行动生命周期事实", nameof(kind));
             }
@@ -253,13 +248,9 @@ namespace ATFramework.Battle
                 PayloadContracts.Actor(actorId, before);
             }
 
-            if (targetActorId.HasValue
-                && targetActorId.Value
-                <= 0
-                || groundTarget.HasValue
-                && !groundTarget.Value.IsFinite
-                || targetActorId.HasValue
-                && groundTarget.HasValue)
+            if (targetActorId.HasValue && targetActorId.Value <= 0
+                || groundTarget.HasValue && !groundTarget.Value.IsFinite
+                || targetActorId.HasValue && groundTarget.HasValue)
             {
                 throw new ArgumentException("行动事实目标 schema 非法");
             }
@@ -269,23 +260,14 @@ namespace ATFramework.Battle
                 throw new ArgumentException("吟唱事实必须提供前后快照");
             }
 
-            if (kind
-                == BattleEventKind.CastStarted
-                && (after.CastAbilityId
-                != abilityId
-                || !after.CastingActionId.HasValue
-                || !after.CastResolveAt.HasValue))
+            if (kind == BattleEventKind.CastStarted
+                && (after.CastAbilityId != abilityId || !after.CastingActionId.HasValue || !after.CastResolveAt.HasValue))
             {
                 throw new ArgumentException("吟唱开始事实缺少待结算能力");
             }
 
-            if ((kind
-                == BattleEventKind.CastCompleted
-                || kind
-                == BattleEventKind.CastCancelled)
-                && (before.CastAbilityId
-                != abilityId
-                || !before.CastingActionId.HasValue
+            if ((kind == BattleEventKind.CastCompleted || kind == BattleEventKind.CastCancelled)
+                && (before.CastAbilityId != abilityId || !before.CastingActionId.HasValue
                 || after.CastingActionId.HasValue))
             {
                 throw new ArgumentException("吟唱结束事实必须清除相同能力的待结算行动");
@@ -445,22 +427,13 @@ namespace ATFramework.Battle
 
             PayloadContracts.Transition(status.TargetActorId, before, after);
             PayloadContracts.OptionalAbility(abilityId);
-            if (status.InstanceId <= 0 || status.SourceActorId <= 0 || !BattleContentValidator.ValidId(
-                status.StatusId
-            )
-                || status.Stacks
-                <= 0
-                || status.RemainingTicks
-                < 0
-                || status.AppliedAt
-                < 0
-                || status.ExpiresAt
-                <= status.AppliedAt
+            if (status.InstanceId <= 0 || status.SourceActorId <= 0 || !BattleContentValidator.ValidId(status.StatusId)
+                || status.Stacks <= 0
+                || status.RemainingTicks < 0
+                || status.AppliedAt < 0
+                || status.ExpiresAt <= status.AppliedAt
                 || status.NextTickAt.HasValue
-                && (status.NextTickAt.Value
-                <= status.AppliedAt
-                || status.NextTickAt.Value
-                > status.ExpiresAt))
+                && (status.NextTickAt.Value <= status.AppliedAt || status.NextTickAt.Value > status.ExpiresAt))
             {
                 throw new ArgumentException("状态事实 schema 非法");
             }
@@ -521,22 +494,12 @@ namespace ATFramework.Battle
         /// </summary>
         internal static void Actor(int actorId, ActorViewSnapshot snapshot)
         {
-            if (actorId
-                <= 0
-                || snapshot
-                == null
-                || snapshot.ActorId
-                != actorId
-                || !snapshot.Position.IsFinite
+            if (actorId <= 0 || snapshot == null || snapshot.ActorId != actorId || !snapshot.Position.IsFinite
                 || !snapshot.Facing.IsFinite
-                || snapshot.Hp
-                < 0
-                || snapshot.Hp
-                > snapshot.Definition.MaxHp
-                || snapshot.Ep
-                < 0
-                || snapshot.Ep
-                > snapshot.Definition.MaxEp)
+                || snapshot.Hp < 0
+                || snapshot.Hp > snapshot.Definition.MaxHp
+                || snapshot.Ep < 0
+                || snapshot.Ep > snapshot.Definition.MaxEp)
             {
                 throw new ArgumentException("事实角色与必填权威快照不匹配");
             }

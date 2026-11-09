@@ -76,27 +76,43 @@ namespace ATFramework.Unity.Battle.Demo
         /// <summary>
         /// 按场景、会话门禁和交互阶段生成操作提示，调查前还会检查距离与视线。
         /// </summary>
-        public string HelpText => Mode
-            != BattleDemoMode.Battle
-            ? Mode
-            == BattleDemoMode.Exploration
-            ? (CanInvestigate()
-            ? "E 调查石碑 · "
-            : "")
-            + "WASD 移动 · Shift 跑步 · J 先制攻击 · F1 调试 · F5 重置"
-            : message
-            : !CanAcceptBattleInput
-            ? "行动播放中 · 等待下一角色回合"
-            : InteractionState
-            == BattleDemoInteractionState.MagicList
-            ? "W/S 选择技能 · J/Enter 进入瞄准 · Esc/右键 返回走位"
-            : InteractionState
-            == BattleDemoInteractionState.GroundAim
-            ? "WASD / 左键 移动圆心（角色不动）· J/Enter 施放 · Esc/右键 返回列表"
-            : InteractionState
-            == BattleDemoInteractionState.ActorAim
-            ? "左键 / Tab 选择目标 · J/Enter 施放 · Esc/右键 返回列表"
-            : "WASD 走位 · 左键/Tab 选敌 · J/Enter 普攻 · G 魔法 · Q 防御 · R 待机";
+        public string HelpText
+        {
+            get
+            {
+                if (Mode != BattleDemoMode.Battle)
+                {
+                    if (Mode == BattleDemoMode.Exploration)
+                    {
+                        return (CanInvestigate() ? "E 调查石碑 · " : "") + "WASD 移动 · Shift 跑步 · J 先制攻击 · F1 调试 · F5 重置";
+                    }
+                    else
+                    {
+                        return message;
+                    }
+                }
+                else if (!CanAcceptBattleInput)
+                {
+                    return "行动播放中 · 等待下一角色回合";
+                }
+                else if (InteractionState == BattleDemoInteractionState.MagicList)
+                {
+                    return "W/S 选择技能 · J/Enter 进入瞄准 · Esc/右键 返回走位";
+                }
+                else if (InteractionState == BattleDemoInteractionState.GroundAim)
+                {
+                    return "WASD / 左键 移动圆心（角色不动）· J/Enter 施放 · Esc/右键 返回列表";
+                }
+                else if (InteractionState == BattleDemoInteractionState.ActorAim)
+                {
+                    return "左键 / Tab 选择目标 · J/Enter 施放 · Esc/右键 返回列表";
+                }
+                else
+                {
+                    return "WASD 走位 · 左键/Tab 选敌 · J/Enter 普攻 · G 魔法 · Q 防御 · R 待机";
+                }
+            }
+        }
 
         /// <summary>
         /// 转发阶段切换通知，使交互器要求终结按键先松开再接受下一次确认。

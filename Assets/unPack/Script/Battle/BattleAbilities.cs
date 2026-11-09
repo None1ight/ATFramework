@@ -14,6 +14,7 @@ namespace ATFramework.Battle
         public const string Wait = "wait";
         /// <summary>火球的稳定能力 ID。</summary>
         public const string Fireball = "fireball";
+
         /// <summary>
         /// 将旧四指令映射到稳定能力 ID；无法识别的指令返回空值，由后续意图校验拒绝。
         /// </summary>
@@ -165,14 +166,19 @@ namespace ATFramework.Battle
             {
                 throw new ArgumentNullException(nameof(target));
             }
-
-            var relation = source.ActorId
-                == target.ActorId
-                ? BattleTargetRelation.Self
-                : source.Team
-                == target.Team
-                ? BattleTargetRelation.Ally
-                : BattleTargetRelation.Enemy;
+            BattleTargetRelation relation;
+            if (source.ActorId == target.ActorId)
+            {
+                relation = BattleTargetRelation.Self;
+            }
+            else if (source.Team == target.Team)
+            {
+                relation = BattleTargetRelation.Ally;
+            }
+            else
+            {
+                relation = BattleTargetRelation.Enemy;
+            }
             return (Relations & relation) != 0;
         }
     }
@@ -557,25 +563,30 @@ namespace ATFramework.Battle
             rules = rules ?? new BattleRules();
             var self = new BattleTargetingDefinition(BattleTargetKind.Self, BattleTargetRelation.Self);
             return Frozen.Copy(
-                new[] { new BattleAbilityDefinition(
+                new[]
+                {
+                    new BattleAbilityDefinition(
                     BattleAbilityIds.Attack,
                     "攻击",
                     new BattleTargetingDefinition(BattleTargetKind.SingleActor, useActorAttackRange: true),
                     new BattleTimingDefinition(rules.AttackRecovery),
                     new[] { BattleEffectDefinition.FromSpec(new BattlePhysicalDamageSpec()) }
-                ), new BattleAbilityDefinition(
+                ),
+                    new BattleAbilityDefinition(
                     BattleAbilityIds.Defend,
                     "防御",
                     self,
                     new BattleTimingDefinition(rules.DefendRecovery),
                     new[] { BattleEffectDefinition.FromSpec(new BattleDefendSpec()) }
-                ), new BattleAbilityDefinition(
+                ),
+                    new BattleAbilityDefinition(
                     BattleAbilityIds.Wait,
                     "待机",
                     self,
                     new BattleTimingDefinition(rules.WaitRecovery),
                     Array.Empty<BattleEffectDefinition>()
-                ), new BattleAbilityDefinition(
+                ),
+                    new BattleAbilityDefinition(
                     BattleAbilityIds.Fireball,
                     "火球",
                     new BattleTargetingDefinition(
@@ -592,7 +603,8 @@ namespace ATFramework.Battle
                         )
                     ) },
                     rules.FireballEp
-                ) }
+                )
+                }
             );
         }
     }
@@ -778,6 +790,7 @@ namespace ATFramework.Battle
         /// 准备阶段校验旧标量 schema；非法配置须抛出 BattlePreparationException，不读取或修改战斗状态。
         /// </summary>
         void Validate(BattleEffectDefinition effect);
+
         /// <summary>
         /// 根据只读输入计算受控结果；必须无状态、无副作用，所有结果只能指向 context.Target。
         /// </summary>
@@ -793,6 +806,7 @@ namespace ATFramework.Battle
         );
         /// <summary>Spec 精确类型到效果 ID 的反向唯一性索引；不以基类或可赋值关系分派。</summary>
         private readonly Dictionary<Type, string> _specTypes = new Dictionary<Type, string>();
+
         /// <summary>
         /// 先注册可选内置处理器，再适配旧 handler；重复或非法 ID 会在构造时失败，实例本身不被复制。
         /// </summary>
@@ -841,11 +855,7 @@ namespace ATFramework.Battle
         /// </summary>
         private void Add(BattleEffectProcessorRegistration registration)
         {
-            if (registration == null || _handlers.ContainsKey(
-                registration.EffectId
-            ) || _specTypes.ContainsKey(
-                registration.SpecType
-            ))
+            if (registration == null || _handlers.ContainsKey(registration.EffectId) || _specTypes.ContainsKey(registration.SpecType))
             {
                 throw new BattlePreparationException("EffectRegistry: Processor ID 或 Spec 类型重复/非法");
             }
@@ -859,11 +869,7 @@ namespace ATFramework.Battle
         /// </summary>
         private void AddLegacy(IBattleEffectHandler handler)
         {
-            if (handler == null || !BattleContentValidator.ValidId(
-                handler.EffectId
-            ) || _handlers.ContainsKey(
-                handler.EffectId
-            ))
+            if (handler == null || !BattleContentValidator.ValidId(handler.EffectId) || _handlers.ContainsKey(handler.EffectId))
             {
                 throw new BattlePreparationException("EffectRegistry: 处理器 ID 非法或重复");
             }
@@ -912,6 +918,7 @@ namespace ATFramework.Battle
         internal const int MaxStatusesPerActor = 32;
         /// <summary>单个状态定义允许的周期次数上限，限制有限调度工作量。</summary>
         internal const int MaxStatusTicks = 10000;
+
         /// <summary>
         /// 检查稳定内容 ID：非空、最多 96 字符，且仅含字母、数字、点、连字符或下划线。
         /// </summary>
@@ -952,16 +959,10 @@ namespace ATFramework.Battle
                 var target = ability.Targeting;
                 var timing = ability.Timing;
                 Check(
-                    Enum.IsDefined(
-                        typeof(BattleTargetKind),
-                        target.Kind
-                    )
-                        && target.Relations
-                        != BattleTargetRelation.None
+                    Enum.IsDefined(typeof(BattleTargetKind), target.Kind)
+                        && target.Relations != BattleTargetRelation.None
                         && (target.Relations
-                        & ~(BattleTargetRelation.Self
-                        | BattleTargetRelation.Ally
-                        | BattleTargetRelation.Enemy))
+                        & ~(BattleTargetRelation.Self | BattleTargetRelation.Ally | BattleTargetRelation.Enemy))
                         == 0,
                     "Abilities[" + ability.AbilityId + "].Targeting: 非法目标类型或关系"
                 );
@@ -974,18 +975,10 @@ namespace ATFramework.Battle
                     "Abilities[" + ability.AbilityId + "].Targeting: 非法射程或半径"
                 );
                 Check(
-                    timing.RecoveryAt
-                        >= 0
-                        && timing.CastAt
-                        >= 0
-                        && timing.RecoveryAt
-                        <= long.MaxValue
-                        / BattleRuleConstants.SpeedReference
-                        && timing.CastAt
-                        <= long.MaxValue
-                        / BattleRuleConstants.SpeedReference
-                        && ability.EpCost
-                        >= 0,
+                    timing.RecoveryAt >= 0 && timing.CastAt >= 0
+                        && timing.RecoveryAt <= long.MaxValue / BattleRuleConstants.SpeedReference
+                        && timing.CastAt <= long.MaxValue / BattleRuleConstants.SpeedReference
+                        && ability.EpCost >= 0,
                     "Abilities[" + ability.AbilityId + "].Timing/EpCost: 非法代价"
                 );
                 ValidateEffects(ability.Effects, definition, registry, "Abilities[" + ability.AbilityId + "]");
@@ -1138,17 +1131,19 @@ namespace ATFramework.Battle
             string actorPath
         )
         {
-            var path = effect.Spec
-                is BattleMagicDamageSpec
-                ? actorPath
-                + ".MagicAttack / "
-                + effectPath
-                : effect.Spec
-                is BattlePhysicalDamageSpec
-                ? actorPath
-                + ".Attack / "
-                + effectPath
-                : effectPath;
+            string path;
+            if (effect.Spec is BattleMagicDamageSpec)
+            {
+                path = actorPath + ".MagicAttack / " + effectPath;
+            }
+            else if (effect.Spec is BattlePhysicalDamageSpec)
+            {
+                path = actorPath + ".Attack / " + effectPath;
+            }
+            else
+            {
+                path = effectPath;
+            }
             try
             {
                 if (!BattleEffectAmounts.TryMaximum(effect.Spec, source, out var maximum))
@@ -1169,11 +1164,10 @@ namespace ATFramework.Battle
         /// </summary>
         private static bool FiniteDistance(double value)
         {
-            return !double.IsNaN(
-                value
-            ) && !double.IsInfinity(
-                value
-            ) && value >= 0 && value * BattleRuleConstants.MillimetresPerMetre < long.MaxValue;
+            return !double.IsNaN(value)
+                && !double.IsInfinity(value)
+                && value >= 0
+                && value * BattleRuleConstants.MillimetresPerMetre < long.MaxValue;
         }
 
         /// <summary>

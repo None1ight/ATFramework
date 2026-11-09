@@ -11,16 +11,16 @@ namespace ATFramework.Battle
         /// </summary>
         internal static IEnumerable<BattleEffectProcessorRegistration> Create()
         {
-            yield return BattleEffectProcessorRegistration.Create(BattleEffectIds.PhysicalDamage, new PhysicalDamage());
-            yield return BattleEffectProcessorRegistration.Create(BattleEffectIds.MagicDamage, new MagicDamage());
-            yield return BattleEffectProcessorRegistration.Create(BattleEffectIds.DirectDamage, new DirectDamage());
-            yield return BattleEffectProcessorRegistration.Create(BattleEffectIds.Heal, new Heal());
-            yield return BattleEffectProcessorRegistration.Create(BattleEffectIds.Defend, new Defend());
-            yield return BattleEffectProcessorRegistration.Create(BattleEffectIds.ApplyStatus, new ApplyStatus());
+            yield return BattleEffectProcessorRegistration.Create(BattleEffectIds.PhysicalDamage, new PhysicalDamageProcessor());
+            yield return BattleEffectProcessorRegistration.Create(BattleEffectIds.MagicDamage, new MagicDamageProcessor());
+            yield return BattleEffectProcessorRegistration.Create(BattleEffectIds.DirectDamage, new DirectDamageProcessor());
+            yield return BattleEffectProcessorRegistration.Create(BattleEffectIds.Heal, new HealProcessor());
+            yield return BattleEffectProcessorRegistration.Create(BattleEffectIds.Defend, new DefendProcessor());
+            yield return BattleEffectProcessorRegistration.Create(BattleEffectIds.ApplyStatus, new ApplyStatusProcessor());
         }
 
         /// <summary>读取来源物攻和目标物防的纯计算处理器。</summary>
-        private sealed class PhysicalDamage : IBattleEffectProcessor<BattlePhysicalDamageSpec>
+        private sealed class PhysicalDamageProcessor : IBattleEffectProcessor<BattlePhysicalDamageSpec>
         {
             /// <summary>
             /// 准备阶段校验固定数量、倍率分子非负且分母为正；非法配置抛出准备异常。
@@ -55,7 +55,7 @@ namespace ATFramework.Battle
         }
 
         /// <summary>读取来源魔攻和目标魔防的纯计算处理器。</summary>
-        private sealed class MagicDamage : IBattleEffectProcessor<BattleMagicDamageSpec>
+        private sealed class MagicDamageProcessor : IBattleEffectProcessor<BattleMagicDamageSpec>
         {
             /// <summary>
             /// 准备阶段校验固定数量、倍率分子非负且分母为正；非法配置抛出准备异常。
@@ -87,7 +87,7 @@ namespace ATFramework.Battle
         }
 
         /// <summary>忽略双防与防御姿态的固定伤害处理器。</summary>
-        private sealed class DirectDamage : IBattleEffectProcessor<BattleDirectDamageSpec>
+        private sealed class DirectDamageProcessor : IBattleEffectProcessor<BattleDirectDamageSpec>
         {
             /// <summary>
             /// 准备阶段拒绝负的固定伤害；允许零伤害。
@@ -110,7 +110,7 @@ namespace ATFramework.Battle
         }
 
         /// <summary>按当前状态层数放大固定治疗量的处理器；最终可恢复量由运行时决定。</summary>
-        private sealed class Heal : IBattleEffectProcessor<BattleHealSpec>
+        private sealed class HealProcessor : IBattleEffectProcessor<BattleHealSpec>
         {
             /// <summary>
             /// 准备阶段拒绝负的固定治疗量。
@@ -135,7 +135,7 @@ namespace ATFramework.Battle
         }
 
         /// <summary>生成防御姿态请求的无参数处理器。</summary>
-        private sealed class Defend : IBattleEffectProcessor<BattleDefendSpec>
+        private sealed class DefendProcessor : IBattleEffectProcessor<BattleDefendSpec>
         {
             /// <summary>
             /// 防御 Spec 不含可变参数，准备阶段无需额外数值校验。
@@ -154,7 +154,7 @@ namespace ATFramework.Battle
         }
 
         /// <summary>生成有限状态施加请求的处理器；状态目录引用与层数上限另由准备校验确认。</summary>
-        private sealed class ApplyStatus : IBattleEffectProcessor<BattleApplyStatusSpec>
+        private sealed class ApplyStatusProcessor : IBattleEffectProcessor<BattleApplyStatusSpec>
         {
             /// <summary>
             /// 准备阶段检查状态 ID 格式与正层数；目录存在性和层数上限由内容校验器继续检查。

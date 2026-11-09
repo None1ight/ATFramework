@@ -54,9 +54,7 @@ namespace ATFramework.Battle
                 Check(actor.Radius > 0, path + ".Radius", "必须大于零");
                 var movementAt = Math.Ceiling(actor.MovementBudget * rules.MovementAtPerMetre);
                 Check(
-                    FiniteNonnegative(
-                        movementAt
-                    ) && movementAt < (double)(long.MaxValue / BattleRuleConstants.SpeedReference),
+                    FiniteNonnegative(movementAt) && movementAt < (double)(long.MaxValue / BattleRuleConstants.SpeedReference),
                     path + ".MovementBudget",
                     "与 Rules.MovementAtPerMetre 组合后的移动 AT 超出可折算区间"
                 );

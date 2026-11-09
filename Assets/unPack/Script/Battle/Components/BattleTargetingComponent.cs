@@ -27,13 +27,10 @@ namespace ATFramework.Battle
                     return BattleRejectCode.UnexpectedTarget;
                 }
 
-                if (!intent.TargetActorId.HasValue || !context.TryActor(
-                    intent.TargetActorId.Value,
-                    out var target
-                ) || !target.IsAlive || !targeting.AllowsTarget(
-                    actor.Definition,
-                    target.Definition
-                ))
+                if (!intent.TargetActorId.HasValue
+                    || !context.TryActor(intent.TargetActorId.Value, out var target)
+                    || !target.IsAlive
+                    || !targeting.AllowsTarget(actor.Definition, target.Definition))
                 {
                     return BattleRejectCode.InvalidTarget;
                 }
@@ -92,9 +89,7 @@ namespace ATFramework.Battle
         /// <param name="other">另一个角色的当前位置与定义半径。</param>
         internal static bool IsOccupied(BattlePoint point, double radius, ActorViewSnapshot other)
         {
-            return point.DistanceTo(
-                other.Position
-            ) < radius + other.Definition.Radius - BattleRuleConstants.OccupancyToleranceMetres;
+            return point.DistanceTo(other.Position) < radius + other.Definition.Radius - BattleRuleConstants.OccupancyToleranceMetres;
         }
 
         /// <summary>
@@ -174,23 +169,15 @@ namespace ATFramework.Battle
             }
             else if (targeting.Kind == BattleTargetKind.SingleActor)
             {
-                if (targetActorId.HasValue && context.TryActor(
-                    targetActorId.Value,
-                    out var target
-                ) && target.IsAlive && targeting.AllowsTarget(
-                    source.Definition,
-                    target.Definition
-                ))
+                if (targetActorId.HasValue
+                    && context.TryActor(targetActorId.Value, out var target)
+                    && target.IsAlive
+                    && targeting.AllowsTarget(source.Definition, target.Definition))
                 {
                     var targetPosition = target.ActorId == sourceId ? sourcePosition : target.Position;
-                    if (sourcePosition.DistanceTo(
-                        targetPosition
-                    ) <= targeting.RangeFor(
-                        source.Definition
-                    ) && (!targeting.RequiresLineOfSight || context.Space.HasLineOfSight(
-                        sourcePosition,
-                        targetPosition
-                    )))
+                    if (sourcePosition.DistanceTo(targetPosition) <= targeting.RangeFor(source.Definition)
+                        && (!targeting.RequiresLineOfSight
+                        || context.Space.HasLineOfSight(sourcePosition, targetPosition)))
                     {
                         targets.Add(target.ActorId);
                     }
@@ -202,12 +189,11 @@ namespace ATFramework.Battle
                 foreach (var target in context.Actors())
                 {
                     var targetPosition = target.ActorId == sourceId ? sourcePosition : target.Position;
-                    if (target.IsAlive && targeting.AllowsTarget(
-                        source.Definition,
-                        target.Definition
-                    ) && ground.Value.DistanceTo(
-                        targetPosition
-                    ) <= targeting.Radius && (!targeting.RequiresLineOfSight || context.Space.HasLineOfSight(
+                    if (target.IsAlive
+                        && targeting.AllowsTarget(source.Definition, target.Definition)
+                        && ground.Value.DistanceTo(targetPosition) <= targeting.Radius
+                        && (!targeting.RequiresLineOfSight
+                        || context.Space.HasLineOfSight(
                         ground.Value,
                         targetPosition
                     )))

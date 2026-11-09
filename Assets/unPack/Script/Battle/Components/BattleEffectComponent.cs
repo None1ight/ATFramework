@@ -156,14 +156,9 @@ namespace ATFramework.Battle
                         throw new InvalidOperationException("效果数量必须非负");
                     }
 
-                    if (!(outcome
-                        is BattleDamageOutcome)
-                        && !(outcome
-                        is BattleHealOutcome)
-                        && !(outcome
-                        is BattleDefenseOutcome)
-                        && !(outcome
-                        is BattleApplyStatusOutcome))
+                    if (!(outcome is BattleDamageOutcome) && !(outcome is BattleHealOutcome)
+                        && !(outcome is BattleDefenseOutcome)
+                        && !(outcome is BattleApplyStatusOutcome))
                     {
                         throw new InvalidOperationException("未知受控效果类型");
                     }

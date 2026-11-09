@@ -168,12 +168,9 @@ namespace ATFramework.Unity.Battle.Demo
         public bool GameplayReady
         {
             get => gameplayReady
-            && session
-            != null
-            && encounter
-            != null
-            && session.BindingId
-            == bindingId; private set => gameplayReady = value;
+                && session != null
+                && encounter != null
+                && session.BindingId == bindingId; private set => gameplayReady = value;
         }
 
         /// <summary>
@@ -314,52 +311,61 @@ namespace ATFramework.Unity.Battle.Demo
         /// <summary>
         /// 组合会话编号、绑定编号、角色逻辑脚底和近期事件，供调试面板定位事实与表现。
         /// </summary>
-        public string EventLogText => "Session "
-            + session?.SessionId
-            + " / Binding "
-            + bindingId
-            + " / "
+        public string EventLogText => "Session " + session?.SessionId + " / Binding " + bindingId + " / "
             + session?.Phase
             + "\n"
             + string.Join(
             "\n",
-            actors.Values.OrderBy(
-                actor => actor.ActorId
-            ).Select(
+            actors.Values.OrderBy(actor => actor.ActorId).Select(
                 actor => actor.ActorId + " 逻辑脚底 " + actor.Point.ToString("F2")
             )
-        ) + "\n" + string.Join(
-            "\n",
-            eventLog.ToArray()
-        );
+        ) + "\n" + string.Join("\n", eventLog.ToArray());
 
         /// <summary>
         /// 按场景阶段及会话播放门禁生成 HUD 阶段标题。
         /// </summary>
-        public string ModeLabel => Mode
-            == BattleDemoMode.Preparing
-            ? "准备中"
-            : Mode
-            == BattleDemoMode.Exploration
-            ? "探索"
-            : Mode
-            == BattleDemoMode.Investigation
-            ? "调查"
-            : Mode
-            == BattleDemoMode.Entering
-            ? "进入战斗"
-            : Mode
-            == BattleDemoMode.Result
-            ? "战斗结算"
-            : Mode
-            == BattleDemoMode.Fault
-            ? "运行异常"
-            : session?.Phase
-            == BattleSessionPhase.Playing
-            ? "行动表现"
-            : CanAcceptBattleInput
-            ? "指令战斗 · 玩家决策"
-            : "指令战斗 · 敌方 / AT 推进";
+        public string ModeLabel
+        {
+            get
+            {
+                if (Mode == BattleDemoMode.Preparing)
+                {
+                    return "准备中";
+                }
+                else if (Mode == BattleDemoMode.Exploration)
+                {
+                    return "探索";
+                }
+                else if (Mode == BattleDemoMode.Investigation)
+                {
+                    return "调查";
+                }
+                else if (Mode == BattleDemoMode.Entering)
+                {
+                    return "进入战斗";
+                }
+                else if (Mode == BattleDemoMode.Result)
+                {
+                    return "战斗结算";
+                }
+                else if (Mode == BattleDemoMode.Fault)
+                {
+                    return "运行异常";
+                }
+                else if (session?.Phase == BattleSessionPhase.Playing)
+                {
+                    return "行动表现";
+                }
+                else if (CanAcceptBattleInput)
+                {
+                    return "指令战斗 · 玩家决策";
+                }
+                else
+                {
+                    return "指令战斗 · 敌方 / AT 推进";
+                }
+            }
+        }
 
         /// <summary>
         /// 准备前登记源配置和相机；准备后校验资源引用不变，仅接纳下一次完整重置的调参。
@@ -381,17 +387,10 @@ namespace ATFramework.Unity.Battle.Demo
 
             value.ValidateTuning(spatialConfiguration);
             value.ValidateResources(camera);
-            if (camera
-                != viewCamera
-                || value.PanelPrefab
-                != activeConfiguration.PanelPrefab
-                || value.MarkerMaterial
-                != activeConfiguration.MarkerMaterial
-                || value.SurfaceMaterial
-                != activeConfiguration.SurfaceMaterial
-                || !value.ActorPrefabs.SequenceEqual(
-                activeConfiguration.ActorPrefabs
-            ))
+            if (camera != viewCamera || value.PanelPrefab != activeConfiguration.PanelPrefab
+                || value.MarkerMaterial != activeConfiguration.MarkerMaterial
+                || value.SurfaceMaterial != activeConfiguration.SurfaceMaterial
+                || !value.ActorPrefabs.SequenceEqual(activeConfiguration.ActorPrefabs))
             {
                 throw new InvalidOperationException("GameplayReady 后只支持替换调参；资源或相机变化需要重新加载场景。");
             }
@@ -564,9 +563,7 @@ namespace ATFramework.Unity.Battle.Demo
                     id,
                     intent,
                     movement
-                ) => GameArchitecture.Interface.SendCommand(
-                    new SubmitBattleActionCommand(id, intent, movement)
-                ),
+                ) => GameArchitecture.Interface.SendCommand(new SubmitBattleActionCommand(id, intent, movement)),
                 sound => feedback?.Sound(sound),
                 SetMessage,
                 () => message,
@@ -623,13 +620,10 @@ namespace ATFramework.Unity.Battle.Demo
             previousUiCameraActive = uiRoot.UICamera && uiRoot.UICamera.gameObject.activeSelf;
             uiRoot.SetResolution(1920, 1080, 0.5f);
             uiRoot.ScreenSpaceOverlayRenderMode();
-            panel = UIKit.OpenPanel<BattleDemoPanel>(
-                UILevel.Common,
-                new BattleDemoPanelData
-                {
-                    Controller = this
-                }
-            );
+            panel = UIKit.OpenPanel<BattleDemoPanel>(UILevel.Common, new BattleDemoPanelData
+            {
+                Controller = this
+            });
             DrawPreview();
         }
 
@@ -706,23 +700,13 @@ namespace ATFramework.Unity.Battle.Demo
             boundary.loop = true;
             boundary.positionCount = 4;
             boundary.SetPositions(
-                new[] { new Vector3(
-                    battle.xMin,
-                    0.03f,
-                    battle.yMin
-                ), new Vector3(
-                    battle.xMax,
-                    0.03f,
-                    battle.yMin
-                ), new Vector3(
-                    battle.xMax,
-                    0.03f,
-                    battle.yMax
-                ), new Vector3(
-                    battle.xMin,
-                    0.03f,
-                    battle.yMax
-                ) }
+                new[]
+                {
+                    new Vector3(battle.xMin, 0.03f, battle.yMin),
+                    new Vector3(battle.xMax, 0.03f, battle.yMin),
+                    new Vector3(battle.xMax, 0.03f, battle.yMax),
+                    new Vector3(battle.xMin, 0.03f, battle.yMax)
+                }
             );
             pathLine = Line("PreviewPath", new Color(0.3f, 0.85f, 1), 0.06f);
             destinationRing = Line("PreviewDestination", Color.white, 0.06f);
@@ -843,10 +827,8 @@ namespace ATFramework.Unity.Battle.Demo
 
             if (Mode == BattleDemoMode.Investigation)
             {
-                if (keys
-                    != null
-                    && (keys.eKey.wasPressedThisFrame
-                    || keys.enterKey.wasPressedThisFrame
+                if (keys != null
+                    && (keys.eKey.wasPressedThisFrame || keys.enterKey.wasPressedThisFrame
                     || keys.escapeKey.wasPressedThisFrame))
                 {
                     CloseModal();
@@ -864,11 +846,18 @@ namespace ATFramework.Unity.Battle.Demo
                     {
                         DebugBeginFieldAttack();
                     }
-
-                    var input = keys == null ? Vector2.zero : new Vector2(
-                        (keys.dKey.isPressed ? 1 : 0) - (keys.aKey.isPressed ? 1 : 0),
-                        (keys.wKey.isPressed ? 1 : 0) - (keys.sKey.isPressed ? 1 : 0)
-                    );
+                    Vector2 input;
+                    if (keys == null)
+                    {
+                        input = Vector2.zero;
+                    }
+                    else
+                    {
+                        input = new Vector2(
+                            (keys.dKey.isPressed ? 1 : 0) - (keys.aKey.isPressed ? 1 : 0),
+                            (keys.wKey.isPressed ? 1 : 0) - (keys.sKey.isPressed ? 1 : 0)
+                        );
+                    }
                     if (AutomaticExploration)
                     {
                         exploration.Tick(
@@ -1280,23 +1269,10 @@ namespace ATFramework.Unity.Battle.Demo
         /// </summary>
         private void OnObservedEvent(BattleEvent item)
         {
-            var eventText = "AT "
-                + session.PendingBatch?.At
-                + " #"
-                + item.Sequence
-                + " "
-                + item.Kind
-                + " A"
+            var eventText = "AT " + session.PendingBatch?.At + " #" + item.Sequence + " " + item.Kind + " A"
                 + item.ActorId
-                + (item.TargetActorId.HasValue
-                ? " → "
-                + item.TargetActorId
-                : "")
-                + (item.Amount
-                != 0
-                ? " "
-                + item.Amount
-                : "");
+                + (item.TargetActorId.HasValue ? " → " + item.TargetActorId : "")
+                + (item.Amount != 0 ? " " + item.Amount : "");
             eventLog.Enqueue(eventText);
             while (eventLog.Count > 6)
             {
@@ -1437,9 +1413,7 @@ namespace ATFramework.Unity.Battle.Demo
             // 沿用探索观察方向与视角，只调整距离容纳全体角色，避免入场时突然翻转镜头。
             var tangent = Mathf.Tan(viewCamera.fieldOfView * Mathf.Deg2Rad * 0.5f);
             var widthDistance = (bounds.extents.x + 3.2f) / (tangent * Mathf.Max(0.5f, viewCamera.aspect) * 0.72f);
-            var depthDistance = (bounds.extents.z * Mathf.Sin(
-                cameraRig.Pitch * Mathf.Deg2Rad
-            ) + 3.2f) / (tangent * 0.65f);
+            var depthDistance = (bounds.extents.z * Mathf.Sin(cameraRig.Pitch * Mathf.Deg2Rad) + 3.2f) / (tangent * 0.65f);
             var distance = Mathf.Max(18, widthDistance, depthDistance);
             var desiredCameraPosition = center - viewCamera.transform.forward * distance;
             viewCamera.transform.position = Vector3.SmoothDamp(
@@ -1540,11 +1514,7 @@ namespace ATFramework.Unity.Battle.Demo
                 var text = new StringBuilder();
                 foreach (var actor in actors.Values.Where(actor => actor.ActorId <= 2).OrderBy(actor => actor.ActorId))
                 {
-                    text.Append(
-                        actor.ActorId == LeaderActorId ? "领队 " : "队员 "
-                    ).Append(
-                        actor.DisplayName
-                    ).Append(
+                    text.Append(actor.ActorId == LeaderActorId ? "领队 " : "队员 ").Append(actor.DisplayName).Append(
                         "   HP "
                     ).Append(
                         actor.Hp

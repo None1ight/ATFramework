@@ -145,21 +145,11 @@ namespace ATFramework.Unity.Battle.Demo
         /// </summary>
         public bool Matches(long sessionId, BattleViewSnapshot snapshot, long mapVersion)
         {
-            return snapshot
-                != null
-                && SessionId
-                == sessionId
-                && DecisionToken
-                == snapshot.DecisionToken
-                && StateRevision
-                == snapshot.StateRevision
-                && ActorId
-                == snapshot.DecisionActorId
-                && MapVersion
-                == mapVersion
-                && snapshot.GetActor(
-                ActorId
-            ).IsAlive;
+            return snapshot != null && SessionId == sessionId && DecisionToken == snapshot.DecisionToken
+                && StateRevision == snapshot.StateRevision
+                && ActorId == snapshot.DecisionActorId
+                && MapVersion == mapVersion
+                && snapshot.GetActor(ActorId).IsAlive;
         }
     }
 }

@@ -30,19 +30,9 @@ namespace ATFramework.Battle
         /// </summary>
         public BattleAiOptions(int maxCandidates = 64, int maxQueries = 512, double timeoutMilliseconds = 100)
         {
-            if (maxCandidates
-                < 1
-                || maxCandidates
-                > 64
-                || maxQueries
-                < BattleAiPlanner.ReservedSubmitQueryCount
-                || maxQueries
-                > 512
-                || double.IsNaN(
-                timeoutMilliseconds
-            ) || double.IsInfinity(
-                timeoutMilliseconds
-            ) || timeoutMilliseconds <= 0)
+            if (maxCandidates < 1 || maxCandidates > 64 || maxQueries < BattleAiPlanner.ReservedSubmitQueryCount
+                || maxQueries > 512
+                || double.IsNaN(timeoutMilliseconds) || double.IsInfinity(timeoutMilliseconds) || timeoutMilliseconds <= 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(maxCandidates), "AI预算必须在1～64点、4～512次查询及正有限时长范围内");
             }
@@ -228,13 +218,9 @@ namespace ATFramework.Battle
                 }
 
                 MapVersion = source.MapVersion;
-                _scope = MapVersion.ToString(
-                    CultureInfo.InvariantCulture
-                ) + "/" + stateRevision.ToString(
-                    CultureInfo.InvariantCulture
-                ) + "/" + actorId.ToString(
-                    CultureInfo.InvariantCulture
-                ) + "/";
+                _scope = MapVersion.ToString(CultureInfo.InvariantCulture) + "/"
+                    + stateRevision.ToString(CultureInfo.InvariantCulture) + "/"
+                    + actorId.ToString(CultureInfo.InvariantCulture) + "/";
             }
 
             /// <summary>
@@ -293,13 +279,7 @@ namespace ATFramework.Battle
             /// </summary>
             private static string P(BattlePoint point)
             {
-                return point.X.ToString(
-                    "R",
-                    CultureInfo.InvariantCulture
-                ) + "," + point.Z.ToString(
-                    "R",
-                    CultureInfo.InvariantCulture
-                );
+                return point.X.ToString("R", CultureInfo.InvariantCulture) + "," + point.Z.ToString("R", CultureInfo.InvariantCulture);
             }
 
             /// <summary>
@@ -308,14 +288,7 @@ namespace ATFramework.Battle
             public BattlePathResult FindPath(BattlePoint start, BattlePoint destination, double actorRadius)
             {
                 return Query(
-                    "path/" + P(
-                        start
-                    ) + "/" + P(
-                        destination
-                    ) + "/" + actorRadius.ToString(
-                        "R",
-                        CultureInfo.InvariantCulture
-                    ),
+                    "path/" + P(start) + "/" + P(destination) + "/" + actorRadius.ToString("R", CultureInfo.InvariantCulture),
                     () => _source.FindPath(start, destination, actorRadius)
                 );
             }
@@ -350,10 +323,7 @@ namespace ATFramework.Battle
             /// </summary>
             public bool HasLineOfSight(BattlePoint start, BattlePoint destination)
             {
-                return Query(
-                    "los/" + P(start) + "/" + P(destination),
-                    () => _source.HasLineOfSight(start, destination)
-                );
+                return Query("los/" + P(start) + "/" + P(destination), () => _source.HasLineOfSight(start, destination));
             }
         }
 
@@ -510,9 +480,7 @@ namespace ATFramework.Battle
                                     Target = target,
                                     Candidate = candidate,
                                     Intent = intent,
-                                    MoveMillimetres = Millimetres(
-                                    preview.PathLength
-                                )
+                                    MoveMillimetres = Millimetres(preview.PathLength)
                                 }
                             );
                         }
@@ -564,12 +532,8 @@ namespace ATFramework.Battle
                                 BattleCommandKind.Wait,
                                 candidate.Point
                             ),
-                                MoveMillimetres = Millimetres(
-                                candidate.Movement.PathLength
-                            ),
-                                RemainingMillimetres = Millimetres(
-                                remaining
-                            )
+                                MoveMillimetres = Millimetres(candidate.Movement.PathLength),
+                                RemainingMillimetres = Millimetres(remaining)
                             }
                         );
                     }
@@ -615,23 +579,13 @@ namespace ATFramework.Battle
             }
 
             var before = runtime.ReadSnapshot();
-            var currentDecision = before.Phase
-                == BattlePhase.AwaitDecision
-                && plan.Intent
-                != null
-                && before.DecisionActorId
-                == plan.Intent.ActorId
-                && before.DecisionToken
-                == plan.Intent.DecisionToken;
+            var currentDecision = before.Phase == BattlePhase.AwaitDecision && plan.Intent != null
+                && before.DecisionActorId == plan.Intent.ActorId
+                && before.DecisionToken == plan.Intent.DecisionToken;
             var result = runtime.Submit(plan.Intent);
             var after = runtime.ReadSnapshot();
-            if (!result.Accepted
-                && plan.IsFallback
-                && currentDecision
-                && after.Phase
-                != BattlePhase.Ended
-                && after.Phase
-                != BattlePhase.Faulted)
+            if (!result.Accepted && plan.IsFallback && currentDecision && after.Phase != BattlePhase.Ended
+                && after.Phase != BattlePhase.Faulted)
             {
                 var batch = runtime.ReportFault("AI原地待机回退被拒绝: " + result.RejectCode);
                 return new SubmitResult(
@@ -681,7 +635,11 @@ namespace ATFramework.Battle
                 throw new PlanningAbort("候选点预算耗尽");
             }
 
-            candidates.Add(new Candidate { Id = id, Point = point });
+            candidates.Add(new Candidate
+            {
+                Id = id,
+                Point = point
+            });
         }
 
         /// <summary>

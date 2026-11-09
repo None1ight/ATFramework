@@ -13,6 +13,7 @@ namespace ATFramework.Battle.Content
         public const string PoisonAbilityId = "poison";
         /// <summary>样例中毒的稳定状态定义 ID，多次施加分别产生实例编号。</summary>
         public const string PoisonStatusId = "sample.poison";
+
         /// <summary>
         /// 创建冰弹、治疗术和毒刺的可选能力列表；调用方负责合并目录并显式授予角色。
         /// </summary>

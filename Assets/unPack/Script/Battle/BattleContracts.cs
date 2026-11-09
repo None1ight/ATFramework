@@ -422,7 +422,13 @@ namespace ATFramework.Battle
             Abilities = Frozen.Copy(
                 abilities
                     ?? (canUseFireball
-                    ? new[] { BattleAbilityIds.Attack, BattleAbilityIds.Defend, BattleAbilityIds.Wait, BattleAbilityIds.Fireball }
+                    ? new[]
+                    {
+                        BattleAbilityIds.Attack,
+                        BattleAbilityIds.Defend,
+                        BattleAbilityIds.Wait,
+                        BattleAbilityIds.Fireball
+                    }
                     : new[] { BattleAbilityIds.Attack, BattleAbilityIds.Defend, BattleAbilityIds.Wait })
             );
             foreach (var id in Abilities)
