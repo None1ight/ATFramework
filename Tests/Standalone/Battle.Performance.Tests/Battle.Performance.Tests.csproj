@@ -1,0 +1,75 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Optimize>true</Optimize>
+    <NumericsDiagnostics Condition="'$(NumericsDiagnostics)' == ''">false</NumericsDiagnostics>
+    <AllocationDiagnostics Condition="'$(AllocationDiagnostics)' == ''">false</AllocationDiagnostics>
+    <DefineConstants Condition="'$(NumericsDiagnostics)' == 'true'">$(DefineConstants);BATTLE_NUMERICS_DIAGNOSTICS</DefineConstants>
+    <DefineConstants Condition="'$(AllocationDiagnostics)' == 'true'">$(DefineConstants);BATTLE_ALLOCATION_DIAGNOSTICS</DefineConstants>
+    <OutputPath Condition="'$(NumericsDiagnostics)' == 'true'">$(MSBuildProjectDirectory)/bin/numerics/</OutputPath>
+    <IntermediateOutputPath Condition="'$(NumericsDiagnostics)' == 'true'">$(MSBuildProjectDirectory)/obj/numerics/</IntermediateOutputPath>
+    <OutputPath Condition="'$(AllocationDiagnostics)' == 'true'">$(MSBuildProjectDirectory)/bin/allocations/</OutputPath>
+    <IntermediateOutputPath Condition="'$(AllocationDiagnostics)' == 'true'">$(MSBuildProjectDirectory)/obj/allocations/</IntermediateOutputPath>
+    <PerformanceManifest>$(MSBuildProjectDirectory)/obj/$(Configuration)/$(TargetFramework)/performance-sources-$(NumericsDiagnostics)-$(AllocationDiagnostics).csv</PerformanceManifest>
+    <AllocationMethodManifest>$(MSBuildProjectDirectory)/obj/allocations/methods.csv</AllocationMethodManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../Assets/unPack/Script/Battle/**/*.cs" LinkBase="Core" />
+    <Compile Include="Program.cs" />
+    <EmbeddedResource Include="$(PerformanceManifest)" LogicalName="Performance.Sources.csv" />
+    <EmbeddedResource Include="$(AllocationMethodManifest)" LogicalName="Performance.AllocationMethods.csv"
+                      Condition="'$(AllocationDiagnostics)' == 'true'" />
+  </ItemGroup>
+  <Target Name="GeneratePerformanceAllocationSources" BeforeTargets="PrepareResources"
+          DependsOnTargets="CapturePerformanceSources" Condition="'$(AllocationDiagnostics)' == 'true'">
+    <Error Condition="'$(NumericsDiagnostics)' == 'true'" Text="Allocation and numerics diagnostics must be compiled separately." />
+    <MakeDir Directories="$(MSBuildProjectDirectory)/obj/allocations/generator;$(MSBuildProjectDirectory)/obj/allocations/core" />
+    <ItemGroup>
+      <AllocationCoreSources Include="../../../Assets/unPack/Script/Battle/**/*.cs" />
+      <AllocationGeneratorReferences Include="$(NetCoreTargetingPackRoot)/Microsoft.NETCore.App.Ref/*/ref/net10.0/*.dll" />
+      <AllocationRoslynReferences Include="$(MSBuildToolsPath)/Roslyn/bincore/Microsoft.CodeAnalysis.dll;$(MSBuildToolsPath)/Roslyn/bincore/Microsoft.CodeAnalysis.CSharp.dll" />
+    </ItemGroup>
+    <Error Condition="'@(AllocationGeneratorReferences)' == ''" Text="Allocation source instrumentation requires the installed .NET 10 SDK reference pack." />
+    <Csc Sources="@(Compile)" References="@(AllocationGeneratorReferences);@(AllocationRoslynReferences)"
+         OutputAssembly="$(MSBuildProjectDirectory)/obj/allocations/generator/AllocationGenerator.dll"
+         TargetType="Exe" MainEntryPoint="PerformanceAllocationSourceGenerator" LangVersion="9.0"
+         DefineConstants="BATTLE_ALLOCATION_GENERATOR" AllowUnsafeBlocks="true" Optimize="true" />
+    <Copy SourceFiles="@(AllocationRoslynReferences)" DestinationFolder="$(MSBuildProjectDirectory)/obj/allocations/generator" />
+    <WriteLinesToFile File="$(MSBuildProjectDirectory)/obj/allocations/generator/AllocationGenerator.runtimeconfig.json"
+                      Lines="{ &quot;runtimeOptions&quot;: { &quot;tfm&quot;: &quot;net10.0&quot;, &quot;framework&quot;: { &quot;name&quot;: &quot;Microsoft.NETCore.App&quot;, &quot;version&quot;: &quot;10.0.0&quot; } } }"
+                      Overwrite="true" Encoding="UTF-8" />
+    <Exec Command="dotnet &quot;$(MSBuildProjectDirectory)/obj/allocations/generator/AllocationGenerator.dll&quot; &quot;$(MSBuildProjectDirectory)/obj/allocations/core&quot; &quot;$(AllocationMethodManifest)&quot; @(AllocationCoreSources->'&quot;%(FullPath)&quot;', ' ')" />
+    <ItemGroup>
+      <AllocationGeneratedSources Include="$(MSBuildProjectDirectory)/obj/allocations/core/*.cs" />
+      <Compile Remove="@(AllocationCoreSources)" />
+      <Compile Include="@(AllocationGeneratedSources)" />
+    </ItemGroup>
+  </Target>
+  <Target Name="CapturePerformanceSources" BeforeTargets="PrepareResources">
+    <GetFileHash Files="@(Compile);$(MSBuildProjectFullPath)" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="PerformanceSourceHashes" />
+    </GetFileHash>
+    <WriteLinesToFile File="$(PerformanceManifest)"
+                      Lines="@(PerformanceSourceHashes->'%(FullPath),%(FileHash)')"
+                      Overwrite="true" Encoding="UTF-8" />
+  </Target>
+  <Target Name="VerifyPerformanceSources" AfterTargets="CoreCompile">
+    <ItemGroup>
+      <PerformanceSourcesToVerify Include="@(PerformanceSourceHashes)">
+        <ExpectedHash>%(PerformanceSourceHashes.FileHash)</ExpectedHash>
+      </PerformanceSourcesToVerify>
+    </ItemGroup>
+    <GetFileHash Files="@(PerformanceSourcesToVerify)" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="PerformanceVerifiedSources" />
+    </GetFileHash>
+    <Error Condition="'%(PerformanceVerifiedSources.ExpectedHash)' != '%(PerformanceVerifiedSources.FileHash)'"
+           Text="Performance build input changed during compilation: %(PerformanceVerifiedSources.FullPath). Rebuild the current candidate." />
+  </Target>
+</Project>
