@@ -240,9 +240,15 @@ namespace ATFramework.Tests.BattleDemo
             public bool HasLineOfSight(BattlePoint a, BattlePoint b) => true;
         }
 
-        private static BattleEventBatch Batch(params BattleEvent[] events) =>
-            (BattleEventBatch)Activator.CreateInstance(typeof(BattleEventBatch), BindingFlags.Instance | BindingFlags.NonPublic,
-                null, new object[] { 1L, null, 0L, events }, null);
+        /// <summary>
+        /// 构造表现测试事件批次；反射调用需显式提供第五个可选参数 combatFacts，传空值表示无附加战斗事实。
+        /// </summary>
+        private static BattleEventBatch Batch(params BattleEvent[] events)
+        {
+            return (BattleEventBatch)Activator.CreateInstance(
+                typeof(BattleEventBatch), BindingFlags.Instance | BindingFlags.NonPublic,
+                null, new object[] { 1L, null, 0L, events, null }, null);
+        }
 
         [UnityTest]
         public IEnumerator MatchedMovementReceiptSkipsOnlyItsSegmentAndIsConsumedOnce()

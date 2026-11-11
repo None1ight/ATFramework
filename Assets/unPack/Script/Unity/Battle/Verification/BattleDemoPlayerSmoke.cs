@@ -7,6 +7,7 @@ using System.Reflection;
 using UnityEngine.UI;
 using ATFramework.Application;
 using ATFramework.Battle;
+using ATFramework.Unity.Battle.Content;
 using ATFramework.Unity.Battle.Demo;
 using UnityEngine;
 using RuntimeApplication = UnityEngine.Application;
@@ -50,11 +51,40 @@ namespace ATFramework.Unity.Battle.Verification
             var index = Array.IndexOf(args, "-battle-smoke-output");
             output = index >= 0 && index + 1 < args.Length ? args[index + 1] : Path.Combine(RuntimeApplication.persistentDataPath, "BattleSmoke");
             Directory.CreateDirectory(output);
-            deadline = Time.realtimeSinceStartup + 240;
+            deadline = Time.realtimeSinceStartup + (args.Contains("-battle-buff-smoke") ? 480 : 240);
             yield return Wait(() => (demo = FindAnyObjectByType<BattleDemoController>()) && demo.GameplayReady, 30, "GameplayReady");
             if (!Check()) yield break;
             demo.DebugSetPaused(false);
             yield return Capture("01-exploration.png");
+            if (args.Contains("-battle-buff-smoke"))
+            {
+                try
+                {
+                    var content = BattleContentResources.Load();
+                    foreach (var name in BattleContentRunScenarios.Names)
+                    {
+                        try
+                        {
+                            BattleContentRunScenarios.Run(name, content);
+                            steps.Add("PASS BuffRun " + name + " content=" + content.ContentHash);
+                        }
+                        catch (Exception exception)
+                        {
+                            error = name + ": " + exception;
+                            break;
+                        }
+                    }
+                }
+                catch (Exception exception)
+                {
+                    error = "BuffRun content load: " + exception;
+                }
+
+                if (!Check()) yield break;
+                yield return VerifyProductionRun();
+                if (!Check()) yield break;
+            }
+
             if (args.Contains("-battle-extension-smoke"))
             {
                 yield return VerifyAbilityExtensions();
@@ -97,6 +127,7 @@ namespace ATFramework.Unity.Battle.Verification
             var field = typeof(BattleDemoController).GetField("configuration", BindingFlags.Instance | BindingFlags.NonPublic);
             var original = (BattleDemoConfiguration)field.GetValue(demo);
             var extended = Instantiate(original);
+            extended.UseLubanContent = false;
             extended.Actors[0].MaxEp = 60;
             extended.Actors[0].AdditionalAbilityIds = new[] { "frost", "heal", "poison", "external.restore" };
             extended.ConfigureDefinitions(new[]
@@ -154,22 +185,122 @@ namespace ATFramework.Unity.Battle.Verification
             return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
         }
 
-        private IEnumerator Drive(bool waitOnly)
+        /// <summary>从真实控制器连续完成两场，检查来源装配、临时上限显示和一次跨场交接。</summary>
+        private IEnumerator VerifyProductionRun()
+        {
+            demo.DebugResetDemo();
+            var run = demo.Run;
+            Require(run != null, "default Demo uses frozen LuBan Run");
+            if (!Check()) yield break;
+            var initialRun = run.ReadSnapshot();
+            var initialParty = run.Party.ReadSnapshot();
+            var persistentActorId = initialParty.GetActor(1).PersistentActorId;
+            var grant = run.ApplyGrowth(new RunGrowthCommand("player-smoke-relic", initialRun.Revision,
+                initialParty.Revision, RunGrowthKind.GrantRelic, persistentActorId, "player-smoke-charm", "attack.charm"));
+            Require(grant.Accepted, "production Run grants table relic: " + grant.Reason);
+            var baseAttack = run.Catalog.GetEncounter("demo.2v2").Initial.Definition.Actors.Single(actor => actor.ActorId == 1).Attack;
+            for (var battleNumber = 1; battleNumber <= 2 && error == null; battleNumber++)
+            {
+                if (battleNumber > 1)
+                {
+                    Require(demo.DebugPrepareNextEncounter(), "prepare next encounter with persistent Run");
+                }
+
+                Require(demo.DebugStartBattle(), "production same-Run battle " + battleNumber);
+                yield return Wait(() => demo.Mode == BattleDemoMode.Battle, 10, "production Run entry");
+                if (!Check()) yield break;
+                var attempt = demo.Session.RunEncounter;
+                Require(ReferenceEquals(demo.Run, run) && attempt != null
+                    && ReferenceEquals(demo.Session.InitialSnapshot, attempt.Initial), "same frozen Run owns session attempt");
+                Require(demo.Snapshot.GetActor(1).Attributes.Attack == baseAttack + 10,
+                    "relic contributes once in production battle " + battleNumber);
+                Require(demo.Snapshot.GetActor(2).Attributes.MaxHp == initialParty.GetActor(2).MaxHp
+                    && demo.Snapshot.GetActor(2).Buffs.Count == 0, "entry has persistent MaxHp and no old temporary Buff");
+                yield return Drive(false, battleNumber == 1);
+                if (!Check()) yield break;
+                Require(demo.Snapshot.Result.Outcome == BattleOutcome.Victory, "production Run victory " + battleNumber);
+                Require(demo.Snapshot.StateRevision == attempt.Runtime.ReadSnapshot().StateRevision,
+                    "session advances Run-owned Runtime");
+                Require(demo.ContinueAfterVictory(), "production Run atomic victory adoption " + battleNumber);
+                Require(!demo.ContinueAfterVictory(), "production repeated Continue cannot adopt twice");
+                Require(run.ReadSnapshot().EncounterOrdinal == battleNumber, "one ordinal per successful battle");
+                Require(run.Party.ReadSnapshot().GetActor(2).MaxHp == initialParty.GetActor(2).MaxHp,
+                    "temporary MaxHp does not persist");
+                demo.Panel.Refresh();
+                var member = run.Party.ReadSnapshot().GetActor(2);
+                Require(demo.Panel.ActorLabels.Any(label => label && label.text.Contains(member.Hp + "/" + member.MaxHp)),
+                    "exploration HUD displays persistent HP limit");
+                yield return Capture("buff-run-after-battle-" + battleNumber + ".png");
+            }
+
+            if (!Check()) yield break;
+            Require(demo.DebugPrepareNextEncounter() && demo.DebugStartBattle(), "start active attempt before Reset");
+            yield return Wait(() => demo.Mode == BattleDemoMode.Battle, 10, "active Reset entry");
+            if (!Check()) yield break;
+            var abandonedAttempt = demo.Session.RunEncounter;
+            Require(abandonedAttempt != null && run.EncounterPhase == RunEncounterPhase.Active,
+                "Reset precondition owns an active credential");
+            if (!Check()) yield break;
+            demo.DebugResetDemo();
+            Require(!ReferenceEquals(demo.Run, run) && run.EncounterPhase == RunEncounterPhase.None,
+                "Reset creates a new Run and abandons the active old attempt");
+            Require(run.Abandon(abandonedAttempt).Reason == "StaleEncounter"
+                && run.PrepareVictory(abandonedAttempt, null).Reason == "StaleEncounter",
+                "old credential is rejected after Reset");
+            Require(!demo.Session.Pump(abandonedAttempt.SessionId), "old session cannot advance after Reset");
+        }
+
+        private IEnumerator Drive(bool waitOnly, bool applyVigorOnce = false)
         {
             var until = Mathf.Min(deadline, Time.realtimeSinceStartup + 65);
+            var vigorApplied = false;
             while (error == null && demo.Mode != BattleDemoMode.Result && Time.realtimeSinceStartup < until)
             {
                 if (demo.Mode == BattleDemoMode.Fault) { error = demo.LastMessage; break; }
                 if (demo.CanAcceptBattleInput)
                 {
                     var state = demo.Snapshot;
-                    var intent = waitOnly ? new BattleActionIntent(state.DecisionActorId.Value, state.DecisionToken.Value, BattleCommandKind.Wait) : SelectAction();
+                    var useVigor = applyVigorOnce && !vigorApplied && state.DecisionActorId == 2;
+                    var intent = useVigor
+                        ? BattleActionIntent.UseAbility(2, state.DecisionToken.Value, "vigor")
+                        : waitOnly ? new BattleActionIntent(state.DecisionActorId.Value, state.DecisionToken.Value, BattleCommandKind.Wait) : SelectAction();
                     var result = demo.Session.Submit(demo.Session.SessionId, intent);
                     if (!result.Accepted) { error = "public submit rejected: " + result.Reason; break; }
+                    if (useVigor)
+                    {
+                        vigorApplied = true;
+                        var mage = demo.Snapshot.GetActor(2);
+                        Require(mage.Attributes.MaxHp == mage.Definition.MaxHp + 50, "production temporary MaxHp applies");
+                        // HUD 随已提交事件的表现投影更新；暂缓下一根推进，在本批播放完成后检查同一 Buff。
+                        var previousAutomaticPump = demo.AutomaticPump;
+                        demo.AutomaticPump = false;
+                        try
+                        {
+                            yield return Wait(() => demo.Session.Phase != BattleSessionPhase.Playing, 12,
+                                "temporary Buff playback complete");
+                            if (!Check())
+                            {
+                                yield break;
+                            }
+
+                            mage = demo.Snapshot.GetActor(2);
+                            Require(mage.Attributes.MaxHp == mage.Definition.MaxHp + 50,
+                                "temporary MaxHp remains active after playback");
+                            demo.Panel.Refresh();
+                            Require(demo.Panel.ActorLabels.Any(label => label && label.text.Contains(mage.Hp + "/" + mage.Attributes.MaxHp)),
+                                "battle HUD displays temporary HP limit");
+                            yield return Capture("buff-run-temporary-maxhp.png");
+                        }
+                        finally
+                        {
+                            demo.AutomaticPump = previousAutomaticPump;
+                        }
+                    }
                 }
                 yield return null;
             }
             Require(demo.Mode == BattleDemoMode.Result, "battle result reached");
+            Require(!applyVigorOnce || vigorApplied, "requested production Buff actually submitted");
         }
 
         private BattleActionIntent SelectAction()
@@ -188,12 +319,12 @@ namespace ATFramework.Unity.Battle.Verification
                 var candidates = new List<BattlePoint> { actor.Position };
                 for (var ring = 1; ring <= 4; ring++) for (var direction = 0; direction < 8; direction++)
                 {
-                    var angle = direction * Math.PI / 4; var distance = actor.Definition.MovementBudget * ring / 4;
+                    var angle = direction * Math.PI / 4; var distance = actor.Attributes.MovementBudget * ring / 4;
                     candidates.Add(new BattlePoint(actor.Position.X + distance * Math.Cos(angle), actor.Position.Z + distance * Math.Sin(angle)));
                 }
                 for (var direction = 0; direction < 8; direction++)
                 {
-                    var angle = direction * Math.PI / 4; var distance = actor.Definition.AttackRange - 0.01;
+                    var angle = direction * Math.PI / 4; var distance = actor.Attributes.AttackRange - 0.01;
                     candidates.Add(new BattlePoint(enemy.Position.X + distance * Math.Cos(angle), enemy.Position.Z + distance * Math.Sin(angle)));
                 }
                 BattleActionIntent best = null; var bestLength = double.MaxValue;

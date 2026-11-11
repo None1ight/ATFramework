@@ -6,6 +6,7 @@ using ATFramework.Application;
 using ATFramework.Battle;
 using ATFramework.Unity.Battle.Demo;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -18,6 +19,7 @@ namespace ATFramework.Tests.BattleDemo
     public sealed class BattleDemoInteractionTests
     {
         private BattleDemoController controller;
+        private BattleDemoConfiguration fixtureConfiguration;
         private Keyboard keyboard;
         private InputSettings.BackgroundBehavior previousBackgroundBehavior;
         private InputSettings.EditorInputBehaviorInPlayMode previousEditorInputBehavior;
@@ -32,6 +34,10 @@ namespace ATFramework.Tests.BattleDemo
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/BasePack/Scene/ATBattleDemo.unity", new LoadSceneParameters(LoadSceneMode.Single));
             yield return Until(() => (controller = UnityEngine.Object.FindAnyObjectByType<BattleDemoController>()) && controller.GameplayReady);
             controller.DebugSetPaused(false);
+            // 本夹具验证固定 C# 局面，显式选择内容来源，避免生产场景切换为 LuBan 后拒绝调试重绑。
+            fixtureConfiguration = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<BattleDemoConfiguration>("Assets/Load/Configs/Battle/ATBattleDemo.asset"));
+            fixtureConfiguration.UseLubanContent = false;
+            controller.Configure(fixtureConfiguration, controller.ViewCamera);
             Assert.That(controller.DebugStartBattle(true), Is.True);
             yield return Until(() => controller.IsBattleInputReady);
             controller.AutomaticEnemyTurns = false;
@@ -41,6 +47,10 @@ namespace ATFramework.Tests.BattleDemo
         [TearDown]
         public void TearDown()
         {
+            if (fixtureConfiguration)
+            {
+                UnityEngine.Object.Destroy(fixtureConfiguration);
+            }
             if (keyboard != null) InputSystem.RemoveDevice(keyboard);
             InputSystem.settings.backgroundBehavior = previousBackgroundBehavior;
             InputSystem.settings.editorInputBehaviorInPlayMode = previousEditorInputBehavior;
@@ -160,7 +170,7 @@ namespace ATFramework.Tests.BattleDemo
         [UnityTest]
         public IEnumerator J10J11MagicLayersFreezeBodyAndCancellationKeepsPositionAndEp()
         {
-            controller.DebugLoadFixture(BattleDemoFixture.F18B);
+            Assert.That(controller.DebugLoadFixture(BattleDemoFixture.F18B), Is.True);
             yield return Until(() => controller.IsBattleInputReady);
             Walk(Vector2.down, 3); var point = controller.GetActor(2).Point;
             var revision = controller.Snapshot.StateRevision;
@@ -192,7 +202,7 @@ namespace ATFramework.Tests.BattleDemo
             controller.Panel.DefendButton.onClick.Invoke();
             Assert.That(controller.Snapshot.LastActionId, Is.EqualTo(action + 1));
             Assert.That(controller.Snapshot.GetActor(1).ReadyAt, Is.EqualTo(60));
-            controller.DebugLoadFixture(BattleDemoFixture.F18B);
+            Assert.That(controller.DebugLoadFixture(BattleDemoFixture.F18B), Is.True);
             yield return Until(() => controller.IsBattleInputReady);
             controller.Panel.WaitButton.onClick.Invoke();
             Assert.That(controller.Snapshot.GetActor(2).ReadyAt, Is.EqualTo(145));
@@ -215,7 +225,7 @@ namespace ATFramework.Tests.BattleDemo
         [UnityTest]
         public IEnumerator J14MenuOpenAndConfirmSameFrameCannotFallThroughOrRunBackgroundCommand()
         {
-            controller.DebugLoadFixture(BattleDemoFixture.F18B);
+            Assert.That(controller.DebugLoadFixture(BattleDemoFixture.F18B), Is.True);
             yield return Until(() => controller.IsBattleInputReady);
             yield return null; yield return null;
             var revision = controller.Snapshot.StateRevision;
@@ -237,7 +247,7 @@ namespace ATFramework.Tests.BattleDemo
             Assert.That(controller.GetActor(1).Point, Is.EqualTo(point));
             controller.DebugSetPaused(false);
             Assert.That(controller.TurnDraft, Is.SameAs(draft));
-            controller.DebugLoadFixture(BattleDemoFixture.F18B);
+            Assert.That(controller.DebugLoadFixture(BattleDemoFixture.F18B), Is.True);
             yield return Until(() => controller.IsBattleInputReady);
             Assert.That(controller.TurnDraft.SessionId, Is.Not.EqualTo(draft.SessionId));
             Assert.That(draft.Matches(controller.Session.SessionId, controller.Snapshot, controller.TurnDraft.MapVersion), Is.False);

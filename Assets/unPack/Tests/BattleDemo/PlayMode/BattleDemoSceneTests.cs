@@ -5,6 +5,7 @@ using ATFramework.Application;
 using ATFramework.Battle;
 using ATFramework.Unity.Battle.Demo;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -16,6 +17,7 @@ namespace ATFramework.Tests.BattleDemo
     {
         private const string ScenePath = "Assets/BasePack/Scene/ATBattleDemo.unity";
         private BattleDemoController controller;
+        private BattleDemoConfiguration fixtureConfiguration;
 
         [UnitySetUp]
         public IEnumerator SetUp()
@@ -23,7 +25,22 @@ namespace ATFramework.Tests.BattleDemo
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
             yield return Until(() => (controller = UnityEngine.Object.FindFirstObjectByType<BattleDemoController>()) && controller.GameplayReady, 20);
             controller.DebugSetPaused(false);
-            controller.DebugResetDemo();
+            // 旧场景回归依赖固定 C# 定义；正式 LuBan Run 的生命周期由 Buff 集成测试另行覆盖。
+            fixtureConfiguration = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<BattleDemoConfiguration>("Assets/Load/Configs/Battle/ATBattleDemo.asset"));
+            fixtureConfiguration.UseLubanContent = false;
+            controller.Configure(fixtureConfiguration, controller.ViewCamera);
+        }
+
+        /// <summary>
+        /// 释放本夹具持有的源配置副本，控制器内部的冻结配置仍由场景生命周期释放。
+        /// </summary>
+        [TearDown]
+        public void TearDown()
+        {
+            if (fixtureConfiguration)
+            {
+                UnityEngine.Object.Destroy(fixtureConfiguration);
+            }
         }
 
         [UnityTest]

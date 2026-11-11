@@ -30,7 +30,8 @@ namespace ATFramework.Unity.Battle.Demo
         public void Rebuild(BattleDemoTurnDraft draft, ActorDefinition actor, IBattleSpace space, BattleViewSnapshot snapshot)
         {
             var vertices = new List<Vector3>(); var triangles = new List<int>(); var colors = new List<Color>();
-            var reach = (float)actor.MovementBudget;
+            var movementBudget = snapshot.GetActor(actor.ActorId).Attributes.MovementBudget;
+            var reach = (float)movementBudget;
             for (var x = -reach; x < reach; x += CellMetres)
             for (var z = -reach; z < reach; z += CellMetres)
             {
@@ -55,11 +56,11 @@ namespace ATFramework.Unity.Battle.Demo
             mesh.Clear(); mesh.SetVertices(vertices); mesh.SetTriangles(triangles, 0); mesh.SetColors(colors); mesh.RecalculateBounds();
             bool Reachable(BattlePoint point)
             {
-                if (draft.TurnOrigin.DistanceTo(point) > actor.MovementBudget || !space.IsPointWalkable(point, actor.Radius)) return false;
+                if (draft.TurnOrigin.DistanceTo(point) > movementBudget || !space.IsPointWalkable(point, actor.Radius)) return false;
                 var path = space.FindPath(draft.TurnOrigin, point, actor.Radius);
                 if (path.Status != BattlePathStatus.Complete || !space.IsPathWalkable(path.Points, actor.Radius)) return false;
                 double length = 0; for (var i = 1; i < path.Points.Count; i++) length += path.Points[i - 1].DistanceTo(path.Points[i]);
-                return length <= actor.MovementBudget;
+                return length <= movementBudget;
             }
         }
         public void Dispose() { Object.Destroy(root); Object.Destroy(mesh); Object.Destroy(material); }

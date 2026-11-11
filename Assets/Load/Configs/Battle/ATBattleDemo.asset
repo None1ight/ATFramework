@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: ATBattleDemo
   m_EditorClassIdentifier: ATFramework.Unity::ATFramework.Unity.Battle.Demo.BattleDemoConfiguration
   SchemaVersion: 1
+  UseLubanContent: 1
+  ContentEncounterId: demo.2v2
   ActorPrefabs:
   - {fileID: 7270449869099398161, guid: a83574fd2137f4c14bd2da05a97018e4, type: 3}
   - {fileID: 3170131308097389647, guid: 18bf345b432e34af6a469a5d201e5b53, type: 3}

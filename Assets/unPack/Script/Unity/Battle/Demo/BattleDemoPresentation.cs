@@ -159,7 +159,7 @@ namespace ATFramework.Unity.Battle.Demo
         {
             var after = payload.After;
             if (after == null) return;
-            if (!after.Position.IsFinite || after.Hp < 0 || after.Hp > after.Definition.MaxHp || after.Ep < 0 || after.Ep > after.Definition.MaxEp ||
+            if (!after.Position.IsFinite || after.Hp < 0 || after.Hp > after.Attributes.MaxHp || after.Ep < 0 || after.Ep > after.Attributes.MaxEp ||
                 Strict && !positions.ContainsKey(after.ActorId))
                 throw new InvalidOperationException("事实中的权威视图投影无效: " + after.ActorId);
             positions[after.ActorId] = after.Position;
@@ -280,6 +280,7 @@ namespace ATFramework.Unity.Battle.Demo
             registry.Register<BattleDecisionOpenedPayload>((context, payload) => Array.Empty<BattleDemoPlaybackStep>());
             registry.Register<BattleResourceChangedPayload>((context, payload) => { context.RequireAfter(payload); return Array.Empty<BattleDemoPlaybackStep>(); });
             registry.Register<BattleDefenseChangedPayload>((context, payload) => { context.RequireAfter(payload); return Array.Empty<BattleDemoPlaybackStep>(); });
+            registry.Register<BattleBuffChangedPayload>((context, payload) => { context.RequireAfter(payload); return Array.Empty<BattleDemoPlaybackStep>(); });
             registry.Register<BattleMovedPayload>((context, payload) =>
             {
                 var step = context.Movement(payload);

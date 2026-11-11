@@ -96,7 +96,7 @@ namespace ATFramework.Unity.Battle.UI
             if (list && snapshot?.DecisionActorId != null)
             {
                 var caster = snapshot.GetActor(snapshot.DecisionActorId.Value);
-                MagicListText.text = "技能列表 · 当前 EP " + caster.Ep + "/" + caster.Definition.MaxEp + "    W/S 选择 · J/Enter 瞄准";
+                MagicListText.text = "技能列表 · 当前 EP " + caster.Ep + "/" + caster.Attributes.MaxEp + "    W/S 选择 · J/Enter 瞄准";
             }
             Colorize(AttackButton, free);
             if (snapshot != null && battle)
@@ -108,10 +108,12 @@ namespace ATFramework.Unity.Battle.UI
                 foreach (var entry in snapshot.Timeline)
                 {
                     if (count++ >= 8) break;
-                    text.Append(entry.Kind == BattleTimelineKind.CastComplete ? "◇ " : entry.Kind == BattleTimelineKind.StatusTick ? "＊ " : "· ")
+                    text.Append(entry.Kind == BattleTimelineKind.CastComplete ? "◇ " :
+                        entry.Kind == BattleTimelineKind.StatusTick || entry.Kind == BattleTimelineKind.BuffTick ? "＊ " : "· ")
                         .Append(snapshot.GetActor(entry.ActorId).Definition.DisplayName).Append("\n  ")
                         .Append(entry.At).Append(entry.Kind == BattleTimelineKind.CastComplete ? "  吟唱完成\n" :
-                            entry.Kind == BattleTimelineKind.StatusTick ? "  状态生效\n" : "  就绪\n");
+                            entry.Kind == BattleTimelineKind.StatusTick || entry.Kind == BattleTimelineKind.BuffTick ? "  状态生效\n" :
+                            entry.Kind == BattleTimelineKind.BuffExpire ? "  Buff 到期\n" : "  就绪\n");
                 }
                 Timeline.text = text.ToString();
             }
@@ -272,7 +274,8 @@ namespace ATFramework.Unity.Battle.UI
             label.text = actor.DisplayName + " " + actor.Hp + "/" + actor.MaxHp +
                 (!actor.IsAlive ? " [倒下]" : actor.Casting ? " [吟唱]" : actor.Defending ? " [防御]" : "") +
                 string.Concat(actor.Statuses.Select(status => " [" + (controller.Snapshot?.Definition.GetStatus(status.StatusId).DisplayName ?? status.StatusId) +
-                    (status.Stacks > 1 ? "×" + status.Stacks : "") + "]"));
+                    (status.Stacks > 1 ? "×" + status.Stacks : "") + "]")) +
+                string.Concat(actor.Buffs.Select(buff => " [" + buff.BuffId + (buff.Layers.Count > 1 ? "×" + buff.Layers.Count : "") + "]"));
             ActorHealthFills[index].fillAmount = actor.MaxHp > 0 ? (float)actor.Hp / actor.MaxHp : 0;
         }
 

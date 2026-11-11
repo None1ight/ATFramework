@@ -30,6 +30,7 @@ namespace ATFramework.Tests.BattleDemo
                 controller.Panel && controller.Panel.IsBoundTo(controller));
             controller.DebugSetPaused(false);
             config = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<BattleDemoConfiguration>("Assets/Load/Configs/Battle/ATBattleDemo.asset"));
+            config.UseLubanContent = false;
             config.Actors[0].MaxEp = 60;
             config.Actors[0].AdditionalAbilityIds = new[] { "frost", "heal", "poison", "external.restore" };
             config.ConfigureDefinitions(new[]
@@ -329,12 +330,16 @@ namespace ATFramework.Tests.BattleDemo
             finally { playback.Cancel(); UnityEngine.Object.Destroy(root); }
         }
 
+        /// <summary>
+        /// 构造表现测试事件批次；反射调用需显式提供第五个可选参数 combatFacts，传空值表示无附加战斗事实。
+        /// </summary>
         private static BattleEventBatch Batch(BattleEventPayload payload)
         {
             var fact = (BattleEvent)Activator.CreateInstance(typeof(BattleEvent), BindingFlags.Instance | BindingFlags.NonPublic,
                 null, new object[] { 1L, payload }, null);
-            return (BattleEventBatch)Activator.CreateInstance(typeof(BattleEventBatch), BindingFlags.Instance | BindingFlags.NonPublic,
-                null, new object[] { 1L, null, 0L, new[] { fact } }, null);
+            return (BattleEventBatch)Activator.CreateInstance(
+                typeof(BattleEventBatch), BindingFlags.Instance | BindingFlags.NonPublic,
+                null, new object[] { 1L, null, 0L, new[] { fact }, null }, null);
         }
         private static IEnumerator Until(Func<bool> predicate)
         {

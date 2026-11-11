@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ATFramework.Application;
 using ATFramework.Battle;
 using ATFramework.Presentation;
 using UnityEngine;
@@ -27,6 +28,7 @@ namespace ATFramework.Unity.Battle.Demo
         public BattlePoint? CastGroundTarget { get; private set; }
         public string CastAbilityId { get; private set; }
         public IReadOnlyList<BattleStatusSnapshot> Statuses { get; private set; } = System.Array.Empty<BattleStatusSnapshot>();
+        public IReadOnlyList<BattleBuffSnapshot> Buffs { get; private set; } = System.Array.Empty<BattleBuffSnapshot>();
         private Vector2 lastKnownPoint;
         public Vector2 Point
         {
@@ -65,11 +67,23 @@ namespace ATFramework.Unity.Battle.Demo
             Definition = definition; DisplayName = definition.DisplayName; MaxHp = definition.MaxHp; MaxEp = definition.MaxEp;
             Hp = hp; Ep = ep; Defending = Casting = false; CastGroundTarget = null; CastAbilityId = null;
             Statuses = System.Array.Empty<BattleStatusSnapshot>();
+            Buffs = System.Array.Empty<BattleBuffSnapshot>();
+        }
+
+        /// <summary>探索阶段从 Party 同时投影资源与持续上限，避免沿用已清理的临时上限或基础上限。</summary>
+        public void ApplyPersistentResources(PartyActorSnapshot snapshot)
+        {
+            SetResources(snapshot.Definition, snapshot.Hp, snapshot.Ep);
+            MaxHp = snapshot.MaxHp;
+            MaxEp = snapshot.MaxEp;
         }
 
         public void Apply(ActorViewSnapshot snapshot, bool position)
         {
             SetResources(snapshot.Definition, snapshot.Hp, snapshot.Ep);
+            MaxHp = snapshot.Attributes.MaxHp;
+            MaxEp = snapshot.Attributes.MaxEp;
+            Buffs = snapshot.Buffs;
             Defending = snapshot.IsDefending; Casting = snapshot.CastingActionId.HasValue;
             CastGroundTarget = snapshot.CastGroundTarget;
             CastAbilityId = snapshot.CastAbilityId; Statuses = snapshot.Statuses;

@@ -27,6 +27,7 @@ namespace ATFramework.Tests.BattleDemo
             yield return Until(() => (demo = UnityEngine.Object.FindAnyObjectByType<BattleDemoController>()) && demo.GameplayReady, 20);
             demo.DebugSetPaused(false); demo.DebugResetDemo();
             config = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<BattleDemoConfiguration>("Assets/Load/Configs/Battle/ATBattleDemo.asset"));
+            config.UseLubanContent = false;
             demo.Configure(config, demo.ViewCamera);
         }
         [UnityTearDown] public IEnumerator Cleanup() { if (config) UnityEngine.Object.Destroy(config); yield return null; }

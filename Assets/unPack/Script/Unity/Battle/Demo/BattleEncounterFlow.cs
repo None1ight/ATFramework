@@ -5,6 +5,7 @@ using System.Linq;
 using ATFramework.Application;
 using ATFramework.Battle;
 using ATFramework.Presentation;
+using ATFramework.Unity.Battle.Content;
 using ATFramework.Unity.Battle.Space;
 using UnityEngine;
 
@@ -110,6 +111,12 @@ namespace ATFramework.Unity.Battle.Demo
         private BattleDemoExploration exploration;
         // 本样例队伍持久 HP/EP 的唯一写入者；构造或完整重置时建立，仅胜利显式交接写回战斗终态。
         private PartyState party;
+        // 导表路径的持久协调器；旧 C# 夹具路径为空，完整重置时显式替换。
+        private RunState run;
+        // 当前 Run 使用的目录遭遇 ID；随配置捕获，Retry 不读取 Inspector。
+        private string runEncounterId;
+        // 本流程持有的精确尝试；回滚、重置和释放只能 Abandon 这一份凭证。
+        private RunEncounter runEncounter;
         // 当前遭遇捕获并成功绑定的 Party 修订；Retry 复用，阻止其他资源变更后的旧胜利交接。
         private long encounterPartyRevision;
         // 入场执行代际；每次 StopEntry 先递增，使旧枚举器即使仍被调度也不能继续改写场景。
@@ -214,6 +221,9 @@ namespace ATFramework.Unity.Battle.Demo
         /// </summary>
         public PartySnapshot PartySnapshot => party.ReadSnapshot();
 
+        /// <summary>导表路径的持久 Run；供宿主显式发起战斗外成长，旧路径为空。</summary>
+        public RunState Run => run;
+
         /// <summary>
         /// 从借用会话读取的当前战斗快照，是否可操作由绑定和阶段门禁另行判断。
         /// </summary>
@@ -278,7 +288,9 @@ namespace ATFramework.Unity.Battle.Demo
             Func<bool> ready,
             Func<bool> paused,
             Action<string> report,
-            Action<string> fault
+            Action<string> fault,
+            RunState run = null,
+            string runEncounterId = null
         )
         {
             this.session = session ?? throw new ArgumentNullException(nameof(session));
@@ -290,6 +302,13 @@ namespace ATFramework.Unity.Battle.Demo
                 nameof(spatialConfiguration)
             );
             this.party = party ?? throw new ArgumentNullException(nameof(party));
+            if (run != null && !ReferenceEquals(run.Party, party))
+            {
+                throw new ArgumentException("Run 与遭遇流程必须共享同一 Party", nameof(run));
+            }
+
+            this.run = run;
+            this.runEncounterId = runEncounterId;
             this.playback = playback ?? throw new ArgumentNullException(nameof(playback));
             this.feedback = feedback;
             this.interaction = interaction ?? throw new ArgumentNullException(nameof(interaction));
@@ -405,6 +424,23 @@ namespace ATFramework.Unity.Battle.Demo
 
             if (session.Phase == BattleSessionPhase.Ended && Snapshot?.Result != null)
             {
+                if (run != null && Snapshot.Result.Outcome == BattleOutcome.Defeat
+                    && run.EncounterPhase == RunEncounterPhase.Active)
+                {
+                    var expectedSessionId = session.SessionId;
+                    var failed = run.ReportFailure(runEncounter, Snapshot.Result);
+                    if (!OwnsBinding || session.SessionId != expectedSessionId)
+                    {
+                        return false;
+                    }
+
+                    if (!failed.Accepted)
+                    {
+                        Fault("Run 失败记录被拒绝：" + failed.Reason);
+                        return false;
+                    }
+                }
+
                 Mode = BattleDemoMode.Result;
                 interaction.ClearDraft();
                 return false;
@@ -485,15 +521,33 @@ namespace ATFramework.Unity.Battle.Demo
         /// 接纳新的配置副本，重建探索与满资源 Party 后重新绑定；外部通知夺走绑定时立即返回假。
         /// 成功时复位自动运行、调查和错误状态，副本实际销毁由调用控制器负责。
         /// </summary>
-        public bool Reset(BattleDemoConfiguration configuration)
+        public bool Reset(BattleDemoConfiguration configuration, RunState nextRun = null, string nextEncounterId = null)
         {
             if (!IsReady)
             {
                 return false;
             }
 
+            if (configuration.UseLubanContent != (nextRun != null))
+            {
+                SetMessage("完整重置必须提供与内容来源一致的新 Run。");
+                return false;
+            }
+
+            var definition = nextRun == null
+                ? configuration.CaptureDefinition()
+                : nextRun.Catalog.GetEncounter(nextEncounterId).Initial.Definition;
             StopEntry();
-            party.CancelBattle(session.SessionId);
+            AbandonRunAttempt();
+            if (!OwnsBinding)
+            {
+                return false;
+            }
+
+            if (run == null)
+            {
+                party.CancelBattle(session.SessionId);
+            }
             if (!EndOwnedSession())
             {
                 return false;
@@ -514,6 +568,9 @@ namespace ATFramework.Unity.Battle.Demo
             }
 
             activeConfiguration = configuration;
+            run = nextRun;
+            runEncounterId = nextEncounterId;
+            party = run?.Party ?? new PartyState(definition);
             playback.UpdateSettings(configuration.PlaybackSpeed);
             interaction.UpdateSettings(configuration.TacticalMoveSpeed);
             CreateExploration();
@@ -522,8 +579,6 @@ namespace ATFramework.Unity.Battle.Demo
                 return false;
             }
 
-            var definition = configuration.CaptureDefinition();
-            party = new PartyState(definition);
             foreach (var actor in actors.Values)
             {
                 actor.Root.SetActive(true);
@@ -643,32 +698,32 @@ namespace ATFramework.Unity.Battle.Demo
                     return false;
                 }
 
-                var definition = activeConfiguration.CaptureDefinition();
+                var template = run?.Catalog.GetEncounter(runEncounterId).Initial;
+                var definition = template?.Definition ?? activeConfiguration.CaptureDefinition();
                 var partyResources = party.ReadSnapshot();
-                var initial = party.CaptureInitial(
-                    new BattleInitialSnapshot(
-                        definition,
-                        actors.Values.OrderBy(actor => actor.ActorId).Select(
-                            actor => new ActorInitialState(
-                                actor.ActorId,
-                                positions[actor.ActorId],
-                                actor.Definition.Team == BattleTeam.Player ? partyResources.GetActor(actor.ActorId).Hp : actor.Hp,
-                                actor.Definition.Team == BattleTeam.Player ? partyResources.GetActor(actor.ActorId).Ep : actor.Ep,
-                                facing: new BattlePoint(actor.FacingLeft ? -1 : 1, 0)
-                            )
-                        ),
-                        preemptive ? BattleOpening.Preemptive : BattleOpening.Normal,
-                        exploration.LeaderId,
-                        snapshotId: "encounter-01"
+                var deployedActors = actors.Values.OrderBy(actor => actor.ActorId).Select(
+                    actor => new ActorInitialState(
+                        actor.ActorId,
+                        positions[actor.ActorId],
+                        actor.Definition.Team == BattleTeam.Player ? partyResources.GetActor(actor.ActorId).Hp : actor.Hp,
+                        actor.Definition.Team == BattleTeam.Player ? partyResources.GetActor(actor.ActorId).Ep : actor.Ep,
+                        readyAt: template?.Actors.First(item => item.ActorId == actor.ActorId).ReadyAt,
+                        facing: new BattlePoint(actor.FacingLeft ? -1 : 1, 0)
                     )
                 );
+                var opening = preemptive ? BattleOpening.Preemptive : BattleOpening.Normal;
+                var initial = run == null
+                    ? party.CaptureInitial(new BattleInitialSnapshot(definition, deployedActors, opening,
+                        exploration.LeaderId, snapshotId: "encounter-01"))
+                    : BattleRunContentAdapter.CaptureDeployment(run, runEncounterId, deployedActors, opening,
+                        exploration.LeaderId);
                 if (!EntryObjectsReady())
                 {
                     RollbackEntry("创建战斗前展开表现对象缺失");
                     return false;
                 }
 
-                var reply = session.Begin(initial);
+                var reply = run == null ? session.Begin(initial) : session.Begin(run, runEncounterId, initial);
                 if (disposed || !OwnsBinding)
                 {
                     return false;
@@ -680,7 +735,8 @@ namespace ATFramework.Unity.Battle.Demo
                     return false;
                 }
 
-                if (!BindPartyBattle(partyResources.Revision))
+                runEncounter = session.RunEncounter;
+                if (run == null && !BindPartyBattle(partyResources.Revision))
                 {
                     return false;
                 }
@@ -904,7 +960,16 @@ namespace ATFramework.Unity.Battle.Demo
 
             StopEntry();
             // 先使旧会话失效，再重建视图或触发取消回调。
-            party.CancelBattle(session.SessionId);
+            AbandonRunAttempt();
+            if (!OwnsBinding)
+            {
+                return;
+            }
+
+            if (run == null)
+            {
+                party.CancelBattle(session.SessionId);
+            }
             if (!EndOwnedSession())
             {
                 return;
@@ -1006,13 +1071,43 @@ namespace ATFramework.Unity.Battle.Demo
         }
 
         /// <summary>
+        /// 胜利交接后恢复下一组样例敌人与探索站位，沿用同一冻结 Run、目录和持久 Party。
+        /// 仅已清敌且没有活动尝试的探索阶段允许准备，不能用此入口绕过结算或失败重试。
+        /// </summary>
+        public bool DebugPrepareNextEncounter()
+        {
+            if (!IsReady || Mode != BattleDemoMode.Exploration || IsPaused || session.IsPaused
+                || !exploration.EnemiesCleared || run == null || run.EncounterPhase != RunEncounterPhase.None)
+            {
+                return false;
+            }
+
+            return Reset(activeConfiguration, run, runEncounterId);
+        }
+
+        /// <summary>
         /// 保存探索恢复点后停止旧入场与播放，重新绑定并使用固定定义 Begin 战斗。
         /// 绑定当时 Party 修订后通过同一入场表现进入战斗，关闭敌方自动决策以保留调试局面。
         /// </summary>
         public bool DebugLoadFixture(BattleDemoFixture fixture)
         {
-            if (!IsReady || IsPaused || session.IsPaused)
+            return DebugLoadFixture(BattleDemoDefinitions.CreateFixture(fixture));
+        }
+
+        /// <summary>
+        /// 为独立验证接纳显式冻结初态，仍走正式重绑、Party 资格和入场播放。
+        /// 仅 C# 内容路径开放此调试入口，不能将任意夹具写入生产 Run。
+        /// </summary>
+        public bool DebugLoadFixture(BattleInitialSnapshot initial)
+        {
+            if (initial == null || !IsReady || IsPaused || session.IsPaused)
             {
+                return false;
+            }
+
+            if (run != null)
+            {
+                SetMessage("固定夹具使用 C# 内容路径；当前 Run 请从探索正式入场。");
                 return false;
             }
 
@@ -1042,7 +1137,7 @@ namespace ATFramework.Unity.Battle.Demo
             }
 
             var partyRevision = party.ReadSnapshot().Revision;
-            var reply = session.Begin(BattleDemoDefinitions.CreateFixture(fixture));
+            var reply = session.Begin(initial);
             if (disposed || !OwnsBinding)
             {
                 return false;
@@ -1077,7 +1172,7 @@ namespace ATFramework.Unity.Battle.Demo
 
             var positions = session.InitialSnapshot.Actors.ToDictionary(actor => actor.ActorId, actor => actor.Position);
             StartEntry(positions);
-            SetMessage("固定局面 " + fixture + " · 通过公共指令入口验证");
+            SetMessage("固定局面 " + initial.Definition.Version + " · 通过公共指令入口验证");
             return true;
         }
 
@@ -1091,7 +1186,10 @@ namespace ATFramework.Unity.Battle.Demo
                 return false;
             }
 
-            var changed = party.SetResources(actorId, hp, ep);
+            var resources = party.ReadSnapshot();
+            var changed = run == null
+                ? party.SetResources(actorId, hp, ep)
+                : party.SetResources(resources.GetActor(actorId).PersistentActorId, hp, ep, resources.Revision);
             if (!changed.Accepted)
             {
                 SetMessage(changed.Reason);
@@ -1130,7 +1228,8 @@ namespace ATFramework.Unity.Battle.Demo
                 return false;
             }
 
-            if (!BindPartyBattle(encounterPartyRevision))
+            runEncounter = session.RunEncounter;
+            if (run == null && !BindPartyBattle(encounterPartyRevision))
             {
                 return false;
             }
@@ -1166,18 +1265,44 @@ namespace ATFramework.Unity.Battle.Demo
                 return false;
             }
 
-            // Party 同时核对会话与捕获修订，并记录已交接结果；重复继续不能再次发布持久资源。
-            var handoff = party.ApplyVictory(session.SessionId, Snapshot.Result);
-            if (!handoff.Accepted)
+            var completedSessionId = session.SessionId;
+            var completed = Snapshot;
+            var handoffReason = "";
+            if (run == null)
             {
-                Fault("队伍结算交接失败：" + handoff.Reason);
+                var handoff = party.ApplyVictory(completedSessionId, completed.Result);
+                handoffReason = handoff.Accepted ? "" : handoff.Reason;
+            }
+            else
+            {
+                var preparation = run.PrepareVictory(runEncounter, completed.Result);
+                if (!preparation.Accepted)
+                {
+                    handoffReason = preparation.Reason;
+                }
+                else
+                {
+                    var handoff = run.AdoptVictory(preparation);
+                    handoffReason = handoff.Accepted ? "" : handoff.Reason;
+                }
+            }
+
+            if (!OwnsBinding || session.SessionId != completedSessionId)
+            {
                 return false;
             }
 
+            if (handoffReason.Length != 0)
+            {
+                Fault("队伍结算交接失败：" + handoffReason);
+                return false;
+            }
+
+            runEncounter = null;
             // 先投影同一终态，再释放会话；探索永远从 Party 读取保留资源。
             SyncViews(true);
             SyncPartyViews();
-            var leader = Snapshot.Actors.Where(actor => actor.Team == BattleTeam.Player && actor.IsAlive).OrderBy(
+            var leader = completed.Actors.Where(actor => actor.Team == BattleTeam.Player && actor.IsAlive).OrderBy(
                 actor => actor.ActorId
             ).FirstOrDefault();
             if (leader == null)
@@ -1247,7 +1372,7 @@ namespace ATFramework.Unity.Battle.Demo
             {
                 if (actors.TryGetValue(member.ActorId, out var view))
                 {
-                    view.SetResources(member.Definition, member.Hp, member.Ep);
+                    view.ApplyPersistentResources(member);
                 }
             }
         }
@@ -1268,6 +1393,26 @@ namespace ATFramework.Unity.Battle.Demo
 
             encounterPartyRevision = partyRevision;
             return true;
+        }
+
+        /// <summary>显式废弃本流程的精确尝试；清除旧重试资格后，才允许恢复探索、重置或释放。</summary>
+        private void AbandonRunAttempt()
+        {
+            var attempt = runEncounter;
+            runEncounter = null;
+            if (attempt == null || run == null || !ReferenceEquals(run.CurrentEncounter, attempt))
+            {
+                return;
+            }
+
+            try
+            {
+                run.Abandon(attempt);
+            }
+            catch (Exception error)
+            {
+                Debug.LogException(error);
+            }
         }
 
         /// <summary>
@@ -1358,9 +1503,13 @@ namespace ATFramework.Unity.Battle.Demo
             disposed = true;
             BattlePrepared = null;
             StopEntry();
+            AbandonRunAttempt();
             if (ownsBinding && session.BindingId == ownedBindingId)
             {
-                party.CancelBattle(ownedSessionId);
+                if (run == null)
+                {
+                    party.CancelBattle(ownedSessionId);
+                }
                 session.Unbind();
             }
         }

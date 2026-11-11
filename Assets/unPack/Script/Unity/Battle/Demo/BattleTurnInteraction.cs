@@ -387,7 +387,7 @@ namespace ATFramework.Unity.Battle.Demo
         /// </summary>
         public IReadOnlyList<BattleAbilityDefinition> AvailableAbilities => Snapshot?.DecisionActorId == null
             ? Array.Empty<BattleAbilityDefinition>()
-            : Snapshot.GetActor(Snapshot.DecisionActorId.Value).Definition.Abilities.Where(
+            : Snapshot.GetActor(Snapshot.DecisionActorId.Value).Abilities.Where(
             id => id != BattleAbilityIds.Attack && id != BattleAbilityIds.Defend && id != BattleAbilityIds.Wait
         ).Select(
             id => Snapshot.Definition.GetAbility(id)
@@ -555,7 +555,7 @@ namespace ATFramework.Unity.Battle.Demo
             targetActorId = null;
             foreach (var candidate in candidates)
             {
-                if (turnDraft.Position.DistanceTo(candidate.Position) <= ability.Targeting.RangeFor(decisionActor.Definition)
+                if (turnDraft.Position.DistanceTo(candidate.Position) <= ability.Targeting.RangeFor(decisionActor)
                     && (!ability.Targeting.RequiresLineOfSight
                     || space.HasLineOfSight(
                     turnDraft.Position,
@@ -1295,7 +1295,8 @@ namespace ATFramework.Unity.Battle.Demo
         private bool SpatialCandidate(BattlePoint from, BattlePoint candidate, out BattlePathResult path)
         {
             path = null;
-            var actorDefinition = Snapshot.GetActor(turnDraft.ActorId).Definition;
+            var actor = Snapshot.GetActor(turnDraft.ActorId);
+            var actorDefinition = actor.Definition;
             if (!space.IsPathWalkable(new[] { from, candidate }, actorDefinition.Radius)
                 || !space.IsPointWalkable(candidate, actorDefinition.Radius))
             {
@@ -1305,7 +1306,7 @@ namespace ATFramework.Unity.Battle.Demo
             path = space.FindPath(turnDraft.TurnOrigin, candidate, actorDefinition.Radius);
             return path.Status == BattlePathStatus.Complete
                 && space.IsPathWalkable(path.Points, actorDefinition.Radius)
-                && PathLength(path.Points) <= actorDefinition.MovementBudget;
+                && PathLength(path.Points) <= actor.Attributes.MovementBudget;
         }
 
         /// <summary>
@@ -1500,7 +1501,7 @@ namespace ATFramework.Unity.Battle.Demo
                 var text = new StringBuilder(
                     actor.Definition.DisplayName + "  " + SelectionLabel + "    移动 " + turnDraft.PathLength.ToString(
                         "0.00"
-                    ) + "/" + actor.Definition.MovementBudget.ToString("0.0") + " 米"
+                    ) + "/" + actor.Attributes.MovementBudget.ToString("0.0") + " 米"
                 );
                 text.Append("    预计移动 AT +").Append(
                     Math.Ceiling(turnDraft.PathLength * Snapshot.Definition.Rules.MovementAtPerMetre)

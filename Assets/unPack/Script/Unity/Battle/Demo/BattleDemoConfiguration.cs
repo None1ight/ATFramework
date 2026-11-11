@@ -5,6 +5,7 @@ using ATFramework.Battle;
 using ATFramework.Battle.Content;
 using UnityEngine;
 using ATFramework.Unity.Battle.Space;
+using ATFramework.Unity.Battle.Content;
 
 namespace ATFramework.Unity.Battle.Demo
 {
@@ -14,6 +15,8 @@ namespace ATFramework.Unity.Battle.Demo
     {
         public const int CurrentSchemaVersion = 1;
         [HideInInspector] public int SchemaVersion;
+        public bool UseLubanContent;
+        public string ContentEncounterId = "demo.2v2";
         public GameObject[] ActorPrefabs = new GameObject[4];
         public GameObject PanelPrefab;
         public Material MarkerMaterial;
@@ -69,6 +72,11 @@ namespace ATFramework.Unity.Battle.Demo
         /// <summary>只在新开局捕获核心规则；本场重试复用原始快照。</summary>
         public BattleDefinition CaptureDefinition()
         {
+            if (UseLubanContent)
+            {
+                return BattleContentResources.Load().CreateInitial(ContentEncounterId).Definition;
+            }
+
             var rules = new BattleRules(attackRecovery: AttackRecovery, defendRecovery: DefendRecovery,
                 waitRecovery: WaitRecovery, fireballCast: FireballCast, fireballRecovery: FireballRecovery,
                 fireballEp: FireballEp, fireballRange: FireballRange, fireballRadius: FireballRadius,

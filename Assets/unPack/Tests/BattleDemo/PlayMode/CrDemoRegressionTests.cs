@@ -24,6 +24,7 @@ namespace ATFramework.Tests.BattleDemo
             yield return Until(() => (demo = UnityEngine.Object.FindAnyObjectByType<BattleDemoController>()) && demo.GameplayReady);
             demo.DebugSetPaused(false);
             config = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<BattleDemoConfiguration>("Assets/Load/Configs/Battle/ATBattleDemo.asset"));
+            config.UseLubanContent = false;
             config.EntryDuration = 0.05f;
             demo.Configure(config, demo.ViewCamera);
             demo.AutomaticExploration = false;

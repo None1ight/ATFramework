@@ -5,6 +5,7 @@ using System.Reflection;
 using ATFramework.Application;
 using ATFramework.Battle;
 using ATFramework.Unity.Battle.Demo;
+using ATFramework.Unity.Battle.UI;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -84,6 +85,29 @@ namespace ATFramework.Tests.BattleDemo
             Assert.That(demo.Session.SessionId, Is.EqualTo(sessionId));
             Assert.That(demo.GetActor(snapshot.DecisionActorId.Value).Point, Is.EqualTo(position));
             Assert.That(demo.TurnDraft, Is.Null);
+        }
+
+        /// <summary>退出时UI子节点可能先于控制器释放；清理草稿和迟到通知都不能再次刷新它。</summary>
+        [UnityTest]
+        public IEnumerator ControllerDisposalDoesNotRefreshDestroyedPanelChildren()
+        {
+            Assert.That(demo.DebugStartBattle(true), Is.True);
+            demo.AutomaticEnemyTurns = false;
+            yield return Until(() => demo.IsBattleInputReady);
+            demo.AutomaticPump = false;
+            var interaction = Read<BattleTurnInteraction>(demo, "interaction");
+            var panel = Read<BattleDemoPanel>(demo, "panel");
+            var refresh = typeof(BattleDemoController).GetMethod("RefreshInteractionView",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            var capturedRefresh = (Action)Delegate.CreateDelegate(typeof(Action), demo, refresh);
+            Assert.That(interaction.TurnDraft, Is.Not.Null);
+            Assert.That(panel.BattleControls, Is.Not.Null);
+
+            UnityEngine.Object.DestroyImmediate(panel.BattleControls);
+            UnityEngine.Object.DestroyImmediate(demo.gameObject);
+            Assert.That(interaction.TurnDraft, Is.Null);
+            Assert.DoesNotThrow(() => capturedRefresh(), "销毁前已捕获的刷新通知也必须忽略");
+            yield return null;
         }
 
         [UnityTest]

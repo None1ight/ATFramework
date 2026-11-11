@@ -105,12 +105,13 @@ namespace ATFramework.Tests.BattleDemo
             finally { UnityEngine.Object.DestroyImmediate(config); }
         }
 
+        /// <summary>构造表现测试的事件批次；显式传入空战斗事实，匹配当前内部构造契约。</summary>
         private static BattleEventBatch Batch(BattleEventPayload payload)
         {
             var fact = (BattleEvent)Activator.CreateInstance(typeof(BattleEvent), BindingFlags.Instance | BindingFlags.NonPublic,
                 null, new object[] { 1L, payload }, null);
             return (BattleEventBatch)Activator.CreateInstance(typeof(BattleEventBatch), BindingFlags.Instance | BindingFlags.NonPublic,
-                null, new object[] { 1L, null, 0L, new[] { fact } }, null);
+                null, new object[] { 1L, null, 0L, new[] { fact }, null }, null);
         }
 
         private sealed class OpenSpace : IBattleSpace

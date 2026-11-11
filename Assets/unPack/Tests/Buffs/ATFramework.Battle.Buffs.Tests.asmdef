@@ -2,12 +2,11 @@
   "name": "ATFramework.Battle.Buffs.Tests",
   "rootNamespace": "ATFramework.Battle.Tests",
   "references": [
-    "ATFramework.Battle.Core"
+    "ATFramework.Battle.Core",
+    "ATFramework.Battle.Content.Luban",
+    "ATFramework.Application",
+    "ATFramework.Unity"
   ],
-  "includePlatforms": [
-    "Editor"
-  ],
-  "optionalUnityReferences": [
-    "TestAssemblies"
-  ]
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
 }

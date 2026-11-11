@@ -6,6 +6,7 @@ using System.Text;
 using ATFramework.Application;
 using ATFramework.Battle;
 using ATFramework.Presentation;
+using ATFramework.Unity.Battle.Content;
 using ATFramework.Unity.Battle.Space;
 using ATFramework.Unity.Battle.UI;
 using QFramework;
@@ -58,6 +59,12 @@ namespace ATFramework.Unity.Battle.Demo
         private BattleDemoConfiguration configuration;
         // 准备阶段创建的配置副本；遭遇协调器建立前提供冻结值，实际采用的副本由控制器销毁。
         private BattleDemoConfiguration preparedConfiguration;
+        // 新 Run 显式捕获的根种子；Inspector 后续修改只影响完整重置，不影响当前遭遇与 Retry。
+        [SerializeField]
+        private long runSeed;
+
+        /// <summary>生产导表路径的当前持久 Run；旧 C# 夹具路径为空。</summary>
+        public RunState Run => encounter?.Run;
 
         /// <summary>
         /// 当前遭遇使用的配置副本；协调器创建前回退到准备副本，源配置修改不直接流入本场。
@@ -421,6 +428,23 @@ namespace ATFramework.Unity.Battle.Demo
             return capturedConfiguration;
         }
 
+        /// <summary>只在准备和完整重置时读取 Resources；当前 Run 和 Retry 均持有同一冻结目录。</summary>
+        private RunState CaptureRun(BattleDemoConfiguration capturedConfiguration)
+        {
+            if (!capturedConfiguration.UseLubanContent)
+            {
+                return null;
+            }
+
+            if (runSeed < 0)
+            {
+                throw new BattlePreparationException("RunSeed 必须为非负整数");
+            }
+
+            return BattleRunContentAdapter.CreateRun(BattleContentResources.Load(),
+                capturedConfiguration.ContentEncounterId, Guid.NewGuid().ToString("N"), (ulong)runSeed);
+        }
+
         /// <summary>
         /// 按稳定角色编号查询场景表现，未创建或编号不存在时返回空；调用方不取得资源所有权。
         /// </summary>
@@ -517,8 +541,11 @@ namespace ATFramework.Unity.Battle.Demo
                 new Color(0.52f, 0.56f, 0.6f)
             );
             CreateMapViews();
-            var definition = activeConfiguration.CaptureDefinition();
-            var party = new PartyState(definition);
+            var run = CaptureRun(activeConfiguration);
+            var definition = run == null
+                ? activeConfiguration.CaptureDefinition()
+                : run.Catalog.GetEncounter(activeConfiguration.ContentEncounterId).Initial.Definition;
+            var party = run?.Party ?? new PartyState(definition);
             for (var index = 0; index < BattleDemoGeometry.ActorCount; index++)
             {
                 var actor = new BattleDemoActor(
@@ -594,7 +621,9 @@ namespace ATFramework.Unity.Battle.Demo
                 () => GameplayReady,
                 () => Paused,
                 SetMessage,
-                ReportEncounterFault
+                ReportEncounterFault,
+                run,
+                activeConfiguration.ContentEncounterId
             );
             encounter.BattlePrepared += ResetEnemyDecision;
             encounter.BindSession();
@@ -983,7 +1012,7 @@ namespace ATFramework.Unity.Battle.Demo
                 BattleDemoDrawing.SetCircle(
                     actionRange,
                     World(TurnDraft.Position, 0.055f),
-                    (float)ability.Targeting.RangeFor(current.Definition)
+                    (float)ability.Targeting.RangeFor(current)
                 );
                 if (DraftGroundTarget.HasValue)
                 {
@@ -1040,6 +1069,18 @@ namespace ATFramework.Unity.Battle.Demo
         public bool DebugLoadFixture(BattleDemoFixture fixture)
         {
             return encounter?.DebugLoadFixture(fixture) ?? false;
+        }
+
+        /// <summary>独立验证的冻结夹具沿用遭遇流程重绑与入场；生产 Run 不接纳自定义夹具。</summary>
+        public bool DebugLoadFixture(BattleInitialSnapshot initial)
+        {
+            return encounter?.DebugLoadFixture(initial) ?? false;
+        }
+
+        /// <summary>胜利交接后恢复下一组样例敌人，保留当前 Run 的目录、遗物与持久资源。</summary>
+        public bool DebugPrepareNextEncounter()
+        {
+            return encounter?.DebugPrepareNextEncounter() ?? false;
         }
 
         /// <summary>
@@ -1183,9 +1224,20 @@ namespace ATFramework.Unity.Battle.Demo
 
             // 先捕获并校验；对象交接成功后才释放上一份配置，Retry 继续使用本场冻结值。
             var nextConfiguration = CaptureConfiguration();
+            RunState nextRun;
+            try
+            {
+                nextRun = CaptureRun(nextConfiguration);
+            }
+            catch
+            {
+                Destroy(nextConfiguration);
+                throw;
+            }
+
             var previousConfiguration = activeConfiguration;
             ResetConfirmation = false;
-            if (encounter.Reset(nextConfiguration))
+            if (encounter.Reset(nextConfiguration, nextRun, nextConfiguration.ContentEncounterId))
             {
                 if (previousConfiguration)
                 {
@@ -1251,8 +1303,16 @@ namespace ATFramework.Unity.Battle.Demo
         /// </summary>
         private void RefreshInteractionView()
         {
+            if (destroyed)
+            {
+                return;
+            }
+
             DrawPreview();
-            panel?.Refresh();
+            if (panel)
+            {
+                panel.Refresh();
+            }
         }
 
         /// <summary>
@@ -1439,17 +1499,18 @@ namespace ATFramework.Unity.Battle.Demo
         }
 
         /// <summary>
-        /// 先标记销毁并撤销 Draft，再解除交互与遭遇通知，停止仍归本场景的会话协作。
+        /// 先标记销毁并解除交互通知，再撤销 Draft，避免同步清理通知访问已销毁的 UI 子对象。
+        /// 随后解除遭遇通知，停止仍归本场景的会话协作。
         /// 随后取消播放、释放面板加载器与空间，恢复 UIKit 设置并销毁创建的配置副本和材质。
         /// </summary>
         private void OnDestroy()
         {
             destroyed = true;
             GameplayReady = false;
-            ClearDraft();
             if (interaction != null)
             {
                 interaction.Changed -= RefreshInteractionView;
+                ClearDraft();
                 interaction.Dispose();
             }
 
