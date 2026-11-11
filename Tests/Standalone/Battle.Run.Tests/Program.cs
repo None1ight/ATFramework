@@ -26,6 +26,10 @@ internal static class Program
             T_U05_AbandonAllowsGrowthAndInvalidatesRetry,
             T_U06_NoRefillRevivalOrResetRegression,
             FrozenInputAndRejectedPreparation,
+            SourceHandlesAreScopedToActors,
+            DuplicateSourceHandlesRejectAtomically,
+            RunRelicHandleCollisionsAreActorScoped,
+            PreloadedRunRelicsRejectAtomically,
             BindingIsolationAndPreparationReentry,
             PostAdoptionNotificationReentry,
             LegacyPartyEntryPointsRemainCompatible
@@ -424,6 +428,148 @@ internal static class Program
     }
 
     /// <summary>
+    /// 对照 Core 入场验证跨角色同名句柄合法，模板贡献与双方遗物各自只装配一次。
+    /// </summary>
+    private static void SourceHandlesAreScopedToActors()
+    {
+        var source = BattleSourceIdentity.Environment("party-aura");
+        var fixture = new Fixture(twoMembers: true, firstContributions: new[]
+        {
+            new BattleActorContribution(1, source, "party-aura",
+                new[] { Flat(BattleAttributeId.Attack, 3, "hero-aura") }),
+            new BattleActorContribution(3, source, "party-aura",
+                new[] { Flat(BattleAttributeId.Attack, 7, "companion-aura") })
+        });
+        var template = fixture.Catalog.GetEncounter("first").Initial;
+        var direct = BattleRuntime.Create(template, new FlatSpace()).ReadSnapshot();
+        Equal(23, direct.GetActor(1).Attributes.Attack, "Core accepts hero aura");
+        Equal(27, direct.GetActor(3).Attributes.Attack, "Core accepts companion aura");
+        Accepted(Grow(fixture.Run, "hero-sword", RunGrowthKind.GrantRelic));
+        Accepted(Grow(fixture.Run, "companion-sword", RunGrowthKind.GrantRelic,
+            instanceId: "sword-2", owner: "companion"));
+
+        var battle = Begin(fixture.Run, 1, "first");
+        var view = battle.Runtime.ReadSnapshot();
+        Equal(33, view.GetActor(1).Attributes.Attack, "hero receives only own aura and relic");
+        Equal(37, view.GetActor(3).Attributes.Attack, "companion receives only own aura and relic");
+        Equal(2, template.Definition.Features.Contributions.Count, "template is not changed by assembly");
+        Equal(4, battle.Initial.Definition.Features.Contributions.Count, "two auras and two relics assembled once");
+        Same(template.Definition.Features.Contributions[0], battle.Initial.Definition.Features.Contributions[0],
+            "hero aura identity preserved");
+        Same(template.Definition.Features.Contributions[1], battle.Initial.Definition.Features.Contributions[1],
+            "companion aura identity preserved");
+        var assembled = BattleRuntime.Create(battle.Initial, new FlatSpace()).ReadSnapshot();
+        Equal(assembled.GetActor(1).Attributes.Attack, view.GetActor(1).Attributes.Attack, "hero matches direct Core");
+        Equal(assembled.GetActor(3).Attributes.Attack, view.GetActor(3).Attributes.Attack, "companion matches direct Core");
+    }
+
+    /// <summary>
+    /// 同角色同句柄即使来源身份不同仍与 Core 一致拒绝，且不通知、不绑定或消耗会话凭证。
+    /// </summary>
+    private static void DuplicateSourceHandlesRejectAtomically()
+    {
+        var source = BattleSourceIdentity.Environment("party-aura");
+        var fixture = new Fixture(twoMembers: true, firstContributions: new[]
+        {
+            new BattleActorContribution(1, source, "party-aura"),
+            new BattleActorContribution(3, source, "party-aura"),
+            new BattleActorContribution(1, BattleSourceIdentity.Environment("another-aura"), "party-aura")
+        });
+        var rejectedByCore = false;
+        try
+        {
+            BattleRuntime.Create(fixture.Catalog.GetEncounter("first").Initial, new FlatSpace());
+        }
+        catch (BattlePreparationException exception)
+        {
+            rejectedByCore = exception.Message.Contains(".SourceHandle");
+        }
+
+        Require(rejectedByCore, "Core rejects the duplicate actor and source handle");
+        Accepted(Grow(fixture.Run, "grant-before-rejection", RunGrowthKind.GrantRelic));
+        var beforeRun = fixture.Run.ReadSnapshot();
+        var beforeParty = fixture.Party.ReadSnapshot();
+        var notifications = 0;
+        fixture.Run.Changed += () => notifications++;
+        var reply = fixture.Run.BeginEncounter(1, "first", new FlatSpace());
+        Require(!reply.Accepted && reply.Reason.StartsWith("PreparationFailed:", StringComparison.Ordinal),
+            "Run rejects the duplicate during preparation");
+        Require(reply.Encounter == null && fixture.Run.CurrentEncounter == null, "failed entry creates no encounter");
+        Equal(RunEncounterPhase.None, fixture.Run.EncounterPhase, "failed entry keeps growth gate open");
+        Same(beforeRun, fixture.Run.ReadSnapshot(), "duplicate does not change run or relics");
+        Same(beforeParty, fixture.Party.ReadSnapshot(), "duplicate does not change party resources or revision");
+        Equal(0, notifications, "failed entry sends no notification");
+
+        var valid = Begin(fixture.Run, 1, "second");
+        Require(valid.Credential.EndsWith(":1", StringComparison.Ordinal), "failed entry consumes no credential");
+        Equal(30, valid.Runtime.ReadSnapshot().GetActor(11).Attributes.Attack, "relic remains available after rejection");
+        Equal(1, notifications, "only successful entry notifies");
+    }
+
+    /// <summary>
+    /// 模板句柄与 Run 遗物句柄仅在同角色时冲突，跨角色同名仍可完成装配。
+    /// </summary>
+    private static void RunRelicHandleCollisionsAreActorScoped()
+    {
+        var relicSource = BattleSourceIdentity.Relic("hero", "sword-1");
+        foreach (var actorId in new[] { 1, 3 })
+        {
+            var fixture = new Fixture(twoMembers: true, firstContributions: new[]
+            {
+                new BattleActorContribution(actorId, BattleSourceIdentity.Environment("template-aura"),
+                    relicSource.Key, new[] { Flat(BattleAttributeId.Attack, 5, "template-aura") })
+            });
+            var direct = BattleRuntime.Create(fixture.Catalog.GetEncounter("first").Initial, new FlatSpace());
+            Equal(25, direct.ReadSnapshot().GetActor(actorId).Attributes.Attack, "template is valid in Core");
+            Accepted(Grow(fixture.Run, "grant", RunGrowthKind.GrantRelic));
+            var beforeRun = fixture.Run.ReadSnapshot();
+            var beforeParty = fixture.Party.ReadSnapshot();
+            var reply = fixture.Run.BeginEncounter(1, "first", new FlatSpace());
+            if (actorId == 1)
+            {
+                Require(!reply.Accepted && reply.Reason.Contains("Run 来源重复"), "same actor relic handle must reject");
+                Same(beforeRun, fixture.Run.ReadSnapshot(), "relic collision keeps run snapshot");
+                Same(beforeParty, fixture.Party.ReadSnapshot(), "relic collision keeps party snapshot");
+                Equal(RunEncounterPhase.None, fixture.Run.EncounterPhase, "relic collision keeps entry gate open");
+                Require(fixture.Run.CurrentEncounter == null, "relic collision binds no encounter");
+                Begin(fixture.Run, 1, "second");
+            }
+            else
+            {
+                Require(reply.Accepted, reply.Reason);
+                var view = reply.Encounter.Runtime.ReadSnapshot();
+                Equal(30, view.GetActor(1).Attributes.Attack, "relic affects its owner");
+                Equal(25, view.GetActor(3).Attributes.Attack, "same named template affects another actor");
+                Equal(2, reply.Encounter.Initial.Definition.Features.Contributions.Count, "both contributions retained");
+                var assembled = BattleRuntime.Create(reply.Encounter.Initial, new FlatSpace()).ReadSnapshot();
+                Equal(30, assembled.GetActor(1).Attributes.Attack, "assembled relic matches Core");
+                Equal(25, assembled.GetActor(3).Attributes.Attack, "assembled template matches Core");
+            }
+        }
+    }
+
+    /// <summary>
+    /// Core 允许的遗物来源仍不得由遭遇模板预装，拒绝时保留 Run 与 Party 原快照。
+    /// </summary>
+    private static void PreloadedRunRelicsRejectAtomically()
+    {
+        var fixture = new Fixture(firstContributions: new[]
+        {
+            new BattleActorContribution(1, BattleSourceIdentity.Relic("hero", "preloaded"), "preloaded")
+        });
+        BattleRuntime.Create(fixture.Catalog.GetEncounter("first").Initial, new FlatSpace());
+        var beforeRun = fixture.Run.ReadSnapshot();
+        var beforeParty = fixture.Party.ReadSnapshot();
+        var reply = fixture.Run.BeginEncounter(1, "first", new FlatSpace());
+        Require(!reply.Accepted && reply.Reason.Contains("不能预装 Run 遗物"), "preloaded relic remains forbidden");
+        Same(beforeRun, fixture.Run.ReadSnapshot(), "preloaded relic rejection keeps run snapshot");
+        Same(beforeParty, fixture.Party.ReadSnapshot(), "preloaded relic rejection keeps party snapshot");
+        Equal(RunEncounterPhase.None, fixture.Run.EncounterPhase, "preloaded relic rejection keeps entry gate open");
+        Require(fixture.Run.CurrentEncounter == null, "preloaded relic rejection binds no encounter");
+        Begin(fixture.Run, 1, "second");
+    }
+
+    /// <summary>
     /// 验证旧队伍入口仍可捕获、绑定和回写战斗，重复胜利及重置后的旧凭证继续被拒绝。
     /// </summary>
     private static void LegacyPartyEntryPointsRemainCompatible()
@@ -749,7 +895,7 @@ internal static class Program
         /// <summary>
         /// 创建局外资源与遗物目录；双成员模式用于验证后续成员校验失败时的原子性。
         /// </summary>
-        internal Fixture(bool twoMembers = false)
+        internal Fixture(bool twoMembers = false, IEnumerable<BattleActorContribution> firstContributions = null)
         {
             Hero = Player(1);
             var members = new List<PartyActorIdentity> { new PartyActorIdentity("hero", Hero) };
@@ -773,7 +919,8 @@ internal static class Program
                 })
             });
             Catalog = new RunContentCatalog("run-fixture-v1", new[] { Relic("sword", BattleAttributeId.Attack, 10, 15), health },
-                new[] { Encounter("first", 1, 2, twoMembers), Encounter("second", 11, 12, twoMembers),
+                new[] { Encounter("first", 1, 2, twoMembers, contributions: firstContributions),
+                    Encounter("second", 11, 12, twoMembers),
                     Encounter("failure", 1, 2, twoMembers, failure: true) });
             Run = new RunState("fixture-run", 0x1234UL, Catalog, Party);
         }
@@ -791,7 +938,8 @@ internal static class Program
         /// 构建具有真实伤害和临时生命增益的遭遇，并显式绑定持久角色与本场编号。
         /// </summary>
         private static RunEncounterDefinition Encounter(
-            string id, int heroId, int enemyId, bool twoMembers, bool failure = false)
+            string id, int heroId, int enemyId, bool twoMembers, bool failure = false,
+            IEnumerable<BattleActorContribution> contributions = null)
         {
             var enemy = new ActorDefinition(enemyId, "enemy", BattleTeam.Enemy, 60, 0, 1, 0,
                 0, 0, 100, 4, 5, abilities: new[] { BattleAbilityIds.Attack, "annihilate" });
@@ -833,7 +981,7 @@ internal static class Program
                 new BattleBuffDefinition("temporary-health", modifiers: new[] { Flat(BattleAttributeId.MaxHp, 50, "temporary-health/hp") })
             });
             var definition = new BattleDefinition(actors, "run-fixture-v1", abilities: abilities,
-                features: new BattleFeatureSet(buffs));
+                features: new BattleFeatureSet(buffs, contributions));
             return new RunEncounterDefinition(id,
                 new BattleInitialSnapshot(definition, initial, BattleOpening.FixedFixture, heroId), bindings);
         }

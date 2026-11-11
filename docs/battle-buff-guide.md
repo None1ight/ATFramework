@@ -102,6 +102,8 @@ dotnet run --configuration Release --project Tests/Standalone/Battle.Integration
 4. 胜利使用 `PrepareVictory`／`AdoptVictory` 或 `ApplyVictory` 一次交接。临时属性先清理，资源夹取到持续上限，遗物保留到下一场。
 5. 失败调用 `ReportFailure`，再 `Retry`；重试保留本场内容、初态和随机，不读取最新表。不再继续时调用 `Abandon` 释放绑定。
 
+贡献来源句柄按 `(ActorId, SourceHandle)` 判重，与 Core 一致。不同角色可以各自装配 `party-aura`；同一角色重复句柄仍拒绝，遭遇模板仍禁止预装 Run 遗物。
+
 ## 验证入口速查
 
 | 入口 | 覆盖 |

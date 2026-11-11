@@ -468,10 +468,11 @@ namespace ATFramework.Application
             ValidateRoster(definition, party);
             var bindings = new Dictionary<int, string>();
             var contributions = new List<BattleActorContribution>(definition.Initial.Definition.Features.Contributions);
-            var handles = new HashSet<string>(StringComparer.Ordinal);
+            var handles = new HashSet<(int ActorId, string SourceHandle)>();
             foreach (var contribution in contributions)
             {
-                if (contribution.Source.Kind == BattleSourceKind.Relic || !handles.Add(contribution.SourceHandle))
+                if (contribution.Source.Kind == BattleSourceKind.Relic
+                    || !handles.Add((contribution.ActorId, contribution.SourceHandle)))
                 {
                     throw new ArgumentException("遭遇模板不能预装 Run 遗物或重复来源");
                 }
@@ -485,7 +486,7 @@ namespace ATFramework.Application
                     if (relic.PersistentActorId == binding.PersistentActorId)
                     {
                         var contribution = relic.Assemble(binding.ActorId);
-                        if (!handles.Add(contribution.SourceHandle))
+                        if (!handles.Add((contribution.ActorId, contribution.SourceHandle)))
                         {
                             throw new ArgumentException("Run 来源重复");
                         }
