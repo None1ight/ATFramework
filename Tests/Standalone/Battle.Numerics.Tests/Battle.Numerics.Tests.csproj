@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NumericsCoreMode Condition="'$(NumericsCoreMode)' == ''">Current</NumericsCoreMode>
+    <NumericsCoreRevision>cad014f29aa9d52e4813d8f69b34a0a4d1cc46d9</NumericsCoreRevision>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(BattleNumericsDiagnostics)' == 'true'">
+    <DefineConstants>$(DefineConstants);BATTLE_NUMERICS_DIAGNOSTICS</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(NumericsCoreMode)' == 'Current'">
+    <DefineConstants>$(DefineConstants);NUMERICS_CURRENT_CORE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(NumericsCoreMode)' == 'Frozen'">
+    <NumericsBaselineSource Include="BattleContracts.cs;BattleAbilities.cs;BattleEventPayloads.cs" />
+    <NumericsBaselineSource Include="BattlePoint.cs;BattleSpace.cs" />
+    <NumericsBaselineSource Include="BattleRuntime.cs;BattleAiPlanner.cs;BattleLegacyCompatibility.cs" />
+    <NumericsBaselineSource Include="Effects/BattleEffectSpecs.cs;Effects/BattleEffectProcessorRegistration.cs" />
+    <NumericsBaselineSource Include="Effects/BattleBuiltInEffectProcessors.cs" />
+    <NumericsBaselineSource Include="Components/BattleActionComponent.cs;Components/BattleActionPlan.cs" />
+    <NumericsBaselineSource Include="Components/BattleActorComponent.cs;Components/BattleEffectComponent.cs" />
+    <NumericsBaselineSource Include="Components/BattleResolutionComponent.cs;Components/BattleStatusComponent.cs" />
+    <NumericsBaselineSource Include="Components/BattleTargetingComponent.cs;Components/BattleTimelineComponent.cs" />
+    <NumericsBaselineSource Include="World/BattleActorState.cs;World/BattleContext.cs;World/BattleExecutionContext.cs" />
+    <NumericsBaselineSource Include="World/BattleMath.cs;World/BattlePendingCast.cs;World/BattleStatusState.cs" />
+    <NumericsBaselineSource Include="World/BattleWorld.cs;World/BattleWorldData.cs" />
+    <Compile Include="../../../Assets/unPack/Script/Battle/Attributes/*.cs" />
+    <Compile Include="../../../Assets/unPack/Script/Battle/Random/*.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(NumericsCoreMode)' == 'Current'">
+    <Compile Include="../../../Assets/unPack/Script/Battle/**/*.cs" LinkBase="CurrentBattle" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <AssemblyMetadata Include="NumericsCoreMode" Value="$(NumericsCoreMode)" />
+  </ItemGroup>
+  <Target Name="ReadFrozenCoreSources" BeforeTargets="CoreCompile" Condition="'$(NumericsCoreMode)' == 'Frozen'">
+    <MakeDir Directories="$(IntermediateOutputPath)baseline/Effects;$(IntermediateOutputPath)baseline/Components;$(IntermediateOutputPath)baseline/World" />
+    <Exec WorkingDirectory="../../.."
+          Command="git show $(NumericsCoreRevision):Assets/unPack/Script/Battle/%(NumericsBaselineSource.Identity) &gt; Tests/Standalone/Battle.Numerics.Tests/$(IntermediateOutputPath)baseline/%(NumericsBaselineSource.Identity)" />
+    <ItemGroup>
+      <Compile Include="@(NumericsBaselineSource->'$(IntermediateOutputPath)baseline/%(Identity)')" />
+    </ItemGroup>
+  </Target>
+  <Target Name="CaptureNumericsBuildInputs" BeforeTargets="CoreCompile" DependsOnTargets="ReadFrozenCoreSources">
+    <Error Condition="'$(NumericsCoreMode)' != 'Current' and '$(NumericsCoreMode)' != 'Frozen'"
+           Text="NumericsCoreMode must be Current or Frozen." />
+    <MakeDir Directories="$(OutputPath)" />
+    <GetFileHash Files="@(Compile)" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="NumericsBuildInputHash" />
+    </GetFileHash>
+    <WriteLinesToFile File="$(OutputPath)numerics-build-inputs.txt"
+                      Lines="@(NumericsBuildInputHash->'%(FullPath)|%(FileHash)')" Overwrite="true" />
+  </Target>
+</Project>

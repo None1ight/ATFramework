@@ -1,0 +1,12 @@
+{
+  "directories": [
+    "Assets/unPack/Script/Battle/Attributes",
+    "Assets/unPack/Script/Battle/Random",
+    "Tests/Standalone/Battle.Numerics.Tests"
+  ],
+  "files": [],
+  "exclude": [
+    "Tests/Standalone/Battle.Numerics.Tests/obj",
+    "Tests/Standalone/Battle.Numerics.Tests/bin"
+  ]
+}
