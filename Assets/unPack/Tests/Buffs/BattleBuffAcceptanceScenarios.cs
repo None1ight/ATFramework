@@ -12,6 +12,66 @@ namespace ATFramework.Battle.Tests
     /// </summary>
     public static partial class BattleBuffScenarios
     {
+        /// <summary>旧状态与新 Buff 的单层周期共同消费上下文承伤倍率，包含零伤害与增伤。</summary>
+        public static void E02_LegacyStatusAndBuffTicksShareContextMultipliers()
+        {
+            var status = new BattleStatusDefinition("legacy-poison", "旧中毒", 10, 1, new[] { Direct(10) });
+            var buff = new BattleBuffDefinition("buff-poison", tickIntervalAt: 10, tickCount: 1,
+                tickEffects: new[] { Direct(10) });
+            foreach (var multiplier in new[] { 0, 5000, 15000 })
+            {
+                foreach (var legacy in new[] { false, true })
+                {
+                    var effect = legacy ? Effect(new BattleApplyStatusSpec(status.StatusId)) : Apply(buff.BuffId);
+                    var rig = Create(new[] { buff }, new[] { Ability("poison", effect) }, statuses: new[] { status },
+                        contributions: new[]
+                        {
+                            Contribution(3, "incoming", contextRules: new[]
+                            {
+                                new BattleContextRule("incoming", multiplier, incoming: true, abilityId: "poison")
+                            })
+                        });
+                    rig.Use("poison", 3);
+                    rig.Until(10);
+                    var damage = rig.Facts.Single(fact => fact.Kind == BattleCombatFactKind.Damage);
+                    Equal(multiplier / 1000, damage.RequestedAmount, "两种周期入口使用同一上下文倍率");
+                    Equal(1000 - multiplier / 1000, rig.Actor(3).Hp, "上下文结果真实落地");
+                    Require(!damage.IsCritical, "周期不会因为公共倍率入口引入暴击");
+                }
+            }
+        }
+
+        /// <summary>保留旧状态的减防和 Stacks 运算顺序，只在最终请求伤害应用一次上下文倍率。</summary>
+        public static void E02_LegacyStatusKeepsStacksFormulaAndDoesNotCrit()
+        {
+            var status = new BattleStatusDefinition("legacy-stacks", "旧叠层", 10, 1,
+                new[] { Direct(10), Physical(), Effect(new BattleMagicDamageSpec()) }, maxStacks: 3);
+            var rig = Create(Array.Empty<BattleBuffDefinition>(), new[]
+            {
+                Ability("poison", Effect(new BattleApplyStatusSpec(status.StatusId, 3))),
+                Ability("other", Direct(1))
+            }, defense: 20, statuses: new[] { status }, contributions: new[]
+            {
+                Contribution(1, "outgoing", new[] { Flat(BattleAttributeId.CritRate, 10000) }, contextRules: new[]
+                {
+                    new BattleContextRule("outgoing", 15000, abilityId: "poison"),
+                    new BattleContextRule("wrong-ability", 100000, abilityId: "other")
+                }),
+                Contribution(3, "incoming", contextRules: new[]
+                {
+                    new BattleContextRule("incoming", 5000, incoming: true)
+                })
+            });
+            rig.Use("poison", 3);
+            Equal(3, rig.Actor(3).Statuses.Single().Stacks, "旧状态仍以 Stacks 保存层数");
+            rig.Until(10);
+            var damage = rig.Facts.Where(fact => fact.Kind == BattleCombatFactKind.Damage).ToArray();
+            Equal("22,180,225", string.Join(",", damage.Select(fact => fact.RequestedAmount)),
+                "先保留旧直接／物理／魔法公式和三层，再统一乘 1.5×0.5 并向下取整");
+            Require(damage.All(fact => !fact.IsCritical), "即使来源满暴击，旧周期也不新增暴击和随机抽样");
+            Equal(573, rig.Actor(3).Hp, "三项最终请求真实落地");
+        }
+
         /// <summary>逐步增加双攻与双防，要求物理和魔法实际损血分别读取当前有效属性。</summary>
         public static void G05_PhysicalAndMagicDamageReadEffectiveAttackAndDefense()
         {

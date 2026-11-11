@@ -1932,7 +1932,8 @@ namespace ATFramework.Battle.Tests
             long at = 0, long? secondReadyAt = null, long? enemyReadyAt = null,
             IEnumerable<BattleActorContribution> contributions = null, string excludedAbility = null,
             bool onePlayer = false, bool oneEnemy = false, ulong seed = 42, string version = "demo-v0.1",
-            BattleEffectRegistry effects = null, bool reverseActors = false)
+            BattleEffectRegistry effects = null, bool reverseActors = false,
+            IEnumerable<BattleStatusDefinition> statuses = null)
         {
             var catalog = abilities.Concat(new[]
             {
@@ -1967,6 +1968,7 @@ namespace ATFramework.Battle.Tests
             }
 
             var definition = new BattleDefinition(actors, version: version, rules: new BattleRules(waitRecovery: 1), abilities: catalog,
+                statuses: statuses,
                 features: new BattleFeatureSet(new BattleBuffCatalog(buffs), contributions, seed,
                     encounterId: "buff-regression"));
             return new Rig(BattleRuntime.Create(new BattleInitialSnapshot(definition, states, at: at), new TestSpace(), effects));

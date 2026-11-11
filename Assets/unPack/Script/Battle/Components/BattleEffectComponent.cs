@@ -119,8 +119,7 @@ namespace ATFramework.Battle
                         var resolved = outcome;
                         if (outcome is BattleDamageOutcome damage)
                         {
-                            var multipliers = BattleReactionRuntime.ContextMultipliers(context, source, target, abilityId);
-                            var amount = BattleAttributeMath.ScaleBasisPoints(damage.Amount, multipliers);
+                            var amount = ScaleContextDamage(context, source, target, abilityId, damage.Amount);
                             var canCrit = allowCritical
                                 && (effect.Spec is BattlePhysicalDamageSpec || effect.Spec is BattleMagicDamageSpec);
                             if (canCrit && context is BattleExecutionContext execution)
@@ -145,7 +144,7 @@ namespace ATFramework.Battle
         }
 
         /// <summary>
-        /// 以本跳递减次数之前的状态快照构造效果上下文，展开该状态的周期效果。
+        /// 以本跳递减次数之前的状态快照展开周期效果，再应用公共伤害上下文倍率，不引入周期暴击。
         /// 来源按实例原 ID 读取，允许已死亡；此入口不推进跳数，也不移除状态。
         /// </summary>
         /// <param name="context">已移动到周期 AT 的读取视角。</param>
@@ -160,11 +159,13 @@ namespace ATFramework.Battle
         )
         {
             var outcomes = new List<BattleEffectOutcome>();
+            var source = context.Actor(status.SourceActorId);
+            var target = context.Actor(status.TargetActorId);
             ResolveEffects(
                 context,
                 new BattleEffectContext(
-                    context.Actor(status.SourceActorId),
-                    context.Actor(status.TargetActorId),
+                    source,
+                    target,
                     context.Rules,
                     abilityId,
                     context.At,
@@ -173,7 +174,24 @@ namespace ATFramework.Battle
                 definition.TickEffects,
                 outcomes
             );
+            for (var index = 0; index < outcomes.Count; index++)
+            {
+                if (outcomes[index] is BattleDamageOutcome damage)
+                {
+                    var amount = ScaleContextDamage(context, source, target, abilityId, damage.Amount);
+                    outcomes[index] = new BattleDamageOutcome(damage.TargetActorId, amount);
+                }
+            }
+
             return outcomes;
+        }
+
+        /// <summary>对处理器完成基础公式与叠层计算后的请求伤害统一应用上下文倍率，不判定暴击。</summary>
+        private static int ScaleContextDamage(BattleReadContext context, ActorViewSnapshot source,
+            ActorViewSnapshot target, string abilityId, int amount)
+        {
+            var multipliers = BattleReactionRuntime.ContextMultipliers(context, source, target, abilityId);
+            return BattleAttributeMath.ScaleBasisPoints(amount, multipliers);
         }
 
         /// <summary>

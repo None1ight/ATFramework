@@ -92,6 +92,8 @@ dotnet run --configuration Release --project Tests/Standalone/Battle.Integration
 
 死亡时先捕获死亡规则与来源数值，再移除贡献，最后执行死亡账本。普通反应落地前重新确认持有者存活；死亡反应和已施加 DOT 按各自契约执行。
 
+旧 `Status` 周期保留原有基础公式、减防和 `Stacks` 运算，再与新 Buff 周期共用最终上下文伤害倍率入口；两种周期均不新增暴击抽样。
+
 ## 使用 Run 与重试
 
 1. 通过 `BattleRunContentAdapter.Create` 将冻结内容映射为 `RunContentCatalog`，显式提供持久角色身份。
