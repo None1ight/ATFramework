@@ -5,11 +5,12 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../../Assets/unPack/Script/BattleContent/**/*.cs" LinkBase="Content" />
     <Compile Include="../../../Assets/unPack/Script/Battle/**/*.cs" />
-    <Compile Include="../../../Assets/unPack/Script/Application/Battle/*.cs" />
+    <Compile Include="../../../Assets/unPack/Script/Application/Battle/**/*.cs" />
     <Compile Include="../../../Assets/unPack/Script/Application/GameArchitecture.cs" />
     <Compile Include="../../../Assets/unPack/Script/Application/ApplicationModel.cs" />
     <Compile Include="../../../Assets/unPack/Script/Application/CompleteApplicationStartupCommand.cs" />

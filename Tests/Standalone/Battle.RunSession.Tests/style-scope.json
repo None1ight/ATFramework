@@ -1,0 +1,11 @@
+{
+  "directories": [],
+  "files": [
+    "Assets/unPack/Script/Application/Battle/IBattleSessionSystem.cs",
+    "Assets/unPack/Script/HotUpdate/Battle/BattleSessionSystem.cs",
+    "Assets/unPack/Script/Unity/Battle/Content/BattleRunContentAdapter.cs",
+    "Assets/unPack/Script/Unity/Battle/Demo/BattleEncounterFlow.cs",
+    "Assets/unPack/Script/Unity/Battle/Demo/BattleDemoController.cs"
+  ],
+  "exclude": []
+}

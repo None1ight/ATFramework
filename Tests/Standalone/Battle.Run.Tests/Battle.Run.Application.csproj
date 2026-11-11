@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AssemblyName>ATFramework.Battle.Run.Application.Verification</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="Battle.Run.Core.csproj" />
+    <Compile Include="../../../Assets/unPack/Script/Application/Battle/PartyState.cs" Link="PartyState.cs" />
+    <Compile Include="../../../Assets/unPack/Script/Application/Battle/Run/**/*.cs" LinkBase="Run" />
+  </ItemGroup>
+</Project>

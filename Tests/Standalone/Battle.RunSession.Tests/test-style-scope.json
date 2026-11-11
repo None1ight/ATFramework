@@ -1,0 +1,8 @@
+{
+  "directories": [],
+  "files": [
+    "Tests/Standalone/Battle.RunSession.Tests/Program.cs",
+    "Tests/Standalone/Battle.RunSession.Tests/UnityNamespaceImports.cs"
+  ],
+  "exclude": []
+}

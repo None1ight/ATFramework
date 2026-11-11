@@ -1,0 +1,4 @@
+bin/
+obj/
+*-output.txt
+style-report.json

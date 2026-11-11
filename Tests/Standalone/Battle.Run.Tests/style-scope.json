@@ -1,0 +1,9 @@
+{
+  "directories": [
+    "Assets/unPack/Script/Application/Battle/Run"
+  ],
+  "files": [
+    "Assets/unPack/Script/Application/Battle/PartyState.cs"
+  ],
+  "exclude": []
+}

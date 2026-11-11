@@ -32,7 +32,14 @@ internal static class Program
         Test("扩展资源不足时目录AI仍跨轮接近攻击", CatalogApproachesAcrossTurns);
         Test("首次迟到结果及旧遭遇资格不能覆盖新资源", PartyEncounterLifetime);
         Test("准备端口重入及换绑不能覆盖外层会话", PreparationReentrancy);
-        Console.WriteLine("PASS " + passed + "/22 session tests (pure C#, actual QFramework source)");
+        Test("完整旧能力组默认选择有效Buff且满层后继续接近", CatalogBuffDefault);
+        Test("自定义正评分Buff不被旧策略跳过且无变化不重复选择", CatalogBuffCustomScore);
+        Test("Buff评分使用实际叠层且纯续期交给自定义策略", CatalogBuffStackAndRefresh);
+        Test("Buff免疫拒绝保留请求但没有主动收益", CatalogBuffRejected);
+        Test("同效Replace不以实例标识变化刷分", CatalogBuffReplacement);
+        Test("Buff评分识别增减益方向及候选最终净变化", CatalogBuffNetChanges);
+        Test("延迟Buff评分使用可用的条件落地估计", CatalogDelayedBuff);
+        Console.WriteLine("PASS " + passed + "/29 session tests (pure C#, actual QFramework source)");
     }
     private static void Test(string name, Action action)
     {
@@ -425,6 +432,331 @@ internal static class Program
         Check(s.Submit(s.SessionId, status.Intent).Accepted && s.Snapshot.GetActor(status.Intent.TargetActorId.Value).Statuses.Count == 1,
             "chosen periodic content creates actual scheduled state");
         Check(scorer.Seen.SetEquals(new[] { "wait", "mend", "venom" }), "scorer checked self, ally and enemy candidate targets");
+    }
+
+    /// <summary>在实际会话中选择纯属性 Buff，提交后满层无变化的下一轮仍沿旧策略接近目标。</summary>
+    private static void CatalogBuffDefault()
+    {
+        var session = Registered();
+        var playback = new Player();
+        session.Bind(new OpenSpace(), playback, new CatalogBattleDecisionPlanner());
+        Check(session.Begin(BuffPlannerInitial(PlannerAttackBuff())).Accepted, "Buff fixture begins");
+        Check(session.Pump(session.SessionId), "Buff fixture reaches decision");
+        playback.Finish();
+
+        var before = session.Snapshot;
+        var beforeContent = System.Text.Json.JsonSerializer.Serialize(before);
+        var buffIntent = BattleActionIntent.UseAbility(before.DecisionActorId.Value, before.DecisionToken.Value,
+            PlannerBuffAbilityId);
+        var changedNotifications = 0;
+        Action observer = () =>
+        {
+            changedNotifications++;
+        };
+        session.Changed += observer;
+        var notificationsBeforePreview = changedNotifications;
+
+        for (var previewIndex = 0; previewIndex < 100; previewIndex++)
+        {
+            var preview = session.Evaluate(session.SessionId, buffIntent);
+            Check(preview.Accepted && preview.Preview.IsValid && preview.Preview.Candidate.IsAvailable,
+                "each repeated Buff preview must be valid and complete");
+            var candidateActor = preview.Preview.Candidate.Snapshot.GetActor(3);
+            Check(candidateActor.Attributes.Attack == 15 && candidateActor.Buffs.Count == 1
+                && candidateActor.Buffs[0].Layers.Count == 1,
+                "each Buff preview must contain exactly one effective layer without accumulating previews");
+            Check(ReferenceEquals(before, session.Snapshot)
+                && beforeContent == System.Text.Json.JsonSerializer.Serialize(session.Snapshot)
+                && session.Snapshot.GetActor(3).Buffs.Count == 0,
+                "repeated Buff previews must preserve the authoritative snapshot content and empty Buff layers");
+        }
+
+        var plan = session.PlanAi(session.SessionId, new ZeroClock());
+        Check(plan.Accepted && plan.Intent.AbilityId == PlannerBuffAbilityId,
+            "default scorer must select a real self Buff with attack, defend and wait granted");
+        Check(ReferenceEquals(before, session.Snapshot) && before.GetActor(3).Buffs.Count == 0,
+            "planning must discard its complete Buff candidate");
+        Check(changedNotifications - notificationsBeforePreview == 0,
+            "100 valid Buff previews and a complete AI plan must emit no Session.Changed notifications");
+        Check(beforeContent == System.Text.Json.JsonSerializer.Serialize(session.Snapshot),
+            "100 valid Buff previews and a complete AI plan must preserve all authoritative snapshot content");
+        session.Changed -= observer;
+        Check(session.Submit(session.SessionId, plan.Intent).Accepted
+            && session.Snapshot.GetActor(3).Attributes.Attack == 15
+            && session.Snapshot.GetActor(3).Buffs.Count == 1,
+            "selected Buff is applied by the actual runtime submit");
+
+        playback.Finish();
+        Check(session.Pump(session.SessionId), "Buff caster reaches next decision");
+        playback.Finish();
+        var secondPlan = session.PlanAi(session.SessionId, new ZeroClock());
+        Check(secondPlan.Accepted && secondPlan.Intent.AbilityId != PlannerBuffAbilityId
+            && secondPlan.Intent.Destination.HasValue,
+            "full infinite Buff must not suppress the legacy approach on the next turn");
+    }
+
+    /// <summary>自定义策略决定特殊 Buff 的价值；完整候选无变化时仍不得把正分请求当作主动收益。</summary>
+    private static void CatalogBuffCustomScore()
+    {
+        var buff = new BattleBuffDefinition(PlannerBuffId, stackPolicy: BattleBuffStackPolicy.StackAndRefresh,
+            tags: new[] { "planner-tactical-tag" });
+        var runtime = StartBuffPlannerRuntime(BuffPlannerInitial(buff));
+        var fallback = new CountingLegacyPlanner();
+        var planner = new CatalogBattleDecisionPlanner(new PositiveBuffScorer(), fallback: fallback);
+        var before = runtime.ReadSnapshot();
+        var plan = planner.Plan(new RuntimeBattleDecisionContext(runtime), new ZeroClock());
+        Check(plan.Intent.AbilityId == PlannerBuffAbilityId && fallback.Calls == 0,
+            "custom positive pure Buff must remain eligible for active selection");
+        var afterPlanning = runtime.ReadSnapshot();
+        Check(before.StateRevision == afterPlanning.StateRevision
+            && before.DecisionToken == afterPlanning.DecisionToken && afterPlanning.GetActor(3).Buffs.Count == 0,
+            "custom planning never installs candidate Buffs on the authority");
+        Check(runtime.Submit(plan.Intent).Accepted, "custom selected Buff submits");
+        runtime.Advance();
+
+        var full = runtime.ReadSnapshot();
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
+            var repeated = planner.Plan(new RuntimeBattleDecisionContext(runtime), new ZeroClock());
+            Check(repeated.Intent.AbilityId != PlannerBuffAbilityId && repeated.Intent.Destination.HasValue,
+                "positive custom score alone cannot repeatedly prefer an unchanged full Buff");
+        }
+        var afterRepeatedPlanning = runtime.ReadSnapshot();
+        Check(fallback.Calls == 2 && full.StateRevision == afterRepeatedPlanning.StateRevision
+            && full.DecisionToken == afterRepeatedPlanning.DecisionToken
+            && full.GetActor(3).Buffs[0].ExpiryGeneration == afterRepeatedPlanning.GetActor(3).Buffs[0].ExpiryGeneration,
+            "unchanged repeated planning uses the real legacy fallback without state mutation");
+    }
+
+    /// <summary>实际叠层获得默认分；纯续期虽可供自定义策略选择，也不在默认策略中反复抢占行动。</summary>
+    private static void CatalogBuffStackAndRefresh()
+    {
+        var runtime = StartBuffPlannerRuntime(BuffPlannerInitial(PlannerAttackBuff(maxLayers: 2)));
+        Check(runtime.Submit(BuffCandidate(runtime).Intent).Accepted, "first layer submits");
+        runtime.Advance();
+        var secondLayer = BuffCandidate(runtime);
+        Check(new DefaultBattleAbilityScorer().Score(secondLayer) > 0
+            && secondLayer.Preview.Candidate.Snapshot.GetActor(3).Buffs[0].Layers.Count == 2,
+            "score must see the actual second layer rather than the requested count");
+        Check(runtime.Submit(secondLayer.Intent).Accepted, "second layer submits");
+        runtime.Advance();
+        var full = BuffCandidate(runtime);
+        Check(new DefaultBattleAbilityScorer().Score(full) == 0
+            && full.Preview.Candidate.CombatFacts.Count > 0
+            && full.Preview.Candidate.Snapshot.GetActor(3).Buffs[0].Layers.Count == 2,
+            "successful full-stack refresh has a fact but no new infinite-Buff benefit");
+
+        var finite = PlannerAttackBuff(durationKind: BattleBuffDurationKind.FixedAt, durationAt: 5000);
+        var finiteRuntime = StartBuffPlannerRuntime(BuffPlannerInitial(finite));
+        Check(finiteRuntime.Submit(BuffCandidate(finiteRuntime).Intent).Accepted, "finite Buff submits");
+        finiteRuntime.Advance();
+        var refresh = BuffCandidate(finiteRuntime);
+        Check(refresh.Preview.Candidate.Snapshot.GetActor(3).Buffs[0].ExpiresAt
+            > refresh.Actor.Buffs[0].ExpiresAt && new DefaultBattleAbilityScorer().Score(refresh) == 0,
+            "a real lifetime extension alone must not repeatedly receive default full-stack Buff points");
+        var fallback = new CountingLegacyPlanner();
+        var customPlan = new CatalogBattleDecisionPlanner(new PositiveBuffScorer(), fallback: fallback)
+            .Plan(new RuntimeBattleDecisionContext(finiteRuntime), new ZeroClock());
+        Check(customPlan.Intent.AbilityId == PlannerBuffAbilityId && fallback.Calls == 0,
+            "custom positive scoring can still select a real lifetime extension");
+        var defaultPlan = new CatalogBattleDecisionPlanner()
+            .Plan(new RuntimeBattleDecisionContext(finiteRuntime), new ZeroClock());
+        Check(defaultPlan.Intent.AbilityId != PlannerBuffAbilityId && defaultPlan.Intent.Destination.HasValue,
+            "default scoring keeps approaching instead of repeatedly extending a full finite Buff");
+    }
+
+    /// <summary>使用真实免疫贡献拒绝 Buff，证明请求投影及正分自定义策略都不能伪造成功施加。</summary>
+    private static void CatalogBuffRejected()
+    {
+        var buff = new BattleBuffDefinition(PlannerBuffId, stackPolicy: BattleBuffStackPolicy.StackAndRefresh,
+            blockedByTags: new[] { "planner-immune" });
+        var contribution = new BattleActorContribution(3, BattleSourceIdentity.Environment("planner-immunity"),
+            "planner-immunity", tags: new[] { "planner-immune" });
+        var runtime = StartBuffPlannerRuntime(BuffPlannerInitial(buff, contributions: new[] { contribution }));
+        var candidate = BuffCandidate(runtime);
+        Check(candidate.Preview.IsValid && candidate.Preview.PredictedEffects[0] is BattleApplyBuffOutcome
+            && candidate.Preview.Candidate.IsAvailable && candidate.Preview.Candidate.Snapshot.GetActor(3).Buffs.Count == 0,
+            "immune Buff retains its request in a valid complete runtime candidate");
+        Check(new DefaultBattleAbilityScorer().Score(candidate) == 0,
+            "immune request without a successful Buff change has zero default score");
+        var fallback = new CountingLegacyPlanner();
+        var plan = new CatalogBattleDecisionPlanner(new PositiveBuffScorer(), fallback: fallback)
+            .Plan(new RuntimeBattleDecisionContext(runtime), new ZeroClock());
+        Check(plan.Intent.AbilityId != PlannerBuffAbilityId && fallback.Calls == 1,
+            "custom positive scoring cannot turn immune rejection into an active benefit");
+    }
+
+    /// <summary>同来源无限 Buff 被等值替换时只改变实例身份，不能在默认或自定义正分下反复占用行动。</summary>
+    private static void CatalogBuffReplacement()
+    {
+        var runtime = StartBuffPlannerRuntime(BuffPlannerInitial(PlannerAttackBuff(BattleBuffStackPolicy.Replace)));
+        Check(runtime.Submit(BuffCandidate(runtime).Intent).Accepted, "replace fixture installs first Buff");
+        runtime.Advance();
+        var replacement = BuffCandidate(runtime);
+        Check(replacement.Preview.Candidate.Snapshot.GetActor(3).Buffs[0].InstanceId
+            != replacement.Actor.Buffs[0].InstanceId, "actual Replace allocates another instance");
+        Check(new DefaultBattleAbilityScorer().Score(replacement) == 0,
+            "same effective Buff state must not receive another default score for a new instance id");
+        var fallback = new CountingLegacyPlanner();
+        var plan = new CatalogBattleDecisionPlanner(new PositiveBuffScorer(), fallback: fallback)
+            .Plan(new RuntimeBattleDecisionContext(runtime), new ZeroClock());
+        Check(plan.Intent.AbilityId != PlannerBuffAbilityId && fallback.Calls == 1,
+            "semantically equal replacement cannot suppress the old approach strategy");
+    }
+
+    /// <summary>默认评分按阵营识别真实属性方向，并忽略完整候选中已经被后续效果移除的临时 Buff。</summary>
+    private static void CatalogBuffNetChanges()
+    {
+        var debuff = PlannerAttackBuff(attackDelta: -5);
+        var selfRuntime = StartBuffPlannerRuntime(BuffPlannerInitial(debuff));
+        Check(new DefaultBattleAbilityScorer().Score(BuffCandidate(selfRuntime)) < 0,
+            "self attack loss is not rewarded merely because a Buff was applied");
+        var enemyRuntime = StartBuffPlannerRuntime(BuffPlannerInitial(debuff, enemyTarget: true));
+        Check(new DefaultBattleAbilityScorer().Score(BuffCandidate(enemyRuntime, 1)) > 0,
+            "actual enemy attack reduction is a positive default benefit");
+
+        var transientRuntime = StartBuffPlannerRuntime(BuffPlannerInitial(PlannerAttackBuff(), removeAfterApply: true));
+        var transient = BuffCandidate(transientRuntime);
+        Check(transient.Preview.Candidate.CombatFacts.Count > 0
+            && transient.Preview.Candidate.Snapshot.GetActor(3).Buffs.Count == 0,
+            "complete candidate records successful application followed by actual removal");
+        Check(new DefaultBattleAbilityScorer().Score(transient) == 0,
+            "transient application without a net Buff change must not be scored");
+        var plan = new CatalogBattleDecisionPlanner(new PositiveBuffScorer())
+            .Plan(new RuntimeBattleDecisionContext(transientRuntime), new ZeroClock());
+        Check(plan.Intent.AbilityId != PlannerBuffAbilityId,
+            "a transient Buff fact does not turn a custom positive request into lasting benefit");
+    }
+
+    /// <summary>延迟 Buff 只从成功的条件落地候选获得估计收益，起手和重复规划仍不安装权威 Buff。</summary>
+    private static void CatalogDelayedBuff()
+    {
+        var runtime = StartBuffPlannerRuntime(BuffPlannerInitial(PlannerAttackBuff(), delayed: true));
+        var candidate = BuffCandidate(runtime);
+        Check(candidate.Preview.Candidate.Snapshot.GetActor(3).Buffs.Count == 0
+            && candidate.Preview.ConditionalEstimate.IsAvailable
+            && candidate.Preview.ConditionalEstimate.Snapshot.GetActor(3).Attributes.Attack == 15,
+            "delayed start and conditional landing have separate real candidate snapshots");
+        Check(new DefaultBattleAbilityScorer().Score(candidate) > 0,
+            "available conditional Buff landing can be valued without treating start as landing");
+        var plan = new CatalogBattleDecisionPlanner().Plan(new RuntimeBattleDecisionContext(runtime), new ZeroClock());
+        Check(plan.Intent.AbilityId == PlannerBuffAbilityId && runtime.ReadSnapshot().GetActor(3).Buffs.Count == 0,
+            "delayed Buff is selected without modifying authoritative state");
+        Check(runtime.Submit(plan.Intent).Accepted && runtime.ReadSnapshot().GetActor(3).Buffs.Count == 0,
+            "submitting the delayed Buff only starts its cast");
+        runtime.Advance();
+        Check(runtime.ReadSnapshot().GetActor(3).Attributes.Attack == 15,
+            "advancing actual cast resolution installs the chosen Buff");
+    }
+
+    /// <summary>本组回归共用的纯 Buff 能力标识，与旧攻击、防御、待机一并授予。</summary>
+    private const string PlannerBuffAbilityId = "planner-rally";
+
+    /// <summary>本组回归使用的冻结 Buff 定义标识。</summary>
+    private const string PlannerBuffId = "planner-attack-buff";
+
+    /// <summary>创建单一攻击修饰，便于观察实际层数及替换对有效属性的影响。</summary>
+    private static BattleBuffDefinition PlannerAttackBuff(
+        BattleBuffStackPolicy stackPolicy = BattleBuffStackPolicy.StackAndRefresh,
+        int maxLayers = 1,
+        int attackDelta = 5,
+        BattleBuffDurationKind durationKind = BattleBuffDurationKind.Infinite,
+        long durationAt = 0)
+    {
+        return new BattleBuffDefinition(PlannerBuffId, durationKind, durationAt, stackPolicy, maxLayers,
+            modifiers: new[]
+            {
+                new BattleAttributeModifier(BattleAttributeId.Attack, BattleModifierOperation.Flat, attackDelta,
+                    "planner-attack", "planner-definition")
+            });
+    }
+
+    /// <summary>建立远距离对峙，来源持有完整旧能力组；Buff 无收益时旧策略应继续接近。</summary>
+    private static BattleInitialSnapshot BuffPlannerInitial(
+        BattleBuffDefinition buff,
+        IEnumerable<BattleActorContribution> contributions = null,
+        bool enemyTarget = false,
+        bool removeAfterApply = false,
+        bool delayed = false)
+    {
+        var effects = new List<BattleEffectDefinition>
+        {
+            BattleEffectDefinition.FromSpec(new BattleApplyBuffSpec(buff.BuffId))
+        };
+        if (removeAfterApply)
+        {
+            effects.Add(BattleEffectDefinition.FromSpec(new BattleRemoveBuffSpec(buff.BuffId)));
+        }
+        var targeting = enemyTarget
+            ? new BattleTargetingDefinition(BattleTargetKind.SingleActor, BattleTargetRelation.Enemy, range: 10)
+            : new BattleTargetingDefinition(BattleTargetKind.Self, BattleTargetRelation.Self);
+        var abilities = new List<BattleAbilityDefinition>(BattleBuiltInAbilities.Create())
+        {
+            new BattleAbilityDefinition(PlannerBuffAbilityId, "纯Buff回归能力", targeting,
+                new BattleTimingDefinition(100, delayed ? 50 : 0, delayed), effects)
+        };
+        var definition = new BattleDefinition(new[]
+        {
+            new ActorDefinition(1, "target", BattleTeam.Player, 100, 0, 10, 0, 0, 0, 100, 4.5, 1.2),
+            new ActorDefinition(3, "caster", BattleTeam.Enemy, 100, 10, 10, 0, 0, 0, 100, 4.5, 1.2,
+                abilities: new[]
+                {
+                    BattleAbilityIds.Attack,
+                    BattleAbilityIds.Defend,
+                    BattleAbilityIds.Wait,
+                    PlannerBuffAbilityId
+                })
+        }, abilities: abilities, features: new BattleFeatureSet(new BattleBuffCatalog(new[] { buff }), contributions));
+        return new BattleInitialSnapshot(definition, new[]
+        {
+            new ActorInitialState(1, new BattlePoint(0, 0), 100, 0, 10000),
+            new ActorInitialState(3, new BattlePoint(8, 0), 100, 10, 0)
+        }, BattleOpening.FixedFixture);
+    }
+
+    /// <summary>使用真实运行时进入角色决策，不构造替代的预览或效果结果。</summary>
+    private static BattleRuntime StartBuffPlannerRuntime(BattleInitialSnapshot initial)
+    {
+        var runtime = BattleRuntime.Create(initial, new OpenSpace());
+        runtime.Advance();
+        Check(runtime.ReadSnapshot().DecisionActorId == 3, "Buff runtime fixture must start on caster decision");
+        return runtime;
+    }
+
+    /// <summary>从当前权威决策调用完整 Evaluate，再封装评分器实际收到的同型候选。</summary>
+    private static BattleAbilityCandidate BuffCandidate(BattleRuntime runtime, int? targetActorId = null)
+    {
+        var snapshot = runtime.ReadSnapshot();
+        var actor = snapshot.GetActor(snapshot.DecisionActorId.Value);
+        var intent = BattleActionIntent.UseAbility(actor.ActorId, snapshot.DecisionToken.Value,
+            PlannerBuffAbilityId, targetActorId: targetActorId);
+        var preview = runtime.Evaluate(intent);
+        Check(preview.IsValid && preview.Candidate.IsAvailable, "Buff fixture requires a complete valid runtime candidate");
+        return new BattleAbilityCandidate(snapshot, actor, snapshot.Definition.GetAbility(PlannerBuffAbilityId), intent, preview);
+    }
+
+    /// <summary>代表调用方对特殊 Buff 的明确正分策略，不依赖默认属性估值。</summary>
+    private sealed class PositiveBuffScorer : IBattleAbilityScorer
+    {
+        /// <summary>只偏好测试 Buff，其余候选不提供主动分数。</summary>
+        public double Score(BattleAbilityCandidate candidate)
+        {
+            return candidate.Ability.AbilityId == PlannerBuffAbilityId ? 100 : 0;
+        }
+    }
+
+    /// <summary>记录旧策略的真实调用次数，内部仍执行生产默认规划器。</summary>
+    private sealed class CountingLegacyPlanner : IBattleDecisionPlanner
+    {
+        /// <summary>此测试实例已实际进入旧策略的次数。</summary>
+        public int Calls { get; private set; }
+
+        /// <summary>累加调用次数并把同一决策上下文交给生产旧策略。</summary>
+        public BattleAiPlan Plan(IBattleDecisionContext context, IBattlePlanningClock clock)
+        {
+            Calls++;
+            return new DefaultBattleDecisionPlanner().Plan(context, clock);
+        }
     }
 
     private sealed class CheckingTargetScorer : IBattleAbilityScorer
