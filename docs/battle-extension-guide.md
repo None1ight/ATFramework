@@ -4,7 +4,7 @@
 
 通过不可变 Effect Spec 和类型化 Processor 增加玩法内容；核心在本场事务内落地受控结果并发布事实，QF 会话控制生命周期和表现门禁。
 
-本轮以连续空间 AT 为领域边界，支持伤害、治疗和防御。已有有限周期中毒代码用于扩展接口验证；正式 Buff 系统尚未开始，后续单独设计。新世界实体、反击/复活链和通用存档不在本版范围。
+本轮以连续空间 AT 为领域边界，支持伤害、治疗、防御及 Buff 属性和受控反应。LuBan 多表、来源贡献、完整候选和跨战斗 Run 的使用方式见 [Buff、属性与 Run 开发指南](battle-buff-guide.md)。旧有限周期状态继续保留兼容入口；通用复活和存档不在本版范围。
 
 设计原因与改前/改后示例，见 [重构对照说明](battle-refactor-before-after.md)。
 
@@ -171,7 +171,7 @@ var registry = BattleEffectRegistry.CreateWithProcessors(
 
 ## 有限周期验证样例
 
-以下中毒仅用于验证接口与调度，不作为正式 Buff 系统的接入承诺。Buff 需求与完整规则留待后续。
+以下中毒保留旧 `BattleStatusDefinition` 接口与调度的兼容用法。需要来源、叠层、刷新、属性修饰或事件反应时，使用 [Buff 开发指南](battle-buff-guide.md) 中的 `BattleBuffDefinition`，两套生命周期分别管理。
 
 ```csharp
 var poison = new BattleStatusDefinition("game.poison", "中毒",
