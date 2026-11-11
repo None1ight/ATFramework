@@ -72,6 +72,141 @@ namespace ATFramework.Battle.Tests
             Equal(573, rig.Actor(3).Hp, "三项最终请求真实落地");
         }
 
+        /// <summary>周期事实以结构化字段追踪实例，独立实例不依赖路径字符串区分。</summary>
+        public static void E03_BuffTickFactsKeepInstanceIdentity()
+        {
+            var buff = new BattleBuffDefinition("tracked-poison", tickIntervalAt: 10, tickCount: 1,
+                tickEffects: new[] { Direct(10) });
+            var rig = Create(new[] { buff }, new[] { Ability("poison", Apply(buff.BuffId)) });
+            rig.Use("poison", 3);
+            rig.Use("poison", 3);
+            var instances = rig.Actor(3).Buffs.Select(item => item.InstanceId).ToArray();
+            rig.Until(11);
+            var damage = rig.Facts.Where(fact => fact.Kind == BattleCombatFactKind.Damage).ToArray();
+            Equal(2, damage.Length, "两个独立实例各执行一跳");
+            Equal(string.Join(",", instances), string.Join(",", damage.Select(fact => fact.BuffInstanceId)),
+                "每跳事实直接携带对应实例编号");
+            var events = rig.Batches.SelectMany(batch => batch.Events)
+                .Where(item => item.Payload is BattleDamageAppliedPayload).ToArray();
+            Equal(damage.Length, events.Length, "每跳均发布一个公开伤害事件");
+            for (var index = 0; index < damage.Length; index++)
+            {
+                AssertEffectEventOrigin(events[index], damage[index], "poison", "poison");
+            }
+        }
+
+        /// <summary>吸血与反伤事件保留根技能，同时按贡献或 Buff 绑定公开实际效果来源。</summary>
+        public static void E04_PublicEffectEventsKeepRootAndActualOrigin()
+        {
+            foreach (var fromBuff in new[] { false, true })
+            {
+                var steal = Rule("steal", BattleReactionTrigger.DamageDealt, BattleReactionTarget.Self,
+                    Effect(new BattleEventAmountSpec(1, 2, heal: true)));
+                var thorns = Rule("thorns", BattleReactionTrigger.DamageTaken, BattleReactionTarget.EventSource, Direct(20));
+                var buffs = new[]
+                {
+                    new BattleBuffDefinition("steal-buff", reactions: new[] { steal }),
+                    new BattleBuffDefinition("thorns-buff", reactions: new[] { thorns })
+                };
+                var contributions = fromBuff ? Array.Empty<BattleActorContribution>() : new[]
+                {
+                    Contribution(1, "steal-source", reactions: new[] { steal }),
+                    Contribution(3, "thorns-source", reactions: new[] { thorns })
+                };
+                var rig = Create(buffs, new[]
+                {
+                    Ability("hit", Direct(100)), Ability("other", Direct(1)),
+                    Ability("grant-steal", Apply("steal-buff")), Ability("grant-thorns", Apply("thorns-buff"))
+                }, playerHp: 500, contributions: contributions);
+                if (fromBuff)
+                {
+                    rig.Use("grant-steal", 1);
+                    rig.Use("grant-thorns", 3);
+                }
+
+                var result = rig.Use("hit", 3);
+                var root = result.Step.Batch.CombatFacts.Single(fact => fact.Kind == BattleCombatFactKind.Damage && fact.Depth == 0);
+                var rootEvent = result.Step.Batch.Events.Single(item => item.Payload is BattleDamageAppliedPayload
+                    && item.TargetActorId == 3);
+                AssertEffectEventOrigin(rootEvent, root, "hit", "hit");
+                Equal(string.Empty, rootEvent.EffectOrigin.RuleId, "根伤害不误标反应规则");
+                var legacyEvent = (BattleEvent)Activator.CreateInstance(typeof(BattleEvent),
+                    BindingFlags.Instance | BindingFlags.NonPublic, null, new object[] { 1L, rootEvent.Payload }, null);
+                Require(ReferenceEquals(rootEvent.Payload, legacyEvent.Payload) && legacyEvent.EffectOrigin == null,
+                    "旧双参数事件构造器继续支持反射夹具且不伪造效果来源");
+                foreach (var ruleId in new[] { "steal", "thorns" })
+                {
+                    var fact = result.Step.Batch.CombatFacts.Single(item => item.RuleId == ruleId);
+                    var effectEvent = result.Step.Batch.Events.Single(item => ruleId == "steal"
+                        ? item.Payload is BattleHealedPayload
+                        : item.Payload is BattleDamageAppliedPayload && item.TargetActorId == 1);
+                    AssertEffectEventOrigin(effectEvent, fact, "hit", ruleId);
+                    Equal(fromBuff, fact.BuffInstanceId.HasValue, "Buff 与永久贡献保持各自实例归属");
+                }
+
+                var frozen = Fingerprint(result.Step.Batch.Events);
+                rig.Use("other", 3);
+                Equal(frozen, Fingerprint(result.Step.Batch.Events), "后续行动不改变已发布事件及其来源");
+                Require(typeof(BattleEffectOrigin).GetProperties().All(property => !property.CanWrite),
+                    "公开效果来源不暴露可写属性");
+            }
+        }
+
+        /// <summary>控制效果事件也直接传递反应来源，移除和释放事件区分操作来源与目标实例。</summary>
+        public static void E04_PublicControlEventsKeepReactionOrigin()
+        {
+            var status = new BattleStatusDefinition("tracked-status", "旧状态", 10, 1, new[] { Direct(1) });
+            var rule = new BattleReactionRule("controls", BattleReactionTrigger.DamageDealt, BattleReactionTarget.Self,
+                new[]
+                {
+                    Effect(new BattleDefendSpec()), Effect(new BattleApplyStatusSpec(status.StatusId)), Apply("created"),
+                    Effect(new BattleRemoveBuffSpec(buffId: "removed")), Effect(new BattleReleaseSourceSpec("control-source"))
+                });
+            var rig = Create(new[] { new BattleBuffDefinition("created"), new BattleBuffDefinition("removed") }, new[]
+            {
+                Ability("hit", Direct(10)), Ability("prepare", Apply("removed"))
+            }, statuses: new[] { status }, contributions: new[]
+            {
+                Contribution(1, "control-source", reactions: new[] { rule })
+            });
+            rig.Use("prepare", 1);
+            var result = rig.Use("hit", 3);
+            var changes = result.Step.Batch.Events.Where(item => item.Payload is BattleDefenseChangedPayload
+                || item.Payload is BattleStatusChangedPayload || item.Payload is BattleBuffChangedPayload).ToArray();
+            Equal(5, changes.Length, "反应真实产生防御、旧状态、施加、移除与释放五种事件");
+            var buffFact = result.Step.Batch.CombatFacts.Single(fact => fact.Kind == BattleCombatFactKind.BuffApplied);
+            foreach (var item in changes)
+            {
+                Require(item.EffectOrigin != null, "每个控制效果事件都公开实际来源");
+                Equal("controls", item.EffectOrigin.RuleId, "控制事件来自实际反应规则");
+                Equal("controls", item.EffectOrigin.AbilityId, "实际效果 ID 不被外层 hit 覆盖");
+                Equal(buffFact.BindingId, item.EffectOrigin.BindingId, "同规则控制事件共用真实绑定");
+                Equal(buffFact.SourceIdentity, item.EffectOrigin.SourceIdentity, "同规则控制事件共用真实来源");
+                Equal("control-source", item.EffectOrigin.SourceHandle, "释放后发布的事件仍保留来源句柄");
+                Equal<long?>(null, item.EffectOrigin.BuffInstanceId, "被操作的目标 Buff 不冒充来源 Buff 实例");
+            }
+        }
+
+        /// <summary>对照事件和已落地事实的实际归属，同时检查根技能兼容字段。</summary>
+        private static void AssertEffectEventOrigin(BattleEvent item, BattleCombatFact fact,
+            string rootAbilityId, string actualAbilityId)
+        {
+            Equal(rootAbilityId, item.AbilityId, "兼容 AbilityId 保留根技能");
+            Require(item.EffectOrigin != null, "公开效果事件包含结构化实际来源");
+            var origin = item.EffectOrigin;
+            Equal(actualAbilityId, origin.AbilityId, "实际效果来源独立于根技能");
+            Equal(fact.SourceActorId, origin.SourceActorId, "事件与事实来源角色一致");
+            Equal(fact.RuleOwnerActorId, origin.RuleOwnerActorId, "事件与事实规则持有者一致");
+            Equal(fact.SourceIdentity, origin.SourceIdentity, "事件与事实来源身份一致");
+            Equal(fact.SourceHandle, origin.SourceHandle, "事件与事实来源句柄一致");
+            Equal(fact.RuleId, origin.RuleId, "事件与事实规则一致");
+            Equal(fact.BindingId, origin.BindingId, "事件与事实绑定一致");
+            Equal(fact.BuffInstanceId, origin.BuffInstanceId, "事件与事实来源 Buff 实例一致");
+            Equal(fact.EffectPath, origin.EffectPath, "事件与事实效果路径一致");
+            Equal(fact.Origin, origin.ContentOrigin, "事件与事实内容位置一致");
+            Equal(fact.IsCritical, origin.IsCritical, "事件与事实暴击标记一致");
+        }
+
         /// <summary>逐步增加双攻与双防，要求物理和魔法实际损血分别读取当前有效属性。</summary>
         public static void G05_PhysicalAndMagicDamageReadEffectiveAttackAndDefense()
         {

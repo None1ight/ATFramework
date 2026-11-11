@@ -1442,6 +1442,8 @@ namespace ATFramework.Battle.Tests
             Equal(1, diagnostic.Facts.Count, "失败父链只有原始 Tick 伤害，不混入旁支治疗");
             var trigger = diagnostic.Facts.Single();
             Equal(BattleCombatFactKind.Damage, trigger.Kind, "故障父事实为已落地的周期伤害");
+            Equal<long?>(before.GetActor(3).Buffs.Single().InstanceId, trigger.BuffInstanceId,
+                "预算故障父链直接记录来源 Tick 的 Buff 实例，不解析效果路径");
             Equal(0, trigger.Depth, "Tick 父事实处于根深度");
             Equal(1, trigger.SourceActorId.Value, "周期父事实仍保留施加者，区别于失败反应来源");
             Equal(3, trigger.TargetActorId, "周期父事实目标正确");

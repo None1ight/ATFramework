@@ -58,7 +58,7 @@ namespace ATFramework.Battle
                     before,
                     null,
                     result.Kind,
-                    "ApplyRejected")));
+                    "ApplyRejected"), origin));
                 return result;
             }
 
@@ -71,7 +71,7 @@ namespace ATFramework.Battle
                     context.Actor(targetId),
                     removed,
                     result.Kind,
-                    "Replaced")));
+                    "Replaced"), origin));
             }
 
             var instance = result.Instance;
@@ -107,7 +107,7 @@ namespace ATFramework.Battle
                 context.Actor(targetId),
                 new BattleBuffSnapshot(instance),
                 result.Kind,
-                "Applied")));
+                "Applied"), origin));
             CompactTimeline(context);
             return result;
         }
@@ -120,7 +120,8 @@ namespace ATFramework.Battle
             BattleExecutionContext context,
             int targetId,
             BattleRemoveBuffOutcome outcome,
-            List<BattleEvent> events
+            List<BattleEvent> events,
+            BattleOutcomeOrigin origin = null
         )
         {
             var actor = context.Data.ActorsById[targetId];
@@ -132,7 +133,7 @@ namespace ATFramework.Battle
                 && (outcome.RequiredTag.Length == 0 || Contains(instance.Definition.Tags, outcome.RequiredTag)));
             foreach (var instance in selected)
             {
-                RemoveInstance(context, actor, instance, "Removed", events);
+                RemoveInstance(context, actor, instance, "Removed", events, origin);
             }
 
             CompactTimeline(context);
@@ -146,7 +147,8 @@ namespace ATFramework.Battle
             BattleExecutionContext context,
             int targetId,
             string sourceHandle,
-            List<BattleEvent> events
+            List<BattleEvent> events,
+            BattleOutcomeOrigin origin = null
         )
         {
             var actor = context.Data.ActorsById[targetId];
@@ -159,7 +161,7 @@ namespace ATFramework.Battle
                 context.Actor(targetId),
                 null,
                 BattleBuffApplyKind.Applied,
-                "SourceReleased:" + sourceHandle)));
+                "SourceReleased:" + sourceHandle), origin));
             CompactTimeline(context);
         }
 
@@ -272,6 +274,7 @@ namespace ATFramework.Battle
                     SourceHandle = instance.SourceHandle,
                     SourceView = source,
                     AbilityId = instance.AbilityId,
+                    BuffInstanceId = instance.InstanceId,
                     EffectPath = instance.AbilityId + "/buff:" + instance.InstanceId + "/tick/" + effectIndex,
                     ContentOrigin = instance.Definition.Origin
                 };
@@ -368,7 +371,8 @@ namespace ATFramework.Battle
             BattleActorState actor,
             BattleBuffInstanceState instance,
             string reason,
-            List<BattleEvent> events
+            List<BattleEvent> events,
+            BattleOutcomeOrigin origin = null
         )
         {
             var before = context.Actor(actor.Definition.ActorId);
@@ -381,7 +385,7 @@ namespace ATFramework.Battle
                 context.Actor(actor.Definition.ActorId),
                 removed,
                 BattleBuffApplyKind.Applied,
-                reason)));
+                reason), origin));
         }
     }
 

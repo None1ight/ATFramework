@@ -141,22 +141,23 @@ namespace ATFramework.Battle
             {
                 kind = BattleCombatFactKind.Damage;
                 requested = damage.Amount;
-                actors.Damage(context, origin.SourceActorId ?? sourceId, outcome.TargetActorId, damage.Amount, abilityId, events);
+                actors.Damage(context, origin.SourceActorId ?? sourceId, outcome.TargetActorId, damage.Amount, abilityId, events,
+                    origin);
             }
             else if (outcome is BattleHealOutcome heal)
             {
                 kind = BattleCombatFactKind.Heal;
                 requested = heal.Amount;
-                actors.Heal(context, origin.SourceActorId ?? sourceId, outcome.TargetActorId, heal.Amount, abilityId, events);
+                actors.Heal(context, origin.SourceActorId ?? sourceId, outcome.TargetActorId, heal.Amount, abilityId, events, origin);
             }
             else if (outcome is BattleDefenseOutcome defense)
             {
-                actors.SetDefense(context, outcome.TargetActorId, defense.Defending, abilityId, events);
+                actors.SetDefense(context, outcome.TargetActorId, defense.Defending, abilityId, events, origin);
             }
             else if (outcome is BattleApplyStatusOutcome status)
             {
                 context.Get<BattleStatusComponent>().Apply(
-                    context, origin.SourceActorId ?? sourceId, outcome.TargetActorId, status, abilityId, events);
+                    context, origin.SourceActorId ?? sourceId, outcome.TargetActorId, status, abilityId, events, origin);
             }
             else if (outcome is BattleApplyBuffOutcome buff)
             {
@@ -169,11 +170,11 @@ namespace ATFramework.Battle
             }
             else if (outcome is BattleRemoveBuffOutcome remove)
             {
-                BattleFeatureRuntime.Remove(context, outcome.TargetActorId, remove, events);
+                BattleFeatureRuntime.Remove(context, outcome.TargetActorId, remove, events, origin);
             }
             else if (outcome is BattleReleaseSourceOutcome release)
             {
-                BattleFeatureRuntime.Release(context, outcome.TargetActorId, release.SourceHandle, events);
+                BattleFeatureRuntime.Release(context, outcome.TargetActorId, release.SourceHandle, events, origin);
             }
 
             if (!kind.HasValue)

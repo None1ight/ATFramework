@@ -20,6 +20,7 @@ namespace ATFramework.Battle
         /// <param name="outcome">已通过类型、状态 ID 和层数校验的施加结果。</param>
         /// <param name="abilityId">施加能力 ID，用于追溯周期和移除事实。</param>
         /// <param name="events">当前步骤的有序事实列表。</param>
+        /// <param name="origin">可选的实际效果归属，在施加事件发布时复制。</param>
         /// <exception cref="InvalidOperationException">角色已有状态实例数达到本场限制。</exception>
         internal void Apply(
             BattleExecutionContext context,
@@ -27,7 +28,8 @@ namespace ATFramework.Battle
             int targetId,
             BattleApplyStatusOutcome outcome,
             string abilityId,
-            List<BattleEvent> events
+            List<BattleEvent> events,
+            BattleOutcomeOrigin origin = null
         )
         {
             var target = context.Data.ActorsById[targetId];
@@ -70,7 +72,8 @@ namespace ATFramework.Battle
                         before,
                         context.Actor(targetId),
                         abilityId
-                    )
+                    ),
+                    origin
                 )
             );
         }

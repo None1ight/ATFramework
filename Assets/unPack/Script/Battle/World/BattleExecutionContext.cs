@@ -31,13 +31,13 @@ namespace ATFramework.Battle
         }
 
         /// <summary>
-        /// 为已确定的事实载荷分配本场连续事件序号并构造事件。
+        /// 为已确定的事实载荷分配本场连续事件序号，复制可选效果来源并构造只读事件。
         /// 序号以 checked 递增，溢出异常由外层事务边界处理。
         /// </summary>
-        internal BattleEvent Event(BattleEventPayload payload)
+        internal BattleEvent Event(BattleEventPayload payload, BattleOutcomeOrigin origin = null)
         {
             Data.EventSequence = checked(Data.EventSequence + 1);
-            return new BattleEvent(Data.EventSequence, payload);
+            return new BattleEvent(Data.EventSequence, payload, origin == null ? null : new BattleEffectOrigin(origin));
         }
 
         /// <summary>

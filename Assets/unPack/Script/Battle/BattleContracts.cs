@@ -1326,6 +1326,11 @@ namespace ATFramework.Battle
         {
             get;
         }
+        /// <summary>本次落地效果的只读实际归属；未由效果产生的生命周期事件为空。</summary>
+        public BattleEffectOrigin EffectOrigin
+        {
+            get;
+        }
         /// <summary>载荷提供的旧事件分类；新表现可按具体载荷类型注册处理。</summary>
         public BattleEventKind Kind => Payload.Kind;
         /// <summary>载荷的本场行为来源或主体 ID，部分全场事实为空。</summary>
@@ -1340,7 +1345,7 @@ namespace ATFramework.Battle
         public IReadOnlyList<BattlePoint> Path => Payload.Path;
         /// <summary>载荷的兼容数量；具体含义由事实类型解释，例如请求伤害或实际治疗量。</summary>
         public int Amount => Payload.Amount;
-        /// <summary>触发事实的能力 ID；全场或状态周期事实可为空。</summary>
+        /// <summary>本次结算的兼容根技能 ID；实际反应来源读取 EffectOrigin，全场事实可为空。</summary>
         public string AbilityId => Payload.AbilityId;
         /// <summary>
         /// 能力 ID 的旧四指令投影；自定义能力映射为 UseAbility，没有能力时为空。
@@ -1360,10 +1365,16 @@ namespace ATFramework.Battle
         /// <summary>
         /// 为非空强类型载荷添加本场序号，不重新解释具体载荷规则。
         /// </summary>
-        internal BattleEvent(long sequence, BattleEventPayload payload)
+        internal BattleEvent(long sequence, BattleEventPayload payload) : this(sequence, payload, null)
+        {
+        }
+
+        /// <summary>为强类型载荷附加已冻结的实际效果来源，保持原有构造入口可用。</summary>
+        internal BattleEvent(long sequence, BattleEventPayload payload, BattleEffectOrigin effectOrigin)
         {
             Sequence = sequence;
             Payload = payload ?? throw new ArgumentNullException(nameof(payload));
+            EffectOrigin = effectOrigin;
         }
 
         /// <summary>

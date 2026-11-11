@@ -94,6 +94,20 @@ dotnet run --configuration Release --project Tests/Standalone/Battle.Integration
 
 旧 `Status` 周期保留原有基础公式、减防和 `Stacks` 运算，再与新 Buff 周期共用最终上下文伤害倍率入口；两种周期均不新增暴击抽样。
 
+## 追踪公开效果事件
+
+读取 `BattleEvent.EffectOrigin` 获取实际效果归属。旧 `BattleEvent.AbilityId` 保持原有根技能投影，例如 `hit` 触发吸血 `steal` 时，治疗事件的 `AbilityId` 为 `hit`，`EffectOrigin.AbilityId` 与 `RuleId` 为 `steal`。
+
+| 字段 | 用法 |
+| --- | --- |
+| `EffectOrigin.SourceActorId`／`RuleOwnerActorId` | 区分效果归属角色与反应持有者 |
+| `EffectOrigin.SourceIdentity`／`SourceHandle` | 与对应 `CombatFact` 核对来源和本场装配句柄 |
+| `EffectOrigin.RuleId`／`BindingId` | 追踪实际规则及其本场绑定；非反应效果分别为空字符串和空值 |
+| `EffectOrigin.BuffInstanceId` | 追踪来源 Buff 实例；Tick 直接填写，永久贡献为空，不用目标 Buff 冒充来源 |
+| `EffectOrigin.EffectPath`／`ContentOrigin` | 定位效果和内容定义，不通过解析路径推断实例 ID |
+
+`EffectOrigin` 在事件创建时冻结。伤害、治疗、防御及施加／移除／释放效果传递实际归属；自然到期、死亡清理等未由效果直接产生的生命周期事件保留空值。Buff 变更的目标实例仍读取 `BattleBuffChangedPayload.Buff`，其既有 `AbilityId` 投影保持原样。
+
 ## 使用 Run 与重试
 
 1. 通过 `BattleRunContentAdapter.Create` 将冻结内容映射为 `RunContentCatalog`，显式提供持久角色身份。

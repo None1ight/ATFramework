@@ -436,7 +436,8 @@ namespace ATFramework.Battle
             int targetId,
             int amount,
             string abilityId,
-            List<BattleEvent> events
+            List<BattleEvent> events,
+            BattleOutcomeOrigin origin = null
         )
         {
             var actor = context.Data.ActorsById[targetId];
@@ -444,7 +445,8 @@ namespace ATFramework.Battle
             actor.Hp = Math.Max(0, actor.Hp - amount);
             events.Add(
                 context.Event(
-                    new BattleDamageAppliedPayload(sourceId, targetId, targetBeforeDamage, View(actor), amount, abilityId)
+                    new BattleDamageAppliedPayload(sourceId, targetId, targetBeforeDamage, View(actor), amount, abilityId),
+                    origin
                 )
             );
         }
@@ -459,7 +461,8 @@ namespace ATFramework.Battle
             int targetId,
             int amount,
             string abilityId,
-            List<BattleEvent> events
+            List<BattleEvent> events,
+            BattleOutcomeOrigin origin = null
         )
         {
             var actor = context.Data.ActorsById[targetId];
@@ -467,7 +470,8 @@ namespace ATFramework.Battle
             var actualHealing = (int)Math.Min((long)View(actor).Attributes.MaxHp - actor.Hp, amount);
             actor.Hp += actualHealing;
             events.Add(
-                context.Event(new BattleHealedPayload(sourceId, targetId, targetBeforeHealing, View(actor), actualHealing, abilityId))
+                context.Event(new BattleHealedPayload(sourceId, targetId, targetBeforeHealing, View(actor), actualHealing, abilityId),
+                    origin)
             );
         }
 
@@ -480,13 +484,15 @@ namespace ATFramework.Battle
             int actorId,
             bool defending,
             string abilityId,
-            List<BattleEvent> events
+            List<BattleEvent> events,
+            BattleOutcomeOrigin origin = null
         )
         {
             var actor = context.Data.ActorsById[actorId];
             var actorBeforeDefenseChange = View(actor);
             actor.Defending = defending;
-            events.Add(context.Event(new BattleDefenseChangedPayload(actorId, actorBeforeDefenseChange, View(actor), abilityId)));
+            events.Add(context.Event(new BattleDefenseChangedPayload(actorId, actorBeforeDefenseChange, View(actor), abilityId),
+                origin));
         }
 
         /// <summary>
