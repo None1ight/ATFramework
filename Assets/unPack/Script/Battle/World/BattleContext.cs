@@ -4,7 +4,7 @@ namespace ATFramework.Battle
 {
     /// <summary>
     /// 为一次同步核心调用提供绑定到指定 WorldData 版本的只读视角。
-    /// 组件从此处读取冻结定义、空间查询和角色快照；角色与集合查询会创建独立快照，
+    /// 组件从此处读取冻结定义、空间查询和角色快照；角色事实未变化时可复用不可变快照，
     /// 上下文自身不跨事务保存，也不向调用者暴露可写 Actor。
     /// </summary>
     internal class BattleReadContext
@@ -43,6 +43,13 @@ namespace ATFramework.Battle
         /// 开战时冻结的效果处理器映射；组件只据此分发计算，不在运行中增删注册。
         /// </summary>
         internal BattleEffectRegistry Effects => _world.Effects;
+
+        /// <summary>读取指定角色当前候选内的来源贡献，只由属性与上下文结算使用。</summary>
+        internal IReadOnlyList<BattleActorContribution> Contributions(int actorId)
+        {
+            return _data.ActorsById[actorId].Features.Contributions;
+        }
+
         /// <summary>
         /// 当前调用使用的空间查询服务；只作为查询端口，不由上下文释放。
         /// </summary>
@@ -90,19 +97,19 @@ namespace ATFramework.Battle
         }
 
         /// <summary>
-        /// 按 ID 将绑定版本的角色转换成新快照，连同其当前状态列表一起冻结。
+        /// 按 ID 读取绑定版本的冻结角色视图，事实变化后才重新捕获状态列表。
         /// </summary>
         /// <param name="actorId">必须存在于本场索引中的角色 ID。</param>
-        /// <remarks>此查询有对象和列表复制成本，适合调用内读取，不是可写角色句柄。</remarks>
+        /// <remarks>变化时存在对象和列表复制成本；返回值始终是不可变视图。</remarks>
         internal ActorViewSnapshot Actor(int actorId)
         {
             return Get<BattleActorComponent>().View(_data.ActorsById[actorId]);
         }
 
         /// <summary>
-        /// 尝试创建指定角色的快照；不存在时不构造角色快照并返回 false。
+        /// 尝试读取指定角色的冻结视图；不存在时不构造角色快照并返回 false。
         /// </summary>
-        /// <param name="snapshot">成功时为新建只读快照；失败时为 null。</param>
+        /// <param name="snapshot">成功时为当前事实的只读快照；失败时为 null。</param>
         /// <param name="actorId">待查角色 ID，允许不存在于当前战斗。</param>
         internal bool TryActor(int actorId, out ActorViewSnapshot snapshot)
         {
@@ -112,10 +119,70 @@ namespace ATFramework.Battle
         }
 
         /// <summary>
+        /// 直接核对本数据版本的排程身份，不构造角色快照，也不向调用者暴露可写状态。
+        /// 就绪、吟唱、旧状态周期与 Buff 周期和到期分别使用各自的时间及代次门禁。
+        /// </summary>
+        internal bool IsTimelineEntryValid(BattleTimelineItem entry)
+        {
+            if (!_data.ActorsById.TryGetValue(entry.ActorId, out var actor) || !actor.Alive)
+            {
+                return false;
+            }
+
+            if (entry.Kind == BattleTimelineKind.ActorReady)
+            {
+                return actor.ReadyGeneration == entry.ReadyGeneration && actor.ReadyAt == entry.At;
+            }
+
+            if (entry.Kind == BattleTimelineKind.CastComplete)
+            {
+                return actor.Cast != null && actor.Cast.ActionId == entry.ActionId
+                    && actor.Cast.ResolveAt == entry.At;
+            }
+
+            if (!entry.StatusInstanceId.HasValue)
+            {
+                return false;
+            }
+
+            if (entry.Kind == BattleTimelineKind.StatusTick)
+            {
+                foreach (var status in actor.Statuses)
+                {
+                    if (status.InstanceId == entry.StatusInstanceId.Value)
+                    {
+                        return status.RemainingTicks > 0 && status.NextTickAt == entry.At;
+                    }
+                }
+
+                return false;
+            }
+
+            foreach (var instance in actor.Features.Buffs)
+            {
+                if (instance.InstanceId != entry.StatusInstanceId.Value)
+                {
+                    continue;
+                }
+
+                if (entry.Kind == BattleTimelineKind.BuffTick)
+                {
+                    return instance.RemainingTicks > 0 && instance.NextTickAt == entry.At
+                        && (!instance.ExpiresAt.HasValue || entry.At <= instance.ExpiresAt.Value);
+                }
+
+                return entry.Kind == BattleTimelineKind.BuffExpire && instance.ExpiresAt == entry.At
+                    && instance.ExpiryGeneration == entry.ReadyGeneration;
+            }
+
+            return false;
+        }
+
+        /// <summary>
         /// 按权威 Actors 列表的 ActorId 顺序生成所有角色快照，包括已死亡角色。
         /// </summary>
-        /// <returns>本次调用新建的列表和角色快照；修改列表不改动核心状态。</returns>
-        /// <remarks>每次都会遍历全部角色并复制各角色的状态列表，不提供缓存。</remarks>
+        /// <returns>本次调用新建的列表；其中未变化的角色可共享不可变视图。</returns>
+        /// <remarks>每次遍历全部角色核对事实；修改返回列表不改动核心状态。</remarks>
         internal List<ActorViewSnapshot> Actors()
         {
             var result = new List<ActorViewSnapshot>(_data.Actors.Count);
@@ -132,8 +199,8 @@ namespace ATFramework.Battle
         /// 已结束战斗不对外暴露后续时间轴；过滤只影响视图，不清理绑定数据中的原列表。
         /// </summary>
         /// <remarks>
-        /// 每条原始时间轴项的有效性检查会经 IsValid、TryActor、View 创建角色和状态视图；
-        /// 随后的 Actors 又为全部角色创建视图，BattleViewSnapshot 构造器还会复制角色及时间轴列表。
+        /// 时间轴有效性直接读取绑定版本的排程身份，不复制角色或 Buff 视图。
+        /// Actors 为全部角色创建视图，BattleViewSnapshot 构造器还会复制角色及时间轴列表。
         /// 本查询不清理失效条目，因此分配与遍历成本也受原始时间轴长度影响；界面刷新需控制读取频率。
         /// </remarks>
         internal BattleViewSnapshot Snapshot()
@@ -166,7 +233,12 @@ namespace ATFramework.Battle
                 _data.BatchId,
                 _data.EventSequence,
                 _data.DecisionSequence,
-                _data.CreationSequence
+                _data.CreationSequence,
+                _data.LastCombatFacts,
+                _data.Random.State,
+                _data.Random.Increment,
+                checked((long)_data.Random.WordsConsumed),
+                checked((long)_data.Random.ReservedContexts)
             );
         }
 

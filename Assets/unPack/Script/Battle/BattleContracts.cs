@@ -78,7 +78,9 @@ namespace ATFramework.Battle
         /// <summary>角色就绪工作；同 AT 时等待吟唱完成和状态周期先处理。</summary>
         ActorReady,
         /// <summary>有限状态周期工作；同 AT 时晚于吟唱完成、早于角色就绪。</summary>
-        StatusTick
+        StatusTick,
+        BuffTick,
+        BuffExpire
     }
 
     /// <summary>意图拒绝原因；具体校验优先级由运行时流程决定，不依赖枚举声明顺序。</summary>
@@ -123,7 +125,8 @@ namespace ATFramework.Battle
         /// <summary>指令或对应能力入口无法识别。</summary>
         InvalidCommand,
         /// <summary>规则或扩展计算出现无法正常校验的内部错误。</summary>
-        InternalError
+        InternalError,
+        ContentBudgetExceeded
     }
 
     /// <summary>已发生事实的兼容分类；新消费者优先按具体载荷类型处理。</summary>
@@ -160,7 +163,8 @@ namespace ATFramework.Battle
         /// <summary>有限状态的一次周期已执行。</summary>
         StatusTicked,
         /// <summary>有限状态实例已从目标移除。</summary>
-        StatusExpired
+        StatusExpired,
+        BuffChanged
     }
 
     /// <summary>集合快照复制工具；冻结集合容器，不深拷贝或冻结其中的对象。</summary>
@@ -483,7 +487,8 @@ namespace ATFramework.Battle
             string version = "demo-v0.1",
             BattleRules rules = null,
             IEnumerable<BattleAbilityDefinition> abilities = null,
-            IEnumerable<BattleStatusDefinition> statuses = null
+            IEnumerable<BattleStatusDefinition> statuses = null,
+            BattleFeatureSet features = null
         )
         {
             Actors = Frozen.Copy(actors);
@@ -492,7 +497,11 @@ namespace ATFramework.Battle
             UsesLegacyAbilityCatalog = abilities == null;
             Abilities = Frozen.Copy(abilities ?? BattleBuiltInAbilities.Create(Rules));
             Statuses = Frozen.Copy(statuses);
+            Features = features ?? BattleFeatureSet.Empty;
         }
+
+        /// <summary>开战时冻结的属性目录、Buff 和持续来源；重试不重新读取外部配置。</summary>
+        public BattleFeatureSet Features { get; }
 
         /// <summary>
         /// 按稳定 ID 线性查找能力定义；不检查角色授权或当前资源。
@@ -778,7 +787,7 @@ namespace ATFramework.Battle
         }
     }
 
-    /// <summary>针对某一状态修订的只读校验结果；含移动、代价和预测结果，不保证后续提交必定接纳。</summary>
+    /// <summary>针对某一状态修订的不可变候选结果；直接效果投影与完整执行结果分别保存，提交始终重新计算。</summary>
     public sealed class BattlePreview
     {
         /// <summary>拒绝码为 None 时本次预览校验通过；提交仍会重新检查当前决策和空间。</summary>
@@ -843,6 +852,21 @@ namespace ATFramework.Battle
         {
             get;
         }
+        /// <summary>本次精确候选的完整结束状态与有序事实；延迟行动只包含起手，拒绝或故障时为空。</summary>
+        public BattleCandidatePreview Candidate
+        {
+            get;
+        }
+        /// <summary>延迟落地的独立条件估计；不推进其间工作，也不能作为正式候选接纳。</summary>
+        public BattleCandidatePreview ConditionalEstimate
+        {
+            get;
+        }
+        /// <summary>可识别的执行失败诊断；内容预算失败使用 ContentBudgetExceeded，并保留执行器的结构化诊断。</summary>
+        public BattleCandidateFailure Failure
+        {
+            get;
+        }
 
         /// <summary>
         /// 捕获一次修订上的校验结果并复制路径与效果列表；拒绝时未填的预测字段保持默认值。
@@ -859,7 +883,10 @@ namespace ATFramework.Battle
             long? nextReadyAt = null,
             IEnumerable<BattleDamagePreview> hits = null,
             string diagnostic = null,
-            IEnumerable<BattleEffectOutcome> effects = null
+            IEnumerable<BattleEffectOutcome> effects = null,
+            BattleCandidatePreview candidate = null,
+            BattleCandidatePreview conditionalEstimate = null,
+            BattleCandidateFailure failure = null
         )
         {
             RejectCode = code;
@@ -874,6 +901,39 @@ namespace ATFramework.Battle
             NextReadyAt = nextReadyAt;
             PredictedHits = Frozen.Copy(hits);
             PredictedEffects = Frozen.Copy(effects);
+            Candidate = candidate;
+            ConditionalEstimate = conditionalEstimate;
+            Failure = failure;
+        }
+
+        /// <summary>
+        /// 保留合法性、位置、费用和排程，替换本次直接投影并附加独立候选结果。
+        /// 所有输入容器仍通过主构造器复制，已返回的预览不会因后续阶段而改变。
+        /// </summary>
+        internal BattlePreview(
+            BattlePreview plan,
+            IEnumerable<BattleDamagePreview> hits,
+            IEnumerable<BattleEffectOutcome> effects,
+            BattleCandidatePreview candidate = null,
+            BattleCandidatePreview conditionalEstimate = null
+        ) : this(
+            plan.RejectCode,
+            plan.StateRevision,
+            plan.Destination,
+            plan.Path,
+            plan.PathLength,
+            plan.MovementAtCost,
+            plan.EpCost,
+            plan.ResolveAt,
+            plan.NextReadyAt,
+            hits,
+            plan.Message,
+            effects,
+            candidate,
+            conditionalEstimate,
+            plan.Failure
+        )
+        {
         }
     }
 
@@ -947,6 +1007,19 @@ namespace ATFramework.Battle
             get;
         }
 
+        /// <summary>本视图修订的有效属性；伤害、移动、射程和资源上限使用同一结果。</summary>
+        public BattleAttributeValues Attributes { get; }
+        /// <summary>已深度冻结的活动 Buff 实例及逐层施加快照。</summary>
+        public IReadOnlyList<BattleBuffSnapshot> Buffs { get; }
+        /// <summary>基础及各来源贡献合并去重后的当前标签。</summary>
+        public IReadOnlyList<string> Tags { get; }
+        /// <summary>基础能力与活动来源授权合并后的能力目录。</summary>
+        public IReadOnlyList<string> Abilities { get; }
+        /// <summary>本角色贡献变更修订，用于属性缓存失效和来源快照追溯。</summary>
+        public long AttributeRevision { get; }
+        /// <summary>本波输入冻结的上下文倍率规则，执行中不回读后续移除的来源。</summary>
+        public IReadOnlyList<BattleContextRule> ContextRules { get; }
+
         /// <summary>
         /// 捕获角色当前事实并复制状态列表；不向消费者暴露运行态的写接口。
         /// </summary>
@@ -962,7 +1035,13 @@ namespace ATFramework.Battle
             long? castResolveAt,
             BattlePoint? castGroundTarget,
             string castAbilityId = null,
-            IEnumerable<BattleStatusSnapshot> statuses = null
+            IEnumerable<BattleStatusSnapshot> statuses = null,
+            BattleAttributeValues attributes = null,
+            IEnumerable<BattleBuffSnapshot> buffs = null,
+            IEnumerable<string> tags = null,
+            IEnumerable<string> abilities = null,
+            long attributeRevision = 0,
+            IEnumerable<BattleContextRule> contextRules = null
         )
         {
             Definition = definition;
@@ -977,6 +1056,12 @@ namespace ATFramework.Battle
             CastGroundTarget = castGroundTarget;
             CastAbilityId = castAbilityId;
             Statuses = Frozen.Copy(statuses);
+            Attributes = attributes ?? BattleAttributeValues.FromDefinition(definition);
+            Buffs = Frozen.Copy(buffs);
+            Tags = Frozen.Copy(tags);
+            Abilities = Frozen.Copy(abilities ?? definition.Abilities);
+            AttributeRevision = attributeRevision;
+            ContextRules = Frozen.Copy(contextRules);
         }
     }
 
@@ -1169,7 +1254,12 @@ namespace ATFramework.Battle
             long batchId,
             long eventSequence,
             long decisionSequence,
-            long creationSequence
+            long creationSequence,
+            IEnumerable<BattleCombatFact> combatFacts = null,
+            ulong randomState = 0,
+            ulong randomIncrement = 0,
+            long randomWordsConsumed = 0,
+            long randomContextsReserved = 0
         )
         {
             Definition = definition;
@@ -1187,7 +1277,23 @@ namespace ATFramework.Battle
             LastEventSequence = eventSequence;
             LastDecisionToken = decisionSequence;
             LastCreationSequence = creationSequence;
+            CombatFacts = Frozen.Copy(combatFacts);
+            RandomState = randomState;
+            RandomIncrement = randomIncrement;
+            RandomWordsConsumed = randomWordsConsumed;
+            RandomContextsReserved = randomContextsReserved;
         }
+
+        /// <summary>最近一次接纳步骤中的完整有序战斗事实。</summary>
+        public IReadOnlyList<BattleCombatFact> CombatFacts { get; }
+        /// <summary>本视图主随机流的内部状态，只读用于重试和预览一致性核验。</summary>
+        public ulong RandomState { get; }
+        /// <summary>主随机流的固定流选择参数。</summary>
+        public ulong RandomIncrement { get; }
+        /// <summary>主随机流累计消费的字数；拒绝和预览不推进。</summary>
+        public long RandomWordsConsumed { get; }
+        /// <summary>累计接纳的局部随机上下文数，每次合法根行动预留一次。</summary>
+        public long RandomContextsReserved { get; }
 
         /// <summary>
         /// 按本场角色 ID 查找已捕获的角色快照；不读取之后变化的运行状态。
@@ -1325,13 +1431,18 @@ namespace ATFramework.Battle
         /// <summary>
         /// 捕获一次发布的批次身份、AT 和有序事件；构造时复制事件容器。
         /// </summary>
-        internal BattleEventBatch(long batchId, long? actionId, long at, IEnumerable<BattleEvent> events)
+        internal BattleEventBatch(long batchId, long? actionId, long at, IEnumerable<BattleEvent> events,
+            IEnumerable<BattleCombatFact> combatFacts = null)
         {
             BatchId = batchId;
             ActionId = actionId;
             At = at;
             Events = Frozen.Copy(events);
+            CombatFacts = Frozen.Copy(combatFacts);
         }
+
+        /// <summary>本批落地、死亡捕获和后续反应形成的完整有序事实。</summary>
+        public IReadOnlyList<BattleCombatFact> CombatFacts { get; }
     }
 
     /// <summary>运行时一步推进或提交后的返回值；快照表示当前事实，可选批次供表现顺序消费。</summary>

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace ATFramework.Battle
 {
     /// <summary>
-    /// 保存一次行动规划的输入、选定能力和计算结果，供预览返回或同修订事务立即提交。
+    /// 保存一次行动的合法性、位置、费用与排程；效果由候选内核在独立阶段展开。
     /// 只携带 ActorId、冻结定义及快照化结果，不保存 Fork 中的可变角色引用。
     /// </summary>
     internal sealed class BattleActionPlan
@@ -25,7 +25,7 @@ namespace ATFramework.Battle
         /// </summary>
         internal BattlePreview Preview;
         /// <summary>
-        /// 规划阶段展开的受控效果；立即行动直接落地，延迟行动只用它展示预览，落地时重新计算。
+        /// 候选效果阶段展开的直接结果；延迟行动只在估计副本落地，正式完成时重新计算。
         /// </summary>
         internal List<BattleEffectOutcome> Effects = new List<BattleEffectOutcome>();
     }

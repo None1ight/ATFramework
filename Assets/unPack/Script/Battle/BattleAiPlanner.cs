@@ -405,7 +405,7 @@ namespace ATFramework.Battle
                     {
                         AddCandidate(
                             candidates,
-                            Radial(actor.Position, actor.Definition.MovementBudget * ring / 4, direction),
+                            Radial(actor.Position, actor.Attributes.MovementBudget * ring / 4, direction),
                             generatedId++,
                             options
                         );
@@ -420,7 +420,7 @@ namespace ATFramework.Battle
                             candidates,
                             Radial(
                                 target.Position,
-                                Math.Max(0, actor.Definition.AttackRange - AttackRangeInsetMetres),
+                                Math.Max(0, actor.Attributes.AttackRange - AttackRangeInsetMetres),
                                 direction
                             ),
                             generatedId++,
@@ -438,7 +438,7 @@ namespace ATFramework.Battle
                         baseLengths.Add(target.ActorId, BattleRuntime.PathLength(path));
                         AddCandidate(
                             candidates,
-                            PointAlong(path, actor.Definition.MovementBudget),
+                            PointAlong(path, actor.Attributes.MovementBudget),
                             generatedId,
                             options
                         );

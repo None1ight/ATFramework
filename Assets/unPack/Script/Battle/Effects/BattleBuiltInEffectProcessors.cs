@@ -17,6 +17,10 @@ namespace ATFramework.Battle
             yield return BattleEffectProcessorRegistration.Create(BattleEffectIds.Heal, new HealProcessor());
             yield return BattleEffectProcessorRegistration.Create(BattleEffectIds.Defend, new DefendProcessor());
             yield return BattleEffectProcessorRegistration.Create(BattleEffectIds.ApplyStatus, new ApplyStatusProcessor());
+            foreach (var registration in BattleBuffEffectProcessors.Create())
+            {
+                yield return registration;
+            }
         }
 
         /// <summary>读取来源物攻和目标物防的纯计算处理器。</summary>
@@ -45,8 +49,8 @@ namespace ATFramework.Battle
                             effect.Amount,
                             effect.Numerator,
                             effect.Denominator,
-                            context.Source.Definition.Attack,
-                            context.Target.Definition.Defense
+                            context.Source.Attributes.Attack,
+                            context.Target.Attributes.Defense
                         ),
                         true
                     )
@@ -77,8 +81,8 @@ namespace ATFramework.Battle
                             effect.Amount,
                             effect.Numerator,
                             effect.Denominator,
-                            context.Source.Definition.MagicAttack,
-                            context.Target.Definition.MagicDefense
+                            context.Source.Attributes.MagicAttack,
+                            context.Target.Attributes.MagicDefense
                         ),
                         true
                     )

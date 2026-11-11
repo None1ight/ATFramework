@@ -48,6 +48,15 @@ namespace ATFramework.Battle
         /// 当前状态实例列表；状态组件增删和推进，死亡时移除全部实例，Fork 深复制每个元素。
         /// </summary>
         internal readonly List<BattleStatusState> Statuses = new List<BattleStatusState>();
+        /// <summary>仅本 World 数据版本拥有的贡献、Buff 和反应状态，Fork 时深复制。</summary>
+        internal BattleActorFeatureState Features = new BattleActorFeatureState();
+        /// <summary>按贡献修订失效的属性缓存，不与候选副本共享可变数据。</summary>
+        internal BattleAttributeEvaluator AttributeEvaluator = new BattleAttributeEvaluator();
+        /// <summary>
+        /// 最近一次完整只读视图；查询须逐项核对当前事实后才可复用。
+        /// Fork 可共享不可变视图，任一候选的后续变化仅替换自己的缓存引用。
+        /// </summary>
+        internal ActorViewSnapshot CachedView;
         /// <summary>
         /// 生命是否仍大于零；时间轴有效性和结果应用据此跳过已死亡角色。
         /// </summary>
@@ -69,7 +78,10 @@ namespace ATFramework.Battle
                 Defending = Defending,
                 ReadyGeneration = ReadyGeneration,
                 ReadyAt = ReadyAt,
-                Cast = Cast?.Copy()
+                Cast = Cast?.Copy(),
+                Features = Features.Copy(),
+                AttributeEvaluator = AttributeEvaluator,
+                CachedView = CachedView
             };
             foreach (var status in Statuses)
             {

@@ -60,39 +60,12 @@ namespace ATFramework.Battle
         }
 
         /// <summary>
-        /// 先排除不存在或已死亡的所属角色，再用条目种类对应的身份核对当前事实。
-        /// 就绪匹配代数和 AT，吟唱匹配行动 ID 和落地 AT，周期匹配实例 ID、剩余次数和下次 AT。
-        /// 检查只读取快照，取消、死亡或状态移除都能让旧条目自然失效。
+        /// 委托当前只读上下文核对角色存活和条目对应的时间、身份及代次。
+        /// 直接读取本事务的底层状态，不创建角色或特性快照；取消、死亡或实例移除使旧条目自然失效。
         /// </summary>
         internal bool IsValid(BattleReadContext context, BattleTimelineItem entry)
         {
-            if (!context.TryActor(entry.ActorId, out var actor) || !actor.IsAlive)
-            {
-                return false;
-            }
-
-            if (entry.Kind == BattleTimelineKind.ActorReady)
-            {
-                return context.ReadyGeneration(entry.ActorId) == entry.ReadyGeneration && actor.ReadyAt == entry.At;
-            }
-
-            if (entry.Kind == BattleTimelineKind.CastComplete)
-            {
-                return actor.CastingActionId.HasValue && actor.CastingActionId == entry.ActionId && actor.CastResolveAt == entry.At;
-            }
-
-            if (entry.Kind == BattleTimelineKind.StatusTick && entry.StatusInstanceId.HasValue)
-            {
-                foreach (var status in actor.Statuses)
-                {
-                    if (status.InstanceId == entry.StatusInstanceId.Value)
-                    {
-                        return status.RemainingTicks > 0 && status.NextTickAt == entry.At;
-                    }
-                }
-            }
-
-            return false;
+            return context.IsTimelineEntryValid(entry);
         }
 
         /// <summary>
@@ -131,6 +104,10 @@ namespace ATFramework.Battle
             }
 
             context.Data.At = currentEntry.At;
+            context.Data.LastCombatFacts = Array.Empty<BattleCombatFact>();
+            context.Work = new BattleWorkBudget(
+                currentEntry.Kind + ":" + currentEntry.CreationSequence + ":" + context.At,
+                context.Initial.Definition.Version);
 
             var events = new List<BattleEvent>();
             long? actionId = null;
@@ -145,12 +122,23 @@ namespace ATFramework.Battle
             }
             else if (currentEntry.Kind == BattleTimelineKind.StatusTick)
             {
+                context.Random = context.Data.Random.ReserveContext();
                 context.Get<BattleStatusComponent>().Advance(
                     context,
                     currentEntry.ActorId,
                     currentEntry.StatusInstanceId.Value,
                     events
                 );
+                context.Get<BattleResolutionComponent>().CheckVictory(context, events);
+            }
+            else if (currentEntry.Kind == BattleTimelineKind.BuffTick)
+            {
+                BattleFeatureRuntime.Tick(context, currentEntry.ActorId, currentEntry.StatusInstanceId.Value, events);
+                context.Get<BattleResolutionComponent>().CheckVictory(context, events);
+            }
+            else if (currentEntry.Kind == BattleTimelineKind.BuffExpire)
+            {
+                BattleFeatureRuntime.Expire(context, currentEntry.ActorId, currentEntry.StatusInstanceId.Value, events);
                 context.Get<BattleResolutionComponent>().CheckVictory(context, events);
             }
             else
@@ -195,9 +183,12 @@ namespace ATFramework.Battle
                 case BattleTimelineKind.CastComplete:
                     return 0;
                 case BattleTimelineKind.StatusTick:
+                case BattleTimelineKind.BuffTick:
                     return 1;
-                case BattleTimelineKind.ActorReady:
+                case BattleTimelineKind.BuffExpire:
                     return 2;
+                case BattleTimelineKind.ActorReady:
+                    return 3;
                 default:
                     throw new InvalidOperationException("未知时间轴种类");
             }

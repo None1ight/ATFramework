@@ -18,6 +18,9 @@ namespace ATFramework.Tests.BattleNumerics
             BigIntegerIntermediateValues();
             ScaleAndFailureValues();
             NestedAndThreadScopes();
+#if NUMERICS_CURRENT_CORE
+            DiagnosticsCandidateScenarios.Run();
+#endif
             Console.WriteLine("PASS NUM-DIAG: counters, intermediate bits, scopes and compile boundary");
 #else
             var assembly = typeof(BattleAttributeEvaluator).Assembly;

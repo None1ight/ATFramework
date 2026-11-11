@@ -41,7 +41,7 @@ namespace ATFramework.Battle
                 else if (outcome is BattleHealOutcome heal)
                 {
                     projectedHpByActorId[outcome.TargetActorId] = (int)Math.Min(
-                        target.Definition.MaxHp,
+                        target.Attributes.MaxHp,
                         (long)hpBeforeOutcome + heal.Amount
                     );
                 }
@@ -68,58 +68,299 @@ namespace ATFramework.Battle
             List<BattleEvent> events
         )
         {
-            var aliveActorIdsBeforeOutcomes = new List<int>();
-            foreach (var actor in context.Actors())
+            context.Work = context.Work ?? new BattleWorkBudget(
+                "step:" + context.Data.ActionId + ":" + context.Data.EventSequence,
+                context.Initial.Definition.Version);
+            var wave = outcomes;
+            var waveIndex = 0;
+            while (wave.Count > 0)
             {
-                if (actor.IsAlive)
+                context.Work.Wave = waveIndex;
+                var candidates = new List<BattleRuleCandidate>();
+                var subsequent = new List<BattleReactionTask>();
+                var lethalFacts = new Dictionary<int, BattleCombatFact>();
+                var aliveBeforeWave = new List<int>();
+                foreach (var actor in context.Data.Actors)
                 {
-                    aliveActorIdsBeforeOutcomes.Add(actor.ActorId);
+                    if (actor.Alive)
+                    {
+                        aliveBeforeWave.Add(actor.Definition.ActorId);
+                    }
                 }
+
+                foreach (var outcome in wave)
+                {
+                    ApplyOne(context, sourceId, abilityId, outcome, candidates, subsequent, lethalFacts, events);
+                }
+
+                foreach (var targetId in aliveBeforeWave)
+                {
+                    if (!context.Data.ActorsById[targetId].Alive)
+                    {
+                        lethalFacts.TryGetValue(targetId, out var lethal);
+                        ConfirmDeath(context, targetId, lethal, candidates, events);
+                    }
+                }
+
+                subsequent.AddRange(BattleReactionRuntime.Admit(context, candidates, events));
+                wave = ResolveTasks(context, subsequent);
+                waveIndex++;
             }
 
+            context.Data.LastCombatFacts = Frozen.Copy(context.Work.Facts);
+        }
+
+        /// <summary>稳定顺序落地单个结果；普通反应须再次核对持有者存活，实际量和触发条件冻结到事实。</summary>
+        private static void ApplyOne(BattleExecutionContext context, int sourceId, string abilityId, BattleEffectOutcome outcome,
+            List<BattleRuleCandidate> candidates, List<BattleReactionTask> subsequent, Dictionary<int, BattleCombatFact> lethalFacts,
+            List<BattleEvent> events)
+        {
+            var origin = outcome.Origin ?? LegacyOrigin(context, sourceId, abilityId);
+            context.Work.Outcome(origin, outcome.TargetActorId, context.Data.CombatFactSequence);
+            if (origin.RequiredLivingOwnerActorId.HasValue
+                && !context.Data.ActorsById[origin.RequiredLivingOwnerActorId.Value].Alive)
+            {
+                context.Work.Skip("TaskOwnerDead");
+                return;
+            }
+
+            var targetBefore = context.Actor(outcome.TargetActorId);
+            if (!targetBefore.IsAlive)
+            {
+                context.Work.Skip("TaskTargetDead");
+                return;
+            }
+
+            var listeners = BattleReactionRuntime.CaptureBefore(context);
+            var sourceBefore = ReadSource(context, origin, targetBefore);
             var actors = context.Get<BattleActorComponent>();
-            var statuses = context.Get<BattleStatusComponent>();
-
-            // 这里只应用已经展开的结果；不因前一项改变防御或状态而重新计算后续伤害公式。
-            foreach (var outcome in outcomes)
+            BattleCombatFactKind? kind = null;
+            var requested = 0;
+            BattleBuffApplicationResult appliedBuff = null;
+            if (outcome is BattleDamageOutcome damage)
             {
-                var targetId = outcome.TargetActorId;
-                if (!context.Actor(targetId).IsAlive)
+                kind = BattleCombatFactKind.Damage;
+                requested = damage.Amount;
+                actors.Damage(context, origin.SourceActorId ?? sourceId, outcome.TargetActorId, damage.Amount, abilityId, events);
+            }
+            else if (outcome is BattleHealOutcome heal)
+            {
+                kind = BattleCombatFactKind.Heal;
+                requested = heal.Amount;
+                actors.Heal(context, origin.SourceActorId ?? sourceId, outcome.TargetActorId, heal.Amount, abilityId, events);
+            }
+            else if (outcome is BattleDefenseOutcome defense)
+            {
+                actors.SetDefense(context, outcome.TargetActorId, defense.Defending, abilityId, events);
+            }
+            else if (outcome is BattleApplyStatusOutcome status)
+            {
+                context.Get<BattleStatusComponent>().Apply(
+                    context, origin.SourceActorId ?? sourceId, outcome.TargetActorId, status, abilityId, events);
+            }
+            else if (outcome is BattleApplyBuffOutcome buff)
+            {
+                appliedBuff = BattleFeatureRuntime.Apply(context, outcome.TargetActorId, buff, origin, events);
+                if (appliedBuff.Succeeded)
                 {
+                    kind = BattleCombatFactKind.BuffApplied;
+                    requested = buff.Layers;
+                }
+            }
+            else if (outcome is BattleRemoveBuffOutcome remove)
+            {
+                BattleFeatureRuntime.Remove(context, outcome.TargetActorId, remove, events);
+            }
+            else if (outcome is BattleReleaseSourceOutcome release)
+            {
+                BattleFeatureRuntime.Release(context, outcome.TargetActorId, release.SourceHandle, events);
+            }
+
+            if (!kind.HasValue)
+            {
+                return;
+            }
+
+            var targetAfter = context.Actor(outcome.TargetActorId);
+            var actual = requested;
+            if (kind == BattleCombatFactKind.Damage)
+            {
+                actual = targetBefore.Hp - targetAfter.Hp;
+            }
+            else if (kind == BattleCombatFactKind.Heal)
+            {
+                actual = targetAfter.Hp - targetBefore.Hp;
+            }
+            var lethal = kind == BattleCombatFactKind.Damage && targetBefore.IsAlive && !targetAfter.IsAlive;
+            var fact = CreateFact(context, kind.Value, origin, requested, actual, lethal, sourceBefore,
+                ReadSource(context, origin, targetAfter), targetBefore, targetAfter);
+            BattleReactionRuntime.AttachFact(context, listeners, fact, candidates);
+            if (lethal)
+            {
+                lethalFacts.Add(outcome.TargetActorId, fact);
+            }
+
+            if (appliedBuff != null
+                && (appliedBuff.Kind == BattleBuffApplyKind.Applied || appliedBuff.Kind == BattleBuffApplyKind.Replaced)
+                && appliedBuff.Instance.Definition.OnApplyEffects.Count > 0)
+            {
+                context.Work.BeginOnApply(fact, origin, appliedBuff.Instance);
+                var causalPath = context.Work.Admit();
+                subsequent.Add(new BattleReactionTask
+                {
+                    OwnerActorId = sourceBefore.ActorId,
+                    CapturedSource = origin.SourceActorId.HasValue ? null : sourceBefore,
+                    RequiresLivingOwner = false,
+                    CreditedSourceActorId = origin.SourceActorId,
+                    RuleOwnerActorId = origin.RuleOwnerActorId,
+                    Effects = appliedBuff.Instance.Definition.OnApplyEffects,
+                    Targets = new[] { outcome.TargetActorId },
+                    Source = origin.Source,
+                    SourceHandle = origin.SourceHandle,
+                    AbilityId = origin.AbilityId,
+                    Path = origin.EffectPath + "/on-apply",
+                    Origin = appliedBuff.Instance.Definition.Origin,
+                    RuleId = origin.RuleId,
+                    BindingId = origin.BindingId,
+                    BuffInstanceId = appliedBuff.Instance.InstanceId,
+                    CausalPath = causalPath,
+                    Trigger = fact,
+                    Depth = origin.Depth + 1,
+                    CanTrigger = origin.CanTrigger
+                });
+            }
+        }
+
+        /// <summary>捕获死亡规则与数值后清空贡献，再用死亡账本生成后续准入候选。</summary>
+        private static void ConfirmDeath(BattleExecutionContext context, int targetId, BattleCombatFact lethal,
+            List<BattleRuleCandidate> candidates, List<BattleEvent> events)
+        {
+            var before = context.Actor(targetId);
+            var listeners = BattleReactionRuntime.CaptureBefore(context);
+            var ledger = BattleReactionRuntime.CaptureDeath(context.Data.ActorsById[targetId]);
+            context.Get<BattleActorComponent>().ClearOnDeath(context, targetId, events);
+            context.Get<BattleStatusComponent>().RemoveAll(context, targetId, events);
+            BattleFeatureRuntime.RemoveAll(context, targetId, events);
+            var after = context.Actor(targetId);
+            events.Add(context.Event(new BattleActorDiedPayload(targetId, before, after)));
+            var origin = new BattleOutcomeOrigin
+            {
+                SourceActorId = lethal?.SourceActorId,
+                RuleOwnerActorId = lethal?.RuleOwnerActorId,
+                Source = lethal?.SourceIdentity ?? BattleSourceIdentity.Environment("death-without-damage"),
+                SourceHandle = lethal?.SourceHandle,
+                RuleId = lethal?.RuleId,
+                BindingId = lethal?.BindingId,
+                BuffInstanceId = lethal?.BuffInstanceId,
+                CausalPath = lethal?.CausalPath,
+                RootId = lethal?.RootId,
+                ParentSequence = lethal?.Sequence,
+                Depth = lethal?.Depth ?? 0,
+                CanTrigger = lethal?.CanTrigger ?? true,
+                EffectPath = (lethal?.EffectPath ?? "state") + "/death[" + targetId + "]",
+                ContentOrigin = lethal?.Origin ?? "state"
+            };
+            var fact = CreateFact(context, BattleCombatFactKind.ActorDied, origin, 0, 0, false,
+                lethal?.SourceBefore, lethal?.SourceAfter, before, after);
+            BattleReactionRuntime.AttachFact(context, listeners, fact, candidates, ledger);
+        }
+
+        /// <summary>将已准入任务整波计算，保留普通任务的落地存活门禁；死亡任务使用捕获数值。</summary>
+        private static List<BattleEffectOutcome> ResolveTasks(BattleExecutionContext context, List<BattleReactionTask> tasks)
+        {
+            var wave = new List<BattleEffectOutcome>();
+            foreach (var task in tasks)
+            {
+                context.Work.BeginTask(task);
+                if (task.RequiresLivingOwner && !task.Death && !context.Data.ActorsById[task.OwnerActorId].Alive)
+                {
+                    context.Work.Skip("TaskOwnerDead");
                     continue;
                 }
 
-                if (outcome is BattleDamageOutcome damage)
+                var source = task.CapturedSource ?? context.Actor(task.OwnerActorId);
+                var targets = new List<ActorViewSnapshot>();
+                foreach (var targetId in task.Targets)
                 {
-                    actors.Damage(context, sourceId, targetId, damage.Amount, abilityId, events);
+                    var target = context.Actor(targetId);
+                    if (target.IsAlive)
+                    {
+                        targets.Add(target);
+                    }
                 }
-                else if (outcome is BattleHealOutcome heal)
+
+                if (targets.Count == 0)
                 {
-                    actors.Heal(context, sourceId, targetId, heal.Amount, abilityId, events);
+                    context.Work.Skip("NoLivingTaskTargets");
                 }
-                else if (outcome is BattleDefenseOutcome defense)
+
+                var produced = context.Get<BattleEffectComponent>().ResolveWave(context, source, targets, task.Effects,
+                    task.AbilityId, task.Trigger, false, task.Path);
+                foreach (var outcome in produced)
                 {
-                    actors.SetDefense(context, targetId, defense.Defending, abilityId, events);
-                }
-                else if (outcome is BattleApplyStatusOutcome status)
-                {
-                    statuses.Apply(context, sourceId, targetId, status, abilityId, events);
+                    outcome.Origin.SourceActorId = task.CreditedSourceActorId;
+                    outcome.Origin.RuleOwnerActorId = task.RuleOwnerActorId;
+                    outcome.Origin.RequiredLivingOwnerActorId = task.RequiresLivingOwner && !task.Death
+                        ? task.OwnerActorId : (int?)null;
+                    outcome.Origin.Source = task.Source;
+                    outcome.Origin.SourceHandle = task.SourceHandle;
+                    outcome.Origin.ContentOrigin = task.Origin;
+                    outcome.Origin.RuleId = task.RuleId;
+                    outcome.Origin.BindingId = task.BindingId;
+                    outcome.Origin.BuffInstanceId = task.BuffInstanceId;
+                    outcome.Origin.CausalPath = task.CausalPath;
+                    outcome.Origin.RootId = task.Trigger.RootId;
+                    outcome.Origin.ParentSequence = task.Trigger.Sequence;
+                    outcome.Origin.Depth = task.Depth;
+                    outcome.Origin.CanTrigger = task.CanTrigger;
+                    wave.Add(outcome);
                 }
             }
 
-            // 整批结束后才清理死亡；ActorId 顺序及各项 Before/After 的捕获时机保持稳定。
-            foreach (var targetId in aliveActorIdsBeforeOutcomes)
+            return wave;
+        }
+
+        /// <summary>分配本场事实序号并冻结因果根、父事件、请求量和实际量。</summary>
+        private static BattleCombatFact CreateFact(BattleExecutionContext context, BattleCombatFactKind kind, BattleOutcomeOrigin origin,
+            int requested, int actual, bool lethal, ActorViewSnapshot sourceBefore, ActorViewSnapshot sourceAfter,
+            ActorViewSnapshot targetBefore, ActorViewSnapshot targetAfter)
+        {
+            context.Data.CombatFactSequence = checked(context.Data.CombatFactSequence + 1);
+            var sequence = context.Data.CombatFactSequence;
+            var rootId = origin.RootId ?? context.Work.RootId + "/fact:" + sequence;
+            var fact = new BattleCombatFact(sequence, rootId, origin.ParentSequence, origin.Depth, origin.CanTrigger, kind,
+                origin.SourceActorId, origin.RuleOwnerActorId, origin.Source, origin.EffectPath, origin.ContentOrigin,
+                requested, actual, origin.Critical, lethal, sourceBefore, sourceAfter, targetBefore, targetAfter,
+                origin, context.Work.Wave);
+            context.Work.Facts.Add(fact);
+            return fact;
+        }
+
+        /// <summary>常规效果读取当前来源视图，死亡快照与显式环境来源保留捕获值。</summary>
+        private static ActorViewSnapshot ReadSource(BattleExecutionContext context, BattleOutcomeOrigin origin, ActorViewSnapshot fallback)
+        {
+            if (origin.SourceActorId.HasValue && context.TryActor(origin.SourceActorId.Value, out var source))
             {
-                var actorBeforeDeathCleanup = context.Actor(targetId);
-                if (actorBeforeDeathCleanup.IsAlive)
-                {
-                    continue;
-                }
-
-                actors.ClearOnDeath(context, targetId, events);
-                statuses.RemoveAll(context, targetId, events);
-                events.Add(context.Event(new BattleActorDiedPayload(targetId, actorBeforeDeathCleanup, context.Actor(targetId))));
+                return origin.SourceView != null && !origin.SourceView.IsAlive ? origin.SourceView : source;
             }
+
+            return origin.SourceView ?? fallback;
+        }
+
+        /// <summary>为旧状态周期构造兼容来源，来源死亡不撤销已施加的周期工作。</summary>
+        private static BattleOutcomeOrigin LegacyOrigin(BattleExecutionContext context, int sourceId, string abilityId)
+        {
+            var source = BattleSourceIdentity.Ability(sourceId, abilityId ?? "legacy");
+            return new BattleOutcomeOrigin
+            {
+                SourceActorId = sourceId,
+                SourceView = context.Actor(sourceId),
+                Source = source,
+                SourceHandle = source.Key,
+                AbilityId = abilityId ?? "legacy",
+                EffectPath = abilityId ?? "legacy",
+                ContentOrigin = abilityId ?? "legacy"
+            };
         }
 
         /// <summary>

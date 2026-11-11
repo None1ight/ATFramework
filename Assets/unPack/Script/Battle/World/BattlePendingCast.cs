@@ -26,13 +26,17 @@ namespace ATFramework.Battle
         /// 输入锁定的地面中心，单位米；范围目标在落地时按该位置重新筛选。
         /// </summary>
         internal BattlePoint? GroundTarget;
+        /// <summary>起手已预留的局部随机上下文；取消不退还主流，Fork 独立复制。</summary>
+        internal BattleRandomContext Random;
 
         /// <summary>
         /// 复制吟唱容器，使候选事务可独立清空或替换它；能力定义及值类型输入保持共享或按值复制。
         /// </summary>
         internal BattlePendingCast Copy()
         {
-            return (BattlePendingCast)MemberwiseClone();
+            var copy = (BattlePendingCast)MemberwiseClone();
+            copy.Random = Random?.Clone();
+            return copy;
         }
     }
 }

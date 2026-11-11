@@ -9,6 +9,11 @@ namespace ATFramework.Battle
     /// </summary>
     internal sealed class BattleExecutionContext : BattleReadContext
     {
+        /// <summary>本次根行动的局部随机流，延迟落地恢复起手时保存的副本。</summary>
+        internal BattleRandomContext Random;
+        /// <summary>候选内共享的有界工作与因果事实计数器，不写回权威 World。</summary>
+        internal BattleWorkBudget Work;
+
         /// <summary>
         /// 为当前事务绑定可变数据和查询端口；构造本身不复制数据，也不决定事务何时被接纳。
         /// </summary>
@@ -44,7 +49,7 @@ namespace ATFramework.Battle
         internal BattleEventBatch Publish(long? actionId, List<BattleEvent> events)
         {
             Data.BatchId = checked(Data.BatchId + 1);
-            return new BattleEventBatch(Data.BatchId, actionId, At, events);
+            return new BattleEventBatch(Data.BatchId, actionId, At, events, Data.LastCombatFacts);
         }
     }
 }

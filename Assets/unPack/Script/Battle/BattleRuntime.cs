@@ -68,6 +68,7 @@ namespace ATFramework.Battle
 
             Check(teams.Contains(BattleTeam.Player) && teams.Contains(BattleTeam.Enemy), "Actors", "必须包含双方角色");
             BattleContentValidator.Validate(definition, effects ?? new BattleEffectRegistry());
+            BattleFeatureValidator.Validate(definition, effects ?? new BattleEffectRegistry());
         }
 
         /// <summary>

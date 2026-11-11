@@ -1,0 +1,13 @@
+{
+  "name": "ATFramework.Battle.Buffs.Tests",
+  "rootNamespace": "ATFramework.Battle.Tests",
+  "references": [
+    "ATFramework.Battle.Core"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

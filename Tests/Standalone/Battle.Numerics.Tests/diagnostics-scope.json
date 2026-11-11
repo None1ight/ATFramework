@@ -1,0 +1,11 @@
+{
+  "directories": [
+    "Assets/unPack/Script/Battle/Attributes"
+  ],
+  "files": [
+    "Tests/Standalone/Battle.Numerics.Tests/DiagnosticsScenarios.cs",
+    "Tests/Standalone/Battle.Numerics.Tests/DiagnosticsCandidateScenarios.cs",
+    "Tests/Standalone/Battle.Numerics.Tests/Program.cs"
+  ],
+  "exclude": []
+}

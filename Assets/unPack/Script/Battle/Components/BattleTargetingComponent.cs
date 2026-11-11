@@ -126,7 +126,7 @@ namespace ATFramework.Battle
                 return BattleRejectCode.UnwalkablePoint;
             }
 
-            if (destination.DistanceTo(aimPoint) > targeting.RangeFor(actor.Definition))
+            if (destination.DistanceTo(aimPoint) > (targeting.UseActorAttackRange ? actor.Attributes.AttackRange : targeting.Range))
             {
                 return BattleRejectCode.OutOfRange;
             }
@@ -175,7 +175,7 @@ namespace ATFramework.Battle
                     && targeting.AllowsTarget(source.Definition, target.Definition))
                 {
                     var targetPosition = target.ActorId == sourceId ? sourcePosition : target.Position;
-                    if (sourcePosition.DistanceTo(targetPosition) <= targeting.RangeFor(source.Definition)
+                    if (sourcePosition.DistanceTo(targetPosition) <= targeting.RangeFor(source)
                         && (!targeting.RequiresLineOfSight
                         || context.Space.HasLineOfSight(sourcePosition, targetPosition)))
                     {

@@ -41,7 +41,6 @@ namespace ATFramework.Battle
                 ground
             );
             var source = context.Actor(sourceId);
-            var outcomes = new List<BattleEffectOutcome>();
             var facing = BattleMath.Direction(source.Position, sourcePosition, source.Facing);
             if (targetActorId.HasValue)
             {
@@ -59,18 +58,90 @@ namespace ATFramework.Battle
 
             // 投影只替换本次计算需要的来源事实；不把移动、扣费或朝向写入角色。
             var sourceView = context.Get<BattleActorComponent>().Project(source, sourcePosition, sourceEp, facing);
+            var targetViews = new List<ActorViewSnapshot>();
             foreach (var targetId in targets)
             {
                 var targetView = targetId == sourceId ? sourceView : context.Actor(targetId);
-                ResolveEffects(
-                    context,
-                    new BattleEffectContext(sourceView, targetView, context.Rules, ability.AbilityId, context.At),
-                    ability.Effects,
-                    outcomes
-                );
+                targetViews.Add(targetView);
             }
 
-            return outcomes;
+            return ResolveWave(context, sourceView, targetViews, ability.Effects, ability.AbilityId, null, true);
+        }
+
+        /// <summary>按效果优先、目标次序计算整波结果；先精确上下文倍率，再独立暴击，尚不写入角色。</summary>
+        internal List<BattleEffectOutcome> ResolveWave(
+            BattleReadContext context,
+            ActorViewSnapshot source,
+            IReadOnlyList<ActorViewSnapshot> targets,
+            IReadOnlyList<BattleEffectDefinition> effects,
+            string abilityId,
+            BattleCombatFact trigger,
+            bool allowCritical,
+            string effectPath = null
+        )
+        {
+            var results = new List<BattleEffectOutcome>();
+            for (var effectIndex = 0; effectIndex < effects.Count; effectIndex++)
+            {
+                var effect = effects[effectIndex];
+                foreach (var target in targets)
+                {
+                    var produced = new List<BattleEffectOutcome>();
+                    if (effect.Spec is BattleEventAmountSpec eventAmount)
+                    {
+                        if (trigger == null)
+                        {
+                            throw new InvalidOperationException("实际损血比例效果只能由反应事实驱动");
+                        }
+
+                        var amount = checked((int)((long)trigger.ActualHpLoss * eventAmount.Numerator / eventAmount.Denominator));
+                        produced.Add(eventAmount.Heal ? (BattleEffectOutcome)new BattleHealOutcome(target.ActorId, amount)
+                            : new BattleDamageOutcome(target.ActorId, amount));
+                    }
+                    else
+                    {
+                        ResolveEffects(context, new BattleEffectContext(source, target, context.Rules, abilityId, context.At),
+                            new[] { effect }, produced);
+                    }
+
+                    foreach (var outcome in produced)
+                    {
+                        var origin = new BattleOutcomeOrigin
+                        {
+                            SourceActorId = source.ActorId,
+                            SourceView = source,
+                            Source = BattleSourceIdentity.Ability(source.ActorId, abilityId),
+                            SourceHandle = BattleSourceIdentity.Ability(source.ActorId, abilityId).Key,
+                            AbilityId = abilityId,
+                            EffectPath = (effectPath ?? abilityId) + "/effects[" + effectIndex + "]/target[" + target.ActorId + "]",
+                            ContentOrigin = abilityId
+                        };
+                        var resolved = outcome;
+                        if (outcome is BattleDamageOutcome damage)
+                        {
+                            var multipliers = BattleReactionRuntime.ContextMultipliers(context, source, target, abilityId);
+                            var amount = BattleAttributeMath.ScaleBasisPoints(damage.Amount, multipliers);
+                            var canCrit = allowCritical
+                                && (effect.Spec is BattlePhysicalDamageSpec || effect.Spec is BattleMagicDamageSpec);
+                            if (canCrit && context is BattleExecutionContext execution)
+                            {
+                                origin.Critical = execution.Random.RollProbability(source.Attributes.CritRate);
+                                if (origin.Critical)
+                                {
+                                    amount = BattleAttributeMath.ScaleBasisPoints(amount, new[] { source.Attributes.CritMultiplier });
+                                }
+                            }
+
+                            resolved = new BattleDamageOutcome(target.ActorId, amount);
+                        }
+
+                        resolved.Origin = origin;
+                        results.Add(resolved);
+                    }
+                }
+            }
+
+            return results;
         }
 
         /// <summary>
@@ -158,9 +229,21 @@ namespace ATFramework.Battle
 
                     if (!(outcome is BattleDamageOutcome) && !(outcome is BattleHealOutcome)
                         && !(outcome is BattleDefenseOutcome)
-                        && !(outcome is BattleApplyStatusOutcome))
+                        && !(outcome is BattleApplyStatusOutcome)
+                        && !(outcome is BattleApplyBuffOutcome)
+                        && !(outcome is BattleRemoveBuffOutcome)
+                        && !(outcome is BattleReleaseSourceOutcome))
                     {
                         throw new InvalidOperationException("未知受控效果类型");
+                    }
+
+                    if (outcome is BattleApplyBuffOutcome buff)
+                    {
+                        var definition = context.Initial.Definition.Features.Buffs.Get(buff.BuffId);
+                        if (buff.Layers <= 0 || buff.Layers > definition.MaxLayers)
+                        {
+                            throw new InvalidOperationException("Buff 层数超限");
+                        }
                     }
 
                     if (outcome is BattleApplyStatusOutcome status)

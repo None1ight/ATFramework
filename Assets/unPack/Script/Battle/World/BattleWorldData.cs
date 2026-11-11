@@ -57,6 +57,16 @@ namespace ATFramework.Battle
         /// 本场状态实例 ID 的递增来源；每次施加状态分配新 ID，移除后不复用旧实例身份。
         /// </summary>
         internal long StatusSequence;
+        /// <summary>本场 Buff 实例单调序号；候选失败时随副本丢弃。</summary>
+        internal long BuffSequence;
+        /// <summary>本场反应绑定单调序号，与 Buff 身份分开分配。</summary>
+        internal long BindingSequence;
+        /// <summary>本场已接纳的战斗事实单调序号。</summary>
+        internal long CombatFactSequence;
+        /// <summary>最近接纳步骤的不可变事实集合，快照复用该只读结果。</summary>
+        internal IReadOnlyList<BattleCombatFact> LastCombatFacts = System.Array.Empty<BattleCombatFact>();
+        /// <summary>本数据版本独占的主随机流，Fork 时复制。</summary>
+        internal BattleRandomStream Random;
         /// <summary>
         /// 当前获准提交行动的角色 ID；只在 AwaitDecision 有效，提交、结束或故障时清空。
         /// </summary>
@@ -101,6 +111,11 @@ namespace ATFramework.Battle
                 DecisionSequence = DecisionSequence,
                 CreationSequence = CreationSequence,
                 StatusSequence = StatusSequence,
+                BuffSequence = BuffSequence,
+                BindingSequence = BindingSequence,
+                CombatFactSequence = CombatFactSequence,
+                LastCombatFacts = LastCombatFacts,
+                Random = Random?.Clone(),
                 DecisionActorId = DecisionActorId,
                 DecisionToken = DecisionToken,
                 // 定义、结果及事实批次均为不可变对象；复制待交付槽位，消费槽位不会影响另一份数据。

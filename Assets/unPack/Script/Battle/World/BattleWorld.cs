@@ -60,7 +60,9 @@ namespace ATFramework.Battle
             _data = new BattleWorldData
             {
                 At = initial.At,
-                Phase = BattlePhase.CanAdvance
+                Phase = BattlePhase.CanAdvance,
+                Random = BattleRandomStream.FromEncounter(initial.Definition.Features.RunSeed,
+                    initial.Definition.Features.EncounterOrdinal, initial.Definition.Features.EncounterId)
             };
             // 仅在组装阶段注册；构造完成后没有增删组件的入口，也不在 fork 时重建组件。
             Register(new BattleActorComponent());
@@ -153,7 +155,7 @@ namespace ATFramework.Battle
                     {
                         var initialReadyCostAt = BattleMath.SpeedAdjusted(
                             context.Rules.InitialReadyBase,
-                            actor.Definition.Speed
+                            actor.Attributes.Speed
                         );
                         readyAt = checked(initial.At + initialReadyCostAt);
                     }
@@ -226,7 +228,8 @@ namespace ATFramework.Battle
                     }
                 }
 
-                if (actor.Hp < 0 || actor.Hp > definition.MaxHp || actor.Ep < 0 || actor.Ep > definition.MaxEp)
+                var attributes = BattleFeatureAttributes.Calculate(definition, initial.Definition.Features.Contributions);
+                if (actor.Hp < 0 || actor.Hp > attributes.MaxHp || actor.Ep < 0 || actor.Ep > attributes.MaxEp)
                 {
                     throw new BattlePreparationException("角色资源超出定义区间: " + actor.ActorId);
                 }
@@ -255,8 +258,8 @@ namespace ATFramework.Battle
         }
 
         /// <summary>
-        /// 在当前已接纳数据上运行只读规划，普通拒绝仅返回预览，不消耗当前决策。
-        /// 规划抛出异常时记录故障，并把新故障批次放入待取槽位，由会话另行交付。
+        /// 在独立副本执行完整候选；合法预览、普通拒绝及类型化预算失败不消耗当前决策。
+        /// 内部异常仍记录故障，并把新故障批次放入待取槽位，由会话另行交付。
         /// </summary>
         internal BattlePreview Evaluate(BattleActionIntent intent)
         {
@@ -267,19 +270,26 @@ namespace ATFramework.Battle
             catch (Exception exception)
             {
                 _data.PendingFaultBatch = ReportFault("预览内部错误", exception);
-                return new BattlePreview(BattleRejectCode.BattleFaulted, _data.Revision, diagnostic: _data.Fault);
+                return new BattlePreview(
+                    BattleRejectCode.BattleFaulted,
+                    _data.Revision,
+                    diagnostic: _data.Fault,
+                    failure: BattleCandidateFailure.FromException(exception)
+                );
             }
         }
 
         /// <summary>
-        /// 用指定空间端口运行同一行动规划器，返回合法预览或拒绝码。
+        /// 用指定空间端口 Fork 并运行同一完整候选内核，返回不可变预览或拒绝码。
         /// 此入口不捕获计算异常，供 AI 候选搜索在自身边界统一报告故障。
         /// </summary>
         /// <param name="queries">本次规划使用的查询服务，不替换 World 的默认空间依赖。</param>
         /// <param name="intent">基于当前决策构造的候选输入。</param>
         internal BattlePreview EvaluateForPlanning(BattleActionIntent intent, IBattleSpace queries)
         {
-            return Get<BattleActionComponent>().BuildPlan(new BattleReadContext(this, _data, queries), intent).Preview;
+            var candidate = ExecuteCandidate(intent, queries);
+            candidate.ThrowIfInternalFailure();
+            return candidate.Preview;
         }
 
         /// <summary>
@@ -292,20 +302,16 @@ namespace ATFramework.Battle
         {
             try
             {
-                // 规划可能调用外部空间／效果服务，后续写入与事件构造都留在独立候选中。
-                var staged = _data.Fork();
-                var context = new BattleExecutionContext(this, staged, queries);
-                var plan = Get<BattleActionComponent>().BuildPlan(context, intent);
-                if (!plan.Preview.IsValid)
+                var candidate = ExecuteCandidate(intent, queries);
+                candidate.ThrowIfInternalFailure();
+                if (candidate.Status != BattleCandidateExecutionStatus.Succeeded)
                 {
-                    return new SubmitResult(false, plan.Preview.RejectCode, plan.Preview, Read().Step());
+                    return new SubmitResult(false, candidate.Preview.RejectCode, candidate.Preview, Read().Step());
                 }
 
-                var result = Get<BattleActionComponent>().Commit(context, plan);
-
                 // 完成状态、序号和事实构造后才整体接纳；任何异常都丢弃整个候选数据。
-                _data = staged;
-                return result;
+                _data = candidate.Data;
+                return candidate.Result;
             }
             catch (Exception exception)
             {
@@ -313,8 +319,129 @@ namespace ATFramework.Battle
                 return new SubmitResult(
                     false,
                     BattleRejectCode.BattleFaulted,
-                    new BattlePreview(BattleRejectCode.BattleFaulted, _data.Revision, diagnostic: _data.Fault),
+                    new BattlePreview(
+                        BattleRejectCode.BattleFaulted,
+                        _data.Revision,
+                        diagnostic: _data.Fault,
+                        failure: BattleCandidateFailure.FromException(exception)
+                    ),
                     Read().Step(batch)
+                );
+            }
+        }
+
+        /// <summary>
+        /// 统一规划、效果展开、真实结算及完整结果构造；不调用公开 Evaluate／Submit，也不接纳数据。
+        /// 延迟直接投影与落地估计只使用额外副本，正式候选仅包含费用、吟唱及恢复排程。
+        /// </summary>
+        private BattleCandidateExecution ExecuteCandidate(BattleActionIntent intent, IBattleSpace queries)
+        {
+            var origin = _data;
+            var observedRevision = origin.Revision;
+            try
+            {
+                var staged = origin.Fork();
+                staged.LastCombatFacts = Array.Empty<BattleCombatFact>();
+                var context = new BattleExecutionContext(this, staged, queries);
+                var actions = Get<BattleActionComponent>();
+                var plan = actions.BuildPlan(context, intent);
+                if (!plan.Preview.IsValid)
+                {
+                    return new BattleCandidateExecution(plan.Preview, BattleCandidateExecutionStatus.CommandRejected);
+                }
+
+                context.Random = staged.Random.ReserveContext();
+                context.Work = new BattleWorkBudget(
+                    "action:" + checked(staged.ActionId + 1), context.Initial.Definition.Version);
+
+                BattleExecutionContext estimateContext = null;
+                if (plan.Ability.Timing.IsDelayed)
+                {
+                    estimateContext = new BattleExecutionContext(this, staged.Fork(), queries);
+                    estimateContext.Random = context.Random.Clone();
+                    estimateContext.Work = new BattleWorkBudget(context.Work.RootId, context.Initial.Definition.Version);
+                }
+
+                // 保持旧直接字段的计算时机；延迟试算的随机与缓存写入不会进入起手候选。
+                actions.ResolvePlannedEffects(estimateContext ?? context, plan);
+                var result = actions.Commit(context, plan);
+                var exact = new BattleCandidatePreview(
+                    BattleCandidateAccuracy.Exact,
+                    observedRevision,
+                    plan.Preview.ResolveAt,
+                    result.Step,
+                    combatFacts: staged.LastCombatFacts
+                );
+                var estimate = estimateContext == null ? null : EstimateDelayedCandidate(estimateContext, plan);
+
+                // 外部端口可同步重入；较新事务或故障已经成立时，不允许旧候选覆盖它。
+                if (!ReferenceEquals(_data, origin) || _data.Revision != observedRevision)
+                {
+                    var code = BattleRejectCode.StaleDecisionToken;
+                    if (_data.Phase == BattlePhase.Faulted)
+                    {
+                        code = BattleRejectCode.BattleFaulted;
+                    }
+                    else if (_data.Phase == BattlePhase.Ended)
+                    {
+                        code = BattleRejectCode.BattleEnded;
+                    }
+                    return new BattleCandidateExecution(
+                        new BattlePreview(code, _data.Revision),
+                        BattleCandidateExecutionStatus.CommandRejected
+                    );
+                }
+
+                var preview = new BattlePreview(plan.Preview, plan.Preview.PredictedHits, plan.Effects, exact, estimate);
+                return new BattleCandidateExecution(
+                    staged,
+                    new SubmitResult(true, BattleRejectCode.None, preview, result.Step, result.ActionId)
+                );
+            }
+            catch (BattleBudgetExceededException exception)
+            {
+                return new BattleCandidateExecution(
+                    new BattlePreview(
+                        BattleRejectCode.ContentBudgetExceeded,
+                        observedRevision,
+                        diagnostic: exception.Message,
+                        failure: BattleCandidateFailure.FromException(exception)
+                    ),
+                    BattleCandidateExecutionStatus.ExecutionBudgetExceeded
+                );
+            }
+            catch (Exception exception)
+            {
+                return new BattleCandidateExecution(exception);
+            }
+        }
+
+        /// <summary>
+        /// 在额外副本复制同一起手后执行条件落地；不执行其间行动，不接纳此副本的任何序号或状态。
+        /// 新增完整估计的失败只使估计不可用，保留原有合法起手以及正式落地时的故障契约。
+        /// </summary>
+        private BattleCandidatePreview EstimateDelayedCandidate(BattleExecutionContext context, BattleActionPlan plan)
+        {
+            try
+            {
+                var actions = Get<BattleActionComponent>();
+                actions.Commit(context, plan);
+                return new BattleCandidatePreview(
+                    BattleCandidateAccuracy.ConditionalEstimate,
+                    plan.Preview.StateRevision,
+                    plan.Preview.ResolveAt,
+                    actions.EstimateCast(context, plan),
+                    combatFacts: context.Data.LastCombatFacts
+                );
+            }
+            catch (Exception exception)
+            {
+                return new BattleCandidatePreview(
+                    BattleCandidateAccuracy.ConditionalEstimate,
+                    plan.Preview.StateRevision,
+                    plan.Preview.ResolveAt,
+                    null,
+                    BattleCandidateFailure.FromException(exception)
                 );
             }
         }
@@ -370,6 +497,7 @@ namespace ATFramework.Battle
         /// <summary>
         /// 在当前已接纳数据上记录第一次故障，撤销当前决策并尽可能递增修订号。
         /// 事件与批次序号尚有空间时构造故障事实；序号耗尽仍保留故障状态，重复报告不再生成批次。
+        /// 沿异常的 InnerException 链保留预算失败已冻结的结构化诊断，不解析文本或接纳失败候选。
         /// </summary>
         /// <param name="context">供诊断读取的失败阶段描述。</param>
         /// <returns>首次故障生成的批次；已故障或无法分配事件／批次序号时为 null。</returns>
@@ -396,10 +524,23 @@ namespace ATFramework.Battle
                 return null;
             }
 
+            BattleBudgetDiagnostic budgetDiagnostic = null;
+            for (var cause = exception; cause != null; cause = cause.InnerException)
+            {
+                if (cause is BattleBudgetExceededException budgetExceeded)
+                {
+                    budgetDiagnostic = budgetExceeded.Diagnostic;
+                    break;
+                }
+            }
+
             var execution = new BattleExecutionContext(this, _data, Space);
             return execution.Publish(
                 null,
-                new List<BattleEvent> { execution.Event(new BattleFaultedPayload(_data.Fault)) }
+                new List<BattleEvent>
+                {
+                    execution.Event(new BattleFaultedPayload(_data.Fault, budgetDiagnostic))
+                }
             );
         }
     }

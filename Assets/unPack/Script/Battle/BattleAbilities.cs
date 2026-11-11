@@ -150,6 +150,12 @@ namespace ATFramework.Battle
             return UseActorAttackRange ? actor.AttackRange : Range;
         }
 
+        /// <summary>从当前冻结视图读取有效射程；Buff 和持续贡献已经参与属性结算，单位米。</summary>
+        public double RangeFor(ActorViewSnapshot actor)
+        {
+            return UseActorAttackRange ? actor.Attributes.AttackRange : Range;
+        }
+
         /// <summary>
         /// 仅判断身份和阵营：同一 ActorId 为自身，同队其他角色为友方。
         /// 存活、目标形状、射程和视线由调用方继续校验，所有关系校验共用此规则。
@@ -684,6 +690,8 @@ namespace ATFramework.Battle
     /// <summary>处理器返回的受控写入请求；运行时校验目标与数量后应用，构造结果本身不修改战斗。</summary>
     public abstract class BattleEffectOutcome
     {
+        /// <summary>结算器填入的不可外部构造的因果上下文，跟随结果跨波次传递。</summary>
+        internal BattleOutcomeOrigin Origin;
         /// <summary>本场目标角色 ID，不是角色集合下标。</summary>
         public int TargetActorId
         {

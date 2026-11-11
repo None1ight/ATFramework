@@ -18,7 +18,7 @@ namespace ATFramework.Battle
         /// </summary>
         /// <param name="context">绑定当前修订的读取视角；提交时也可传入候选执行上下文。</param>
         /// <param name="intent">待验证输入；为空时按 InvalidCommand 拒绝。</param>
-        /// <returns>包含合法预览与效果的计划，或保留首个拒绝原因的计划。</returns>
+        /// <returns>包含合法性、移动、费用与排程的计划，或保留首个拒绝原因的计划；不调用效果处理器。</returns>
         internal BattleActionPlan BuildPlan(BattleReadContext context, BattleActionIntent intent)
         {
             var plan = new BattleActionPlan
@@ -101,7 +101,7 @@ namespace ATFramework.Battle
             }
 
             var abilityGranted = false;
-            foreach (var id in actor.Definition.Abilities)
+            foreach (var id in actor.Abilities)
             {
                 if (id == ability.AbilityId)
                 {
@@ -165,7 +165,7 @@ namespace ATFramework.Battle
             }
 
             var pathLengthMetres = BattleMath.PathLength(path);
-            if (pathLengthMetres > actor.Definition.MovementBudget)
+            if (pathLengthMetres > actor.Attributes.MovementBudget)
             {
                 return Rejected(context, plan, BattleRejectCode.MovementBudgetExceeded);
             }
@@ -186,23 +186,12 @@ namespace ATFramework.Battle
             var movementBaseAt = BattleMath.CheckedCeiling(pathLengthMetres * context.Rules.MovementAtPerMetre);
             long? resolveAt = ability.Timing.IsDelayed ? checked(context.At + BattleMath.SpeedAdjusted(
                 ability.Timing.CastAt,
-                actor.Definition.Speed
+                actor.Attributes.Speed
             )) : (long?)null;
             var nextReadyAt = checked((resolveAt ?? context.At) + BattleMath.SpeedAdjusted(
                 checked(ability.Timing.RecoveryAt + movementBaseAt),
-                actor.Definition.Speed
+                actor.Attributes.Speed
             ));
-            // 预览使用移动后、扣费后的施法者视图；即使是延迟能力也先计算一份当前预估。
-            plan.Effects = context.Get<BattleEffectComponent>().ResolveAbility(
-                context,
-                actor.ActorId,
-                ability,
-                destination,
-                intent.TargetActorId,
-                intent.GroundTarget,
-                actor.Ep - ability.EpCost
-            );
-            var damagePreviews = context.Get<BattleResolutionComponent>().DamagePreviews(context, plan.Effects);
             plan.Preview = new BattlePreview(
                 BattleRejectCode.None,
                 context.Revision,
@@ -212,11 +201,28 @@ namespace ATFramework.Battle
                 movementBaseAt,
                 ability.EpCost,
                 resolveAt,
-                nextReadyAt,
-                damagePreviews,
-                effects: plan.Effects
+                nextReadyAt
             );
             return plan;
+        }
+
+        /// <summary>
+        /// 在已通过合法性校验的候选中展开直接效果，保留原有移动后、扣费后来源投影及伤害字段含义。
+        /// 延迟能力必须传入额外副本；这里的计算、缓存或随机消耗不得进入正式起手候选。
+        /// </summary>
+        internal void ResolvePlannedEffects(BattleReadContext context, BattleActionPlan plan)
+        {
+            plan.Effects = context.Get<BattleEffectComponent>().ResolveAbility(
+                context,
+                plan.ActorId,
+                plan.Ability,
+                plan.Preview.Destination,
+                plan.Intent.TargetActorId,
+                plan.Intent.GroundTarget,
+                context.Actor(plan.ActorId).Ep - plan.Ability.EpCost
+            );
+            var hits = context.Get<BattleResolutionComponent>().DamagePreviews(context, plan.Effects);
+            plan.Preview = new BattlePreview(plan.Preview, hits, plan.Effects);
         }
 
         /// <summary>
@@ -331,6 +337,8 @@ namespace ATFramework.Battle
             var actors = context.Get<BattleActorComponent>();
             var pendingCast = actors.PendingCast(context, actorId);
             var actor = context.Actor(actorId);
+            context.Random = pendingCast.Random.Clone();
+            context.Work = new BattleWorkBudget("action:" + pendingCast.ActionId, context.Initial.Definition.Version);
             // 只锁定能力与输入 ID，落地时用当前事务重新选择目标和计算结果。
             var outcomes = context.Get<BattleEffectComponent>().ResolveAbility(
                 context,
@@ -341,15 +349,45 @@ namespace ATFramework.Battle
                 pendingCast.GroundTarget,
                 actor.Ep
             );
-            actors.CompleteCast(context, actorId, events);
+            FinishCast(context, actorId, pendingCast.Ability.AbilityId, outcomes, events);
+            return pendingCast.ActionId;
+        }
+
+        /// <summary>
+        /// 在独立估计副本中落地观察时已经计算的效果；只把时间移到预计落地 AT，不消费其间时间轴。
+        /// 正式完成仍经 CompleteCast 读取届时输入；估计异常由 World 标为不可用，不撤销合法起手。
+        /// </summary>
+        internal BattleStep EstimateCast(BattleExecutionContext context, BattleActionPlan plan)
+        {
+            var pendingCast = context.Get<BattleActorComponent>().PendingCast(context, plan.ActorId);
+            context.Data.At = plan.Preview.ResolveAt.Value;
+            var events = new List<BattleEvent>();
+            FinishCast(context, plan.ActorId, pendingCast.Ability.AbilityId, plan.Effects, events);
+            context.Get<BattleResolutionComponent>().CheckVictory(context, events);
+            context.Data.Revision = checked(context.Data.Revision + 1);
+            return context.Step(context.Publish(pendingCast.ActionId, events));
+        }
+
+        /// <summary>
+        /// 统一吟唱完成与条件估计的落地顺序：清除吟唱、记录完成事实，再调用当前结算执行器。
+        /// 新增效果、死亡与反应只要接入该执行器，即进入候选最终快照和同一有序事实列表。
+        /// </summary>
+        private static void FinishCast(
+            BattleExecutionContext context,
+            int actorId,
+            string abilityId,
+            List<BattleEffectOutcome> outcomes,
+            List<BattleEvent> events
+        )
+        {
+            context.Get<BattleActorComponent>().CompleteCast(context, actorId, events);
             context.Get<BattleResolutionComponent>().ApplyOutcomes(
                 context,
                 actorId,
-                pendingCast.Ability.AbilityId,
+                abilityId,
                 outcomes,
                 events
             );
-            return pendingCast.ActionId;
         }
     }
 }

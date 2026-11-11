@@ -474,15 +474,24 @@ namespace ATFramework.Battle
     /// <summary>运行故障已提交的全场事实；必须保留非空诊断供外部展示和重建。</summary>
     public sealed class BattleFaultedPayload : BattleEventPayload
     {
+        /// <summary>预算故障的冻结现场；其他故障为空，调用方无需解析诊断字符串。</summary>
+        public BattleBudgetDiagnostic BudgetDiagnostic
+        {
+            get;
+        }
+
         /// <summary>
         /// 记录非空运行故障诊断；空白文本无法作为可追溯故障事实。
         /// </summary>
-        public BattleFaultedPayload(string diagnostic) : base(BattleEventKind.Faulted, diagnostic: diagnostic)
+        public BattleFaultedPayload(string diagnostic, BattleBudgetDiagnostic budgetDiagnostic = null)
+            : base(BattleEventKind.Faulted, diagnostic: diagnostic)
         {
             if (string.IsNullOrWhiteSpace(diagnostic))
             {
                 throw new ArgumentException("故障事实必须提供诊断");
             }
+
+            BudgetDiagnostic = budgetDiagnostic;
         }
     }
 
@@ -497,9 +506,9 @@ namespace ATFramework.Battle
             if (actorId <= 0 || snapshot == null || snapshot.ActorId != actorId || !snapshot.Position.IsFinite
                 || !snapshot.Facing.IsFinite
                 || snapshot.Hp < 0
-                || snapshot.Hp > snapshot.Definition.MaxHp
+                || snapshot.Hp > snapshot.Attributes.MaxHp
                 || snapshot.Ep < 0
-                || snapshot.Ep > snapshot.Definition.MaxEp)
+                || snapshot.Ep > snapshot.Attributes.MaxEp)
             {
                 throw new ArgumentException("事实角色与必填权威快照不匹配");
             }

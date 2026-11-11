@@ -35,10 +35,26 @@ namespace ATFramework.Battle
                     Position = source.Position,
                     Facing = source.Facing,
                     Hp = source.Hp,
-                    Ep = source.Ep
+                    Ep = source.Ep,
+                    AttributeEvaluator = context.Initial.Definition.Features.AttributeEvaluator
                 };
                 context.Data.Actors.Add(actor);
                 context.Data.ActorsById.Add(definition.ActorId, actor);
+            }
+
+            foreach (var contribution in context.Initial.Definition.Features.Contributions)
+            {
+                if (!context.Data.ActorsById.TryGetValue(contribution.ActorId, out var target))
+                {
+                    throw new BattlePreparationException("贡献引用不存在的角色: " + contribution.ActorId);
+                }
+
+                target.Features.AddContribution(contribution, () => checked(++context.Data.BindingSequence));
+            }
+
+            foreach (var actor in context.Data.Actors)
+            {
+                BattleFeatureRuntime.Clamp(actor);
             }
 
             // 列表顺序也是后续目标展开和批末死亡清理的顺序，索引只负责按 ID 定位。
@@ -72,19 +88,24 @@ namespace ATFramework.Battle
         }
 
         /// <summary>
-        /// 把当前角色和每个状态实例复制为只读快照，供事件、查询和纯计算使用。
+        /// 把当前角色和每个状态实例冻结为只读快照，供事件、查询和纯计算使用。
         /// 死亡角色隐藏 ReadyAt；吟唱信息仍按此刻事实捕获，因此死亡清理前后快照可不同。
         /// </summary>
-        /// <remarks>每次调用都创建角色视图与状态列表，不返回当前事务的可变对象。</remarks>
+        /// <remarks>仅在全部可见事实相同时复用不可变视图，不返回当前事务的可变对象。</remarks>
         internal ActorViewSnapshot View(BattleActorState actor)
         {
+            if (MatchesView(actor, actor.CachedView))
+            {
+                return actor.CachedView;
+            }
+
             var statuses = new List<BattleStatusSnapshot>();
             foreach (var status in actor.Statuses)
             {
                 statuses.Add(status.View());
             }
 
-            return new ActorViewSnapshot(
+            actor.CachedView = new ActorViewSnapshot(
                 actor.Definition,
                 actor.Position,
                 actor.Facing,
@@ -96,8 +117,68 @@ namespace ATFramework.Battle
                 actor.Cast?.ResolveAt,
                 actor.Cast?.GroundTarget,
                 actor.Cast?.Ability.AbilityId,
-                statuses
+                statuses,
+                BattleFeatureAttributes.Calculate(actor),
+                actor.Features.Buffs.ConvertAll(instance => new BattleBuffSnapshot(instance)),
+                actor.Features.Tags(),
+                actor.Features.Abilities(actor.Definition.Abilities),
+                actor.Features.AttributeRevision,
+                ContextRules(actor)
             );
+            return actor.CachedView;
+        }
+
+        /// <summary>
+        /// 同步核对所有对外标量、来源修订及周期进度，不依赖调用方手动清理缓存。
+        /// 属性修订同时覆盖贡献、标签、技能、上下文规则和层快照的增删；次数及下跳单独比较。
+        /// </summary>
+        private static bool MatchesView(BattleActorState actor, ActorViewSnapshot snapshot)
+        {
+            if (snapshot == null || !ReferenceEquals(actor.Definition, snapshot.Definition)
+                || actor.Position != snapshot.Position || actor.Facing != snapshot.Facing
+                || actor.Hp != snapshot.Hp || actor.Ep != snapshot.Ep || actor.Defending != snapshot.IsDefending
+                || (actor.Alive ? actor.ReadyAt : null) != snapshot.ReadyAt
+                || actor.Cast?.ActionId != snapshot.CastingActionId
+                || actor.Cast?.ResolveAt != snapshot.CastResolveAt
+                || actor.Cast?.GroundTarget != snapshot.CastGroundTarget
+                || actor.Cast?.Ability.AbilityId != snapshot.CastAbilityId
+                || actor.Features.AttributeRevision != snapshot.AttributeRevision
+                || actor.Statuses.Count != snapshot.Statuses.Count || actor.Features.Buffs.Count != snapshot.Buffs.Count)
+            {
+                return false;
+            }
+
+            for (var statusIndex = 0; statusIndex < actor.Statuses.Count; statusIndex++)
+            {
+                var state = actor.Statuses[statusIndex];
+                var previous = snapshot.Statuses[statusIndex];
+                if (state.InstanceId != previous.InstanceId || state.Definition.StatusId != previous.StatusId
+                    || state.SourceActorId != previous.SourceActorId || state.TargetActorId != previous.TargetActorId
+                    || state.Stacks != previous.Stacks || state.AppliedAt != previous.AppliedAt
+                    || state.ExpiresAt != previous.ExpiresAt || state.NextTickAt != previous.NextTickAt
+                    || state.RemainingTicks != previous.RemainingTicks)
+                {
+                    return false;
+                }
+            }
+
+            for (var buffIndex = 0; buffIndex < actor.Features.Buffs.Count; buffIndex++)
+            {
+                var state = actor.Features.Buffs[buffIndex];
+                var previous = snapshot.Buffs[buffIndex];
+                if (state.InstanceId != previous.InstanceId || state.Definition.BuffId != previous.BuffId
+                    || state.SourceActorId != previous.SourceActorId || state.TargetActorId != previous.TargetActorId
+                    || !ReferenceEquals(state.Source, previous.Source) || state.SourceHandle != previous.SourceHandle
+                    || state.AppliedAt != previous.AppliedAt || state.ExpiresAt != previous.ExpiresAt
+                    || state.ExpiryGeneration != previous.ExpiryGeneration || state.NextTickAt != previous.NextTickAt
+                    || state.RemainingTicks != previous.RemainingTicks || state.RemainingUses != previous.RemainingUses
+                    || state.Layers.Count != previous.Layers.Count)
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         /// <summary>
@@ -118,8 +199,31 @@ namespace ATFramework.Battle
                 actor.CastResolveAt,
                 actor.CastGroundTarget,
                 actor.CastAbilityId,
-                actor.Statuses
+                actor.Statuses,
+                actor.Attributes,
+                actor.Buffs,
+                actor.Tags,
+                actor.Abilities,
+                actor.AttributeRevision,
+                actor.ContextRules
             );
+        }
+
+        /// <summary>按贡献稳定顺序捕获当前上下文规则，使本波读取与随后移除来源隔离。</summary>
+        private static List<BattleContextRule> ContextRules(BattleActorState actor)
+        {
+            var rules = new List<BattleContextRule>();
+            foreach (var contribution in actor.Features.Contributions)
+            {
+                rules.AddRange(contribution.ContextRules);
+            }
+
+            foreach (var instance in actor.Features.Buffs)
+            {
+                rules.AddRange(instance.Definition.ContextRules);
+            }
+
+            return rules;
         }
 
         /// <summary>
@@ -225,7 +329,8 @@ namespace ATFramework.Battle
                 ResolveAt = resolveAt,
                 Ability = ability,
                 TargetActorId = intent.TargetActorId,
-                GroundTarget = intent.GroundTarget
+                GroundTarget = intent.GroundTarget,
+                Random = context.Random.Clone()
             };
             events.Add(
                 context.Event(
@@ -359,7 +464,7 @@ namespace ATFramework.Battle
         {
             var actor = context.Data.ActorsById[targetId];
             var targetBeforeHealing = View(actor);
-            var actualHealing = (int)Math.Min((long)actor.Definition.MaxHp - actor.Hp, amount);
+            var actualHealing = (int)Math.Min((long)View(actor).Attributes.MaxHp - actor.Hp, amount);
             actor.Hp += actualHealing;
             events.Add(
                 context.Event(new BattleHealedPayload(sourceId, targetId, targetBeforeHealing, View(actor), actualHealing, abilityId))
