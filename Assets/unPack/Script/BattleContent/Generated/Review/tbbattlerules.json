@@ -1,0 +1,23 @@
+[
+  {
+    "id": "demo.rules",
+    "initialReadyBase": 100,
+    "attackRecovery": 100,
+    "defendRecovery": 60,
+    "waitRecovery": 40,
+    "fireballCast": 50,
+    "fireballRecovery": 120,
+    "fireballEp": 12,
+    "fireballRangeMeters": 6,
+    "fireballRadiusMeters": 2.5,
+    "movementAtPerMeter": 10,
+    "fireballBaseDamage": 10,
+    "fireballMagicNumerator": 12,
+    "fireballMagicDenominator": 10,
+    "defenseDamageDivisor": 2,
+    "featureProfile": "buff-v1",
+    "maxWaves": 0,
+    "maxWorkItems": 0,
+    "maxReactionDepth": 8
+  }
+]

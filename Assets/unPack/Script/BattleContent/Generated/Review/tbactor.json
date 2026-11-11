@@ -1,0 +1,92 @@
+[
+  {
+    "id": "hero.front",
+    "name": "H01",
+    "maxHp": 160,
+    "maxEp": 0,
+    "attack": 30,
+    "magicAttack": 0,
+    "defense": 8,
+    "magicDefense": 6,
+    "speed": 100,
+    "movementMeters": 5,
+    "attackRangeMeters": 1.2,
+    "radiusMeters": 0.35,
+    "abilities": [
+      "attack",
+      "defend",
+      "wait"
+    ],
+    "presentationId": "H01"
+  },
+  {
+    "id": "hero.mage",
+    "name": "H02",
+    "maxHp": 110,
+    "maxEp": 60,
+    "attack": 18,
+    "magicAttack": 30,
+    "defense": 5,
+    "magicDefense": 8,
+    "speed": 90,
+    "movementMeters": 4,
+    "attackRangeMeters": 5.5,
+    "radiusMeters": 0.35,
+    "abilities": [
+      "attack",
+      "defend",
+      "wait",
+      "fireball",
+      "bolt",
+      "heal",
+      "poison",
+      "fury",
+      "burn",
+      "vigor",
+      "remove.fury",
+      "remove.empowered",
+      "remove.fury.source"
+    ],
+    "presentationId": "H02"
+  },
+  {
+    "id": "enemy.front",
+    "name": "E01",
+    "maxHp": 100,
+    "maxEp": 0,
+    "attack": 22,
+    "magicAttack": 0,
+    "defense": 6,
+    "magicDefense": 5,
+    "speed": 110,
+    "movementMeters": 4.5,
+    "attackRangeMeters": 1.2,
+    "radiusMeters": 0.35,
+    "abilities": [
+      "attack",
+      "defend",
+      "wait"
+    ],
+    "presentationId": "E01"
+  },
+  {
+    "id": "enemy.ranged",
+    "name": "E02",
+    "maxHp": 90,
+    "maxEp": 0,
+    "attack": 20,
+    "magicAttack": 0,
+    "defense": 4,
+    "magicDefense": 4,
+    "speed": 95,
+    "movementMeters": 4,
+    "attackRangeMeters": 5,
+    "radiusMeters": 0.35,
+    "abilities": [
+      "attack",
+      "defend",
+      "wait"
+    ],
+    "presentationId": "E02"
+  }
+]

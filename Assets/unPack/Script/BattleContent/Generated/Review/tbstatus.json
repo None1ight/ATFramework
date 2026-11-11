@@ -1,0 +1,15 @@
+[
+  {
+    "id": "sample.poison",
+    "name": "中毒",
+    "intervalAt": 30,
+    "tickCount": 3,
+    "maxStacks": 2,
+    "effects": [
+      {
+        "$type": "DirectDamage",
+        "amount": 6
+      }
+    ]
+  }
+]

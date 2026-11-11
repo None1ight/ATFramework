@@ -1,0 +1,74 @@
+[
+  {
+    "id": "attack.flat.10",
+    "attribute": "Attack",
+    "operation": "Flat",
+    "value": 10,
+    "dependencies": [],
+    "unit": "Integer",
+    "metresValue": 0,
+    "sourceAttribute": "",
+    "coefficientBp": 0,
+    "priority": 0
+  },
+  {
+    "id": "attack.flat.15",
+    "attribute": "Attack",
+    "operation": "Flat",
+    "value": 15,
+    "dependencies": [],
+    "unit": "Integer",
+    "metresValue": 0,
+    "sourceAttribute": "",
+    "coefficientBp": 0,
+    "priority": 0
+  },
+  {
+    "id": "attack.rate.10pct",
+    "attribute": "Attack",
+    "operation": "AddRateBp",
+    "value": 1000,
+    "dependencies": [],
+    "unit": "Bp",
+    "metresValue": 0,
+    "sourceAttribute": "",
+    "coefficientBp": 0,
+    "priority": 0
+  },
+  {
+    "id": "defense.from.attack",
+    "attribute": "Defense",
+    "operation": "Flat",
+    "value": 0,
+    "dependencies": [],
+    "unit": "Derived",
+    "metresValue": 0,
+    "sourceAttribute": "Attack",
+    "coefficientBp": 5000,
+    "priority": 0
+  },
+  {
+    "id": "maxhp.flat.50",
+    "attribute": "MaxHp",
+    "operation": "Flat",
+    "value": 50,
+    "dependencies": [],
+    "unit": "Integer",
+    "metresValue": 0,
+    "sourceAttribute": "",
+    "coefficientBp": 0,
+    "priority": 0
+  },
+  {
+    "id": "movement.flat.1m",
+    "attribute": "MovementBudget",
+    "operation": "Flat",
+    "value": 0,
+    "dependencies": [],
+    "unit": "Metres",
+    "metresValue": 1,
+    "sourceAttribute": "",
+    "coefficientBp": 0,
+    "priority": 0
+  }
+]

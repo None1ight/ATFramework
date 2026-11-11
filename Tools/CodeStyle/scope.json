@@ -10,5 +10,8 @@
     "Assets/unPack/Script/Unity/Battle/Demo/BattleTurnInteraction.cs",
     "Assets/unPack/Script/Unity/Battle/Demo/BattleDemoTurnDraft.cs"
   ],
-  "exclude": []
+  "exclude": [
+    "Assets/unPack/Script/BattleContent/Generated",
+    "Assets/unPack/Script/BattleContent/LubanRuntime"
+  ]
 }

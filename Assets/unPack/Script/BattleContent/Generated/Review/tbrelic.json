@@ -1,0 +1,49 @@
+[
+  {
+    "id": "attack.charm.1",
+    "level": 1,
+    "mods": [
+      "attack.flat.10"
+    ],
+    "contextRules": [],
+    "reactions": [],
+    "onEnter": [],
+    "grantAbilities": [],
+    "relicId": "attack.charm",
+    "tags": [
+      "relic.attack"
+    ]
+  },
+  {
+    "id": "attack.charm.2",
+    "level": 2,
+    "mods": [
+      "attack.flat.15"
+    ],
+    "contextRules": [],
+    "reactions": [],
+    "onEnter": [],
+    "grantAbilities": [],
+    "relicId": "attack.charm",
+    "tags": [
+      "relic.attack"
+    ]
+  },
+  {
+    "id": "ember.charm.1",
+    "level": 1,
+    "mods": [],
+    "contextRules": [
+      "sample.burn.multiplier"
+    ],
+    "reactions": [
+      "sample.crit.burn"
+    ],
+    "onEnter": [],
+    "grantAbilities": [],
+    "relicId": "ember.charm",
+    "tags": [
+      "relic.ember"
+    ]
+  }
+]

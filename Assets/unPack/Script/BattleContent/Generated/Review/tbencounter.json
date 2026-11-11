@@ -1,0 +1,17 @@
+[
+  {
+    "id": "demo.2v2",
+    "rulesId": "demo.rules",
+    "opening": 0,
+    "leaderActorId": 1,
+    "at": 0,
+    "spawns": [
+      "demo.h01",
+      "demo.h02",
+      "demo.e01",
+      "demo.e02"
+    ],
+    "runSeed": 20261110,
+    "encounterOrdinal": 0
+  }
+]

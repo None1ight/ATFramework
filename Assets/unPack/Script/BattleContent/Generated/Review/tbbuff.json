@@ -1,0 +1,117 @@
+[
+  {
+    "id": "sample.fury",
+    "durationAt": 200,
+    "intervalAt": 0,
+    "maxStacks": 3,
+    "mergeScope": "PerSource",
+    "sourceRead": "SnapshotOnApply",
+    "mods": [
+      "attack.flat.10"
+    ],
+    "tags": [
+      "empowered"
+    ],
+    "grantAbilities": [
+      "bolt"
+    ],
+    "onApply": [],
+    "tick": [],
+    "reactions": [],
+    "contextRules": [],
+    "durationKind": "FixedAt",
+    "stackPolicy": "StackAndRefresh",
+    "exclusiveGroup": "",
+    "priority": 0,
+    "tickCount": 0,
+    "eventUses": 0,
+    "blockedByTags": [
+      "immune.fury"
+    ]
+  },
+  {
+    "id": "sample.burn",
+    "durationAt": 60,
+    "intervalAt": 20,
+    "maxStacks": 2,
+    "mergeScope": "PerSource",
+    "sourceRead": "SnapshotOnApply",
+    "mods": [],
+    "tags": [
+      "burning"
+    ],
+    "grantAbilities": [],
+    "onApply": [],
+    "tick": [
+      {
+        "$type": "DirectDamage",
+        "amount": 6
+      }
+    ],
+    "reactions": [],
+    "contextRules": [],
+    "durationKind": "FixedAt",
+    "stackPolicy": "StackAndRefresh",
+    "exclusiveGroup": "",
+    "priority": 0,
+    "tickCount": 3,
+    "eventUses": 0,
+    "blockedByTags": [
+      "immune.burn"
+    ]
+  },
+  {
+    "id": "sample.retaliation",
+    "durationAt": 0,
+    "intervalAt": 0,
+    "maxStacks": 1,
+    "mergeScope": "PerSource",
+    "sourceRead": "SnapshotOnApply",
+    "mods": [],
+    "tags": [
+      "retaliating"
+    ],
+    "grantAbilities": [],
+    "onApply": [],
+    "tick": [],
+    "reactions": [
+      "sample.heal.on.hit"
+    ],
+    "contextRules": [
+      "sample.burn.multiplier"
+    ],
+    "durationKind": "Infinite",
+    "stackPolicy": "Refresh",
+    "exclusiveGroup": "",
+    "priority": 0,
+    "tickCount": 0,
+    "eventUses": 0,
+    "blockedByTags": []
+  },
+  {
+    "id": "sample.vigor",
+    "durationAt": 0,
+    "intervalAt": 0,
+    "maxStacks": 1,
+    "mergeScope": "PerSource",
+    "sourceRead": "SnapshotOnApply",
+    "mods": [
+      "maxhp.flat.50"
+    ],
+    "tags": [
+      "vigor"
+    ],
+    "grantAbilities": [],
+    "onApply": [],
+    "tick": [],
+    "reactions": [],
+    "contextRules": [],
+    "durationKind": "Infinite",
+    "stackPolicy": "Refresh",
+    "exclusiveGroup": "",
+    "priority": 0,
+    "tickCount": 0,
+    "eventUses": 0,
+    "blockedByTags": []
+  }
+]

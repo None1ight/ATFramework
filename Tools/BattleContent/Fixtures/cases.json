@@ -1,0 +1,594 @@
+[
+  {
+    "id": "missing-ability",
+    "stage": "Structure",
+    "code": "MissingReference",
+    "table": "Actor",
+    "record": "hero.mage",
+    "field": "abilities[1]",
+    "edits": [
+      [
+        "Actor",
+        "hero.mage",
+        "abilities",
+        "attack,missing.ability"
+      ]
+    ],
+    "cell": "N5"
+  },
+  {
+    "id": "missing-status",
+    "stage": "Structure",
+    "code": "MissingReference",
+    "table": "Ability",
+    "record": "poison",
+    "field": "effects[0].statusId",
+    "edits": [
+      [
+        "Ability",
+        "poison",
+        "effects",
+        "ApplyStatus,missing.status,1"
+      ]
+    ],
+    "cell": "O10"
+  },
+  {
+    "id": "missing-buff",
+    "stage": "Structure",
+    "code": "MissingReference",
+    "table": "Ability",
+    "record": "burn",
+    "field": "effects[0].buffId",
+    "edits": [
+      [
+        "Ability",
+        "burn",
+        "effects",
+        "ApplyBuff,missing.buff,1"
+      ]
+    ],
+    "cell": "O12"
+  },
+  {
+    "id": "empty-template",
+    "stage": "Structure",
+    "code": "MissingReference",
+    "table": "Spawn",
+    "record": "demo.h02",
+    "field": "templateId",
+    "edits": [
+      [
+        "Spawn",
+        "demo.h02",
+        "templateId",
+        ""
+      ]
+    ],
+    "cell": "D5"
+  },
+  {
+    "id": "unknown-effect",
+    "stage": "Structure",
+    "code": "UnknownBean",
+    "table": "Ability",
+    "record": "bolt",
+    "field": "effects[0].$type",
+    "edits": [
+      [
+        "Ability",
+        "bolt",
+        "effects",
+        "ScriptEffect,10"
+      ]
+    ],
+    "cell": "O8"
+  },
+  {
+    "id": "effect-shape",
+    "stage": "Structure",
+    "code": "InvalidBeanShape",
+    "table": "Ability",
+    "record": "bolt",
+    "field": "effects[0]",
+    "edits": [
+      [
+        "Ability",
+        "bolt",
+        "effects",
+        "DirectDamage,10,20"
+      ]
+    ],
+    "cell": "O8"
+  },
+  {
+    "id": "effect-scalar",
+    "stage": "Structure",
+    "code": "InvalidScalar",
+    "table": "Ability",
+    "record": "bolt",
+    "field": "effects[0].amount",
+    "edits": [
+      [
+        "Ability",
+        "bolt",
+        "effects",
+        "DirectDamage,not-an-int"
+      ]
+    ],
+    "cell": "O8"
+  },
+  {
+    "id": "integer-overflow",
+    "stage": "Structure",
+    "code": "InvalidScalar",
+    "table": "Actor",
+    "record": "hero.front",
+    "field": "attack",
+    "edits": [
+      [
+        "Actor",
+        "hero.front",
+        "attack",
+        2147483648
+      ]
+    ],
+    "cell": "F4"
+  },
+  {
+    "id": "invalid-enum",
+    "stage": "Structure",
+    "code": "InvalidEnum",
+    "table": "Ability",
+    "record": "bolt",
+    "field": "targetKind",
+    "edits": [
+      [
+        "Ability",
+        "bolt",
+        "targetKind",
+        "NoSuchTarget"
+      ]
+    ],
+    "cell": "D8"
+  },
+  {
+    "id": "negative-status-interval",
+    "stage": "Adapter",
+    "code": "InvalidAt",
+    "table": "Status",
+    "record": "sample.poison",
+    "field": "intervalAt",
+    "edits": [
+      [
+        "Status",
+        "sample.poison",
+        "intervalAt",
+        -1
+      ]
+    ],
+    "cell": "D4"
+  },
+  {
+    "id": "negative-buff-interval",
+    "stage": "Adapter",
+    "code": "InvalidAt",
+    "table": "Buff",
+    "record": "sample.burn",
+    "field": "intervalAt",
+    "edits": [
+      [
+        "Buff",
+        "sample.burn",
+        "intervalAt",
+        -1
+      ]
+    ],
+    "cell": "D5"
+  },
+  {
+    "id": "invalid-probability",
+    "stage": "Adapter",
+    "code": "InvalidBasisPoints",
+    "table": "ReactionRule",
+    "record": "sample.crit.burn",
+    "field": "probabilityBp",
+    "edits": [
+      [
+        "ReactionRule",
+        "sample.crit.burn",
+        "probabilityBp",
+        10001
+      ]
+    ],
+    "cell": "E5"
+  },
+  {
+    "id": "invalid-condition-bp",
+    "stage": "Adapter",
+    "code": "InvalidBasisPoints",
+    "table": "ReactionRule",
+    "record": "sample.heal.on.hit",
+    "field": "condition.thresholdBp",
+    "edits": [
+      [
+        "ReactionRule",
+        "sample.heal.on.hit",
+        "condition",
+        "ResourceThreshold,Hp,-1,Owner,After"
+      ]
+    ],
+    "cell": "D4"
+  },
+  {
+    "id": "unknown-condition",
+    "stage": "Structure",
+    "code": "UnknownBean",
+    "table": "ContextRule",
+    "record": "sample.burn.multiplier",
+    "field": "condition.children[1].$type",
+    "edits": [
+      [
+        "ContextRule",
+        "sample.burn.multiplier",
+        "condition",
+        "All,Always,ScriptCondition,}"
+      ]
+    ],
+    "cell": "C4"
+  },
+  {
+    "id": "condition-shape",
+    "stage": "Structure",
+    "code": "InvalidBeanShape",
+    "table": "ContextRule",
+    "record": "sample.burn.multiplier",
+    "field": "condition.children",
+    "edits": [
+      [
+        "ContextRule",
+        "sample.burn.multiplier",
+        "condition",
+        "All,Always"
+      ]
+    ],
+    "cell": "C4"
+  },
+  {
+    "id": "condition-scalar",
+    "stage": "Structure",
+    "code": "InvalidScalar",
+    "table": "ContextRule",
+    "record": "sample.burn.multiplier",
+    "field": "condition.children[0].thresholdBp",
+    "edits": [
+      [
+        "ContextRule",
+        "sample.burn.multiplier",
+        "condition",
+        "All,ResourceThreshold,Hp,not-an-int,Target,Before,}"
+      ]
+    ],
+    "cell": "C4"
+  },
+  {
+    "id": "missing-modifier",
+    "stage": "Structure",
+    "code": "MissingReference",
+    "table": "Buff",
+    "record": "sample.fury",
+    "field": "mods[0]",
+    "edits": [
+      [
+        "Buff",
+        "sample.fury",
+        "mods",
+        "missing.modifier"
+      ]
+    ],
+    "cell": "H4"
+  },
+  {
+    "id": "shared-layer-pool",
+    "stage": "Adapter",
+    "code": "UnsupportedMergeScope",
+    "table": "Buff",
+    "record": "sample.fury",
+    "field": "mergeScope",
+    "edits": [
+      [
+        "Buff",
+        "sample.fury",
+        "mergeScope",
+        "SharedAcrossSources"
+      ]
+    ],
+    "cell": "F4"
+  },
+  {
+    "id": "unsupported-condition",
+    "stage": "Adapter",
+    "code": "UnsupportedCondition",
+    "table": "ContextRule",
+    "record": "sample.burn.multiplier",
+    "field": "condition.$type",
+    "edits": [
+      [
+        "ContextRule",
+        "sample.burn.multiplier",
+        "condition",
+        "EventAmount,1"
+      ]
+    ],
+    "cell": "C4"
+  },
+  {
+    "id": "unsupported-any",
+    "stage": "Adapter",
+    "code": "UnsupportedCondition",
+    "table": "ContextRule",
+    "record": "sample.burn.multiplier",
+    "field": "condition.$type",
+    "edits": [
+      [
+        "ContextRule",
+        "sample.burn.multiplier",
+        "condition",
+        "Any,Always,HasTag,burning,Target,Before,}"
+      ]
+    ],
+    "cell": "C4"
+  },
+  {
+    "id": "unsupported-not",
+    "stage": "Adapter",
+    "code": "UnsupportedCondition",
+    "table": "ContextRule",
+    "record": "sample.burn.multiplier",
+    "field": "condition.$type",
+    "edits": [
+      [
+        "ContextRule",
+        "sample.burn.multiplier",
+        "condition",
+        "Not,Always"
+      ]
+    ],
+    "cell": "C4"
+  },
+  {
+    "id": "unsupported-relic-entry",
+    "stage": "Adapter",
+    "code": "UnsupportedRelicOnEnter",
+    "table": "Relic",
+    "record": "ember.charm.1",
+    "field": "onEnter",
+    "edits": [
+      [
+        "Relic",
+        "ember.charm.1",
+        "onEnter",
+        "DirectDamage,1"
+      ]
+    ],
+    "cell": "G6"
+  },
+  {
+    "id": "unsupported-heal-context",
+    "stage": "Adapter",
+    "code": "UnsupportedContextRule",
+    "table": "ContextRule",
+    "record": "sample.burn.multiplier",
+    "field": "healBp",
+    "edits": [
+      [
+        "ContextRule",
+        "sample.burn.multiplier",
+        "healBp",
+        15000
+      ]
+    ],
+    "cell": "F4"
+  },
+  {
+    "id": "invalid-unit",
+    "stage": "Adapter",
+    "code": "InvalidUnit",
+    "table": "Modifier",
+    "record": "movement.flat.1m",
+    "field": "unit",
+    "edits": [
+      [
+        "Modifier",
+        "movement.flat.1m",
+        "unit",
+        "Integer"
+      ]
+    ],
+    "cell": "G9"
+  },
+  {
+    "id": "dependency-cycle",
+    "stage": "Adapter",
+    "code": "DependencyCycle",
+    "table": "Modifier",
+    "record": "attack.flat.10",
+    "field": "sourceAttribute",
+    "edits": [
+      [
+        "Modifier",
+        "attack.flat.10",
+        "unit",
+        "Derived"
+      ],
+      [
+        "Modifier",
+        "attack.flat.10",
+        "value",
+        0
+      ],
+      [
+        "Modifier",
+        "attack.flat.10",
+        "sourceAttribute",
+        "Defense"
+      ],
+      [
+        "Modifier",
+        "attack.flat.10",
+        "coefficientBp",
+        10000
+      ]
+    ],
+    "cell": "I4"
+  },
+  {
+    "id": "condition-all",
+    "success": true,
+    "edits": [
+      [
+        "ContextRule",
+        "sample.burn.multiplier",
+        "condition",
+        "All,HasTag,burning,Target,Before,ResourceThreshold,Hp,10000,Target,Before,}"
+      ]
+    ]
+  },
+  {
+    "id": "designer-copy",
+    "success": true,
+    "copy": [
+      "Ability",
+      "bolt",
+      "bolt.designer"
+    ],
+    "edits": [
+      [
+        "Ability",
+        "bolt.designer",
+        "name",
+        "设计师复制直伤弹"
+      ],
+      [
+        "Ability",
+        "bolt.designer",
+        "effects",
+        "DirectDamage,13"
+      ],
+      [
+        "Actor",
+        "hero.mage",
+        "abilities",
+        "attack,defend,wait,fireball,bolt,heal,poison,fury,burn,vigor,bolt.designer"
+      ]
+    ]
+  },
+  {
+    "id": "missing-remove-buff",
+    "stage": "Structure",
+    "code": "MissingReference",
+    "table": "Ability",
+    "record": "remove.fury",
+    "field": "effects[0].buffId",
+    "edits": [
+      [
+        "Ability",
+        "remove.fury",
+        "effects",
+        "RemoveBuff,missing.buff,\"\",\"\""
+      ]
+    ],
+    "cell": "O14"
+  },
+  {
+    "id": "empty-remove-selector",
+    "stage": "Adapter",
+    "code": "InvalidBuffSelector",
+    "table": "Ability",
+    "record": "remove.fury",
+    "field": "effects[0]",
+    "edits": [
+      [
+        "Ability",
+        "remove.fury",
+        "effects",
+        "RemoveBuff,\"\",\"\",\"\""
+      ]
+    ],
+    "cell": "O14"
+  },
+  {
+    "id": "remove-buff-shape",
+    "stage": "Structure",
+    "code": "InvalidBeanShape",
+    "table": "Ability",
+    "record": "remove.fury",
+    "field": "effects[0]",
+    "edits": [
+      [
+        "Ability",
+        "remove.fury",
+        "effects",
+        "RemoveBuff,sample.fury"
+      ]
+    ],
+    "cell": "O14"
+  },
+  {
+    "id": "remove-buff-sources",
+    "success": true,
+    "copy": [
+      "Ability",
+      "fury",
+      "fury.second"
+    ],
+    "edits": [
+      [
+        "Actor",
+        "hero.mage",
+        "abilities",
+        "attack,defend,wait,fireball,bolt,heal,poison,fury,burn,vigor,remove.fury,remove.empowered,remove.fury.source,fury.second"
+      ]
+    ]
+  },
+  {
+    "id": "remove-buff-source-only",
+    "success": true,
+    "copy": [
+      "Ability",
+      "fury",
+      "fury.second"
+    ],
+    "edits": [
+      [
+        "Actor",
+        "hero.mage",
+        "abilities",
+        "attack,defend,wait,fireball,bolt,heal,poison,fury,burn,vigor,remove.fury,remove.empowered,remove.fury.source,fury.second"
+      ],
+      [
+        "Ability",
+        "remove.fury.source",
+        "effects",
+        "RemoveBuff,\"\",\"\",0:1:24:fury"
+      ]
+    ]
+  },
+  {
+    "id": "unsupported-effect",
+    "stage": "Adapter",
+    "code": "UnsupportedEffectKind",
+    "table": "Ability",
+    "record": "bolt",
+    "field": "effects[0].$type",
+    "edits": [
+      [
+        "Ability",
+        "bolt",
+        "effects",
+        "UnsupportedEffect,script"
+      ]
+    ],
+    "cell": "O8"
+  }
+]

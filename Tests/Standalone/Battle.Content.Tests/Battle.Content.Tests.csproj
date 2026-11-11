@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <ProjectReference Include="Assemblies/Core/ATFramework.Battle.Core.csproj" />
+    <ProjectReference Include="Assemblies/Runtime/ATFramework.Battle.Content.LubanRuntime.csproj" />
+    <ProjectReference Include="Assemblies/Generated/ATFramework.Battle.Content.LubanGenerated.csproj" />
+    <ProjectReference Include="Assemblies/Adapter/ATFramework.Battle.Content.Luban.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,58 @@
+[
+  {
+    "id": "demo.h01",
+    "actorId": 1,
+    "templateId": "hero.front",
+    "team": 0,
+    "xMeters": -4,
+    "zMeters": -4,
+    "hp": 160,
+    "ep": 0,
+    "readyAt": -1,
+    "facingX": 1,
+    "facingZ": 0,
+    "aiStrategy": 0
+  },
+  {
+    "id": "demo.h02",
+    "actorId": 2,
+    "templateId": "hero.mage",
+    "team": 0,
+    "xMeters": -4,
+    "zMeters": -2,
+    "hp": 110,
+    "ep": 60,
+    "readyAt": -1,
+    "facingX": 1,
+    "facingZ": 0,
+    "aiStrategy": 0
+  },
+  {
+    "id": "demo.e01",
+    "actorId": 3,
+    "templateId": "enemy.front",
+    "team": 1,
+    "xMeters": 4,
+    "zMeters": -4,
+    "hp": 100,
+    "ep": 0,
+    "readyAt": -1,
+    "facingX": -1,
+    "facingZ": 0,
+    "aiStrategy": 0
+  },
+  {
+    "id": "demo.e02",
+    "actorId": 4,
+    "templateId": "enemy.ranged",
+    "team": 1,
+    "xMeters": 4,
+    "zMeters": 4,
+    "hp": 90,
+    "ep": 0,
+    "readyAt": -1,
+    "facingX": -1,
+    "facingZ": 0,
+    "aiStrategy": 1
+  }
+]

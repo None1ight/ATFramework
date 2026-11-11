@@ -1,0 +1,296 @@
+[
+  {
+    "id": "attack",
+    "name": "攻击",
+    "targetKind": 1,
+    "relations": 4,
+    "rangeMeters": 0,
+    "radiusMeters": 0,
+    "useActorAttackRange": true,
+    "requiresLineOfSight": true,
+    "requireWalkableGround": true,
+    "recoveryAt": 100,
+    "castAt": 0,
+    "delayed": false,
+    "epCost": 0,
+    "effects": [
+      {
+        "$type": "PhysicalDamage",
+        "amount": 0,
+        "numerator": 1,
+        "denominator": 1
+      }
+    ],
+    "presentationKey": "attack"
+  },
+  {
+    "id": "defend",
+    "name": "防御",
+    "targetKind": 0,
+    "relations": 1,
+    "rangeMeters": 0,
+    "radiusMeters": 0,
+    "useActorAttackRange": false,
+    "requiresLineOfSight": false,
+    "requireWalkableGround": true,
+    "recoveryAt": 60,
+    "castAt": 0,
+    "delayed": false,
+    "epCost": 0,
+    "effects": [
+      {
+        "$type": "Defend"
+      }
+    ],
+    "presentationKey": "defend"
+  },
+  {
+    "id": "wait",
+    "name": "待机",
+    "targetKind": 0,
+    "relations": 1,
+    "rangeMeters": 0,
+    "radiusMeters": 0,
+    "useActorAttackRange": false,
+    "requiresLineOfSight": false,
+    "requireWalkableGround": true,
+    "recoveryAt": 40,
+    "castAt": 0,
+    "delayed": false,
+    "epCost": 0,
+    "effects": [],
+    "presentationKey": "wait"
+  },
+  {
+    "id": "fireball",
+    "name": "火球",
+    "targetKind": 2,
+    "relations": 4,
+    "rangeMeters": 6,
+    "radiusMeters": 2.5,
+    "useActorAttackRange": false,
+    "requiresLineOfSight": true,
+    "requireWalkableGround": true,
+    "recoveryAt": 120,
+    "castAt": 50,
+    "delayed": true,
+    "epCost": 12,
+    "effects": [
+      {
+        "$type": "MagicDamage",
+        "amount": 10,
+        "numerator": 12,
+        "denominator": 10
+      }
+    ],
+    "presentationKey": "fireball"
+  },
+  {
+    "id": "bolt",
+    "name": "直伤弹",
+    "targetKind": 1,
+    "relations": 4,
+    "rangeMeters": 6,
+    "radiusMeters": 0,
+    "useActorAttackRange": false,
+    "requiresLineOfSight": true,
+    "requireWalkableGround": true,
+    "recoveryAt": 100,
+    "castAt": 0,
+    "delayed": false,
+    "epCost": 0,
+    "effects": [
+      {
+        "$type": "DirectDamage",
+        "amount": 10
+      }
+    ],
+    "presentationKey": "bolt"
+  },
+  {
+    "id": "heal",
+    "name": "治疗术",
+    "targetKind": 1,
+    "relations": 3,
+    "rangeMeters": 6,
+    "radiusMeters": 0,
+    "useActorAttackRange": false,
+    "requiresLineOfSight": true,
+    "requireWalkableGround": true,
+    "recoveryAt": 80,
+    "castAt": 0,
+    "delayed": false,
+    "epCost": 6,
+    "effects": [
+      {
+        "$type": "Heal",
+        "amount": 35
+      }
+    ],
+    "presentationKey": "heal"
+  },
+  {
+    "id": "poison",
+    "name": "毒刺",
+    "targetKind": 1,
+    "relations": 4,
+    "rangeMeters": 6,
+    "radiusMeters": 0,
+    "useActorAttackRange": false,
+    "requiresLineOfSight": true,
+    "requireWalkableGround": true,
+    "recoveryAt": 100,
+    "castAt": 0,
+    "delayed": false,
+    "epCost": 8,
+    "effects": [
+      {
+        "$type": "ApplyStatus",
+        "statusId": "sample.poison",
+        "stacks": 1
+      }
+    ],
+    "presentationKey": "status"
+  },
+  {
+    "id": "fury",
+    "name": "振奋",
+    "targetKind": 0,
+    "relations": 1,
+    "rangeMeters": 0,
+    "radiusMeters": 0,
+    "useActorAttackRange": false,
+    "requiresLineOfSight": false,
+    "requireWalkableGround": true,
+    "recoveryAt": 40,
+    "castAt": 0,
+    "delayed": false,
+    "epCost": 0,
+    "effects": [
+      {
+        "$type": "ApplyBuff",
+        "buffId": "sample.fury",
+        "stacks": 1
+      }
+    ],
+    "presentationKey": "buff"
+  },
+  {
+    "id": "burn",
+    "name": "燃烧",
+    "targetKind": 1,
+    "relations": 4,
+    "rangeMeters": 6,
+    "radiusMeters": 0,
+    "useActorAttackRange": false,
+    "requiresLineOfSight": true,
+    "requireWalkableGround": true,
+    "recoveryAt": 100,
+    "castAt": 0,
+    "delayed": false,
+    "epCost": 0,
+    "effects": [
+      {
+        "$type": "ApplyBuff",
+        "buffId": "sample.burn",
+        "stacks": 1
+      }
+    ],
+    "presentationKey": "buff"
+  },
+  {
+    "id": "vigor",
+    "name": "强健",
+    "targetKind": 0,
+    "relations": 1,
+    "rangeMeters": 0,
+    "radiusMeters": 0,
+    "useActorAttackRange": false,
+    "requiresLineOfSight": false,
+    "requireWalkableGround": true,
+    "recoveryAt": 40,
+    "castAt": 0,
+    "delayed": false,
+    "epCost": 0,
+    "effects": [
+      {
+        "$type": "ApplyBuff",
+        "buffId": "sample.vigor",
+        "stacks": 1
+      }
+    ],
+    "presentationKey": "buff"
+  },
+  {
+    "id": "remove.fury",
+    "name": "移除振奋",
+    "targetKind": 0,
+    "relations": 1,
+    "rangeMeters": 0,
+    "radiusMeters": 0,
+    "useActorAttackRange": false,
+    "requiresLineOfSight": false,
+    "requireWalkableGround": true,
+    "recoveryAt": 40,
+    "castAt": 0,
+    "delayed": false,
+    "epCost": 0,
+    "effects": [
+      {
+        "$type": "RemoveBuff",
+        "buffId": "sample.fury",
+        "requiredTag": "",
+        "sourceKey": ""
+      }
+    ],
+    "presentationKey": "buff"
+  },
+  {
+    "id": "remove.empowered",
+    "name": "驱散振奋标签",
+    "targetKind": 0,
+    "relations": 1,
+    "rangeMeters": 0,
+    "radiusMeters": 0,
+    "useActorAttackRange": false,
+    "requiresLineOfSight": false,
+    "requireWalkableGround": true,
+    "recoveryAt": 40,
+    "castAt": 0,
+    "delayed": false,
+    "epCost": 0,
+    "effects": [
+      {
+        "$type": "RemoveBuff",
+        "buffId": "",
+        "requiredTag": "empowered",
+        "sourceKey": ""
+      }
+    ],
+    "presentationKey": "buff"
+  },
+  {
+    "id": "remove.fury.source",
+    "name": "移除指定来源振奋",
+    "targetKind": 0,
+    "relations": 1,
+    "rangeMeters": 0,
+    "radiusMeters": 0,
+    "useActorAttackRange": false,
+    "requiresLineOfSight": false,
+    "requireWalkableGround": true,
+    "recoveryAt": 40,
+    "castAt": 0,
+    "delayed": false,
+    "epCost": 0,
+    "effects": [
+      {
+        "$type": "RemoveBuff",
+        "buffId": "sample.fury",
+        "requiredTag": "empowered",
+        "sourceKey": "0:1:24:fury"
+      }
+    ],
+    "presentationKey": "buff"
+  }
+]

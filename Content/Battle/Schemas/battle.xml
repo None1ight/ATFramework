@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<module name="">
+  <enum name="TargetKind"><var name="Self" value="0"/><var name="SingleActor" value="1"/><var name="GroundCircle" value="2"/></enum>
+  <enum name="Team"><var name="Player" value="0"/><var name="Enemy" value="1"/></enum>
+  <enum name="Opening"><var name="Normal" value="0"/><var name="Preemptive" value="1"/><var name="FixedFixture" value="2"/></enum>
+  <enum name="AiStrategy"><var name="FullCandidates" value="0"/><var name="StationaryFirst" value="1"/></enum>
+  <bean name="Effect" sep=","/>
+  <bean name="PhysicalDamage" parent="Effect" sep=","><var name="amount" type="int"/><var name="numerator" type="int"/><var name="denominator" type="int"/></bean>
+  <bean name="MagicDamage" parent="Effect" sep=","><var name="amount" type="int"/><var name="numerator" type="int"/><var name="denominator" type="int"/></bean>
+  <bean name="DirectDamage" parent="Effect" sep=","><var name="amount" type="int"/></bean>
+  <bean name="Heal" parent="Effect" sep=","><var name="amount" type="int"/></bean>
+  <bean name="Defend" parent="Effect" sep=","/>
+  <bean name="ApplyStatus" parent="Effect" sep=","><var name="statusId" type="string#(ref=TbStatus)"/><var name="stacks" type="int"/></bean>
+  <bean name="ApplyBuff" parent="Effect" sep=","><var name="buffId" type="string#(ref=TbBuff)"/><var name="stacks" type="int"/></bean>
+  <bean name="RemoveBuff" parent="Effect" sep=","><var name="buffId" type="string#(ref=TbBuff?)"/><var name="requiredTag" type="string"/><var name="sourceKey" type="string"/></bean>
+  <bean name="UnsupportedEffect" parent="Effect" sep=","><var name="feature" type="string"/></bean>
+  <bean name="ActorRecord">
+    <var name="id" type="string"/><var name="name" type="string"/>
+    <var name="maxHp" type="int"/><var name="maxEp" type="int"/>
+    <var name="attack" type="int"/><var name="magicAttack" type="int"/>
+    <var name="defense" type="int"/><var name="magicDefense" type="int"/><var name="speed" type="int"/>
+    <var name="movementMeters" type="double"/><var name="attackRangeMeters" type="double"/><var name="radiusMeters" type="double"/>
+    <var name="abilities" type="(list#sep=,),string#(ref=TbAbility)"/><var name="presentationId" type="string"/>
+  </bean>
+  <bean name="AbilityRecord">
+    <var name="id" type="string"/><var name="name" type="string"/><var name="targetKind" type="TargetKind"/>
+    <var name="relations" type="int"/><var name="rangeMeters" type="double"/><var name="radiusMeters" type="double"/>
+    <var name="useActorAttackRange" type="bool"/><var name="requiresLineOfSight" type="bool"/><var name="requireWalkableGround" type="bool"/>
+    <var name="recoveryAt" type="long"/><var name="castAt" type="long"/><var name="delayed" type="bool"/><var name="epCost" type="int"/>
+    <var name="effects" type="(list#sep=|),Effect"/><var name="presentationKey" type="string"/>
+  </bean>
+  <bean name="StatusRecord">
+    <var name="id" type="string"/><var name="name" type="string"/><var name="intervalAt" type="long"/>
+    <var name="tickCount" type="int"/><var name="maxStacks" type="int"/><var name="effects" type="(list#sep=|),Effect"/>
+  </bean>
+  <bean name="SpawnRecord">
+    <var name="id" type="string"/><var name="actorId" type="int"/><var name="templateId" type="string#(ref=TbActor)"/>
+    <var name="team" type="Team"/><var name="xMeters" type="double"/><var name="zMeters" type="double"/>
+    <var name="hp" type="int"/><var name="ep" type="int"/><var name="readyAt" type="long"/>
+    <var name="facingX" type="double"/><var name="facingZ" type="double"/><var name="aiStrategy" type="AiStrategy"/>
+  </bean>
+  <bean name="EncounterRecord">
+    <var name="id" type="string"/><var name="rulesId" type="string#(ref=TbBattleRules)"/>
+    <var name="opening" type="Opening"/><var name="leaderActorId" type="int"/><var name="at" type="long"/>
+    <var name="spawns" type="(list#sep=,),string#(ref=TbSpawn)"/>
+    <var name="runSeed" type="long"/><var name="encounterOrdinal" type="int"/>
+  </bean>
+  <bean name="RulesRecord">
+    <var name="id" type="string"/><var name="initialReadyBase" type="long"/>
+    <var name="attackRecovery" type="long"/><var name="defendRecovery" type="long"/><var name="waitRecovery" type="long"/>
+    <var name="fireballCast" type="long"/><var name="fireballRecovery" type="long"/><var name="fireballEp" type="int"/>
+    <var name="fireballRangeMeters" type="double"/><var name="fireballRadiusMeters" type="double"/>
+    <var name="movementAtPerMeter" type="double"/><var name="fireballBaseDamage" type="int"/>
+    <var name="fireballMagicNumerator" type="int"/><var name="fireballMagicDenominator" type="int"/>
+    <var name="defenseDamageDivisor" type="int"/><var name="featureProfile" type="string"/>
+    <var name="maxWaves" type="int"/><var name="maxWorkItems" type="int"/><var name="maxReactionDepth" type="int"/>
+  </bean>
+  <bean name="ModifierRecord">
+    <var name="id" type="string"/><var name="attribute" type="string"/><var name="operation" type="string"/>
+    <var name="value" type="long"/><var name="dependencies" type="(list#sep=,),string#(ref=TbModifier)"/>
+    <var name="unit" type="string"/><var name="metresValue" type="double"/><var name="sourceAttribute" type="string"/>
+    <var name="coefficientBp" type="long"/><var name="priority" type="int"/>
+  </bean>
+  <bean name="BuffRecord">
+    <var name="id" type="string"/><var name="durationAt" type="long"/><var name="intervalAt" type="long"/>
+    <var name="maxStacks" type="int"/><var name="mergeScope" type="string"/><var name="sourceRead" type="string"/>
+    <var name="mods" type="(list#sep=,),string#(ref=TbModifier)"/><var name="tags" type="(list#sep=,),string"/>
+    <var name="grantAbilities" type="(list#sep=,),string#(ref=TbAbility)"/>
+    <var name="onApply" type="(list#sep=|),Effect"/><var name="tick" type="(list#sep=|),Effect"/>
+    <var name="reactions" type="(list#sep=,),string#(ref=TbReactionRule)"/><var name="contextRules" type="(list#sep=,),string#(ref=TbContextRule)"/>
+    <var name="durationKind" type="string"/><var name="stackPolicy" type="string"/>
+    <var name="exclusiveGroup" type="string"/><var name="priority" type="int"/>
+    <var name="tickCount" type="int"/><var name="eventUses" type="int"/><var name="blockedByTags" type="(list#sep=,),string"/>
+  </bean>
+  <bean name="Condition"/>
+  <bean name="Always" parent="Condition" sep=","/>
+  <bean name="AttributeThreshold" parent="Condition" sep=","><var name="attribute" type="string"/><var name="comparison" type="string"/><var name="value" type="long"/></bean>
+  <bean name="ResourceThreshold" parent="Condition" sep=","><var name="resource" type="string"/><var name="thresholdBp" type="int"/><var name="actor" type="string"/><var name="moment" type="string"/></bean>
+  <bean name="HasTag" parent="Condition" sep=","><var name="tag" type="string"/><var name="actor" type="string"/><var name="moment" type="string"/></bean>
+  <bean name="EventAmount" parent="Condition" sep=","><var name="minimum" type="int"/></bean>
+  <bean name="All" parent="Condition"><var name="children" type="(list),Condition"/></bean>
+  <bean name="Any" parent="Condition"><var name="children" type="(list),Condition"/></bean>
+  <bean name="Not" parent="Condition"><var name="child" type="Condition"/></bean>
+  <bean name="ContextRuleRecord">
+    <var name="id" type="string"/><var name="condition" type="Condition#(sep=,)"/><var name="priority" type="int"/>
+    <var name="damageBp" type="int"/><var name="healBp" type="int"/>
+    <var name="incoming" type="bool"/><var name="abilityId" type="string"/>
+  </bean>
+  <bean name="ReactionRuleRecord">
+    <var name="id" type="string"/><var name="eventKind" type="string"/><var name="condition" type="Condition#(sep=,)"/>
+    <var name="probabilityBp" type="int"/><var name="maximumCount" type="int"/><var name="cooldownAt" type="long"/>
+    <var name="target" type="string"/><var name="effects" type="(list#sep=|),Effect"/><var name="allowChain" type="bool"/>
+    <var name="priority" type="int"/><var name="oncePerRoot" type="bool"/><var name="radiusMeters" type="double"/>
+  </bean>
+  <bean name="RelicRecord">
+    <var name="id" type="string"/><var name="level" type="int"/><var name="mods" type="(list#sep=,),string#(ref=TbModifier)"/>
+    <var name="contextRules" type="(list#sep=,),string#(ref=TbContextRule)"/><var name="reactions" type="(list#sep=,),string#(ref=TbReactionRule)"/>
+    <var name="onEnter" type="(list#sep=|),Effect"/><var name="grantAbilities" type="(list#sep=,),string#(ref=TbAbility)"/>
+    <var name="relicId" type="string"/><var name="tags" type="(list#sep=,),string"/>
+  </bean>
+  <table name="TbActor" value="ActorRecord" input="Actor.xlsx" mode="map" index="id"/>
+  <table name="TbAbility" value="AbilityRecord" input="Ability.xlsx" mode="map" index="id"/>
+  <table name="TbStatus" value="StatusRecord" input="Status.xlsx" mode="map" index="id"/>
+  <table name="TbSpawn" value="SpawnRecord" input="Spawn.xlsx" mode="map" index="id"/>
+  <table name="TbEncounter" value="EncounterRecord" input="Encounter.xlsx" mode="map" index="id"/>
+  <table name="TbBattleRules" value="RulesRecord" input="BattleRules.xlsx" mode="map" index="id"/>
+  <table name="TbModifier" value="ModifierRecord" input="Modifier.xlsx" mode="map" index="id"/>
+  <table name="TbBuff" value="BuffRecord" input="Buff.xlsx" mode="map" index="id"/>
+  <table name="TbContextRule" value="ContextRuleRecord" input="ContextRule.xlsx" mode="map" index="id"/>
+  <table name="TbReactionRule" value="ReactionRuleRecord" input="ReactionRule.xlsx" mode="map" index="id"/>
+  <table name="TbRelic" value="RelicRecord" input="Relic.xlsx" mode="map" index="id"/>
+</module>

@@ -1,0 +1,49 @@
+[
+  {
+    "id": "sample.heal.on.hit",
+    "eventKind": "DamageTaken",
+    "condition": {
+      "$type": "ResourceThreshold",
+      "resource": "Hp",
+      "thresholdBp": 10000,
+      "actor": "Owner",
+      "moment": "After"
+    },
+    "probabilityBp": 10000,
+    "maximumCount": 3,
+    "cooldownAt": 10,
+    "target": "Self",
+    "effects": [
+      {
+        "$type": "Heal",
+        "amount": 2
+      }
+    ],
+    "allowChain": false,
+    "priority": 0,
+    "oncePerRoot": true,
+    "radiusMeters": 0
+  },
+  {
+    "id": "sample.crit.burn",
+    "eventKind": "CriticalDamageDealt",
+    "condition": {
+      "$type": "Always"
+    },
+    "probabilityBp": 2500,
+    "maximumCount": -1,
+    "cooldownAt": 0,
+    "target": "EventTarget",
+    "effects": [
+      {
+        "$type": "ApplyBuff",
+        "buffId": "sample.burn",
+        "stacks": 1
+      }
+    ],
+    "allowChain": false,
+    "priority": 0,
+    "oncePerRoot": true,
+    "radiusMeters": 0
+  }
+]

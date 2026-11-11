@@ -1,0 +1,7 @@
+{
+  "name": "ATFramework.Battle.Content.LubanRuntime",
+  "rootNamespace": "Luban",
+  "allowUnsafeCode": true,
+  "autoReferenced": false,
+  "noEngineReferences": true
+}

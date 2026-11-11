@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup Condition="'$(BattleContentBuildRoot)' != ''">
+    <BaseIntermediateOutputPath>$(BattleContentBuildRoot)/projects/$(MSBuildProjectName)/obj/</BaseIntermediateOutputPath>
+    <MSBuildProjectExtensionsPath>$(BaseIntermediateOutputPath)</MSBuildProjectExtensionsPath>
+    <BaseOutputPath>$(BattleContentBuildRoot)/projects/$(MSBuildProjectName)/bin/</BaseOutputPath>
+  </PropertyGroup>
+</Project>

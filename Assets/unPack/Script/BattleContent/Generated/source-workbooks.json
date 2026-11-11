@@ -1,0 +1,15 @@
+{
+  "Workbooks": {
+    "Ability.xlsx": "c4d558b27593dfc8d963b319f29511a9376d30d03f647a9766240c6cfeb8327d",
+    "Actor.xlsx": "68d96cd490c72df7ea96447d6d21e84eb69baaa9ff0dee7dfec520e7d34f852f",
+    "BattleRules.xlsx": "b0865e28388fa54fc5f4d8093adc436d91a44be091ff00303e1dec09c1d8715f",
+    "Buff.xlsx": "c49d4478ce7e0764f24a07c714a4fcf255b5b56a12ef3f46ad905168417102f8",
+    "ContextRule.xlsx": "9c11924182a1e60a81cd7430abcc94e01d3fe21314c3695b340ffd48239d5f2f",
+    "Encounter.xlsx": "aac8e8cb590055feb1c963267c6cffa059b7a3f0b1c0816427cb9861d3bb76bd",
+    "Modifier.xlsx": "7e5be83a9171bb5e8226621757d6984b40eabcc2abc2c1976e35803d3e1e133a",
+    "ReactionRule.xlsx": "3db5e9dd860aa8a661fbc1f8e5574e54bde0b411a823399323847cd5ad85fa0c",
+    "Relic.xlsx": "8dfb0360cbcd2d6ba7ab43f686ae9e281b79a09728b3c28577273c05e071c646",
+    "Spawn.xlsx": "56041c418373de0b8b223a16511a4aff40e6aa8ea0d29a07a416dd4c4b9ddd76",
+    "Status.xlsx": "95c99dad5cebe11e44f44115740131cb8d444bd298680e64d413a3f3b9a3d180"
+  }
+}

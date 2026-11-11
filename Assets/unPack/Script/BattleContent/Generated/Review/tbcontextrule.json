@@ -1,0 +1,16 @@
+[
+  {
+    "id": "sample.burn.multiplier",
+    "condition": {
+      "$type": "HasTag",
+      "tag": "burning",
+      "actor": "Target",
+      "moment": "Before"
+    },
+    "priority": 0,
+    "damageBp": 15000,
+    "healBp": 10000,
+    "incoming": false,
+    "abilityId": ""
+  }
+]
