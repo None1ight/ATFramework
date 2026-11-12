@@ -18,6 +18,9 @@ namespace ATFramework.Unity.Battle.Demo
         private readonly Action<int, bool> encounter;
         private readonly Action<string> report;
         private readonly List<Vector2> trail = new List<Vector2>();
+        // 屏幕横向分量不足实际平移的 10% 时保持原朝向，过滤导航/碰撞的侧向微调。
+        // 使用方向比例而非每帧距离，避免 30/60/120 FPS 下转向阈值不同。
+        private const float MinimumFacingHorizontalFraction = 0.1f;
         private float attackElapsed = -1;
         private float suppressionUntil;
         private bool contactArmed = true;
@@ -187,9 +190,23 @@ namespace ATFramework.Unity.Battle.Demo
 
         private void MoveActor(BattleDemoActor actor, Vector2 delta, float dt)
         {
+            var before = actor.Point;
             actor.Body.Move(new Vector3(delta.x, -BattleDemoGeometry.GroundStickSpeed * dt, delta.y));
-            if (delta.sqrMagnitude > 0.000001f) { actor.Face(actor.Point + delta); actor.Play(CharacterMotion.Walk); }
-            else actor.Play(CharacterMotion.Idle);
+            var moved = actor.Point - before;
+            if (moved.sqrMagnitude < BattleDemoGeometry.MovementEpsilonSquared)
+            {
+                actor.Play(CharacterMotion.Idle);
+                return;
+            }
+
+            // CharacterController 可能截断或沿墙滑动；请求方向不能代表屏幕上真正发生的移动。
+            var horizontal = Vector3.Dot(new Vector3(moved.x, 0, moved.y), camera.transform.right);
+            if (Mathf.Abs(horizontal) > moved.magnitude * MinimumFacingHorizontalFraction)
+            {
+                actor.SetFacing(horizontal < 0);
+            }
+
+            actor.Play(CharacterMotion.Walk);
         }
 
         private void Follow(float dt)
