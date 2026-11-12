@@ -594,6 +594,1574 @@
       "Worksheet": "Ability"
     },
     {
+      "Cell": "L20",
+      "FieldPath": "castAt",
+      "RecordId": "demo.armorbreak",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "M20",
+      "FieldPath": "delayed",
+      "RecordId": "demo.armorbreak",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O20",
+      "FieldPath": "effects",
+      "RecordId": "demo.armorbreak",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O20",
+      "FieldPath": "effects[0]",
+      "RecordId": "demo.armorbreak",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O20",
+      "FieldPath": "effects[0].$type",
+      "RecordId": "demo.armorbreak",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O20",
+      "FieldPath": "effects[0].buffId",
+      "RecordId": "demo.armorbreak",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O20",
+      "FieldPath": "effects[0].stacks",
+      "RecordId": "demo.armorbreak",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "N20",
+      "FieldPath": "epCost",
+      "RecordId": "demo.armorbreak",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "B20",
+      "FieldPath": "id",
+      "RecordId": "demo.armorbreak",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "C20",
+      "FieldPath": "name",
+      "RecordId": "demo.armorbreak",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "P20",
+      "FieldPath": "presentationKey",
+      "RecordId": "demo.armorbreak",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "G20",
+      "FieldPath": "radiusMeters",
+      "RecordId": "demo.armorbreak",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "F20",
+      "FieldPath": "rangeMeters",
+      "RecordId": "demo.armorbreak",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "K20",
+      "FieldPath": "recoveryAt",
+      "RecordId": "demo.armorbreak",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "E20",
+      "FieldPath": "relations",
+      "RecordId": "demo.armorbreak",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "J20",
+      "FieldPath": "requireWalkableGround",
+      "RecordId": "demo.armorbreak",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "I20",
+      "FieldPath": "requiresLineOfSight",
+      "RecordId": "demo.armorbreak",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "D20",
+      "FieldPath": "targetKind",
+      "RecordId": "demo.armorbreak",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "H20",
+      "FieldPath": "useActorAttackRange",
+      "RecordId": "demo.armorbreak",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "L17",
+      "FieldPath": "castAt",
+      "RecordId": "demo.battlecry",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "M17",
+      "FieldPath": "delayed",
+      "RecordId": "demo.battlecry",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O17",
+      "FieldPath": "effects",
+      "RecordId": "demo.battlecry",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O17",
+      "FieldPath": "effects[0]",
+      "RecordId": "demo.battlecry",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O17",
+      "FieldPath": "effects[0].$type",
+      "RecordId": "demo.battlecry",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O17",
+      "FieldPath": "effects[0].buffId",
+      "RecordId": "demo.battlecry",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O17",
+      "FieldPath": "effects[0].stacks",
+      "RecordId": "demo.battlecry",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "N17",
+      "FieldPath": "epCost",
+      "RecordId": "demo.battlecry",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "B17",
+      "FieldPath": "id",
+      "RecordId": "demo.battlecry",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "C17",
+      "FieldPath": "name",
+      "RecordId": "demo.battlecry",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "P17",
+      "FieldPath": "presentationKey",
+      "RecordId": "demo.battlecry",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "G17",
+      "FieldPath": "radiusMeters",
+      "RecordId": "demo.battlecry",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "F17",
+      "FieldPath": "rangeMeters",
+      "RecordId": "demo.battlecry",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "K17",
+      "FieldPath": "recoveryAt",
+      "RecordId": "demo.battlecry",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "E17",
+      "FieldPath": "relations",
+      "RecordId": "demo.battlecry",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "J17",
+      "FieldPath": "requireWalkableGround",
+      "RecordId": "demo.battlecry",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "I17",
+      "FieldPath": "requiresLineOfSight",
+      "RecordId": "demo.battlecry",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "D17",
+      "FieldPath": "targetKind",
+      "RecordId": "demo.battlecry",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "H17",
+      "FieldPath": "useActorAttackRange",
+      "RecordId": "demo.battlecry",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "L26",
+      "FieldPath": "castAt",
+      "RecordId": "demo.berserk",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "M26",
+      "FieldPath": "delayed",
+      "RecordId": "demo.berserk",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O26",
+      "FieldPath": "effects",
+      "RecordId": "demo.berserk",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O26",
+      "FieldPath": "effects[0]",
+      "RecordId": "demo.berserk",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O26",
+      "FieldPath": "effects[0].$type",
+      "RecordId": "demo.berserk",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O26",
+      "FieldPath": "effects[0].buffId",
+      "RecordId": "demo.berserk",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O26",
+      "FieldPath": "effects[0].stacks",
+      "RecordId": "demo.berserk",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O26",
+      "FieldPath": "effects[1]",
+      "RecordId": "demo.berserk",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O26",
+      "FieldPath": "effects[1].$type",
+      "RecordId": "demo.berserk",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O26",
+      "FieldPath": "effects[1].buffId",
+      "RecordId": "demo.berserk",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O26",
+      "FieldPath": "effects[1].stacks",
+      "RecordId": "demo.berserk",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "N26",
+      "FieldPath": "epCost",
+      "RecordId": "demo.berserk",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "B26",
+      "FieldPath": "id",
+      "RecordId": "demo.berserk",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "C26",
+      "FieldPath": "name",
+      "RecordId": "demo.berserk",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "P26",
+      "FieldPath": "presentationKey",
+      "RecordId": "demo.berserk",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "G26",
+      "FieldPath": "radiusMeters",
+      "RecordId": "demo.berserk",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "F26",
+      "FieldPath": "rangeMeters",
+      "RecordId": "demo.berserk",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "K26",
+      "FieldPath": "recoveryAt",
+      "RecordId": "demo.berserk",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "E26",
+      "FieldPath": "relations",
+      "RecordId": "demo.berserk",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "J26",
+      "FieldPath": "requireWalkableGround",
+      "RecordId": "demo.berserk",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "I26",
+      "FieldPath": "requiresLineOfSight",
+      "RecordId": "demo.berserk",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "D26",
+      "FieldPath": "targetKind",
+      "RecordId": "demo.berserk",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "H26",
+      "FieldPath": "useActorAttackRange",
+      "RecordId": "demo.berserk",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "L25",
+      "FieldPath": "castAt",
+      "RecordId": "demo.cleanse",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "M25",
+      "FieldPath": "delayed",
+      "RecordId": "demo.cleanse",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O25",
+      "FieldPath": "effects",
+      "RecordId": "demo.cleanse",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O25",
+      "FieldPath": "effects[0]",
+      "RecordId": "demo.cleanse",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O25",
+      "FieldPath": "effects[0].$type",
+      "RecordId": "demo.cleanse",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O25",
+      "FieldPath": "effects[0].buffId",
+      "RecordId": "demo.cleanse",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O25",
+      "FieldPath": "effects[0].requiredTag",
+      "RecordId": "demo.cleanse",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O25",
+      "FieldPath": "effects[0].sourceKey",
+      "RecordId": "demo.cleanse",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "N25",
+      "FieldPath": "epCost",
+      "RecordId": "demo.cleanse",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "B25",
+      "FieldPath": "id",
+      "RecordId": "demo.cleanse",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "C25",
+      "FieldPath": "name",
+      "RecordId": "demo.cleanse",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "P25",
+      "FieldPath": "presentationKey",
+      "RecordId": "demo.cleanse",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "G25",
+      "FieldPath": "radiusMeters",
+      "RecordId": "demo.cleanse",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "F25",
+      "FieldPath": "rangeMeters",
+      "RecordId": "demo.cleanse",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "K25",
+      "FieldPath": "recoveryAt",
+      "RecordId": "demo.cleanse",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "E25",
+      "FieldPath": "relations",
+      "RecordId": "demo.cleanse",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "J25",
+      "FieldPath": "requireWalkableGround",
+      "RecordId": "demo.cleanse",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "I25",
+      "FieldPath": "requiresLineOfSight",
+      "RecordId": "demo.cleanse",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "D25",
+      "FieldPath": "targetKind",
+      "RecordId": "demo.cleanse",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "H25",
+      "FieldPath": "useActorAttackRange",
+      "RecordId": "demo.cleanse",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "L21",
+      "FieldPath": "castAt",
+      "RecordId": "demo.empowered.strike",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "M21",
+      "FieldPath": "delayed",
+      "RecordId": "demo.empowered.strike",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O21",
+      "FieldPath": "effects",
+      "RecordId": "demo.empowered.strike",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O21",
+      "FieldPath": "effects[0]",
+      "RecordId": "demo.empowered.strike",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O21",
+      "FieldPath": "effects[0].$type",
+      "RecordId": "demo.empowered.strike",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O21",
+      "FieldPath": "effects[0].amount",
+      "RecordId": "demo.empowered.strike",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O21",
+      "FieldPath": "effects[0].denominator",
+      "RecordId": "demo.empowered.strike",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O21",
+      "FieldPath": "effects[0].numerator",
+      "RecordId": "demo.empowered.strike",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "N21",
+      "FieldPath": "epCost",
+      "RecordId": "demo.empowered.strike",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "B21",
+      "FieldPath": "id",
+      "RecordId": "demo.empowered.strike",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "C21",
+      "FieldPath": "name",
+      "RecordId": "demo.empowered.strike",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "P21",
+      "FieldPath": "presentationKey",
+      "RecordId": "demo.empowered.strike",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "G21",
+      "FieldPath": "radiusMeters",
+      "RecordId": "demo.empowered.strike",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "F21",
+      "FieldPath": "rangeMeters",
+      "RecordId": "demo.empowered.strike",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "K21",
+      "FieldPath": "recoveryAt",
+      "RecordId": "demo.empowered.strike",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "E21",
+      "FieldPath": "relations",
+      "RecordId": "demo.empowered.strike",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "J21",
+      "FieldPath": "requireWalkableGround",
+      "RecordId": "demo.empowered.strike",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "I21",
+      "FieldPath": "requiresLineOfSight",
+      "RecordId": "demo.empowered.strike",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "D21",
+      "FieldPath": "targetKind",
+      "RecordId": "demo.empowered.strike",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "H21",
+      "FieldPath": "useActorAttackRange",
+      "RecordId": "demo.empowered.strike",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "L18",
+      "FieldPath": "castAt",
+      "RecordId": "demo.guard",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "M18",
+      "FieldPath": "delayed",
+      "RecordId": "demo.guard",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O18",
+      "FieldPath": "effects",
+      "RecordId": "demo.guard",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O18",
+      "FieldPath": "effects[0]",
+      "RecordId": "demo.guard",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O18",
+      "FieldPath": "effects[0].$type",
+      "RecordId": "demo.guard",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O18",
+      "FieldPath": "effects[0].buffId",
+      "RecordId": "demo.guard",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O18",
+      "FieldPath": "effects[0].stacks",
+      "RecordId": "demo.guard",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "N18",
+      "FieldPath": "epCost",
+      "RecordId": "demo.guard",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "B18",
+      "FieldPath": "id",
+      "RecordId": "demo.guard",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "C18",
+      "FieldPath": "name",
+      "RecordId": "demo.guard",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "P18",
+      "FieldPath": "presentationKey",
+      "RecordId": "demo.guard",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "G18",
+      "FieldPath": "radiusMeters",
+      "RecordId": "demo.guard",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "F18",
+      "FieldPath": "rangeMeters",
+      "RecordId": "demo.guard",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "K18",
+      "FieldPath": "recoveryAt",
+      "RecordId": "demo.guard",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "E18",
+      "FieldPath": "relations",
+      "RecordId": "demo.guard",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "J18",
+      "FieldPath": "requireWalkableGround",
+      "RecordId": "demo.guard",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "I18",
+      "FieldPath": "requiresLineOfSight",
+      "RecordId": "demo.guard",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "D18",
+      "FieldPath": "targetKind",
+      "RecordId": "demo.guard",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "H18",
+      "FieldPath": "useActorAttackRange",
+      "RecordId": "demo.guard",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "L22",
+      "FieldPath": "castAt",
+      "RecordId": "demo.regeneration",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "M22",
+      "FieldPath": "delayed",
+      "RecordId": "demo.regeneration",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O22",
+      "FieldPath": "effects",
+      "RecordId": "demo.regeneration",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O22",
+      "FieldPath": "effects[0]",
+      "RecordId": "demo.regeneration",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O22",
+      "FieldPath": "effects[0].$type",
+      "RecordId": "demo.regeneration",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O22",
+      "FieldPath": "effects[0].buffId",
+      "RecordId": "demo.regeneration",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O22",
+      "FieldPath": "effects[0].stacks",
+      "RecordId": "demo.regeneration",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "N22",
+      "FieldPath": "epCost",
+      "RecordId": "demo.regeneration",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "B22",
+      "FieldPath": "id",
+      "RecordId": "demo.regeneration",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "C22",
+      "FieldPath": "name",
+      "RecordId": "demo.regeneration",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "P22",
+      "FieldPath": "presentationKey",
+      "RecordId": "demo.regeneration",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "G22",
+      "FieldPath": "radiusMeters",
+      "RecordId": "demo.regeneration",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "F22",
+      "FieldPath": "rangeMeters",
+      "RecordId": "demo.regeneration",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "K22",
+      "FieldPath": "recoveryAt",
+      "RecordId": "demo.regeneration",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "E22",
+      "FieldPath": "relations",
+      "RecordId": "demo.regeneration",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "J22",
+      "FieldPath": "requireWalkableGround",
+      "RecordId": "demo.regeneration",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "I22",
+      "FieldPath": "requiresLineOfSight",
+      "RecordId": "demo.regeneration",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "D22",
+      "FieldPath": "targetKind",
+      "RecordId": "demo.regeneration",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "H22",
+      "FieldPath": "useActorAttackRange",
+      "RecordId": "demo.regeneration",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "L24",
+      "FieldPath": "castAt",
+      "RecordId": "demo.slow",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "M24",
+      "FieldPath": "delayed",
+      "RecordId": "demo.slow",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O24",
+      "FieldPath": "effects",
+      "RecordId": "demo.slow",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O24",
+      "FieldPath": "effects[0]",
+      "RecordId": "demo.slow",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O24",
+      "FieldPath": "effects[0].$type",
+      "RecordId": "demo.slow",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O24",
+      "FieldPath": "effects[0].buffId",
+      "RecordId": "demo.slow",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O24",
+      "FieldPath": "effects[0].stacks",
+      "RecordId": "demo.slow",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "N24",
+      "FieldPath": "epCost",
+      "RecordId": "demo.slow",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "B24",
+      "FieldPath": "id",
+      "RecordId": "demo.slow",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "C24",
+      "FieldPath": "name",
+      "RecordId": "demo.slow",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "P24",
+      "FieldPath": "presentationKey",
+      "RecordId": "demo.slow",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "G24",
+      "FieldPath": "radiusMeters",
+      "RecordId": "demo.slow",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "F24",
+      "FieldPath": "rangeMeters",
+      "RecordId": "demo.slow",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "K24",
+      "FieldPath": "recoveryAt",
+      "RecordId": "demo.slow",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "E24",
+      "FieldPath": "relations",
+      "RecordId": "demo.slow",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "J24",
+      "FieldPath": "requireWalkableGround",
+      "RecordId": "demo.slow",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "I24",
+      "FieldPath": "requiresLineOfSight",
+      "RecordId": "demo.slow",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "D24",
+      "FieldPath": "targetKind",
+      "RecordId": "demo.slow",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "H24",
+      "FieldPath": "useActorAttackRange",
+      "RecordId": "demo.slow",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "L19",
+      "FieldPath": "castAt",
+      "RecordId": "demo.thorns",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "M19",
+      "FieldPath": "delayed",
+      "RecordId": "demo.thorns",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O19",
+      "FieldPath": "effects",
+      "RecordId": "demo.thorns",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O19",
+      "FieldPath": "effects[0]",
+      "RecordId": "demo.thorns",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O19",
+      "FieldPath": "effects[0].$type",
+      "RecordId": "demo.thorns",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O19",
+      "FieldPath": "effects[0].buffId",
+      "RecordId": "demo.thorns",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O19",
+      "FieldPath": "effects[0].stacks",
+      "RecordId": "demo.thorns",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "N19",
+      "FieldPath": "epCost",
+      "RecordId": "demo.thorns",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "B19",
+      "FieldPath": "id",
+      "RecordId": "demo.thorns",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "C19",
+      "FieldPath": "name",
+      "RecordId": "demo.thorns",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "P19",
+      "FieldPath": "presentationKey",
+      "RecordId": "demo.thorns",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "G19",
+      "FieldPath": "radiusMeters",
+      "RecordId": "demo.thorns",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "F19",
+      "FieldPath": "rangeMeters",
+      "RecordId": "demo.thorns",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "K19",
+      "FieldPath": "recoveryAt",
+      "RecordId": "demo.thorns",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "E19",
+      "FieldPath": "relations",
+      "RecordId": "demo.thorns",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "J19",
+      "FieldPath": "requireWalkableGround",
+      "RecordId": "demo.thorns",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "I19",
+      "FieldPath": "requiresLineOfSight",
+      "RecordId": "demo.thorns",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "D19",
+      "FieldPath": "targetKind",
+      "RecordId": "demo.thorns",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "H19",
+      "FieldPath": "useActorAttackRange",
+      "RecordId": "demo.thorns",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "L23",
+      "FieldPath": "castAt",
+      "RecordId": "demo.weakness",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "M23",
+      "FieldPath": "delayed",
+      "RecordId": "demo.weakness",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O23",
+      "FieldPath": "effects",
+      "RecordId": "demo.weakness",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O23",
+      "FieldPath": "effects[0]",
+      "RecordId": "demo.weakness",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O23",
+      "FieldPath": "effects[0].$type",
+      "RecordId": "demo.weakness",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O23",
+      "FieldPath": "effects[0].buffId",
+      "RecordId": "demo.weakness",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "O23",
+      "FieldPath": "effects[0].stacks",
+      "RecordId": "demo.weakness",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "N23",
+      "FieldPath": "epCost",
+      "RecordId": "demo.weakness",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "B23",
+      "FieldPath": "id",
+      "RecordId": "demo.weakness",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "C23",
+      "FieldPath": "name",
+      "RecordId": "demo.weakness",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "P23",
+      "FieldPath": "presentationKey",
+      "RecordId": "demo.weakness",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "G23",
+      "FieldPath": "radiusMeters",
+      "RecordId": "demo.weakness",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "F23",
+      "FieldPath": "rangeMeters",
+      "RecordId": "demo.weakness",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "K23",
+      "FieldPath": "recoveryAt",
+      "RecordId": "demo.weakness",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "E23",
+      "FieldPath": "relations",
+      "RecordId": "demo.weakness",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "J23",
+      "FieldPath": "requireWalkableGround",
+      "RecordId": "demo.weakness",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "I23",
+      "FieldPath": "requiresLineOfSight",
+      "RecordId": "demo.weakness",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "D23",
+      "FieldPath": "targetKind",
+      "RecordId": "demo.weakness",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "H23",
+      "FieldPath": "useActorAttackRange",
+      "RecordId": "demo.weakness",
+      "Table": "Ability",
+      "Workbook": "Data/Ability.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
       "Cell": "L7",
       "FieldPath": "castAt",
       "RecordId": "fireball",
@@ -2258,6 +3826,46 @@
       "Worksheet": "Actor"
     },
     {
+      "Cell": "N4",
+      "FieldPath": "abilities[3]",
+      "RecordId": "hero.front",
+      "Table": "Actor",
+      "Workbook": "Data/Actor.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "N4",
+      "FieldPath": "abilities[4]",
+      "RecordId": "hero.front",
+      "Table": "Actor",
+      "Workbook": "Data/Actor.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "N4",
+      "FieldPath": "abilities[5]",
+      "RecordId": "hero.front",
+      "Table": "Actor",
+      "Workbook": "Data/Actor.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "N4",
+      "FieldPath": "abilities[6]",
+      "RecordId": "hero.front",
+      "Table": "Actor",
+      "Workbook": "Data/Actor.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "N4",
+      "FieldPath": "abilities[7]",
+      "RecordId": "hero.front",
+      "Table": "Actor",
+      "Workbook": "Data/Actor.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
       "Cell": "F4",
       "FieldPath": "attack",
       "RecordId": "hero.front",
@@ -2396,6 +4004,38 @@
     {
       "Cell": "N5",
       "FieldPath": "abilities[12]",
+      "RecordId": "hero.mage",
+      "Table": "Actor",
+      "Workbook": "Data/Actor.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "N5",
+      "FieldPath": "abilities[13]",
+      "RecordId": "hero.mage",
+      "Table": "Actor",
+      "Workbook": "Data/Actor.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "N5",
+      "FieldPath": "abilities[14]",
+      "RecordId": "hero.mage",
+      "Table": "Actor",
+      "Workbook": "Data/Actor.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "N5",
+      "FieldPath": "abilities[15]",
+      "RecordId": "hero.mage",
+      "Table": "Actor",
+      "Workbook": "Data/Actor.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "N5",
+      "FieldPath": "abilities[16]",
       "RecordId": "hero.mage",
       "Table": "Actor",
       "Workbook": "Data/Actor.xlsx",
@@ -2730,6 +4370,1318 @@
       "Worksheet": "BattleRules"
     },
     {
+      "Cell": "U12",
+      "FieldPath": "blockedByTags",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "N12",
+      "FieldPath": "contextRules",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "C12",
+      "FieldPath": "durationAt",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "O12",
+      "FieldPath": "durationKind",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "T12",
+      "FieldPath": "eventUses",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Q12",
+      "FieldPath": "exclusiveGroup",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "J12",
+      "FieldPath": "grantAbilities",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "B12",
+      "FieldPath": "id",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "D12",
+      "FieldPath": "intervalAt",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "E12",
+      "FieldPath": "maxStacks",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "F12",
+      "FieldPath": "mergeScope",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "H12",
+      "FieldPath": "mods",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "H12",
+      "FieldPath": "mods[0]",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "K12",
+      "FieldPath": "onApply",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "R12",
+      "FieldPath": "priority",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "M12",
+      "FieldPath": "reactions",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "G12",
+      "FieldPath": "sourceRead",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "P12",
+      "FieldPath": "stackPolicy",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I12",
+      "FieldPath": "tags",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I12",
+      "FieldPath": "tags[0]",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I12",
+      "FieldPath": "tags[1]",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "L12",
+      "FieldPath": "tick",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "S12",
+      "FieldPath": "tickCount",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "U8",
+      "FieldPath": "blockedByTags",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "N8",
+      "FieldPath": "contextRules",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "C8",
+      "FieldPath": "durationAt",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "O8",
+      "FieldPath": "durationKind",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "T8",
+      "FieldPath": "eventUses",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Q8",
+      "FieldPath": "exclusiveGroup",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "J8",
+      "FieldPath": "grantAbilities",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "J8",
+      "FieldPath": "grantAbilities[0]",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "B8",
+      "FieldPath": "id",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "D8",
+      "FieldPath": "intervalAt",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "E8",
+      "FieldPath": "maxStacks",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "F8",
+      "FieldPath": "mergeScope",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "H8",
+      "FieldPath": "mods",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "H8",
+      "FieldPath": "mods[0]",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "K8",
+      "FieldPath": "onApply",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "R8",
+      "FieldPath": "priority",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "M8",
+      "FieldPath": "reactions",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "G8",
+      "FieldPath": "sourceRead",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "P8",
+      "FieldPath": "stackPolicy",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I8",
+      "FieldPath": "tags",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I8",
+      "FieldPath": "tags[0]",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I8",
+      "FieldPath": "tags[1]",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "L8",
+      "FieldPath": "tick",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "S8",
+      "FieldPath": "tickCount",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "U9",
+      "FieldPath": "blockedByTags",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "N9",
+      "FieldPath": "contextRules",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "N9",
+      "FieldPath": "contextRules[0]",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "C9",
+      "FieldPath": "durationAt",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "O9",
+      "FieldPath": "durationKind",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "T9",
+      "FieldPath": "eventUses",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Q9",
+      "FieldPath": "exclusiveGroup",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "J9",
+      "FieldPath": "grantAbilities",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "B9",
+      "FieldPath": "id",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "D9",
+      "FieldPath": "intervalAt",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "E9",
+      "FieldPath": "maxStacks",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "F9",
+      "FieldPath": "mergeScope",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "H9",
+      "FieldPath": "mods",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "K9",
+      "FieldPath": "onApply",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "R9",
+      "FieldPath": "priority",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "M9",
+      "FieldPath": "reactions",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "G9",
+      "FieldPath": "sourceRead",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "P9",
+      "FieldPath": "stackPolicy",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I9",
+      "FieldPath": "tags",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I9",
+      "FieldPath": "tags[0]",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I9",
+      "FieldPath": "tags[1]",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "L9",
+      "FieldPath": "tick",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "S9",
+      "FieldPath": "tickCount",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "U11",
+      "FieldPath": "blockedByTags",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "N11",
+      "FieldPath": "contextRules",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "C11",
+      "FieldPath": "durationAt",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "O11",
+      "FieldPath": "durationKind",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "T11",
+      "FieldPath": "eventUses",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Q11",
+      "FieldPath": "exclusiveGroup",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "J11",
+      "FieldPath": "grantAbilities",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "B11",
+      "FieldPath": "id",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "D11",
+      "FieldPath": "intervalAt",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "E11",
+      "FieldPath": "maxStacks",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "F11",
+      "FieldPath": "mergeScope",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "H11",
+      "FieldPath": "mods",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "K11",
+      "FieldPath": "onApply",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "R11",
+      "FieldPath": "priority",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "M11",
+      "FieldPath": "reactions",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "G11",
+      "FieldPath": "sourceRead",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "P11",
+      "FieldPath": "stackPolicy",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I11",
+      "FieldPath": "tags",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I11",
+      "FieldPath": "tags[0]",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I11",
+      "FieldPath": "tags[1]",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "L11",
+      "FieldPath": "tick",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "S11",
+      "FieldPath": "tickCount",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "L11",
+      "FieldPath": "tick[0]",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "L11",
+      "FieldPath": "tick[0].$type",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "L11",
+      "FieldPath": "tick[0].amount",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "U14",
+      "FieldPath": "blockedByTags",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "N14",
+      "FieldPath": "contextRules",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "C14",
+      "FieldPath": "durationAt",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "O14",
+      "FieldPath": "durationKind",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "T14",
+      "FieldPath": "eventUses",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Q14",
+      "FieldPath": "exclusiveGroup",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "J14",
+      "FieldPath": "grantAbilities",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "B14",
+      "FieldPath": "id",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "D14",
+      "FieldPath": "intervalAt",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "E14",
+      "FieldPath": "maxStacks",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "F14",
+      "FieldPath": "mergeScope",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "H14",
+      "FieldPath": "mods",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "H14",
+      "FieldPath": "mods[0]",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "K14",
+      "FieldPath": "onApply",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "R14",
+      "FieldPath": "priority",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "M14",
+      "FieldPath": "reactions",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "G14",
+      "FieldPath": "sourceRead",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "P14",
+      "FieldPath": "stackPolicy",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I14",
+      "FieldPath": "tags",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I14",
+      "FieldPath": "tags[0]",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I14",
+      "FieldPath": "tags[1]",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "L14",
+      "FieldPath": "tick",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "S14",
+      "FieldPath": "tickCount",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "U10",
+      "FieldPath": "blockedByTags",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "N10",
+      "FieldPath": "contextRules",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "C10",
+      "FieldPath": "durationAt",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "O10",
+      "FieldPath": "durationKind",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "T10",
+      "FieldPath": "eventUses",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Q10",
+      "FieldPath": "exclusiveGroup",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "J10",
+      "FieldPath": "grantAbilities",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "B10",
+      "FieldPath": "id",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "D10",
+      "FieldPath": "intervalAt",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "E10",
+      "FieldPath": "maxStacks",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "F10",
+      "FieldPath": "mergeScope",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "H10",
+      "FieldPath": "mods",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "K10",
+      "FieldPath": "onApply",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "R10",
+      "FieldPath": "priority",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "M10",
+      "FieldPath": "reactions",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "M10",
+      "FieldPath": "reactions[0]",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "G10",
+      "FieldPath": "sourceRead",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "P10",
+      "FieldPath": "stackPolicy",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I10",
+      "FieldPath": "tags",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I10",
+      "FieldPath": "tags[0]",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I10",
+      "FieldPath": "tags[1]",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "L10",
+      "FieldPath": "tick",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "S10",
+      "FieldPath": "tickCount",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "U13",
+      "FieldPath": "blockedByTags",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "N13",
+      "FieldPath": "contextRules",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "C13",
+      "FieldPath": "durationAt",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "O13",
+      "FieldPath": "durationKind",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "T13",
+      "FieldPath": "eventUses",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Q13",
+      "FieldPath": "exclusiveGroup",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "J13",
+      "FieldPath": "grantAbilities",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "B13",
+      "FieldPath": "id",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "D13",
+      "FieldPath": "intervalAt",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "E13",
+      "FieldPath": "maxStacks",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "F13",
+      "FieldPath": "mergeScope",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "H13",
+      "FieldPath": "mods",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "H13",
+      "FieldPath": "mods[0]",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "K13",
+      "FieldPath": "onApply",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "R13",
+      "FieldPath": "priority",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "M13",
+      "FieldPath": "reactions",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "G13",
+      "FieldPath": "sourceRead",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "P13",
+      "FieldPath": "stackPolicy",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I13",
+      "FieldPath": "tags",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I13",
+      "FieldPath": "tags[0]",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I13",
+      "FieldPath": "tags[1]",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "L13",
+      "FieldPath": "tick",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "S13",
+      "FieldPath": "tickCount",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
       "Cell": "U5",
       "FieldPath": "blockedByTags",
       "RecordId": "sample.burn",
@@ -2884,6 +5836,14 @@
     {
       "Cell": "I5",
       "FieldPath": "tags[0]",
+      "RecordId": "sample.burn",
+      "Table": "Buff",
+      "Workbook": "Data/Buff.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I5",
+      "FieldPath": "tags[1]",
       "RecordId": "sample.burn",
       "Table": "Buff",
       "Workbook": "Data/Buff.xlsx",
@@ -3482,6 +6442,70 @@
       "Worksheet": "Buff"
     },
     {
+      "Cell": "H5",
+      "FieldPath": "abilityId",
+      "RecordId": "demo.guard.incoming",
+      "Table": "ContextRule",
+      "Workbook": "Data/ContextRule.xlsx",
+      "Worksheet": "ContextRule"
+    },
+    {
+      "Cell": "C5",
+      "FieldPath": "condition",
+      "RecordId": "demo.guard.incoming",
+      "Table": "ContextRule",
+      "Workbook": "Data/ContextRule.xlsx",
+      "Worksheet": "ContextRule"
+    },
+    {
+      "Cell": "C5",
+      "FieldPath": "condition.$type",
+      "RecordId": "demo.guard.incoming",
+      "Table": "ContextRule",
+      "Workbook": "Data/ContextRule.xlsx",
+      "Worksheet": "ContextRule"
+    },
+    {
+      "Cell": "E5",
+      "FieldPath": "damageBp",
+      "RecordId": "demo.guard.incoming",
+      "Table": "ContextRule",
+      "Workbook": "Data/ContextRule.xlsx",
+      "Worksheet": "ContextRule"
+    },
+    {
+      "Cell": "F5",
+      "FieldPath": "healBp",
+      "RecordId": "demo.guard.incoming",
+      "Table": "ContextRule",
+      "Workbook": "Data/ContextRule.xlsx",
+      "Worksheet": "ContextRule"
+    },
+    {
+      "Cell": "B5",
+      "FieldPath": "id",
+      "RecordId": "demo.guard.incoming",
+      "Table": "ContextRule",
+      "Workbook": "Data/ContextRule.xlsx",
+      "Worksheet": "ContextRule"
+    },
+    {
+      "Cell": "G5",
+      "FieldPath": "incoming",
+      "RecordId": "demo.guard.incoming",
+      "Table": "ContextRule",
+      "Workbook": "Data/ContextRule.xlsx",
+      "Worksheet": "ContextRule"
+    },
+    {
+      "Cell": "D5",
+      "FieldPath": "priority",
+      "RecordId": "demo.guard.incoming",
+      "Table": "ContextRule",
+      "Workbook": "Data/ContextRule.xlsx",
+      "Worksheet": "ContextRule"
+    },
+    {
       "Cell": "H4",
       "FieldPath": "abilityId",
       "RecordId": "sample.burn.multiplier",
@@ -3986,6 +7010,326 @@
       "Worksheet": "Modifier"
     },
     {
+      "Cell": "C10",
+      "FieldPath": "attribute",
+      "RecordId": "demo.attack.rate.30pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "J10",
+      "FieldPath": "coefficientBp",
+      "RecordId": "demo.attack.rate.30pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "F10",
+      "FieldPath": "dependencies",
+      "RecordId": "demo.attack.rate.30pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "B10",
+      "FieldPath": "id",
+      "RecordId": "demo.attack.rate.30pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "H10",
+      "FieldPath": "metresValue",
+      "RecordId": "demo.attack.rate.30pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "D10",
+      "FieldPath": "operation",
+      "RecordId": "demo.attack.rate.30pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "K10",
+      "FieldPath": "priority",
+      "RecordId": "demo.attack.rate.30pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "I10",
+      "FieldPath": "sourceAttribute",
+      "RecordId": "demo.attack.rate.30pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "G10",
+      "FieldPath": "unit",
+      "RecordId": "demo.attack.rate.30pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "E10",
+      "FieldPath": "value",
+      "RecordId": "demo.attack.rate.30pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "C12",
+      "FieldPath": "attribute",
+      "RecordId": "demo.attack.rate.minus30pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "J12",
+      "FieldPath": "coefficientBp",
+      "RecordId": "demo.attack.rate.minus30pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "F12",
+      "FieldPath": "dependencies",
+      "RecordId": "demo.attack.rate.minus30pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "B12",
+      "FieldPath": "id",
+      "RecordId": "demo.attack.rate.minus30pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "H12",
+      "FieldPath": "metresValue",
+      "RecordId": "demo.attack.rate.minus30pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "D12",
+      "FieldPath": "operation",
+      "RecordId": "demo.attack.rate.minus30pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "K12",
+      "FieldPath": "priority",
+      "RecordId": "demo.attack.rate.minus30pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "I12",
+      "FieldPath": "sourceAttribute",
+      "RecordId": "demo.attack.rate.minus30pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "G12",
+      "FieldPath": "unit",
+      "RecordId": "demo.attack.rate.minus30pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "E12",
+      "FieldPath": "value",
+      "RecordId": "demo.attack.rate.minus30pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "C11",
+      "FieldPath": "attribute",
+      "RecordId": "demo.defense.rate.minus50pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "J11",
+      "FieldPath": "coefficientBp",
+      "RecordId": "demo.defense.rate.minus50pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "F11",
+      "FieldPath": "dependencies",
+      "RecordId": "demo.defense.rate.minus50pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "B11",
+      "FieldPath": "id",
+      "RecordId": "demo.defense.rate.minus50pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "H11",
+      "FieldPath": "metresValue",
+      "RecordId": "demo.defense.rate.minus50pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "D11",
+      "FieldPath": "operation",
+      "RecordId": "demo.defense.rate.minus50pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "K11",
+      "FieldPath": "priority",
+      "RecordId": "demo.defense.rate.minus50pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "I11",
+      "FieldPath": "sourceAttribute",
+      "RecordId": "demo.defense.rate.minus50pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "G11",
+      "FieldPath": "unit",
+      "RecordId": "demo.defense.rate.minus50pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "E11",
+      "FieldPath": "value",
+      "RecordId": "demo.defense.rate.minus50pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "C13",
+      "FieldPath": "attribute",
+      "RecordId": "demo.speed.rate.minus30pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "J13",
+      "FieldPath": "coefficientBp",
+      "RecordId": "demo.speed.rate.minus30pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "F13",
+      "FieldPath": "dependencies",
+      "RecordId": "demo.speed.rate.minus30pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "B13",
+      "FieldPath": "id",
+      "RecordId": "demo.speed.rate.minus30pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "H13",
+      "FieldPath": "metresValue",
+      "RecordId": "demo.speed.rate.minus30pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "D13",
+      "FieldPath": "operation",
+      "RecordId": "demo.speed.rate.minus30pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "K13",
+      "FieldPath": "priority",
+      "RecordId": "demo.speed.rate.minus30pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "I13",
+      "FieldPath": "sourceAttribute",
+      "RecordId": "demo.speed.rate.minus30pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "G13",
+      "FieldPath": "unit",
+      "RecordId": "demo.speed.rate.minus30pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "E13",
+      "FieldPath": "value",
+      "RecordId": "demo.speed.rate.minus30pct",
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
       "Cell": "C8",
       "FieldPath": "attribute",
       "RecordId": "maxhp.flat.50",
@@ -4144,6 +7488,134 @@
       "Table": "Modifier",
       "Workbook": "Data/Modifier.xlsx",
       "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "J6",
+      "FieldPath": "allowChain",
+      "RecordId": "demo.thorns.on.hit",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule.xlsx",
+      "Worksheet": "ReactionRule"
+    },
+    {
+      "Cell": "D6",
+      "FieldPath": "condition",
+      "RecordId": "demo.thorns.on.hit",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule.xlsx",
+      "Worksheet": "ReactionRule"
+    },
+    {
+      "Cell": "D6",
+      "FieldPath": "condition.$type",
+      "RecordId": "demo.thorns.on.hit",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule.xlsx",
+      "Worksheet": "ReactionRule"
+    },
+    {
+      "Cell": "G6",
+      "FieldPath": "cooldownAt",
+      "RecordId": "demo.thorns.on.hit",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule.xlsx",
+      "Worksheet": "ReactionRule"
+    },
+    {
+      "Cell": "I6",
+      "FieldPath": "effects",
+      "RecordId": "demo.thorns.on.hit",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule.xlsx",
+      "Worksheet": "ReactionRule"
+    },
+    {
+      "Cell": "I6",
+      "FieldPath": "effects[0]",
+      "RecordId": "demo.thorns.on.hit",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule.xlsx",
+      "Worksheet": "ReactionRule"
+    },
+    {
+      "Cell": "I6",
+      "FieldPath": "effects[0].$type",
+      "RecordId": "demo.thorns.on.hit",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule.xlsx",
+      "Worksheet": "ReactionRule"
+    },
+    {
+      "Cell": "I6",
+      "FieldPath": "effects[0].amount",
+      "RecordId": "demo.thorns.on.hit",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule.xlsx",
+      "Worksheet": "ReactionRule"
+    },
+    {
+      "Cell": "C6",
+      "FieldPath": "eventKind",
+      "RecordId": "demo.thorns.on.hit",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule.xlsx",
+      "Worksheet": "ReactionRule"
+    },
+    {
+      "Cell": "B6",
+      "FieldPath": "id",
+      "RecordId": "demo.thorns.on.hit",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule.xlsx",
+      "Worksheet": "ReactionRule"
+    },
+    {
+      "Cell": "F6",
+      "FieldPath": "maximumCount",
+      "RecordId": "demo.thorns.on.hit",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule.xlsx",
+      "Worksheet": "ReactionRule"
+    },
+    {
+      "Cell": "L6",
+      "FieldPath": "oncePerRoot",
+      "RecordId": "demo.thorns.on.hit",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule.xlsx",
+      "Worksheet": "ReactionRule"
+    },
+    {
+      "Cell": "K6",
+      "FieldPath": "priority",
+      "RecordId": "demo.thorns.on.hit",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule.xlsx",
+      "Worksheet": "ReactionRule"
+    },
+    {
+      "Cell": "E6",
+      "FieldPath": "probabilityBp",
+      "RecordId": "demo.thorns.on.hit",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule.xlsx",
+      "Worksheet": "ReactionRule"
+    },
+    {
+      "Cell": "M6",
+      "FieldPath": "radiusMeters",
+      "RecordId": "demo.thorns.on.hit",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule.xlsx",
+      "Worksheet": "ReactionRule"
+    },
+    {
+      "Cell": "H6",
+      "FieldPath": "target",
+      "RecordId": "demo.thorns.on.hit",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule.xlsx",
+      "Worksheet": "ReactionRule"
     },
     {
       "Cell": "J5",

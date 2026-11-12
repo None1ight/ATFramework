@@ -254,7 +254,7 @@ internal static partial class ContentTests
 
     private static void FrozenFeatures(BattleFrozenContent content)
     {
-        Equal(4, content.Buffs.Definitions.Count, "新 Buff 表已适配");
+        Equal(11, content.Buffs.Definitions.Count, "原四种及新增七种Demo Buff均已适配");
         Equal(3, content.Relics.Count, "Relic 等级已适配");
         Equal(3, content.Buffs.Get("sample.burn").TickCount, "周期次数");
         Equal(2500, content.GetRelicLevel("ember.charm", 1).Reactions[0].ProbabilityBp, "反应概率单位");

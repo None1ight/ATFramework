@@ -45,5 +45,26 @@
     "priority": 0,
     "oncePerRoot": true,
     "radiusMeters": 0
+  },
+  {
+    "id": "demo.thorns.on.hit",
+    "eventKind": "DamageTaken",
+    "condition": {
+      "$type": "Always"
+    },
+    "probabilityBp": 10000,
+    "maximumCount": -1,
+    "cooldownAt": 0,
+    "target": "EventSource",
+    "effects": [
+      {
+        "$type": "DirectDamage",
+        "amount": 6
+      }
+    ],
+    "allowChain": false,
+    "priority": 0,
+    "oncePerRoot": true,
+    "radiusMeters": 0
   }
 ]

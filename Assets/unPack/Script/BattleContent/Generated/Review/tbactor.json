@@ -15,7 +15,12 @@
     "abilities": [
       "attack",
       "defend",
-      "wait"
+      "wait",
+      "demo.battlecry",
+      "demo.guard",
+      "demo.thorns",
+      "demo.armorbreak",
+      "demo.berserk"
     ],
     "presentationId": "H01"
   },
@@ -45,7 +50,11 @@
       "vigor",
       "remove.fury",
       "remove.empowered",
-      "remove.fury.source"
+      "remove.fury.source",
+      "demo.regeneration",
+      "demo.weakness",
+      "demo.slow",
+      "demo.cleanse"
     ],
     "presentationId": "H02"
   },

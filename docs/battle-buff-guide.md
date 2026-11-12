@@ -118,6 +118,52 @@ dotnet run --configuration Release --project Tests/Standalone/Battle.Integration
 
 贡献来源句柄按 `(ActorId, SourceHandle)` 判重，与 Core 一致。不同角色可以各自装配 `party-aura`；同一角色重复句柄仍拒绝，遭遇模板仍禁止预装 Run 遗物。
 
+## 在 Demo 中演示正面与负面 Buff
+
+打开 `Assets/BasePack/Scene/ATBattleDemo.unity`，保持 `ATBattleDemo.asset` 的 `UseLubanContent` 开启。开战后在当前角色的「技能」列表选择技能，按目标规则瞄准并确认。角色 HUD 显示 Buff ID 和叠层，时间轴显示周期与到期事件。
+
+### 前排：叠层、减伤、反伤与破甲
+
+| 技能 ID／名称 | 目标与代价 | 演示能力 |
+| --- | --- | --- |
+| `demo.battlecry`／战意 | 自身，0 EP | 每层攻击同乘区 +30%，最多3层；叠层并刷新360 AT；同时授予「战意重击」 |
+| `demo.guard`／铁壁 | 自身，0 EP | 240 AT 内承伤乘50%；再次施加刷新持续时间 |
+| `demo.thorns`／荆棘 | 自身，0 EP | 240 AT 内受到实际伤害后向攻击者反伤6点；反伤不继续触发反应链 |
+| `demo.armorbreak`／破甲 | 敌方单体，0 EP，射程6米 | 240 AT 内防御 -50% |
+| `demo.berserk`／狂暴 | 自身，0 EP | 同时获得一层战意与240 AT 破甲；展示一项技能组合增益与负面代价 |
+| `demo.empowered.strike`／战意重击 | 敌方单体，0 EP，使用近战射程 | 战意期间临时出现，造成150%物理伤害；战意消失后自动撤销 |
+
+用前排连续施放战意，可观察攻击从30变为39、48、57；第四次仍为3层，同时刷新到期时间。临时重击在前排下一次决策的技能列表中出现。铁壁、荆棘在敌人攻击时分别展示上下文减伤和受击反应。
+
+### 法师：周期治疗、减攻、减速与净化
+
+| 技能 ID／名称 | 目标与代价 | 演示能力 |
+| --- | --- | --- |
+| `demo.regeneration`／回春 | 自身或友军，4 EP，射程6米 | 每40 AT 治疗8点，共4跳，持续200 AT；施加时不立即回血 |
+| `demo.weakness`／衰弱 | 敌方单体，4 EP，射程6米 | 240 AT 内攻击 -30% |
+| `demo.slow`／迟缓 | 敌方单体，4 EP，射程6米 | 240 AT 内速度 -30%，影响随后新建行动的恢复时间 |
+| `demo.cleanse`／净化 | 自身或友军，3 EP，射程6米 | 移除 `demo.debuff` 标签 Buff，保留 `demo.buff` 增益 |
+
+让受伤队友接受回春，再推进 AT 观察四次治疗。对敌人施加迟缓后，已建立的就绪时间保持原样；在其下一次行动后观察新的恢复排程。前排使用狂暴后，法师可用净化移除其破甲：防御从4恢复为8，攻击39与临时重击继续保留；先施加铁壁时它也会保留。
+
+原有「燃烧」`sample.burn` 已加入 `demo.debuff` 标签，也可被该净化移除。原有「毒刺」使用旧 `Status` 接口，仍通过旧状态生命周期结算；这项净化只移除新 Buff。没有减益时净化仍可提交并消耗3 EP。
+
+### 配表扩展链路
+
+```mermaid
+flowchart LR
+    A[Actor.abilities 授予入口技能] --> B[Ability.effects 施加或移除 Buff]
+    B --> C[Buff 生命周期与叠层]
+    C --> D[Modifier 属性贡献]
+    C --> E[ContextRule 上下文倍率]
+    C --> F[ReactionRule 受击反伤]
+    C --> G[periodicEffects 周期治疗]
+    C --> H[grantAbilities 临时重击]
+    H --> I[动态技能列表]
+```
+
+以上内容由 `Content/Battle/Data` 的 Actor、Ability、Buff、Modifier、ContextRule、ReactionRule 六张表组合；不在 Demo 控制器中硬编码 Buff 数值。修改后运行 `Tools/BattleContent/export.sh`，一并更新真实字节、Resources、审阅 JSON 和来源坐标。`seed_workbooks.mjs` 同步保留样例种子。
+
 ## 验证入口速查
 
 | 入口 | 覆盖 |
@@ -127,8 +173,9 @@ dotnet run --configuration Release --project Tests/Standalone/Battle.Integration
 | `Battle.Buffs.Tests` | 生命周期、来源、死亡、触发、预算 |
 | `Battle.Content.Tests`＋导出 verify | 真 LuBan、坐标诊断、失败不覆盖和配表任务 |
 | `Battle.Run.Tests`／`Battle.RunSession.Tests` | 遗物、两场、失败重试、会话资源归属 |
-| `Battle.Integration.Tests` | 真实导表＋Run＋完整核心三场景 |
-| Unity `ATFramework.Battle.Buffs.Tests` | 共用 Buff 场景与真实内容集成 |
+| `Battle.Integration.Tests` | 真实导表＋Run 三场景＋Demo 七项 Buff 场景，含预览／提交一致、到期和净化 |
+| Unity `ATFramework.Battle.Buffs.Tests` | 共用 Buff 场景与真实内容集成，复用 Demo 七项场景 |
+| Unity `BattleDemoBuffSkillTests` | 正式 LuBan 场景按钮、增益／减益、临时技能与表现不重复结算 |
 | Development Player `-battle-smoke -battle-buff-smoke` | 真实字节集成＋Demo 胜负与重试烟测 |
 
 ## 最佳实践

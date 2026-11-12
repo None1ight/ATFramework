@@ -292,5 +292,242 @@
       }
     ],
     "presentationKey": "buff"
+  },
+  {
+    "id": "demo.battlecry",
+    "name": "战意·叠层增攻",
+    "targetKind": 0,
+    "relations": 1,
+    "rangeMeters": 0,
+    "radiusMeters": 0,
+    "useActorAttackRange": false,
+    "requiresLineOfSight": false,
+    "requireWalkableGround": true,
+    "recoveryAt": 60,
+    "castAt": 0,
+    "delayed": false,
+    "epCost": 0,
+    "effects": [
+      {
+        "$type": "ApplyBuff",
+        "buffId": "demo.battlecry",
+        "stacks": 1
+      }
+    ],
+    "presentationKey": "heal"
+  },
+  {
+    "id": "demo.guard",
+    "name": "铁壁·减伤",
+    "targetKind": 0,
+    "relations": 1,
+    "rangeMeters": 0,
+    "radiusMeters": 0,
+    "useActorAttackRange": false,
+    "requiresLineOfSight": false,
+    "requireWalkableGround": true,
+    "recoveryAt": 60,
+    "castAt": 0,
+    "delayed": false,
+    "epCost": 0,
+    "effects": [
+      {
+        "$type": "ApplyBuff",
+        "buffId": "demo.guard",
+        "stacks": 1
+      }
+    ],
+    "presentationKey": "heal"
+  },
+  {
+    "id": "demo.thorns",
+    "name": "荆棘·受击反伤",
+    "targetKind": 0,
+    "relations": 1,
+    "rangeMeters": 0,
+    "radiusMeters": 0,
+    "useActorAttackRange": false,
+    "requiresLineOfSight": false,
+    "requireWalkableGround": true,
+    "recoveryAt": 60,
+    "castAt": 0,
+    "delayed": false,
+    "epCost": 0,
+    "effects": [
+      {
+        "$type": "ApplyBuff",
+        "buffId": "demo.thorns",
+        "stacks": 1
+      }
+    ],
+    "presentationKey": "status"
+  },
+  {
+    "id": "demo.armorbreak",
+    "name": "破甲·降防",
+    "targetKind": 1,
+    "relations": 4,
+    "rangeMeters": 6,
+    "radiusMeters": 0,
+    "useActorAttackRange": false,
+    "requiresLineOfSight": true,
+    "requireWalkableGround": true,
+    "recoveryAt": 80,
+    "castAt": 0,
+    "delayed": false,
+    "epCost": 0,
+    "effects": [
+      {
+        "$type": "ApplyBuff",
+        "buffId": "demo.armorbreak",
+        "stacks": 1
+      }
+    ],
+    "presentationKey": "status"
+  },
+  {
+    "id": "demo.empowered.strike",
+    "name": "战意重击",
+    "targetKind": 1,
+    "relations": 4,
+    "rangeMeters": 0,
+    "radiusMeters": 0,
+    "useActorAttackRange": true,
+    "requiresLineOfSight": true,
+    "requireWalkableGround": true,
+    "recoveryAt": 120,
+    "castAt": 0,
+    "delayed": false,
+    "epCost": 0,
+    "effects": [
+      {
+        "$type": "PhysicalDamage",
+        "amount": 0,
+        "numerator": 3,
+        "denominator": 2
+      }
+    ],
+    "presentationKey": "attack"
+  },
+  {
+    "id": "demo.regeneration",
+    "name": "回春·持续治疗",
+    "targetKind": 1,
+    "relations": 3,
+    "rangeMeters": 6,
+    "radiusMeters": 0,
+    "useActorAttackRange": false,
+    "requiresLineOfSight": true,
+    "requireWalkableGround": true,
+    "recoveryAt": 80,
+    "castAt": 0,
+    "delayed": false,
+    "epCost": 4,
+    "effects": [
+      {
+        "$type": "ApplyBuff",
+        "buffId": "demo.regeneration",
+        "stacks": 1
+      }
+    ],
+    "presentationKey": "heal"
+  },
+  {
+    "id": "demo.weakness",
+    "name": "衰弱·降攻",
+    "targetKind": 1,
+    "relations": 4,
+    "rangeMeters": 6,
+    "radiusMeters": 0,
+    "useActorAttackRange": false,
+    "requiresLineOfSight": true,
+    "requireWalkableGround": true,
+    "recoveryAt": 80,
+    "castAt": 0,
+    "delayed": false,
+    "epCost": 4,
+    "effects": [
+      {
+        "$type": "ApplyBuff",
+        "buffId": "demo.weakness",
+        "stacks": 1
+      }
+    ],
+    "presentationKey": "status"
+  },
+  {
+    "id": "demo.slow",
+    "name": "迟缓·降速",
+    "targetKind": 1,
+    "relations": 4,
+    "rangeMeters": 6,
+    "radiusMeters": 0,
+    "useActorAttackRange": false,
+    "requiresLineOfSight": true,
+    "requireWalkableGround": true,
+    "recoveryAt": 80,
+    "castAt": 0,
+    "delayed": false,
+    "epCost": 4,
+    "effects": [
+      {
+        "$type": "ApplyBuff",
+        "buffId": "demo.slow",
+        "stacks": 1
+      }
+    ],
+    "presentationKey": "status"
+  },
+  {
+    "id": "demo.cleanse",
+    "name": "净化·减益Buff",
+    "targetKind": 1,
+    "relations": 3,
+    "rangeMeters": 6,
+    "radiusMeters": 0,
+    "useActorAttackRange": false,
+    "requiresLineOfSight": true,
+    "requireWalkableGround": true,
+    "recoveryAt": 60,
+    "castAt": 0,
+    "delayed": false,
+    "epCost": 3,
+    "effects": [
+      {
+        "$type": "RemoveBuff",
+        "buffId": "",
+        "requiredTag": "demo.debuff",
+        "sourceKey": ""
+      }
+    ],
+    "presentationKey": "heal"
+  },
+  {
+    "id": "demo.berserk",
+    "name": "狂暴·攻守取舍",
+    "targetKind": 0,
+    "relations": 1,
+    "rangeMeters": 0,
+    "radiusMeters": 0,
+    "useActorAttackRange": false,
+    "requiresLineOfSight": false,
+    "requireWalkableGround": true,
+    "recoveryAt": 60,
+    "castAt": 0,
+    "delayed": false,
+    "epCost": 0,
+    "effects": [
+      {
+        "$type": "ApplyBuff",
+        "buffId": "demo.battlecry",
+        "stacks": 1
+      },
+      {
+        "$type": "ApplyBuff",
+        "buffId": "demo.armorbreak",
+        "stacks": 1
+      }
+    ],
+    "presentationKey": "status"
   }
 ]

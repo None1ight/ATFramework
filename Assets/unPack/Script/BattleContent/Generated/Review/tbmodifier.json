@@ -70,5 +70,53 @@
     "sourceAttribute": "",
     "coefficientBp": 0,
     "priority": 0
+  },
+  {
+    "id": "demo.attack.rate.30pct",
+    "attribute": "Attack",
+    "operation": "AddRateBp",
+    "value": 3000,
+    "dependencies": [],
+    "unit": "Bp",
+    "metresValue": 0,
+    "sourceAttribute": "",
+    "coefficientBp": 0,
+    "priority": 0
+  },
+  {
+    "id": "demo.defense.rate.minus50pct",
+    "attribute": "Defense",
+    "operation": "AddRateBp",
+    "value": -5000,
+    "dependencies": [],
+    "unit": "Bp",
+    "metresValue": 0,
+    "sourceAttribute": "",
+    "coefficientBp": 0,
+    "priority": 0
+  },
+  {
+    "id": "demo.attack.rate.minus30pct",
+    "attribute": "Attack",
+    "operation": "AddRateBp",
+    "value": -3000,
+    "dependencies": [],
+    "unit": "Bp",
+    "metresValue": 0,
+    "sourceAttribute": "",
+    "coefficientBp": 0,
+    "priority": 0
+  },
+  {
+    "id": "demo.speed.rate.minus30pct",
+    "attribute": "Speed",
+    "operation": "AddRateBp",
+    "value": -3000,
+    "dependencies": [],
+    "unit": "Bp",
+    "metresValue": 0,
+    "sourceAttribute": "",
+    "coefficientBp": 0,
+    "priority": 0
   }
 ]

@@ -12,5 +12,16 @@
     "healBp": 10000,
     "incoming": false,
     "abilityId": ""
+  },
+  {
+    "id": "demo.guard.incoming",
+    "condition": {
+      "$type": "Always"
+    },
+    "priority": 0,
+    "damageBp": 5000,
+    "healBp": 10000,
+    "incoming": true,
+    "abilityId": ""
   }
 ]
