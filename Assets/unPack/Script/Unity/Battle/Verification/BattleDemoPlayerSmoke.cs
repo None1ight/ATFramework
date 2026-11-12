@@ -228,7 +228,7 @@ namespace ATFramework.Unity.Battle.Verification
                     "temporary MaxHp does not persist");
                 demo.Panel.Refresh();
                 var member = run.Party.ReadSnapshot().GetActor(2);
-                Require(demo.Panel.ActorLabels.Any(label => label && label.text.Contains(member.Hp + "/" + member.MaxHp)),
+                Require(demo.Panel.ActorHealthTexts.Any(label => label && label.text.Contains(member.Hp + "/" + member.MaxHp)),
                     "exploration HUD displays persistent HP limit");
                 yield return Capture("buff-run-after-battle-" + battleNumber + ".png");
             }
@@ -287,7 +287,8 @@ namespace ATFramework.Unity.Battle.Verification
                             Require(mage.Attributes.MaxHp == mage.Definition.MaxHp + 50,
                                 "temporary MaxHp remains active after playback");
                             demo.Panel.Refresh();
-                            Require(demo.Panel.ActorLabels.Any(label => label && label.text.Contains(mage.Hp + "/" + mage.Attributes.MaxHp)),
+                            Require(demo.Panel.ActorHealthTexts.Any(label => label
+                                && label.text.Contains(mage.Hp + "/" + mage.Attributes.MaxHp)),
                                 "battle HUD displays temporary HP limit");
                             yield return Capture("buff-run-temporary-maxhp.png");
                         }

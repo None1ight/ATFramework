@@ -6,7 +6,8 @@
     "ATFramework.Battle.Core",
     "ATFramework.Battle.Content",
     "ATFramework.Presentation",
-    "ATFramework.Application"
+    "ATFramework.Application",
+    "UIKit"
   ],
   "includePlatforms": [
     "Editor"

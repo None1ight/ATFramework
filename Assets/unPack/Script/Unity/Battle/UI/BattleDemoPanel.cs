@@ -25,6 +25,10 @@ namespace ATFramework.Unity.Battle.UI
         public Text MagicListText;
         public Text[] ActorLabels = new Text[4];
         public Image[] ActorHealthFills = new Image[4];
+        public Text[] ActorHealthTexts = new Text[4];
+        public Text[] ActorStateLabels = new Text[4];
+        public const float ActorLabelWidth = 164;
+        public const float ActorLabelHeight = 38;
         private BattleDemoController controller;
         private Font runtimeFont;
         private sealed class DamageNumber { public Text Label; public Vector3 World; public float Age; }
@@ -266,18 +270,70 @@ namespace ATFramework.Unity.Battle.UI
             RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform, screen, null, out var point);
             var root = (RectTransform)label.transform.parent;
             var viewport = ((RectTransform)transform).rect;
-            var size = new Vector2(Mathf.Min(260, viewport.width - 16), Mathf.Min(60, viewport.height - 16));
+            var size = new Vector2(Mathf.Min(ActorLabelWidth, viewport.width - 16),
+                Mathf.Min(ActorLabelHeight, viewport.height - 16));
             root.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, size.x);
             root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, size.y);
             var bounds = PlaceActorLabel(point, size, viewport);
             root.anchoredPosition = new Vector2(bounds.center.x, bounds.yMin);
             placedActorLabelRects.Add(bounds);
-            label.text = actor.DisplayName + " " + actor.Hp + "/" + actor.MaxHp +
-                (!actor.IsAlive ? " [倒下]" : actor.Casting ? " [吟唱]" : actor.Defending ? " [防御]" : "") +
-                string.Concat(actor.Statuses.Select(status => " [" + (controller.Snapshot?.Definition.GetStatus(status.StatusId).DisplayName ?? status.StatusId) +
-                    (status.Stacks > 1 ? "×" + status.Stacks : "") + "]")) +
-                string.Concat(actor.Buffs.Select(buff => " [" + buff.BuffId + (buff.Layers.Count > 1 ? "×" + buff.Layers.Count : "") + "]"));
-            ActorHealthFills[index].fillAmount = actor.MaxHp > 0 ? (float)actor.Hp / actor.MaxHp : 0;
+            label.text = FormatActorDisplayName(actor.DisplayName, actor.View.Profile.DisplayName);
+            var maximumHp = Mathf.Max(0, actor.MaxHp);
+            var hp = Mathf.Clamp(actor.Hp, 0, maximumHp);
+            var healthText = ActorHealthTexts[index];
+            if (healthText)
+            {
+                healthText.text = hp + "/" + maximumHp;
+            }
+
+            var stateLabel = ActorStateLabels[index];
+            if (stateLabel)
+            {
+                var state = "";
+                if (!actor.IsAlive)
+                {
+                    state = "倒下";
+                }
+                else if (actor.Casting)
+                {
+                    state = "吟唱";
+                }
+                else if (actor.Defending)
+                {
+                    state = "防御";
+                }
+
+                stateLabel.text = state +
+                    string.Concat(actor.Statuses.Select(status => " [" +
+                        (controller?.Snapshot?.Definition.GetStatus(status.StatusId).DisplayName ?? status.StatusId) +
+                        (status.Stacks > 1 ? "×" + status.Stacks : "") + "]")) +
+                    string.Concat(actor.Buffs.Select(buff => " [" + buff.BuffId +
+                        (buff.Layers.Count > 1 ? "×" + buff.Layers.Count : "") + "]"));
+                stateLabel.color = !actor.IsAlive ? EnemyTimelineTint : CurrentTimelineTint;
+            }
+
+            var fill = ActorHealthFills[index];
+            fill.color = GetActorHealthTint(actor.Definition.Team);
+            fill.fillAmount = maximumHp > 0 ? (float)hp / maximumHp : 0;
+        }
+
+        public static string FormatActorDisplayName(string displayName, string characterName = null)
+        {
+            if (!string.IsNullOrEmpty(displayName) && displayName.Length >= 3 &&
+                (displayName[0] == 'H' || displayName[0] == 'E') &&
+                char.IsDigit(displayName[1]) && char.IsDigit(displayName[2]) &&
+                (displayName.Length == 3 || char.IsWhiteSpace(displayName[3])))
+            {
+                var name = displayName.Substring(3).TrimStart();
+                return string.IsNullOrEmpty(name) ? characterName ?? displayName : name;
+            }
+
+            return displayName ?? characterName ?? "";
+        }
+
+        public static Color GetActorHealthTint(BattleTeam team)
+        {
+            return team == BattleTeam.Player ? PlayerTimelineTint : EnemyTimelineTint;
         }
 
         private Rect PlaceActorLabel(Vector2 desired, Vector2 size, Rect viewport)
@@ -287,7 +343,7 @@ namespace ATFramework.Unity.Battle.UI
             var maxY = viewport.yMax - margin - size.y;
             var x = Mathf.Clamp(desired.x - size.x * 0.5f, viewport.xMin + margin, viewport.xMax - margin - size.x);
             var y = Mathf.Clamp(desired.y, minY, maxY);
-            var rowHeight = Mathf.Max(70, size.y + 10);
+            var rowHeight = size.y + 6;
             var rows = Mathf.CeilToInt(viewport.height / rowHeight);
             var result = new Rect(x, y, size.x, size.y);
             // Prefer upward rows. If the top of the viewport is reached, use lower rows that remain visible.

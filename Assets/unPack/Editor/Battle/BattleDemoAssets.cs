@@ -312,15 +312,16 @@ namespace ATFramework.Editor.Battle
                 panel.ConfirmButton = Button(panel.BattleControls.transform, "Confirm", ConfirmCaption, 1490, 0, 340);
                 panel.Detail = Text(panel.BattleControls.transform, "ActionPreview", 20, 70, 1810, 95, 24);
 
-                panel.ActorLabels = new Text[4]; panel.ActorHealthFills = new Image[4];
+                panel.ActorLabels = new Text[4];
+                panel.ActorHealthFills = new Image[4];
                 for (var index = 0; index < 4; index++)
                 {
-                    var anchor = Rect(root.transform, "ActorLabel_" + (index + 1), 0, 0, 260, 60);
-                    anchor.anchorMin = anchor.anchorMax = new Vector2(0.5f, 0.5f); anchor.pivot = new Vector2(0.5f, 0);
-                    var label = Text(anchor, "NameAndHp", 0, 0, 260, 42, 21);
-                    label.alignment = TextAnchor.MiddleCenter; panel.ActorLabels[index] = label;
-                    var back = Box(anchor, "HpBackground", 25, 47, 210, 10, new Color(0.07f, 0.08f, 0.09f), false);
-                    var fill = Box(back.transform, "HpFill", 0, 0, 210, 10, index < 2 ? new Color(0.3f, 0.8f, 0.9f) : new Color(0.95f, 0.48f, 0.3f), false).GetComponent<Image>();
+                    var anchor = Rect(root.transform, "ActorLabel_" + (index + 1), 0, 0,
+                        BattleDemoPanel.ActorLabelWidth, BattleDemoPanel.ActorLabelHeight);
+                    var label = Text(anchor, "NameAndHp", 0, 0, 0, 0, 14);
+                    panel.ActorLabels[index] = label;
+                    var back = Box(anchor, "HpBackground", 0, 0, 0, 0, Color.clear, false);
+                    var fill = Box(back.transform, "HpFill", 0, 0, 0, 0, Color.white, false).GetComponent<Image>();
                     panel.ActorHealthFills[index] = fill;
                 }
                 ConfigureActorHealthFills(panel);
@@ -355,19 +356,141 @@ namespace ATFramework.Editor.Battle
         /// <summary>UGUI 的 Filled 网格依赖 Sprite；无图源时会退回整块矩形，忽略 fillAmount。</summary>
         private static void ConfigureActorHealthFills(BattleDemoPanel panel)
         {
+            var configuration = AssetDatabase.LoadAssetAtPath<BattleDemoConfiguration>(ConfigurationPath);
+            if (!panel || !configuration || panel.ActorLabels.Length != panel.ActorHealthFills.Length)
+            {
+                throw new InvalidOperationException("角色血条缺少 Demo 配置或配对的序列化绑定。");
+            }
+
             var sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
             if (!sprite)
             {
                 throw new InvalidOperationException("角色血条缺少 Unity 内置 UI Sprite。");
             }
 
-            foreach (var fill in panel.ActorHealthFills)
+            panel.ActorHealthTexts = new Text[panel.ActorLabels.Length];
+            panel.ActorStateLabels = new Text[panel.ActorLabels.Length];
+            for (var index = 0; index < panel.ActorLabels.Length; index++)
             {
+                var label = panel.ActorLabels[index];
+                var fill = panel.ActorHealthFills[index];
+                if (!label || !fill)
+                {
+                    throw new InvalidOperationException("角色血条绑定为空，位置 " + index);
+                }
+
+                var tuning = configuration.Actors.Single(actor => actor.ActorId == index + 1);
+                var tint = BattleDemoPanel.GetActorHealthTint(tuning.Team);
+                var root = (RectTransform)label.transform.parent;
+                root.sizeDelta = new Vector2(BattleDemoPanel.ActorLabelWidth, BattleDemoPanel.ActorLabelHeight);
+                root.anchorMin = root.anchorMax = new Vector2(0.5f, 0.5f);
+                root.pivot = new Vector2(0.5f, 0);
+                var frame = root.GetComponent<Image>();
+                if (!frame)
+                {
+                    frame = root.gameObject.AddComponent<Image>();
+                }
+
+                var frameTint = Color.Lerp(new Color(0.16f, 0.24f, 0.32f), tint, 0.22f);
+                frameTint.a = 0.52f;
+                frame.color = frameTint;
+                frame.sprite = sprite;
+                frame.type = Image.Type.Sliced;
+                frame.raycastTarget = false;
+                var surface = ActorHealthImage(root, "HealthSurface", 1, 1, 162, 36,
+                    new Color(0.018f, 0.035f, 0.065f, 0.64f));
+                surface.sprite = sprite;
+                surface.type = Image.Type.Sliced;
+                surface.transform.SetAsFirstSibling();
+                var accent = ActorHealthImage(root, "TeamAccent", 0, 8, 2, 12, tint);
+                accent.transform.SetSiblingIndex(1);
+
+                SetActorHealthRect(label.rectTransform, 8, 3, 94, 17);
+                ConfigureActorHealthText(label, label.font, 14, TextAnchor.MiddleLeft,
+                    new Color(0.9f, 0.94f, 1));
+                var profile = configuration.ActorPrefabs[index].GetComponent<SpineCharacterView>().Profile;
+                label.text = BattleDemoPanel.FormatActorDisplayName(tuning.DisplayName, profile.DisplayName);
+                label.transform.SetSiblingIndex(2);
+
+                var stateLabel = ActorHealthText(root, "ActorState", label.font, 104, 4, 52, 15, 10,
+                    new Color(0.92f, 0.76f, 0.43f));
+                stateLabel.text = "";
+                stateLabel.transform.SetSiblingIndex(3);
+                panel.ActorStateLabels[index] = stateLabel;
+
+                var background = fill.transform.parent.GetComponent<Image>();
+                SetActorHealthRect(background.rectTransform, 8, 26, 92, 6);
+                background.color = new Color(0.22f, 0.32f, 0.42f);
+                background.raycastTarget = false;
+                background.transform.SetSiblingIndex(4);
+                var track = ActorHealthImage(background.rectTransform, "HpTrack", 1, 1, 90, 4,
+                    new Color(0.025f, 0.045f, 0.065f));
+                track.transform.SetAsFirstSibling();
+                SetActorHealthRect(fill.rectTransform, 1, 1, 90, 4);
                 fill.sprite = sprite;
                 fill.type = Image.Type.Filled;
                 fill.fillMethod = Image.FillMethod.Horizontal;
                 fill.fillOrigin = 0;
+                fill.fillAmount = 1;
+                fill.color = tint;
+                fill.raycastTarget = false;
+                fill.transform.SetAsLastSibling();
+
+                var healthText = ActorHealthText(root, "HpValue", label.font, 104, 20, 52, 15, 11,
+                    new Color(0.75f, 0.83f, 0.9f));
+                healthText.text = tuning.MaxHp + "/" + tuning.MaxHp;
+                healthText.transform.SetSiblingIndex(5);
+                panel.ActorHealthTexts[index] = healthText;
             }
+        }
+
+        private static Image ActorHealthImage(RectTransform parent, string name, float x, float y,
+            float width, float height, Color color)
+        {
+            var child = parent.Find(name);
+            var rect = child ? (RectTransform)child : Rect(parent, name, x, y, width, height);
+            var image = rect.GetComponent<Image>();
+            if (!image)
+            {
+                image = rect.gameObject.AddComponent<Image>();
+            }
+
+            SetActorHealthRect(rect, x, y, width, height);
+            image.color = color;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        private static Text ActorHealthText(RectTransform parent, string name, Font font, float x, float y,
+            float width, float height, int fontSize, Color color)
+        {
+            var child = parent.Find(name);
+            var text = child ? child.GetComponent<Text>() : Text(parent, name, x, y, width, height, fontSize);
+            SetActorHealthRect(text.rectTransform, x, y, width, height);
+            ConfigureActorHealthText(text, font, fontSize, TextAnchor.MiddleRight, color);
+            return text;
+        }
+
+        private static void ConfigureActorHealthText(Text text, Font font, int fontSize,
+            TextAnchor alignment, Color color)
+        {
+            text.font = font;
+            text.fontSize = fontSize;
+            text.alignment = alignment;
+            text.color = color;
+            text.resizeTextForBestFit = false;
+            text.supportRichText = false;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.raycastTarget = false;
+        }
+
+        private static void SetActorHealthRect(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchorMin = rect.anchorMax = new Vector2(0, 1);
+            rect.pivot = new Vector2(0, 1);
+            rect.anchoredPosition = new Vector2(x, -y);
+            rect.sizeDelta = new Vector2(width, height);
         }
 
         private static GameObject Box(Transform parent, string name, float x, float y, float width, float height, Color color, bool block = true)
