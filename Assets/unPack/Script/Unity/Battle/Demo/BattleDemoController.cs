@@ -132,14 +132,14 @@ namespace ATFramework.Unity.Battle.Demo
         private LineRenderer pathLine;
         // 当前回合固定起点标记；沿用既有字段名，实际绘制在 TurnOrigin。
         private LineRenderer destinationRing;
-        // 以试走显示位置为中心的当前技能射程线；命中合法性仍由会话预演判断。
-        private LineRenderer actionRange;
+        // 以试走显示位置为中心的当前技能射程光圈；命中合法性仍由会话预演判断。
+        private BattleDemoRangeIndicator actionRange;
         // 保留的移动圆形辅助线；实际可达区使用导航网格填色，因此此线保持隐藏。
         private LineRenderer movementRange;
-        // 地面瞄准技能的作用区域线；圆心与半径来自当前选择和能力定义。
-        private LineRenderer fireballCircle;
+        // 地面瞄准技能的作用光圈；圆心与半径来自当前选择和能力定义。
+        private BattleDemoRangeIndicator fireballCircle;
         // 按施法者编号保存已锁定吟唱落点圈；只投影角色表现中记录的地面目标。
-        private readonly Dictionary<int, LineRenderer> lockedCastCircles = new Dictionary<int, LineRenderer>();
+        private readonly Dictionary<int, BattleDemoRangeIndicator> lockedCastCircles = new Dictionary<int, BattleDemoRangeIndicator>();
 
         /// <summary>
         /// 本场景登记的会话端口绑定编号；每次重绑变化，用于暂停和销毁时隔离其他场景。
@@ -739,12 +739,15 @@ namespace ATFramework.Unity.Battle.Demo
             );
             pathLine = Line("PreviewPath", new Color(0.3f, 0.85f, 1), 0.06f);
             destinationRing = Line("PreviewDestination", Color.white, 0.06f);
-            actionRange = Line("CommandRange", new Color(1, 0.75f, 0.3f), 0.035f);
+            actionRange = new BattleDemoRangeIndicator("CommandRange", runtimeRoot, markerMaterial,
+                new Color(0.38f, 0.82f, 1f), false);
             movementRange = Line("MovementMaximum_ActualPathValidated", new Color(0.3f, 0.7f, 0.85f), 0.025f);
-            fireballCircle = Line("FireballArea", new Color(1, 0.4f, 0.2f), 0.06f);
+            fireballCircle = new BattleDemoRangeIndicator("FireballArea", runtimeRoot, markerMaterial,
+                new Color(1f, 0.5f, 0.25f), true);
             for (var id = 1; id <= 4; id++)
             {
-                lockedCastCircles.Add(id, Line("LockedCastGround_" + id, new Color(1, 0.65f, 0.15f), 0.055f));
+                lockedCastCircles.Add(id, new BattleDemoRangeIndicator("LockedCastGround_" + id,
+                    runtimeRoot, markerMaterial, new Color(1f, 0.72f, 0.3f), true));
             }
         }
 
@@ -1009,22 +1012,21 @@ namespace ATFramework.Unity.Battle.Demo
             {
                 var current = Snapshot.GetActor(TurnDraft.ActorId);
                 var ability = SelectedAbility;
-                BattleDemoDrawing.SetCircle(
-                    actionRange,
+                actionRange.SetCircle(
                     World(TurnDraft.Position, 0.055f),
                     (float)ability.Targeting.RangeFor(current)
                 );
                 if (DraftGroundTarget.HasValue)
                 {
-                    BattleDemoDrawing.SetCircle(
-                        fireballCircle,
+                    fireballCircle.SetCircle(
                         World(DraftGroundTarget.Value, 0.065f),
                         (float)ability.Targeting.Radius
                     );
                 }
 
-                var color = Preview != null && Preview.IsValid ? new Color(0.4f, 1, 0.6f) : new Color(1, 0.4f, 0.2f);
-                fireballCircle.startColor = fireballCircle.endColor = color;
+                var color = Preview != null && Preview.IsValid
+                    ? new Color(0.35f, 0.95f, 0.75f) : new Color(1f, 0.36f, 0.28f);
+                fireballCircle.SetColor(color);
             }
 
             foreach (var actor in actors.Values)
@@ -1046,8 +1048,7 @@ namespace ATFramework.Unity.Battle.Demo
                 pair.Value.gameObject.SetActive(visible);
                 if (visible)
                 {
-                    BattleDemoDrawing.SetCircle(
-                        pair.Value,
+                    pair.Value.SetCircle(
                         World(current.CastGroundTarget.Value, 0.08f),
                         (float)Snapshot.Definition.GetAbility(current.CastAbilityId).Targeting.Radius
                     );
@@ -1522,6 +1523,14 @@ namespace ATFramework.Unity.Battle.Demo
 
             playback?.Cancel();
             feedback?.Dispose();
+            actionRange?.Dispose();
+            fireballCircle?.Dispose();
+            foreach (var indicator in lockedCastCircles.Values)
+            {
+                indicator.Dispose();
+            }
+
+            lockedCastCircles.Clear();
             if (panel && panel.IsBoundTo(this))
             {
                 UIKit.ClosePanel<BattleDemoPanel>();

@@ -48,7 +48,7 @@ namespace ATFramework.Unity.Battle.Demo
                 foreach (var other in snapshot.Actors)
                     if (other.ActorId != actor.ActorId && other.IsAlive && center.DistanceTo(other.Position) <
                         actor.Radius + other.Definition.Radius - BattleRuleConstants.OccupancyToleranceMetres) occupied = true;
-                var tint = occupied ? new Color(1, 0.22f, 0.15f, 0.28f) : new Color(0.12f, 0.65f, 1, 0.18f);
+                var tint = occupied ? new Color(1, 0.3f, 0.22f, 0.15f) : new Color(0.2f, 0.72f, 1, 0.075f);
                 var first = vertices.Count;
                 foreach (var point in corners) { vertices.Add(new Vector3((float)point.X, 0.045f, (float)point.Z)); colors.Add(tint); }
                 triangles.AddRange(new[] { first, first + 1, first + 2, first, first + 2, first + 3 });

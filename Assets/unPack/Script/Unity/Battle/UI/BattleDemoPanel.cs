@@ -13,7 +13,7 @@ namespace ATFramework.Unity.Battle.UI
     public sealed class BattleDemoPanelData : UIPanelData { public BattleDemoController Controller; }
 
     /// <summary>UIKit owns panel lifetime; generated prefab owns all layout and serialized widget bindings.</summary>
-    public sealed class BattleDemoPanel : UIPanel
+    public sealed partial class BattleDemoPanel : UIPanel
     {
         public Text Header, Timeline, Party, Detail, Hint, EventLog, ModalTitle, ModalBody;
         public GameObject BattleControls, TimelineArea, Modal;
@@ -116,6 +116,7 @@ namespace ATFramework.Unity.Battle.UI
                             entry.Kind == BattleTimelineKind.BuffExpire ? "  Buff 到期\n" : "  就绪\n");
                 }
                 Timeline.text = text.ToString();
+                RefreshTimeline(snapshot);
             }
             RefreshModal();
             RefreshActorLabels();

@@ -15,16 +15,21 @@ namespace ATFramework.Unity.Battle.Demo
             line.widthMultiplier = width;
             line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             line.receiveShadows = false;
+            line.numCornerVertices = 4;
+            line.numCapVertices = 4;
+            line.alignment = LineAlignment.View;
             return line;
         }
 
         public static void SetCircle(LineRenderer line, Vector3 center, float radius, bool loop = true)
         {
-            line.loop = loop; line.positionCount = 64;
-            for (var i = 0; i < 64; i++)
+            const int circleSegments = 128;
+            line.loop = loop;
+            line.positionCount = circleSegments;
+            for (var index = 0; index < circleSegments; index++)
             {
-                var angle = i * Mathf.PI * 2 / 64;
-                line.SetPosition(i, center + new Vector3(Mathf.Cos(angle) * radius, 0, Mathf.Sin(angle) * radius));
+                var angle = index * Mathf.PI * 2 / circleSegments;
+                line.SetPosition(index, center + new Vector3(Mathf.Cos(angle) * radius, 0, Mathf.Sin(angle) * radius));
             }
         }
 

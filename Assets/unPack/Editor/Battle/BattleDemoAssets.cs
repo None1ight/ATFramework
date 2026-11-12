@@ -34,13 +34,14 @@ namespace ATFramework.Editor.Battle
             Directory.CreateDirectory(Path.GetDirectoryName(PanelPath));
             Directory.CreateDirectory(MaterialDirectory);
             AssetDatabase.Refresh();
-            var panelPrefab = WritePanel();
             var configuration = AssetDatabase.LoadAssetAtPath<BattleDemoConfiguration>(ConfigurationPath);
             if (!configuration)
             {
                 configuration = ScriptableObject.CreateInstance<BattleDemoConfiguration>();
                 AssetDatabase.CreateAsset(configuration, ConfigurationPath);
             }
+            configuration.ActorPrefabs = new[] { Character("109731"), Character("100261"), Character("100361"), Character("109831") };
+            var panelPrefab = WritePanel();
             // 旧资源没有显式 AI 策略字段；只在首次迁移时补回样例 E02 的既定策略。
             // 版本升级后重跑 writer 不覆盖设计者的策略调参。
             if (configuration.SchemaVersion < BattleDemoConfiguration.CurrentSchemaVersion)
@@ -51,7 +52,6 @@ namespace ATFramework.Editor.Battle
             }
             // 重跑 writer 保留玩法调参，只更新稳定资源绑定。
             configuration.PanelPrefab = panelPrefab;
-            configuration.ActorPrefabs = new[] { Character("109731"), Character("100261"), Character("100361"), Character("109831") };
             // Explicit material references make their shaders and used variants dependencies of the Player scene.
             configuration.MarkerMaterial = WriteMaterial("BattleMarkers", "Universal Render Pipeline/Particles/Unlit");
             ConfigureMarkerMaterial(configuration.MarkerMaterial);
@@ -210,6 +210,7 @@ namespace ATFramework.Editor.Battle
                 panel.WaitButton.GetComponentInChildren<Text>(true).text = WaitCaption;
                 panel.ConfirmButton.GetComponentInChildren<Text>(true).text = ConfirmCaption;
                 ConfigureInteractionPanel(panel);
+                BattleDemoTimelineAssets.Configure(panel);
                 PrefabUtility.SaveAsPrefabAsset(root, PanelPath);
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
@@ -316,6 +317,7 @@ namespace ATFramework.Editor.Battle
                 panel.ModalCloseButton = Button(dialog.transform, "Close", "返回 / 关闭", 800, 316, 280);
                 panel.Modal.SetActive(false);
                 ConfigureInteractionPanel(panel);
+                BattleDemoTimelineAssets.Configure(panel);
                 return PrefabUtility.SaveAsPrefabAsset(root, PanelPath);
             }
             finally { UnityEngine.Object.DestroyImmediate(root); }

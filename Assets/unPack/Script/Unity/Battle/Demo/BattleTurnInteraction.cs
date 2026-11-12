@@ -1546,7 +1546,7 @@ namespace ATFramework.Unity.Battle.Demo
                     text.Append("    墙体排除 ").Append(occludedTargets);
                 }
 
-                text.Append("\n").Append(readMessage()).Append("    蓝色 可达 / 红色 占位 / 白点 起点 / 金圈 射程 / 彩圈 爆炸");
+                text.Append("\n").Append(readMessage()).Append("    蓝色 可达 / 红色 占位 / 白点 起点 / 青圈 射程 / 绿圈 可施放 / 红圈 无效");
                 return text.ToString();
             }
         }
