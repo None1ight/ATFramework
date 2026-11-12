@@ -21,9 +21,11 @@ namespace ATFramework.Unity.Battle.Demo
         // 屏幕横向分量不足行进意图的 10% 时保持原朝向，过滤导航/碰撞的侧向微调。
         // 使用方向比例而非每帧距离，避免 30/60/120 FPS 下转向阈值不同。
         private const float MinimumFacingHorizontalFraction = 0.1f;
-        // 反向累计行进 3 厘米后才翻面；同向行进和停步清空累计量，避免到位纠偏左右交替。
+        // 单帧行进可超过 3 厘米，因此反向移动还须连续成立 0.12 秒，过滤大于距离门槛的交替纠偏。
         private const float MinimumFollowerTurnDistanceMetres = 0.03f;
+        private const float MinimumFollowerTurnSeconds = 0.12f;
         private float followerTurnDistance;
+        private float followerTurnSeconds;
         private float attackElapsed = -1;
         private float suppressionUntil;
         private bool contactArmed = true;
@@ -53,7 +55,7 @@ namespace ATFramework.Unity.Battle.Demo
 
         public void ResetTrail()
         {
-            followerTurnDistance = 0;
+            ResetFollowerTurn();
             trail.Clear();
             var follower = actors[LeaderId == 1 ? 2 : 1];
             trail.Add(follower.Point);
@@ -66,7 +68,7 @@ namespace ATFramework.Unity.Battle.Demo
         public bool TryStartAttack()
         {
             if (IsAttacking || !Leader.IsAlive) return false;
-            followerTurnDistance = 0;
+            ResetFollowerTurn();
             attackElapsed = 0;
             Leader.Play(CharacterMotion.Attack, true);
             return true;
@@ -74,7 +76,7 @@ namespace ATFramework.Unity.Battle.Demo
 
         public void Stop()
         {
-            followerTurnDistance = 0;
+            ResetFollowerTurn();
             attackElapsed = -1;
             foreach (var actor in actors.Values) if (actor.IsAlive) actor.Play(CharacterMotion.Idle, true);
         }
@@ -205,7 +207,7 @@ namespace ATFramework.Unity.Battle.Demo
             {
                 if (isFollower)
                 {
-                    followerTurnDistance = 0;
+                    ResetFollowerTurn();
                 }
 
                 actor.Play(CharacterMotion.Idle);
@@ -225,15 +227,17 @@ namespace ATFramework.Unity.Battle.Demo
                 {
                     if (facingLeft == actor.FacingLeft)
                     {
-                        followerTurnDistance = 0;
+                        ResetFollowerTurn();
                     }
                     else
                     {
                         followerTurnDistance += Mathf.Abs(horizontal);
-                        if (followerTurnDistance >= MinimumFollowerTurnDistanceMetres)
+                        followerTurnSeconds += dt;
+                        if (followerTurnDistance >= MinimumFollowerTurnDistanceMetres
+                            && followerTurnSeconds >= MinimumFollowerTurnSeconds)
                         {
                             actor.SetFacing(facingLeft);
-                            followerTurnDistance = 0;
+                            ResetFollowerTurn();
                         }
                     }
                 }
@@ -244,10 +248,16 @@ namespace ATFramework.Unity.Battle.Demo
             }
             else if (isFollower)
             {
-                followerTurnDistance = 0;
+                ResetFollowerTurn();
             }
 
             actor.Play(CharacterMotion.Walk);
+        }
+
+        private void ResetFollowerTurn()
+        {
+            followerTurnDistance = 0;
+            followerTurnSeconds = 0;
         }
 
         private void Follow(float dt)
@@ -258,11 +268,19 @@ namespace ATFramework.Unity.Battle.Demo
             while (trail.Count > BattleDemoGeometry.MaximumTrailSamples) trail.RemoveAt(0);
             var remaining = config.FollowDistance;
             var target = trail[0];
-            for (var index = trail.Count - 1; index > 0; index--)
+            var segmentEnd = Leader.Point;
+            for (var index = trail.Count - 1; index >= 0; index--)
             {
-                var segment = Vector2.Distance(trail[index], trail[index - 1]);
-                if (segment >= remaining) { target = Vector2.Lerp(trail[index], trail[index - 1], remaining / segment); break; }
+                var segmentStart = trail[index];
+                var segment = Vector2.Distance(segmentEnd, segmentStart);
+                if (segment >= remaining)
+                {
+                    target = Vector2.Lerp(segmentEnd, segmentStart, remaining / segment);
+                    break;
+                }
+
                 remaining -= segment;
+                segmentEnd = segmentStart;
             }
             var delta = FollowerDelta(follower.Point, target, config.FollowerSpeed * dt);
             MoveActor(follower, SafeDelta(follower.Point, delta), dt);
