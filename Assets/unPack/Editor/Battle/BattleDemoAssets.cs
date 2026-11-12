@@ -211,11 +211,32 @@ namespace ATFramework.Editor.Battle
                 panel.ConfirmButton.GetComponentInChildren<Text>(true).text = ConfirmCaption;
                 ConfigureInteractionPanel(panel);
                 BattleDemoTimelineAssets.Configure(panel);
+                ConfigureActorHealthFills(panel);
                 PrefabUtility.SaveAsPrefabAsset(root, PanelPath);
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
             var config = AssetDatabase.LoadAssetAtPath<BattleDemoConfiguration>(ConfigurationPath);
             if (config) { EditorUtility.SetDirty(config); AssetDatabase.SaveAssetIfDirty(config); }
+        }
+
+        [MenuItem("ATFramework/Battle/Update Actor Health Bars Only")]
+        public static void UpdateActorHealthBarsOnly()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                throw new InvalidOperationException("请退出 Play 后更新角色血条。");
+            }
+
+            var root = PrefabUtility.LoadPrefabContents(PanelPath);
+            try
+            {
+                ConfigureActorHealthFills(root.GetComponent<BattleDemoPanel>());
+                PrefabUtility.SaveAsPrefabAsset(root, PanelPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
         }
 
         private static void ConfigureInteractionPanel(BattleDemoPanel panel)
@@ -299,9 +320,9 @@ namespace ATFramework.Editor.Battle
                     label.alignment = TextAnchor.MiddleCenter; panel.ActorLabels[index] = label;
                     var back = Box(anchor, "HpBackground", 25, 47, 210, 10, new Color(0.07f, 0.08f, 0.09f), false);
                     var fill = Box(back.transform, "HpFill", 0, 0, 210, 10, index < 2 ? new Color(0.3f, 0.8f, 0.9f) : new Color(0.95f, 0.48f, 0.3f), false).GetComponent<Image>();
-                    fill.type = Image.Type.Filled; fill.fillMethod = Image.FillMethod.Horizontal; fill.fillOrigin = 0;
                     panel.ActorHealthFills[index] = fill;
                 }
+                ConfigureActorHealthFills(panel);
 
                 panel.Modal = Box(root.transform, "ModalBlocker", 0, 0, 1920, 1080, new Color(0, 0, 0, 0.74f));
                 var modalRect = (RectTransform)panel.Modal.transform;
@@ -329,6 +350,25 @@ namespace ATFramework.Editor.Battle
             rect.SetParent(parent, false); rect.anchorMin = rect.anchorMax = new Vector2(0, 1); rect.pivot = new Vector2(0, 1);
             rect.anchoredPosition = new Vector2(x, -y); rect.sizeDelta = new Vector2(width, height); return rect;
         }
+
+        /// <summary>UGUI 的 Filled 网格依赖 Sprite；无图源时会退回整块矩形，忽略 fillAmount。</summary>
+        private static void ConfigureActorHealthFills(BattleDemoPanel panel)
+        {
+            var sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+            if (!sprite)
+            {
+                throw new InvalidOperationException("角色血条缺少 Unity 内置 UI Sprite。");
+            }
+
+            foreach (var fill in panel.ActorHealthFills)
+            {
+                fill.sprite = sprite;
+                fill.type = Image.Type.Filled;
+                fill.fillMethod = Image.FillMethod.Horizontal;
+                fill.fillOrigin = 0;
+            }
+        }
+
         private static GameObject Box(Transform parent, string name, float x, float y, float width, float height, Color color, bool block = true)
         { var rect = Rect(parent, name, x, y, width, height); var image = rect.gameObject.AddComponent<Image>(); image.color = color; image.raycastTarget = block; return rect.gameObject; }
         private static Text Text(Transform parent, string name, float x, float y, float width, float height, int fontSize)

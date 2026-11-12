@@ -1,15 +1,32 @@
 using ATFramework.Battle;
 using ATFramework.Unity.Battle.Demo;
+using ATFramework.Unity.Battle.UI;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace ATFramework.Tests.BattleDemo
 {
     public sealed class BattleDemoSerializedAssetTests
     {
+        [Test]
+        public void GeneratedHealthBarsHaveSpritesForHorizontalFilling()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Load/Prefabs/Battle/BattleDemoPanel.prefab");
+            var panel = prefab.GetComponent<BattleDemoPanel>();
+            Assert.That(panel.ActorHealthFills.Length, Is.EqualTo(4));
+            foreach (var fill in panel.ActorHealthFills)
+            {
+                Assert.That(fill.sprite, Is.Not.Null, "Filled Image 没有 Sprite 时不会按 HP 裁剪网格");
+                Assert.That(fill.type, Is.EqualTo(Image.Type.Filled));
+                Assert.That(fill.fillMethod, Is.EqualTo(Image.FillMethod.Horizontal));
+                Assert.That(fill.fillOrigin, Is.Zero);
+            }
+        }
+
         [Test]
         public void GeneratedSceneContainsDedicatedCameraAndNoMissingScripts()
         {
