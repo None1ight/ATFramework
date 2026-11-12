@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "com.coplaydev.unity-mcp": "https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#6492e9cf4bf8e0f9aa12549eb3e544f419a5a45b",
     "com.code-philosophy.hybridclr": "https://github.com/focus-creative-games/hybridclr_unity.git#6cadd24d101f4cbd00cd80190106f6621132d24d",
     "com.singularitygroup.hotreload": "https://gitlab.hotreload.net/root/hot-reload-releases.git#c28f1b725d26c4b59f5c6606a0c0e91aa52c50a8",
     "com.unity.collab-proxy": "2.13.6",
