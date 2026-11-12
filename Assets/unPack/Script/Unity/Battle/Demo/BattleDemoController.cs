@@ -420,11 +420,25 @@ namespace ATFramework.Unity.Battle.Demo
                 throw new BattlePreparationException("Configuration: 缺少配置引用");
             }
 
-            configuration.ValidateTuning(spatialConfiguration);
             configuration.ValidateResources(viewCamera);
             // Unity 复制序列化数组及嵌套调参，隔离 Inspector 或调用方随后对源资产的修改。
             var capturedConfiguration = Instantiate(configuration);
             capturedConfiguration.CopyRuntimeDefinitionsFrom(configuration);
+            if (region)
+            {
+                region.ApplyTo(capturedConfiguration);
+            }
+
+            try
+            {
+                capturedConfiguration.ValidateTuning(spatialConfiguration);
+            }
+            catch
+            {
+                Destroy(capturedConfiguration);
+                throw;
+            }
+
             return capturedConfiguration;
         }
 
@@ -507,6 +521,7 @@ namespace ATFramework.Unity.Battle.Demo
 
             GameplayReady = true;
             encounter.MarkReady();
+            RestoreRegionProgress();
             SetMessage("WASD 移动 · Shift 跑步 · E 调查 · J 原野先制攻击");
             Debug.Log(ReadyLog, this);
             panel.Refresh();
@@ -518,8 +533,20 @@ namespace ATFramework.Unity.Battle.Demo
         /// </summary>
         private void Prepare()
         {
-            spatialConfiguration = UnityBattleSpaceConfiguration.CreateDemo();
+            if (region)
+            {
+                region.ValidateOrThrow();
+            }
+
+            journey = BattleDemoJourney.Consume(region);
+            spatialConfiguration = region ? region.CreateSpace() : UnityBattleSpaceConfiguration.CreateDemo();
             preparedConfiguration = CaptureConfiguration();
+            if (journey != null)
+            {
+                preparedConfiguration.LeaderSpawn = journey.ArrivalLeader;
+                preparedConfiguration.FollowerSpawn = journey.ArrivalFollower;
+                preparedConfiguration.ValidateTuning(spatialConfiguration);
+            }
             runtimeRoot = new GameObject("ATBattleDemo.Runtime").transform;
             runtimeRoot.SetParent(transform, false);
             forestPresentation = GetComponent<ForestScenePresentation>();
@@ -541,11 +568,12 @@ namespace ATFramework.Unity.Battle.Demo
                 new Color(0.52f, 0.56f, 0.6f)
             );
             CreateMapViews();
-            var run = CaptureRun(activeConfiguration);
+            var run = journey != null ? journey.Run : CaptureRun(activeConfiguration);
             var definition = run == null
                 ? activeConfiguration.CaptureDefinition()
                 : run.Catalog.GetEncounter(activeConfiguration.ContentEncounterId).Initial.Definition;
-            var party = run?.Party ?? new PartyState(definition);
+            var party = journey?.Party ?? run?.Party ?? new PartyState(definition);
+            journey = journey ?? new BattleDemoJourney(run, party);
             for (var index = 0; index < BattleDemoGeometry.ActorCount; index++)
             {
                 var actor = new BattleDemoActor(
@@ -821,7 +849,7 @@ namespace ATFramework.Unity.Battle.Demo
         /// </summary>
         private void Update()
         {
-            if (!GameplayReady)
+            if (!GameplayReady || travelling)
             {
                 return;
             }
@@ -854,6 +882,11 @@ namespace ATFramework.Unity.Battle.Demo
             if (!focused || ResetConfirmation)
             {
                 panel.Refresh();
+                return;
+            }
+
+            if (keys != null && keys.fKey.wasPressedThisFrame && TryTravelToExit())
+            {
                 return;
             }
 
@@ -1240,6 +1273,8 @@ namespace ATFramework.Unity.Battle.Demo
             ResetConfirmation = false;
             if (encounter.Reset(nextConfiguration, nextRun, nextConfiguration.ContentEncounterId))
             {
+                journey = new BattleDemoJourney(nextRun, encounter.Party);
+                BattleDemoJourney.ClearPending();
                 if (previousConfiguration)
                 {
                     Destroy(previousConfiguration);

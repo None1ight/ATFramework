@@ -11,7 +11,8 @@ namespace ATFramework.Editor.Battle
         {
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
-                scenes = new[] { BattleDemoAssets.ScenePath, "Assets/BasePack/Scene/SampleScene.unity" },
+                scenes = new[] { BattleDemoAssets.ScenePath, BattleDemoRegionAssets.TownScenePath,
+                    BattleDemoRegionAssets.RuinsScenePath, "Assets/BasePack/Scene/SampleScene.unity" },
                 locationPathName = "Builds/ATBattleDemo/ATBattleDemo.app",
                 target = BuildTarget.StandaloneOSX,
                 options = BuildOptions.Development

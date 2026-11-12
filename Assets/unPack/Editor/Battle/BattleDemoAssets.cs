@@ -186,6 +186,7 @@ namespace ATFramework.Editor.Battle
                 art.CharacterLitMaterials = configuration.ActorPrefabs.Select(prefab => prefab.GetComponent<SpineCharacterView>().Profile)
                     .Select(profile => AssetDatabase.LoadAssetAtPath<Material>(ForestEnvironmentAssets.Root + "/Rendering/" +
                         profile.DisplayName + "_" + profile.CharacterId + "_SceneLit.mat")).ToArray();
+                BattleDemoRegionAssets.BindExistingForest(scene);
                 EditorSceneManager.SaveScene(scene, ScenePath);
             }
             finally

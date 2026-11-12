@@ -69,7 +69,7 @@ namespace ATFramework.Unity.Battle.UI
             var snapshot = controller.Snapshot;
             var battle = controller.Mode == BattleDemoMode.Battle || controller.Mode == BattleDemoMode.Result;
             if (BottomHud) BottomHud.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, battle ? 280 : 72);
-            Header.text = controller.ModeLabel + (battle && snapshot != null ? "    当前 AT " + snapshot.At : "") +
+            Header.text = controller.RegionName + " · " + controller.ModeLabel + (battle && snapshot != null ? "    当前 AT " + snapshot.At : "") +
                 (controller.Paused ? "    [已暂停]" : "");
             BattleControls.SetActive(controller.Mode == BattleDemoMode.Battle);
             TimelineArea.SetActive(battle);
@@ -186,9 +186,9 @@ namespace ATFramework.Unity.Battle.UI
             RetryButton.gameObject.SetActive(result && !victory && !reset);
             RestartButton.gameObject.SetActive(result || reset || fault);
             ModalCloseButton.gameObject.SetActive(investigate || reset);
-            ModalTitle.text = reset ? "重新开始 Demo？" : investigate ? "调查石碑" : fault ? "准备或运行失败" : victory ? "战斗胜利" : "队伍全灭";
+            ModalTitle.text = reset ? "重新开始 Demo？" : investigate ? controller.InvestigationTitle : fault ? "准备或运行失败" : victory ? "战斗胜利" : "队伍全灭";
             ModalBody.text = reset ? "本次进度和调查标记将重置。" : investigate ?
-                "石碑上刻着旧日旅人的路线。前方有魔物出没。\n\nE / Enter / Esc 关闭" :
+                controller.InvestigationText + "\n\nE / Enter / Esc 关闭" :
                 fault ? controller.LastMessage : controller.PartySummary + (victory ? "\n保留剩余 HP / EP，确认后继续探索。" : "\n重试恢复同一开战快照，调查记录保留。");
         }
 

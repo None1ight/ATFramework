@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f07b3bccff7054738b3dd44987310c9a, type: 3}
+  m_Name: TownRegion
+  m_EditorClassIdentifier: ATFramework.Unity::ATFramework.Unity.Battle.Demo.BattleDemoRegion
+  RegionId: town
+  DisplayName: "\u7425\u73C0\u5C0F\u9547"
+  ScenePath: Assets/BasePack/Scene/ATTownDemo.unity
+  BattleArea:
+    serializedVersion: 2
+    x: -7
+    y: -6
+    width: 17
+    height: 12
+  GroundAreas:
+  - serializedVersion: 2
+    x: -12
+    y: -8
+    width: 24
+    height: 16
+  Walls:
+  - m_Center: {x: -7, y: 1.75, z: 5.6}
+    m_Extent: {x: 2, y: 1.75, z: 1.6}
+  - m_Center: {x: -1.5, y: 1.75, z: 5.6}
+    m_Extent: {x: 2, y: 1.75, z: 1.6}
+  - m_Center: {x: 6, y: 2, z: 5.6}
+    m_Extent: {x: 2.2, y: 2, z: 1.6}
+  - m_Center: {x: -3, y: 0.45, z: -6}
+    m_Extent: {x: 2, y: 0.45, z: 1}
+  - m_Center: {x: 6.5, y: 0.45, z: -6}
+    m_Extent: {x: 2.2, y: 0.45, z: 1}
+  - m_Center: {x: 0.5, y: 0.7, z: 0}
+    m_Extent: {x: 1.1, y: 0.7, z: 1.1}
+  LeaderSpawn: {x: -9, y: 0}
+  FollowerSpawn: {x: -10.2, y: 0}
+  EnemyOneSpawn: {x: 5, y: -1}
+  EnemyTwoSpawn: {x: 7, y: 2}
+  PatrolEnd: {x: 5, y: 2}
+  InvestigationPoint: {x: -6, y: -3}
+  InvestigationTitle: "\u9605\u8BFB\u5C0F\u9547\u516C\u544A"
+  InvestigationText: "\u9547\u6C11\u8BF4\uFF0C\u4E1C\u8FB9\u7684\u5EAD\u9662\u66FE\u662F\u89C2\u661F\u8005\u7684\u795E\u6BBF\u3002\u55B7\u6CC9\u4E0E\u5C4B\u820D\u4F1A\u6321\u4F4F\u884C\u8FDB\u548C\u89C6\u7EBF\uFF0C\u8BF7\u6CBF\u5E7F\u573A\u9053\u8DEF\u524D\u8FDB\u3002\n\n\u5411\u897F\u8FD4\u56DE\u68EE\u6797\uFF0C\u5411\u4E1C\u8FDB\u5165\u56DE\u58F0\u9057\u8FF9\u3002"
+  Exits:
+  - Destination: {fileID: 11400000, guid: 88d9055216a9845348e0c5a89adf87a0, type: 2}
+    Position: {x: -10, y: 0}
+    RadiusMeters: 1.6
+    ArrivalLeader: {x: 9, y: -3}
+    ArrivalFollower: {x: 10.2, y: -3}
+  - Destination: {fileID: 11400000, guid: 13993921bd3884344a8504ad9afcb95a, type: 2}
+    Position: {x: 10, y: -3}
+    RadiusMeters: 1.6
+    ArrivalLeader: {x: -8.5, y: 0}
+    ArrivalFollower: {x: -9.7, y: 0}

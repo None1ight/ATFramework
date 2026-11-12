@@ -8,5 +8,14 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/BasePack/Scene/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/BasePack/Scene/ATBattleDemo.unity
+    guid: 59f6e3a5ae27e4820aecf69814146ec4
+  - enabled: 1
+    path: Assets/BasePack/Scene/ATTownDemo.unity
+    guid: a2a648ea33fdc471c84d2d9174114ee4
+  - enabled: 1
+    path: Assets/BasePack/Scene/ATRuinsDemo.unity
+    guid: cc56e9d87d47d48a08b6893aa7481eaa
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

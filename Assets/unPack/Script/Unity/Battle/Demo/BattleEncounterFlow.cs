@@ -224,6 +224,28 @@ namespace ATFramework.Unity.Battle.Demo
         /// <summary>导表路径的持久 Run；供宿主显式发起战斗外成长，旧路径为空。</summary>
         public RunState Run => run;
 
+        internal PartyState Party => party;
+
+        /// <summary>恢复地图记录并选择存活领队；Run 和 Party 继续由原有资源交接逻辑持有。</summary>
+        internal void RestoreRegionProgress(bool enemiesCleared, bool investigationRead)
+        {
+            if (Mode != BattleDemoMode.Exploration)
+            {
+                throw new InvalidOperationException("地图进度只能在探索就绪后恢复。");
+            }
+
+            exploration.EnemiesCleared = enemiesCleared;
+            InvestigationRead = investigationRead;
+            SyncPartyViews();
+            actors[3].Root.SetActive(!enemiesCleared);
+            actors[4].Root.SetActive(!enemiesCleared);
+            SetBodies(true);
+            var leader = actors.Values.Where(actor => actor.ActorId <= 2 && actor.IsAlive)
+                .OrderBy(actor => actor.ActorId).First();
+            exploration.SetLeader(leader.ActorId);
+            presentation.FollowLeader(leader.ActorId);
+        }
+
         /// <summary>
         /// 从借用会话读取的当前战斗快照，是否可操作由绑定和阶段门禁另行判断。
         /// </summary>

@@ -84,7 +84,8 @@ namespace ATFramework.Unity.Battle.Demo
                 {
                     if (Mode == BattleDemoMode.Exploration)
                     {
-                        return (CanInvestigate() ? "E 调查石碑 · " : "") + "WASD 移动 · Shift 跑步 · J 先制攻击 · F1 调试 · F5 重置";
+                        return TravelHint + (CanInvestigate() ? "E " + InvestigationTitle + " · " : "")
+                            + "WASD 移动 · Shift 跑步 · J 先制攻击 · F1 调试 · F5 重置";
                     }
                     else
                     {

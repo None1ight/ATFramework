@@ -14,6 +14,7 @@ namespace ATFramework.Presentation
         public ExplorationVisualSettings VisualSettings;
         public Volume DepthOfFieldVolume;
         public Material[] CharacterLitMaterials;
+        public bool AuthoredObstacleVisuals;
         private const float ObstacleSegmentLengthMeters = 1;
         private const float ObstacleWidthCoverage = 0.98f;
         private const float ObstacleDepthCoverage = 0.98f;
@@ -31,6 +32,11 @@ namespace ATFramework.Presentation
             var renderer = logicalVisual.GetComponent<Renderer>();
             var bounds = renderer.bounds;
             renderer.enabled = false;
+            if (AuthoredObstacleVisuals)
+            {
+                return;
+            }
+
             var segments = Mathf.Max(1, Mathf.CeilToInt(bounds.size.z / ObstacleSegmentLengthMeters));
             var segmentDepth = bounds.size.z / segments;
             for (var index = 0; index < segments; index++)

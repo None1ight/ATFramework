@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f07b3bccff7054738b3dd44987310c9a, type: 3}
+  m_Name: RuinsRegion
+  m_EditorClassIdentifier: ATFramework.Unity::ATFramework.Unity.Battle.Demo.BattleDemoRegion
+  RegionId: ruins
+  DisplayName: "\u56DE\u58F0\u9057\u8FF9"
+  ScenePath: Assets/BasePack/Scene/ATRuinsDemo.unity
+  BattleArea:
+    serializedVersion: 2
+    x: -7
+    y: -6
+    width: 17
+    height: 12
+  GroundAreas:
+  - serializedVersion: 2
+    x: -12
+    y: -8
+    width: 24
+    height: 16
+  Walls:
+  - m_Center: {x: -5, y: 1.9, z: 4.5}
+    m_Extent: {x: 0.7, y: 1.9, z: 0.7}
+  - m_Center: {x: 0, y: 1.9, z: 4.5}
+    m_Extent: {x: 0.7, y: 1.9, z: 0.7}
+  - m_Center: {x: 5, y: 1.9, z: 4.5}
+    m_Extent: {x: 0.7, y: 1.9, z: 0.7}
+  - m_Center: {x: -2, y: 1.1, z: -4}
+    m_Extent: {x: 0.75, y: 1.1, z: 0.75}
+  - m_Center: {x: 3, y: 0.8, z: -4}
+    m_Extent: {x: 0.75, y: 0.8, z: 0.75}
+  - m_Center: {x: 0.5, y: 0.9, z: 0}
+    m_Extent: {x: 0.7, y: 0.9, z: 1.5}
+  LeaderSpawn: {x: -9, y: 0}
+  FollowerSpawn: {x: -10.2, y: 0}
+  EnemyOneSpawn: {x: 5, y: -1}
+  EnemyTwoSpawn: {x: 7, y: 2}
+  PatrolEnd: {x: 5, y: 2}
+  InvestigationPoint: {x: -6, y: -3}
+  InvestigationTitle: "\u89E3\u8BFB\u9057\u8FF9\u94ED\u6587"
+  InvestigationText: "\u94ED\u6587\u8BB0\u8F7D\u7740\u68EE\u6797\u4E0E\u5C0F\u9547\u5171\u540C\u5B88\u62A4\u7684\u661F\u706B\u3002\u65AD\u67F1\u4E0E\u53E4\u5899\u5212\u5206\u4E86\u5EAD\u9662\uFF0C\u4E2D\u592E\u77F3\u5EA7\u4F1A\u906E\u6321\u89C6\u7EBF\u3002\n\n\u6B64\u5904\u662F\u672C\u6B21\u63A2\u7D22\u7684\u7EC8\u70B9\uFF1B\u6E05\u7406\u5B88\u536B\u540E\u53EF\u4EE5\u539F\u8DEF\u8FD4\u56DE\uFF0C\u5DF2\u6E05\u9664\u7684\u654C\u4EBA\u4E0D\u4F1A\u91CD\u590D\u51FA\u73B0\u3002"
+  Exits:
+  - Destination: {fileID: 11400000, guid: aba66a6676c434e2e94dd92cd8d7197a, type: 2}
+    Position: {x: -10, y: 0}
+    RadiusMeters: 1.6
+    ArrivalLeader: {x: 9, y: -3}
+    ArrivalFollower: {x: 10.2, y: -3}
