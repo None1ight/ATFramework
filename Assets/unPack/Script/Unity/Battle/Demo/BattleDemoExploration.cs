@@ -18,9 +18,12 @@ namespace ATFramework.Unity.Battle.Demo
         private readonly Action<int, bool> encounter;
         private readonly Action<string> report;
         private readonly List<Vector2> trail = new List<Vector2>();
-        // 屏幕横向分量不足实际平移的 10% 时保持原朝向，过滤导航/碰撞的侧向微调。
+        // 屏幕横向分量不足行进意图的 10% 时保持原朝向，过滤导航/碰撞的侧向微调。
         // 使用方向比例而非每帧距离，避免 30/60/120 FPS 下转向阈值不同。
         private const float MinimumFacingHorizontalFraction = 0.1f;
+        // 反向累计行进 3 厘米后才翻面；同向行进和停步清空累计量，避免到位纠偏左右交替。
+        private const float MinimumFollowerTurnDistanceMetres = 0.03f;
+        private float followerTurnDistance;
         private float attackElapsed = -1;
         private float suppressionUntil;
         private bool contactArmed = true;
@@ -50,6 +53,7 @@ namespace ATFramework.Unity.Battle.Demo
 
         public void ResetTrail()
         {
+            followerTurnDistance = 0;
             trail.Clear();
             var follower = actors[LeaderId == 1 ? 2 : 1];
             trail.Add(follower.Point);
@@ -62,6 +66,7 @@ namespace ATFramework.Unity.Battle.Demo
         public bool TryStartAttack()
         {
             if (IsAttacking || !Leader.IsAlive) return false;
+            followerTurnDistance = 0;
             attackElapsed = 0;
             Leader.Play(CharacterMotion.Attack, true);
             return true;
@@ -69,6 +74,7 @@ namespace ATFramework.Unity.Battle.Demo
 
         public void Stop()
         {
+            followerTurnDistance = 0;
             attackElapsed = -1;
             foreach (var actor in actors.Values) if (actor.IsAlive) actor.Play(CharacterMotion.Idle, true);
         }
@@ -190,20 +196,55 @@ namespace ATFramework.Unity.Battle.Demo
 
         private void MoveActor(BattleDemoActor actor, Vector2 delta, float dt)
         {
+            var isFollower = actor.ActorId == (LeaderId == 1 ? 2 : 1);
             var before = actor.Point;
             actor.Body.Move(new Vector3(delta.x, -BattleDemoGeometry.GroundStickSpeed * dt, delta.y));
             var moved = actor.Point - before;
-            if (moved.sqrMagnitude < BattleDemoGeometry.MovementEpsilonSquared)
+            if (delta.sqrMagnitude < BattleDemoGeometry.MovementEpsilonSquared
+                || moved.sqrMagnitude < BattleDemoGeometry.MovementEpsilonSquared)
             {
+                if (isFollower)
+                {
+                    followerTurnDistance = 0;
+                }
+
                 actor.Play(CharacterMotion.Idle);
                 return;
             }
 
-            // CharacterController 可能截断或沿墙滑动；请求方向不能代表屏幕上真正发生的移动。
+            // 贴地、脱离穿透和沿墙滑动也会改变实际位置；只有请求与实际横移同向才是有效转身。
+            // 到位后的纯侧向纠偏占实际位移的比例可达 100%，不能独自成为新的左右意图。
+            var requestedHorizontal = Vector3.Dot(new Vector3(delta.x, 0, delta.y), camera.transform.right);
             var horizontal = Vector3.Dot(new Vector3(moved.x, 0, moved.y), camera.transform.right);
-            if (Mathf.Abs(horizontal) > moved.magnitude * MinimumFacingHorizontalFraction)
+            if (Mathf.Abs(requestedHorizontal) > delta.magnitude * MinimumFacingHorizontalFraction
+                && Mathf.Abs(horizontal) > moved.magnitude * MinimumFacingHorizontalFraction
+                && requestedHorizontal * horizontal > 0)
             {
-                actor.SetFacing(horizontal < 0);
+                var facingLeft = horizontal < 0;
+                if (isFollower)
+                {
+                    if (facingLeft == actor.FacingLeft)
+                    {
+                        followerTurnDistance = 0;
+                    }
+                    else
+                    {
+                        followerTurnDistance += Mathf.Abs(horizontal);
+                        if (followerTurnDistance >= MinimumFollowerTurnDistanceMetres)
+                        {
+                            actor.SetFacing(facingLeft);
+                            followerTurnDistance = 0;
+                        }
+                    }
+                }
+                else
+                {
+                    actor.SetFacing(facingLeft);
+                }
+            }
+            else if (isFollower)
+            {
+                followerTurnDistance = 0;
             }
 
             actor.Play(CharacterMotion.Walk);
@@ -223,13 +264,7 @@ namespace ATFramework.Unity.Battle.Demo
                 if (segment >= remaining) { target = Vector2.Lerp(trail[index], trail[index - 1], remaining / segment); break; }
                 remaining -= segment;
             }
-            var delta = Vector2.ClampMagnitude(target - follower.Point, config.FollowerSpeed * dt);
-            if (space.IsPointWalkable(Point(follower.Point), BattleDemoGeometry.NavigationRadius) && space.IsPointWalkable(Point(target), BattleDemoGeometry.NavigationRadius))
-            {
-                var path = space.FindPath(Point(follower.Point), Point(target), BattleDemoGeometry.NavigationRadius);
-                if (path.Status == BattlePathStatus.Complete && path.Points.Count > 1)
-                    delta = Vector2.ClampMagnitude(new Vector2((float)path.Points[1].X, (float)path.Points[1].Z) - follower.Point, config.FollowerSpeed * dt);
-            }
+            var delta = FollowerDelta(follower.Point, target, config.FollowerSpeed * dt);
             MoveActor(follower, SafeDelta(follower.Point, delta), dt);
             if (Vector2.Distance(follower.Point, Leader.Point) > config.FollowerRecoveryDistance) lostFollowerTime += dt; else lostFollowerTime = 0;
             if (lostFollowerTime < config.FollowerRecoverySeconds) return;
@@ -248,6 +283,34 @@ namespace ATFramework.Unity.Battle.Demo
             }
             lostFollowerTime = 0;
             report("队友无法在附近合法归队，保持实际位置。");
+        }
+
+        private Vector2 FollowerDelta(Vector2 origin, Vector2 target, float maximumDistance)
+        {
+            var destination = target;
+            var start = Point(origin);
+            if (space.IsPointWalkable(start, BattleDemoGeometry.NavigationRadius)
+                && space.IsPointWalkable(Point(target), BattleDemoGeometry.NavigationRadius))
+            {
+                var path = space.FindPath(start, Point(target), BattleDemoGeometry.NavigationRadius);
+                if (path.Status == BattlePathStatus.Complete && path.Points.Count > 1)
+                {
+                    destination = origin;
+                    for (var index = path.Points.Count - 1; index > 0; index--)
+                    {
+                        var waypoint = path.Points[index];
+                        if (!space.IsPathWalkable(new[] { start, waypoint }, BattleDemoGeometry.NavigationRadius))
+                        {
+                            continue;
+                        }
+
+                        destination = new Vector2((float)waypoint.X, (float)waypoint.Z);
+                        break;
+                    }
+                }
+            }
+
+            return Vector2.ClampMagnitude(destination - origin, maximumDistance);
         }
 
         private Vector2 GroundInput(Vector2 input)

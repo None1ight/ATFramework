@@ -8,6 +8,8 @@
     "ATFramework.Presentation",
     "QFramework",
     "UIKit",
+    "Spine36.Unity",
+    "Spine36.CSharp",
     "Unity.ugui",
     "Unity.InputSystem",
     "ATFramework.Battle.Content"
