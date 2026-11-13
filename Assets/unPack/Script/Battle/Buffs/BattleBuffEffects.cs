@@ -200,12 +200,42 @@ namespace ATFramework.Battle
     /// <summary>提供只读计算处理器；实例状态的修改统一交给效果落地阶段。</summary>
     internal static class BattleBuffEffectProcessors
     {
-        /// <summary>注册施加、移除及来源释放处理器；实际损血比例效果由波次执行器单独处理。</summary>
+        /// <summary>注册 Buff 请求及实际损血比例处理器，统一经过结果校验和后处理管线。</summary>
         internal static IEnumerable<BattleEffectProcessorRegistration> Create()
         {
             yield return BattleEffectProcessorRegistration.Create(BattleBuffEffectIds.Apply, new ApplyProcessor());
             yield return BattleEffectProcessorRegistration.Create(BattleBuffEffectIds.Remove, new RemoveProcessor());
             yield return BattleEffectProcessorRegistration.Create(BattleBuffEffectIds.ReleaseSource, new ReleaseProcessor());
+            yield return BattleEffectProcessorRegistration.Create(BattleBuffEffectIds.EventAmount, new EventAmountProcessor());
+        }
+
+        /// <summary>从已落地的触发事实读取实际损血量，生成下一波候选请求。</summary>
+        private sealed class EventAmountProcessor : IBattleEffectProcessor<BattleEventAmountSpec>
+        {
+            /// <summary>准备时拒绝负分子和非正分母，反应入口另行校验使用位置。</summary>
+            public void Validate(BattleEventAmountSpec effect)
+            {
+                if (effect.Numerator < 0 || effect.Denominator <= 0)
+                {
+                    throw new BattlePreparationException("实际损血比例效果的比例非法");
+                }
+            }
+
+            /// <summary>按真实损血量计算比例请求，尚不写入 HP 或消费反应次数。</summary>
+            public IReadOnlyList<BattleEffectOutcome> Resolve(BattleEffectContext context, BattleEventAmountSpec effect)
+            {
+                if (context.Trigger == null)
+                {
+                    throw new InvalidOperationException("实际损血比例效果只能由反应事实驱动");
+                }
+
+                var amount = checked((int)((long)context.Trigger.ActualHpLoss * effect.Numerator / effect.Denominator));
+                return new BattleEffectOutcome[]
+                {
+                    effect.Heal ? (BattleEffectOutcome)new BattleHealOutcome(context.Target.ActorId, amount)
+                        : new BattleDamageOutcome(context.Target.ActorId, amount)
+                };
+            }
         }
 
         /// <summary>校验 Buff 施加配置并生成申请，不直接安装贡献或反应绑定。</summary>

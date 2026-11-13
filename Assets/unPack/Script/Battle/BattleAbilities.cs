@@ -666,6 +666,9 @@ namespace ATFramework.Battle
             get;
         }
 
+        /// <summary>驱动当前反应的已落地只读事实；普通能力及周期调用为空。</summary>
+        public BattleCombatFact Trigger { get; }
+
         /// <summary>
         /// 由效果组件组装一次公式调用的只读输入；处理器不得缓存这些快照或上下文。
         /// </summary>
@@ -675,7 +678,8 @@ namespace ATFramework.Battle
             BattleRules rules,
             string abilityId,
             long at,
-            BattleStatusSnapshot status = null
+            BattleStatusSnapshot status = null,
+            BattleCombatFact trigger = null
         )
         {
             Source = source;
@@ -684,6 +688,7 @@ namespace ATFramework.Battle
             AbilityId = abilityId;
             At = at;
             Status = status;
+            Trigger = trigger;
         }
     }
 
@@ -815,10 +820,18 @@ namespace ATFramework.Battle
         /// <summary>Spec 精确类型到效果 ID 的反向唯一性索引；不以基类或可赋值关系分派。</summary>
         private readonly Dictionary<Type, string> _specTypes = new Dictionary<Type, string>();
 
+        /// <summary>按精确类型保存已排序的只读后处理列表；只在构造期装配。</summary>
+        private readonly Dictionary<Type, IReadOnlyList<BattleEffectPostProcessorRegistration>> _postProcessors
+            = new Dictionary<Type, IReadOnlyList<BattleEffectPostProcessorRegistration>>();
+
         /// <summary>
         /// 先注册可选内置处理器，再适配旧 handler；重复或非法 ID 会在构造时失败，实例本身不被复制。
         /// </summary>
-        public BattleEffectRegistry(IEnumerable<IBattleEffectHandler> handlers = null, bool includeBuiltIns = true)
+        public BattleEffectRegistry(
+            IEnumerable<IBattleEffectHandler> handlers = null,
+            bool includeBuiltIns = true,
+            IEnumerable<BattleEffectPostProcessorRegistration> postProcessors = null
+        )
         {
             if (includeBuiltIns)
             {
@@ -835,6 +848,8 @@ namespace ATFramework.Battle
                     AddLegacy(handler);
                 }
             }
+
+            AddPostProcessors(postProcessors);
         }
 
         /// <summary>
@@ -843,7 +858,8 @@ namespace ATFramework.Battle
         public static BattleEffectRegistry CreateWithProcessors(
             IEnumerable<BattleEffectProcessorRegistration> processors,
             IEnumerable<IBattleEffectHandler> handlers = null,
-            bool includeBuiltIns = true
+            bool includeBuiltIns = true,
+            IEnumerable<BattleEffectPostProcessorRegistration> postProcessors = null
         )
         {
             var registry = new BattleEffectRegistry(handlers, includeBuiltIns);
@@ -855,7 +871,83 @@ namespace ATFramework.Battle
                 }
             }
 
+            registry.AddPostProcessors(postProcessors);
             return registry;
+        }
+
+        /// <summary>构造期间复制并排序全部后处理绑定；缺少默认公式或重复身份立即准备失败。</summary>
+        private void AddPostProcessors(IEnumerable<BattleEffectPostProcessorRegistration> registrations)
+        {
+            if (registrations == null)
+            {
+                return;
+            }
+
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            var groups = new Dictionary<Type, List<BattleEffectPostProcessorRegistration>>();
+            foreach (var registration in registrations)
+            {
+                if (registration == null || !ids.Add(registration.ProcessorId))
+                {
+                    throw new BattlePreparationException("EffectRegistry: 后处理器为空或 ID 重复");
+                }
+
+                var typed = _specTypes.TryGetValue(registration.SpecType, out var effectId)
+                    && effectId == registration.EffectId;
+                var legacy = _handlers.ContainsKey(registration.EffectId)
+                    && !_specTypes.ContainsValue(registration.EffectId)
+                    && BattleBuiltInEffectSpecs.BuiltInType(registration.EffectId) == registration.SpecType;
+                if (!typed && !legacy)
+                {
+                    throw new BattlePreparationException("EffectPostProcessor[" + registration.ProcessorId
+                        + "]: 缺少 ID 与精确 Spec 类型匹配的默认处理器");
+                }
+
+                if (!groups.TryGetValue(registration.SpecType, out var group))
+                {
+                    group = new List<BattleEffectPostProcessorRegistration>();
+                    groups.Add(registration.SpecType, group);
+                }
+
+                group.Add(registration);
+            }
+
+            foreach (var group in groups)
+            {
+                group.Value.Sort((left, right) =>
+                {
+                    var priority = right.Priority.CompareTo(left.Priority);
+                    return priority != 0 ? priority : StringComparer.Ordinal.Compare(left.ProcessorId, right.ProcessorId);
+                });
+                _postProcessors.Add(group.Key, group.Value.AsReadOnly());
+            }
+        }
+
+        /// <summary>先校验默认公式，再校验类型及 Key 匹配的后处理配置。</summary>
+        internal void Validate(BattleEffectDefinition effect)
+        {
+            Get(effect.EffectId).Validate(effect);
+            foreach (var registration in PostProcessorsFor(effect))
+            {
+                try
+                {
+                    if (registration.Matches(effect))
+                    {
+                        registration.Validate(effect);
+                    }
+                }
+                catch (Exception exception)
+                {
+                    throw new BattlePreparationException("EffectPostProcessor[" + registration.ProcessorId + "]: " + exception.Message);
+                }
+            }
+        }
+
+        /// <summary>仅查询精确 Spec 类型；没有 Spec 的自定义旧标量输入继续使用原路径。</summary>
+        internal IReadOnlyList<BattleEffectPostProcessorRegistration> PostProcessorsFor(BattleEffectDefinition effect)
+        {
+            return effect.Spec != null && _postProcessors.TryGetValue(effect.Spec.GetType(), out var registrations)
+                ? registrations : Array.Empty<BattleEffectPostProcessorRegistration>();
         }
 
         /// <summary>
@@ -1099,7 +1191,8 @@ namespace ATFramework.Battle
                 Check(effect != null && ValidId(effect.EffectId), path + ".Effects: 非法效果 ID");
                 try
                 {
-                    registry.Get(effect.EffectId).Validate(effect);
+                    Check(!(effect.Spec is BattleEventAmountSpec), path + ".Effects: 实际损血比例效果仅供反应使用");
+                    registry.Validate(effect);
                 }
                 catch (BattlePreparationException)
                 {

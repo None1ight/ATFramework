@@ -276,7 +276,7 @@ namespace ATFramework.Battle
         /// <summary>
         /// 查询内置 ID 对应的精确 Spec 类型；自定义或未知 ID 返回空值。
         /// </summary>
-        private static Type BuiltInType(string id)
+        internal static Type BuiltInType(string id)
         {
             switch (id)
             {

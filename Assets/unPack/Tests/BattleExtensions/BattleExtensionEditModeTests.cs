@@ -16,5 +16,16 @@ namespace ATFramework.Tests.BattleExtensions
         [Test] public void TypedSpecMismatchFailsBeforeSpace() => BattleExtensionScenarios.TypedSpecMismatchFailsBeforeSpace();
         [Test] public void TypedBatchKeepsSnapshotAndDeathOrder() => BattleExtensionScenarios.TypedBatchKeepsSnapshotAndDeathOrder();
         [Test] public void LegacyHandlerCanOverrideProjectedBuiltIn() => BattleExtensionScenarios.LegacyHandlerCanOverrideProjectedBuiltIn();
+        [Test] public void OrderedPostPipeline() => BattlePostProcessorScenarios.OrderedPipelineKeepsReadOnlyInputsAndPreviewParity();
+        [Test] public void PostContextCriticalOrder() => BattlePostProcessorScenarios.PostProcessingPrecedesContextAndCriticalWithoutChangingRandomStream();
+        [Test] public void BuffKeyPostDispatch() => BattlePostProcessorScenarios.ExistingBuffKeySelectsOnlyMatchingConfiguration();
+        [Test] public void CustomAndLegacyPostPipeline() => BattlePostProcessorScenarios.CustomTypedAndLegacyProcessorsUsePostPipeline();
+        [Test] public void PostPreparationValidation() => BattlePostProcessorScenarios.InvalidRegistrationsAndConfigurationFailBeforeSpace();
+        [Test] public void PostStageValidationAndRollback() => BattlePostProcessorScenarios.EveryStageRejectsInvalidResultsAtomically();
+        [Test] public void PostWaveOutcomeLimit() => BattlePostProcessorScenarios.WholeWaveOutcomeLimitCannotBeBypassed();
+        [Test] public void BuffAndStatusPostPipeline() => BattlePostProcessorScenarios.BuffLifecycleAndLegacyStatusSharePipeline();
+        [Test] public void ReactionPostPipeline() => BattlePostProcessorScenarios.EventAmountReactionSharesPipelineAndAttribution();
+        [Test] public void PostTickFaultRollback() => BattlePostProcessorScenarios.DelayedPostProcessorFaultRollsBackTick();
+        [Test] public void PostCancelledOutcome() => BattlePostProcessorScenarios.CancelledOutcomeDoesNotCreateFacts();
     }
 }

@@ -108,7 +108,7 @@ public sealed class RecoverByMagicProcessor : IBattleEffectProcessor<RecoverByMa
 }
 ```
 
-`Validate` 在准备阶段校验专用字段。`Resolve` 可被预览、提交和重试重复调用，只读当前 `Source / Target / Rules / At / Status` 快照；不要保存上下文、读取外部时钟或使用外部随机数。
+`Validate` 在准备阶段校验专用字段。`Resolve` 可被预览、提交和重试重复调用，只读当前 `Source / Target / Rules / At / Status / Trigger` 快照；`Trigger` 只在反应计算中提供已落地事实。不要保存上下文、读取外部时钟或使用外部随机数。
 
 ### Step 3: 注册并使用
 
@@ -152,6 +152,101 @@ var registry = BattleEffectRegistry.CreateWithProcessors(
 
 `BattleEffectDefinition.Spec` 为内置旧定义和新类型化定义提供只读 Spec；旧自定义标量定义的 Spec 为 null。旧 `Amount / Numerator / Denominator / StatusId / Stacks` 字段只保证内置 Spec 的精确兼容投影，不承载外部 Spec 的专用配置。
 
+## 接入效果后处理器
+
+使用后处理器加工默认公式的候选结果，例如修改某个 Buff 的施加层数、调整某类伤害或取消本次效果。需要实际损血、击杀或下一波追加行动时，使用反应系统。
+
+### 流程与捣蛋鹅对照
+
+| 环节 | 捣蛋鹅参考实现 | 当前战斗核心 |
+|---|---|---|
+| 选择处理器 | 默认类型处理器；再按效果类型＋Key 找专用后处理器 | 默认 EffectId＋精确 Spec；再选通用或类型＋Key 后处理器 |
+| 执行位置 | 默认处理器先写角色属性，再通知后处理器 oldValue/newValue | 先得到只读候选结果，全部阶段校验后才在事务内写入 |
+| 组合规则 | 特定类型／Key 的专用绑定 | 同类型可组合多条，Priority 降序、ProcessorId 序数升序 |
+| 属性移除 | 部分效果移除时反向调整属性 | 按来源移除贡献并重算；结果后处理不改变该契约 |
+
+```mermaid
+flowchart TD
+    A[技能 / Buff OnApply / Buff Tick / 旧 Status / 反应效果] --> B[默认处理器计算候选结果]
+    B --> C[校验并复制为只读结果]
+    C --> D{还有类型及 Key 匹配的后处理器?}
+    D -->|有| E[按稳定顺序加工结果]
+    E --> F[立即校验目标、类型、数量、引用和层数]
+    F --> D
+    D -->|无| G[伤害上下文倍率]
+    G --> H[符合既有规则时判暴击]
+    H --> I[事务内落地并生成实际 CombatFact]
+    I --> J[反应准入 / 下一波效果]
+    J --> B
+```
+
+后处理中的“后”指默认公式之后，读取的角色仍是本波输入快照。它不能取得尚未落地的最终 HP 或真实击杀结果。每阶段独立校验，后续处理器不能修复并掩盖前阶段的非法输出。
+
+### Step 1: 编写无状态后处理器
+
+以下样例与 `BattlePostProcessorScenarios.ExistingBuffKeySelectsOnlyMatchingConfiguration` 验证的行为一致；所引用 Buff 的 `MaxLayers` 至少为 2。
+
+```csharp
+// 放在游戏内容程序集；依赖 System.Collections.Generic 和 ATFramework.Battle。
+public sealed class PoisonLayerBonus : IBattleEffectPostProcessor<BattleApplyBuffSpec>
+{
+    public void Validate(BattleApplyBuffSpec effect)
+    {
+        if (effect.Layers != 1)
+        {
+            throw new BattlePreparationException("此规则仅接收一层中毒申请");
+        }
+    }
+
+    public IReadOnlyList<BattleEffectOutcome> Process(
+        BattleEffectContext context,
+        BattleApplyBuffSpec effect,
+        IReadOnlyList<BattleEffectOutcome> outcomes)
+    {
+        return new BattleEffectOutcome[]
+        {
+            new BattleApplyBuffOutcome(context.Target.ActorId, effect.BuffId, 2)
+        };
+    }
+}
+```
+
+输入列表是只读副本，结果负载也是只读属性。返回新的受控结果，不直接改角色；返回空集合表示不生成效果，返回 `null` 属于故障。行动费用、反应次数及冷却仍按现有接纳契约执行，空结果不会退还已接纳成本。
+
+### Step 2: 从已有配置字段选择 Key
+
+```csharp
+var poisonBonus = BattleEffectPostProcessorRegistration.CreateForKey(
+    processorId: "game.poison-layer-bonus",
+    effectId: BattleBuffEffectIds.Apply,
+    key: "poison",
+    keySelector: (BattleApplyBuffSpec spec) => spec.BuffId,
+    processor: new PoisonLayerBonus(),
+    priority: 100);
+
+var registry = new BattleEffectRegistry(postProcessors: new[] { poisonBonus });
+var runtime = BattleRuntime.Create(initialSnapshot, battleSpace, registry);
+```
+
+LuBan 的 `ApplyBuff,poison,1` 仍生成 `BattleApplyBuffSpec("poison", 1)`；Key 读取已有 `BuffId`，不增加表列，也不把注册器类型名写进配置。`poison` 和 `Poison` 不匹配；选择器返回空字符串可跳过，返回 `null` 在准备／执行时拒绝。
+
+若要处理该类型的全部配置，改用 `BattleEffectPostProcessorRegistration.Create(...)`，省略 Key 和选择器。自定义效果与后处理可一起传给 `BattleEffectRegistry.CreateWithProcessors(..., postProcessors: ...)`。只有精确 Spec 类型与已有默认处理器一致的注册才会被接纳；旧自定义标量 handler 没有 Spec，不参与这条类型化分派。
+
+### 执行边界速查
+
+| 契约 | 当前行为 |
+|---|---|
+| 注册冻结 | 构造时复制绑定并排序；重复 ProcessorId、缺少默认处理器或类型错配立即失败 |
+| 配置校验 | 默认 `Validate` 之后调用匹配后处理器的 `Validate`；在空间准备前拒绝非法配置 |
+| 多条组合 | 通用绑定和 Key 绑定一起排序；每条只执行一次，不根据上条产生的结果重新选类型 |
+| 数值顺序 | 默认公式（含旧 Status Stacks）→ 后处理 → 上下文倍率 → 原有暴击规则 → 实际落地 |
+| 结果限制 | 每阶段最多占用本波剩余结果预算；仅当前目标、受控类型、合法引用和合法层数 |
+| 来源 | 核心在后处理完成后统一赋值；保留根技能、反应规则和来源 Buff 实例归属 |
+| 预览与提交 | 共用管线；延迟完成及周期结算继续读取各自执行时的快照 |
+| 失败 | 丢弃候选并进入既有 Faulted 路径；诊断带 ProcessorId，故障批次不重复发布上一批 CombatFact |
+| 移除 | `BattleRemoveBuffSpec` 等移除请求可以后处理；自然到期和死亡清理仍走生命周期，不提供通用 PostRemove 回调 |
+| 扩展纯度 | 框架冻结映射和集合；处理器与 Key 选择器仍须自行遵守无状态、确定性、无外部副作用约定 |
+
 ## 效果与结果速查
 
 | Spec | 专用字段 | 受控结果 |
@@ -162,8 +257,12 @@ var registry = BattleEffectRegistry.CreateWithProcessors(
 | `BattleHealSpec` | Amount | 请求治疗量；落地时截到 MaxHp，事实记录实际恢复量 |
 | `BattleDefendSpec` | 无 | 开启防御姿态 |
 | `BattleApplyStatusSpec` | StatusId、Stacks | 创建已注册有限状态的独立实例 |
+| `BattleApplyBuffSpec` | BuffId、Layers | 申请施加、叠层、刷新或替换；实际接纳按 Buff 策略执行 |
+| `BattleRemoveBuffSpec` | BuffId、RequiredTag、SourceKey | 按组合选择条件申请移除实例 |
+| `BattleReleaseSourceSpec` | SourceHandle | 释放当前目标的来源贡献及持有型 Buff |
+| `BattleEventAmountSpec` | Numerator、Denominator、Heal | 仅供反应使用；基于触发事实实际损血计算下一波请求 |
 
-现有落地原语仅为 `BattleDamageOutcome / BattleHealOutcome / BattleDefenseOutcome / BattleApplyStatusOutcome`，结果必须指向当前 `context.Target`。新增公式可以组合这四类结果；新增护盾、复活等原语须同步核心校验、领域落地与事件契约。
+现有落地原语为 `BattleDamageOutcome / BattleHealOutcome / BattleDefenseOutcome / BattleApplyStatusOutcome / BattleApplyBuffOutcome / BattleRemoveBuffOutcome / BattleReleaseSourceOutcome`，结果必须指向当前 `context.Target`。默认及后处理公式都只能组合这些结果；新增护盾、复活等原语须同步核心校验、领域落地与事件契约。
 
 同一批先使用只读上下文计算全部结果，再依次落地。前序“开启防御”不会改变同批已算出的伤害；前序伤害致死后，后续治疗和施加状态均跳过，整批结束统一死亡清理，再判胜负。延迟技能落地时重新选择目标、计算结果。
 
@@ -211,6 +310,8 @@ dotnet run --project Tests/Standalone/Battle.Extension.Tests/Battle.Extension.Te
 
 外部扩展 runner 将核心、内容、测试分别编译成独立程序集。真实外部 Spec 与 Processor 不依赖核心内部类型；回归覆盖专用字段、旧 handler、冻结注册、准备失败、同批计算顺序、有限中毒和异常原子性。Unity 中另有真实导航、UI 发现、播放和资源交接回归；独立 runner 不替代这些验收。
 
+`BattlePostProcessorScenarios` 另覆盖稳定排序、只读输入、BuffId 精确分派、外部及兼容处理器、逐阶段非法结果矩阵、整波上限、OnApply/Tick/旧 Status、实际损血反应、周期故障回滚及取消结果。对应 Unity EditMode 测试入口已接入，是否在 Editor 实际执行以当次验证记录为准。
+
 Development Player 同时传入 `-battle-smoke -battle-extension-smoke` 可验证动态四技能列表和治疗，再继续运行原胜负烟测。该开关会临时克隆配置并在结束后恢复，不改变正常游玩入口。
 
 2026-10-24 的历史结果为核心 16/16、会话 22/22、外部扩展 7/7、EditMode 108/108、图形 PlayMode 68/68，两个分辨率 Player 均通过，见 [历史重构验证记录](battle-domain-refactor-2026-10-24.md)。当前组件化候选须独立运行验证，不能沿用历史通过数；本轮范围见 [实施计划](battle-world-refactor-plan.md)。
@@ -229,8 +330,10 @@ Development Player 同时传入 `-battle-smoke -battle-extension-smoke` 可验�
 |---|---|
 | `Assets/unPack/Script/Battle/Effects/BattleEffectSpecs.cs` | 六种内置 Spec、旧标量转换与内置类型约束 |
 | `Assets/unPack/Script/Battle/Effects/BattleEffectProcessorRegistration.cs` | 类型化协议、精确类型适配和旧 handler 适配 |
+| `Assets/unPack/Script/Battle/Effects/BattleEffectPostProcessorRegistration.cs` | 后处理协议、稳定身份和类型＋Key 分派 |
 | `Assets/unPack/Script/Battle/Effects/BattleBuiltInEffectProcessors.cs` | 唯一内置公式与准备阶段上界校验 |
 | `Assets/unPack/Script/Battle/BattleAbilities.cs` | 兼容包装、注册表、内容准备校验 |
 | `Assets/unPack/Script/BattleContent/BattleSampleContent.cs` | 类型化技能与有限状态样例 |
 | `Assets/unPack/Tests/BattleExtensions/BattleExtensionScenarios.cs` | 真实外部程序集和兼容黑盒回归 |
+| `Assets/unPack/Tests/BattleExtensions/BattlePostProcessorScenarios.cs` | 后处理分派、统一入口、候选一致性与故障边界回归 |
 | `Tests/Standalone/Battle.Extension.Tests/Program.cs` | 核心、内容、测试分程序集的独立 runner |

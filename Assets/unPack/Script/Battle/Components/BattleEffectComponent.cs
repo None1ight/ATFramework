@@ -68,7 +68,7 @@ namespace ATFramework.Battle
             return ResolveWave(context, sourceView, targetViews, ability.Effects, ability.AbilityId, null, true);
         }
 
-        /// <summary>按效果优先、目标次序计算整波结果；先精确上下文倍率，再独立暴击，尚不写入角色。</summary>
+        /// <summary>按效果优先、目标次序计算整波结果；默认公式及后处理完成后应用上下文倍率与暴击。</summary>
         internal List<BattleEffectOutcome> ResolveWave(
             BattleReadContext context,
             ActorViewSnapshot source,
@@ -87,22 +87,13 @@ namespace ATFramework.Battle
                 foreach (var target in targets)
                 {
                     var produced = new List<BattleEffectOutcome>();
-                    if (effect.Spec is BattleEventAmountSpec eventAmount)
-                    {
-                        if (trigger == null)
-                        {
-                            throw new InvalidOperationException("实际损血比例效果只能由反应事实驱动");
-                        }
-
-                        var amount = checked((int)((long)trigger.ActualHpLoss * eventAmount.Numerator / eventAmount.Denominator));
-                        produced.Add(eventAmount.Heal ? (BattleEffectOutcome)new BattleHealOutcome(target.ActorId, amount)
-                            : new BattleDamageOutcome(target.ActorId, amount));
-                    }
-                    else
-                    {
-                        ResolveEffects(context, new BattleEffectContext(source, target, context.Rules, abilityId, context.At),
-                            new[] { effect }, produced);
-                    }
+                    ResolveEffects(
+                        context,
+                        new BattleEffectContext(source, target, context.Rules, abilityId, context.At, trigger: trigger),
+                        new[] { effect },
+                        produced,
+                        results.Count
+                    );
 
                     foreach (var outcome in produced)
                     {
@@ -203,86 +194,142 @@ namespace ATFramework.Battle
         /// <param name="effectContext">仅包含当前来源、目标和规则快照的受限计算上下文。</param>
         /// <param name="effects">当前能力或状态的有序效果定义。</param>
         /// <param name="outcomes">本次完整展开的累积列表，上限按所有已展开目标共同计算。</param>
+        /// <param name="precedingCount">本波其他目标和效果已展开的结果数，与当前列表共同占用上限。</param>
         /// <exception cref="InvalidOperationException">处理器输出为空或违反结果数量、目标、类型和状态约束。</exception>
         private void ResolveEffects(
             BattleReadContext context,
             BattleEffectContext effectContext,
             IReadOnlyList<BattleEffectDefinition> effects,
-            List<BattleEffectOutcome> outcomes
+            List<BattleEffectOutcome> outcomes,
+            int precedingCount = 0
         )
         {
             foreach (var effect in effects)
             {
                 // 处理器只返回候选结果，逐项校验通过后才能进入稍后的真实落地阶段。
-                var produced = context.Effects.Get(effect.EffectId).Resolve(effectContext, effect);
-                if (produced == null)
+                var remaining = BattleContentValidator.MaxOutcomesPerStep - precedingCount - outcomes.Count;
+                var produced = ValidateAndFreezeOutcomes(
+                    context, effectContext,
+                    context.Effects.Get(effect.EffectId).Resolve(effectContext, effect), remaining
+                );
+                foreach (var registration in context.Effects.PostProcessorsFor(effect))
                 {
-                    throw new InvalidOperationException("效果处理器返回空集合: " + effect.EffectId);
-                }
-
-                if (produced.Count > BattleContentValidator.MaxOutcomesPerStep - outcomes.Count)
-                {
-                    throw new InvalidOperationException("效果展开超过本步上限");
-                }
-
-                foreach (var outcome in produced)
-                {
-                    if (outcomes.Count >= BattleContentValidator.MaxOutcomesPerStep)
+                    try
                     {
-                        throw new InvalidOperationException("效果展开超过本步上限");
-                    }
-
-                    if (outcome == null || outcome.TargetActorId != effectContext.Target.ActorId || !context.TryActor(
-                        outcome.TargetActorId,
-                        out _
-                    ))
-                    {
-                        throw new InvalidOperationException("效果必须指向经过目标规则选择的当前目标");
-                    }
-
-                    if (outcome is BattleDamageOutcome damage && damage.Amount < 0 || outcome is BattleHealOutcome heal && heal.Amount < 0)
-                    {
-                        throw new InvalidOperationException("效果数量必须非负");
-                    }
-
-                    if (!(outcome is BattleDamageOutcome) && !(outcome is BattleHealOutcome)
-                        && !(outcome is BattleDefenseOutcome)
-                        && !(outcome is BattleApplyStatusOutcome)
-                        && !(outcome is BattleApplyBuffOutcome)
-                        && !(outcome is BattleRemoveBuffOutcome)
-                        && !(outcome is BattleReleaseSourceOutcome))
-                    {
-                        throw new InvalidOperationException("未知受控效果类型");
-                    }
-
-                    if (outcome is BattleApplyBuffOutcome buff)
-                    {
-                        var definition = context.Initial.Definition.Features.Buffs.Get(buff.BuffId);
-                        if (buff.Layers <= 0 || buff.Layers > definition.MaxLayers)
+                        if (registration.Matches(effect))
                         {
-                            throw new InvalidOperationException("Buff 层数超限");
+                            produced = ValidateAndFreezeOutcomes(
+                                context, effectContext, registration.Process(effectContext, effect, produced), remaining
+                            );
                         }
                     }
-
-                    if (outcome is BattleApplyStatusOutcome status)
+                    catch (Exception exception)
                     {
-                        var definition = context.Initial.Definition.GetStatus(status.StatusId);
-                        if (status.Stacks <= 0 || status.Stacks > definition.MaxStacks)
-                        {
-                            throw new InvalidOperationException("状态层数超限");
-                        }
-
-                        if (effectContext.Status != null)
-                        {
-                            throw new InvalidOperationException("周期效果不能递归施加状态");
-                        }
-
-                        _ = checked(context.At + checked(definition.IntervalAt * definition.TickCount));
+                        throw new InvalidOperationException("EffectPostProcessor[" + registration.ProcessorId
+                            + "]: " + exception.Message, exception);
                     }
-
-                    outcomes.Add(outcome);
                 }
+
+                outcomes.AddRange(produced);
             }
+        }
+
+        /// <summary>
+        /// 每阶段独立校验并复制结果，禁止后续阶段掩盖非法输出或修改前阶段列表。
+        /// 数量上限覆盖整波已有结果；输入不会取得已写入来源的结果对象。
+        /// </summary>
+        private static IReadOnlyList<BattleEffectOutcome> ValidateAndFreezeOutcomes(
+            BattleReadContext context,
+            BattleEffectContext effectContext,
+            IReadOnlyList<BattleEffectOutcome> produced,
+            int remaining
+        )
+        {
+            if (produced == null)
+            {
+                throw new InvalidOperationException("效果处理器返回 null 集合");
+            }
+
+            var count = produced.Count;
+            if (count < 0 || count > remaining)
+            {
+                throw new InvalidOperationException("效果展开超过本步上限");
+            }
+
+            var frozen = new BattleEffectOutcome[count];
+            for (var index = 0; index < count; index++)
+            {
+                var outcome = produced[index];
+                if (outcome == null || outcome.TargetActorId != effectContext.Target.ActorId || !context.TryActor(
+                    outcome.TargetActorId,
+                    out _
+                ))
+                {
+                    throw new InvalidOperationException("效果必须指向经过目标规则选择的当前目标");
+                }
+
+                if (outcome is BattleDamageOutcome damage && damage.Amount < 0 || outcome is BattleHealOutcome heal && heal.Amount < 0)
+                {
+                    throw new InvalidOperationException("效果数量必须非负");
+                }
+
+                if (!(outcome is BattleDamageOutcome) && !(outcome is BattleHealOutcome)
+                    && !(outcome is BattleDefenseOutcome)
+                    && !(outcome is BattleApplyStatusOutcome)
+                    && !(outcome is BattleApplyBuffOutcome)
+                    && !(outcome is BattleRemoveBuffOutcome)
+                    && !(outcome is BattleReleaseSourceOutcome))
+                {
+                    throw new InvalidOperationException("未知受控效果类型");
+                }
+
+                if (outcome is BattleApplyBuffOutcome buff)
+                {
+                    var definition = context.Initial.Definition.Features.Buffs.Get(buff.BuffId);
+                    if (buff.Layers <= 0 || buff.Layers > definition.MaxLayers)
+                    {
+                        throw new InvalidOperationException("Buff 层数超限");
+                    }
+                }
+
+                if (outcome is BattleApplyStatusOutcome status)
+                {
+                    var definition = context.Initial.Definition.GetStatus(status.StatusId);
+                    if (status.Stacks <= 0 || status.Stacks > definition.MaxStacks)
+                    {
+                        throw new InvalidOperationException("状态层数超限");
+                    }
+
+                    if (effectContext.Status != null)
+                    {
+                        throw new InvalidOperationException("周期效果不能递归施加状态");
+                    }
+
+                    _ = checked(context.At + checked(definition.IntervalAt * definition.TickCount));
+                }
+
+                if (outcome is BattleRemoveBuffOutcome remove)
+                {
+                    if (remove.BuffId.Length == 0 && remove.RequiredTag.Length == 0 && remove.SourceKey.Length == 0)
+                    {
+                        throw new InvalidOperationException("Buff 移除效果必须声明选择条件");
+                    }
+
+                    if (remove.BuffId.Length > 0)
+                    {
+                        context.Initial.Definition.Features.Buffs.Get(remove.BuffId);
+                    }
+                }
+
+                if (outcome is BattleReleaseSourceOutcome release && string.IsNullOrWhiteSpace(release.SourceHandle))
+                {
+                    throw new InvalidOperationException("来源释放效果缺少来源句柄");
+                }
+
+                frozen[index] = outcome;
+            }
+
+            return Array.AsReadOnly(frozen);
         }
     }
 }

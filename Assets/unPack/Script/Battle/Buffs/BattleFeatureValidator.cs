@@ -128,12 +128,11 @@ namespace ATFramework.Battle
                         reaction && effect.EffectId == BattleBuffEffectIds.EventAmount
                             && eventAmount.Numerator >= 0 && eventAmount.Denominator > 0,
                         field + ": 实际损血比例效果仅供反应使用，比例必须合法");
-                    continue;
                 }
 
                 try
                 {
-                    registry.Get(effect.EffectId).Validate(effect);
+                    registry.Validate(effect);
                     if (effect.Spec is BattleApplyBuffSpec apply)
                     {
                         var buff = definition.Features.Buffs.Get(apply.BuffId);

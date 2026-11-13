@@ -512,6 +512,7 @@ namespace ATFramework.Battle
             // 故障属于当前已接纳状态；失败候选中的序号、EP、HP 或移动均未带入这里。
             _data.Fault = context + (exception == null ? "" : ": " + exception.GetType().Name + ": " + exception.Message);
             _data.Phase = BattlePhase.Faulted;
+            _data.LastCombatFacts = Array.Empty<BattleCombatFact>();
             _data.DecisionActorId = null;
             _data.DecisionToken = null;
             if (_data.Revision < long.MaxValue)

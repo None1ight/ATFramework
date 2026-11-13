@@ -9,6 +9,7 @@
   <ItemGroup>
     <ProjectReference Include="Battle.Content.Library.csproj" />
     <Compile Include="../../../Assets/unPack/Tests/BattleExtensions/BattleExtensionScenarios.cs" />
+    <Compile Include="../../../Assets/unPack/Tests/BattleExtensions/BattlePostProcessorScenarios.cs" />
     <Compile Include="Program.cs" />
   </ItemGroup>
 </Project>
