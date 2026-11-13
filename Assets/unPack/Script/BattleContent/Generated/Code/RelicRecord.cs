@@ -32,18 +32,45 @@ public sealed partial class RelicRecord : Luban.BeanBase
         return new RelicRecord(_buf);
     }
 
+    /// <summary>
+    /// 遗物等级配置 ID
+    /// </summary>
     public readonly string Id;
+    /// <summary>
+    /// 遗物等级
+    /// </summary>
     public readonly int Level;
+    /// <summary>
+    /// 属性修改器 ID 列表
+    /// </summary>
     public readonly System.Collections.Generic.List<string> Mods;
     public System.Collections.Generic.List<ModifierRecord> Mods_Ref;
+    /// <summary>
+    /// 上下文修正规则 ID 列表
+    /// </summary>
     public readonly System.Collections.Generic.List<string> ContextRules;
     public System.Collections.Generic.List<ContextRuleRecord> ContextRules_Ref;
+    /// <summary>
+    /// 事件反应规则 ID 列表
+    /// </summary>
     public readonly System.Collections.Generic.List<string> Reactions;
     public System.Collections.Generic.List<ReactionRuleRecord> Reactions_Ref;
+    /// <summary>
+    /// 获得遗物时执行的效果列表
+    /// </summary>
     public readonly System.Collections.Generic.List<Effect> OnEnter;
+    /// <summary>
+    /// 授予的能力 ID 列表
+    /// </summary>
     public readonly System.Collections.Generic.List<string> GrantAbilities;
     public System.Collections.Generic.List<AbilityRecord> GrantAbilities_Ref;
+    /// <summary>
+    /// 遗物本体 ID
+    /// </summary>
     public readonly string RelicId;
+    /// <summary>
+    /// 遗物标签列表
+    /// </summary>
     public readonly System.Collections.Generic.List<string> Tags;
    
     public const int __ID__ = 1093230980;

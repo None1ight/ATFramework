@@ -8,7 +8,7 @@ Actor 系统用一套模板与创建流程描述玩家角色、普通 NPC、AI �
 
 ```text
 Unity：ATFramework > Actor > 配置工作台
-    ├─ 配置草稿 → actor_authoring.py → ActorProfile.xlsx
+    ├─ 配置草稿 → actor_authoring.py → ActorProfile角色档案配置表.xlsx
     │                                 ↓ 真实 Luban 导表
     │                       Generated 代码 / bytes / 来源坐标
     │                                 ↓ BattleContentLoader
@@ -23,7 +23,7 @@ Unity：ATFramework > Actor > 配置工作台
 
 | 层 | 拥有的内容 | 修改时机 |
 | --- | --- | --- |
-| ActorProfile.xlsx | 类型、阵营、默认控制、能力、引用、探索速度 | 编辑器保存配置草稿 |
+| ActorProfile角色档案配置表.xlsx | 类型、阵营、默认控制、能力、引用、探索速度 | 编辑器保存配置草稿 |
 | ActorCatalog / ActorTemplate | 深度复制后的只读模板 | 加载一份内容时冻结 |
 | ActorRegistry / ActorInstance | 实例与持久身份、当前控制来源、租约版本 | 创建、切换、释放 |
 | ActorUnityHost | 自己创建的 Prefab 克隆和绑定 | 创建、重建表现、释放 |
@@ -53,11 +53,11 @@ Unity 从桌面启动时可能没有终端的 PATH。工作台导表会从 PATH�
 
 ### Step 3: 保存并导出
 
-配置保存写入 `Content/Battle/Data/ActorProfile.xlsx`；表现绑定保存写入 `Assets/BasePack/Configs/Actors/ActorPresentations.asset`。两份草稿分别保存，窗口显示各自 dirty 状态。正式导出前先处理草稿并保存绑定。
+配置保存写入 `Content/Battle/Data/ActorProfile角色档案配置表.xlsx`；表现绑定保存写入 `Assets/BasePack/Configs/Actors/ActorPresentations.asset`。两份草稿分别保存，窗口显示各自 dirty 状态。正式导出前先处理草稿并保存绑定。
 
 校验执行临时目录中的真实 Luban 和内容冻结检查；正式导出成功后才替换 `Generated`。失败会保留上次已发布内容。错误信息保留工作簿、字段、引用链与可用单元格坐标。
 
-保存按 Excel 的实际 `##var` 列位置写入，并逐字段往返校验。来源摘要变化会拒绝旧草稿。最后发布使用系统原子交换，实际被替换的工作簿始终保留在 `Content/.actor-save-*/ActorProfile.xlsx`，路径可在完整诊断中查到；这些恢复副本不进入 Git，请在确认内容后手动管理。
+保存按 Excel 的实际 `##var` 列位置写入，并逐字段往返校验。来源摘要变化会拒绝旧草稿。最后发布使用系统原子交换，实际被替换的工作簿始终保留在 `Content/.actor-save-*/ActorProfile角色档案配置表.xlsx`，路径可在完整诊断中查到；这些恢复副本不进入 Git，请在确认内容后手动管理。
 
 外部 Excel 不参与 bridge 文件锁。若它恰好在最后校验之后保存，交换后会报告 `SourceConflict` 并锁定继续保存：此时源路径可能已经是本次草稿，外部版本保留在诊断指定的恢复路径。先复制并比较当前源、草稿 JSON 与恢复副本，完成合并后再重新读取，不能把失败理解成源文件一定未改动。系统或文件系统不支持原子交换时拒绝保存；Linux 分支尚未经真实 Linux 主机验证。导表后台运行期间窗口锁定相关操作，程序集重载等到作业结束。
 
@@ -180,7 +180,7 @@ dotnet run --configuration Release \
 | `Assets/unPack/Script/Actors/` | 纯 C# 模板、实例、注册表与租约 |
 | `Assets/unPack/Script/Unity/Actors/` | Unity 表现目录、装配与资源生命周期 |
 | `Assets/unPack/Editor/Actors/` | 可视化编辑、异步 bridge、独立预览 |
-| `Content/Battle/Data/ActorProfile.xlsx` | 六份初始模板的权威源 |
+| `Content/Battle/Data/ActorProfile角色档案配置表.xlsx` | 六份初始模板的权威源 |
 | `Tools/BattleContent/actor_authoring.py` | 工作簿读写、冲突检查与导表桥 |
 | `Assets/unPack/Script/BattleContent/Luban/ActorContentProfiles.cs` | 生成内容冻结与来源诊断 |
 | `Tests/Standalone/Battle.Content.Tests/ActorSystemTests.cs` | 纯核心与真实战斗隔离验证 |

@@ -1080,7 +1080,7 @@ namespace ATFramework.Battle.Tests
                     var targetId = ownerId == 3 ? 1 : 3;
                     var handle = "diagnostic-binding-" + depth;
                     var origin = "ReactionRule/diagnostic-stage-" + depth
-                        + "/effects [ReactionRule.xlsx/Rules/J" + (depth + 1) + "]";
+                        + "/effects [ReactionRule反应规则配置表.xlsx/Rules/J" + (depth + 1) + "]";
                     Equal(BattleCombatFactKind.BuffApplied, fact.Kind, "链的每一步均真实施加下一个标记 Buff");
                     Equal(depth, fact.Depth, "后续波次与根内深度对应");
                     Equal(depth, fact.Wave, "事实保留实际执行波次");
@@ -1123,7 +1123,7 @@ namespace ATFramework.Battle.Tests
             Equal(BattleFeatureLimits.MaxReactionDepth + 1, diagnostic.Attempted, "诊断定位被拒绝的下一波");
             Equal(roots[0].RootId, diagnostic.RootId, "拒绝位置属于第一个原始命中的因果根");
             Equal(DepthChainRuleId, diagnostic.EffectPath, "拒绝的是实际同名规则");
-            Equal("ReactionRule/diagnostic-stage-9/effects [ReactionRule.xlsx/Rules/J10]", diagnostic.Origin,
+            Equal("ReactionRule/diagnostic-stage-9/effects [ReactionRule反应规则配置表.xlsx/Rules/J10]", diagnostic.Origin,
                 "拒绝坐标应来自第九个绑定而非同名的前八个绑定");
             Equal("ReactionAdmission", diagnostic.FailureSite, "拒绝位置是下一次反应准入");
             Equal(BattleFeatureLimits.MaxReactionDepth + 1, diagnostic.Wave, "失败保留被拒绝的第九波");
@@ -1848,7 +1848,7 @@ namespace ATFramework.Battle.Tests
                         new BattleFactCondition(moment: BattleObservationMoment.After,
                             requiredTag: "diagnostic-stage-" + stage, forbiddenTag: "diagnostic-stage-" + (stage + 2))
                     }, allowChain: true, origin: "ReactionRule/diagnostic-stage-" + depth
-                        + "/effects [ReactionRule.xlsx/Rules/J" + (depth + 1) + "]");
+                        + "/effects [ReactionRule反应规则配置表.xlsx/Rules/J" + (depth + 1) + "]");
                 return Contribution(ownerId, "diagnostic-binding-" + depth, reactions: new[] { rule });
             });
             return Create(buffs, new[] { Ability("hit", Enumerable.Repeat(Apply("diagnostic-stage-0"), originalCount),

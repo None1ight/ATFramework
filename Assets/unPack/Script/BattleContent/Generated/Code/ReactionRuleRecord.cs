@@ -35,17 +35,53 @@ public sealed partial class ReactionRuleRecord : Luban.BeanBase
         return new ReactionRuleRecord(_buf);
     }
 
+    /// <summary>
+    /// 反应规则 ID
+    /// </summary>
     public readonly string Id;
+    /// <summary>
+    /// 触发事件类型
+    /// </summary>
     public readonly string EventKind;
+    /// <summary>
+    /// 触发条件
+    /// </summary>
     public readonly Condition Condition;
+    /// <summary>
+    /// 触发概率（BP，10000=100%）
+    /// </summary>
     public readonly int ProbabilityBp;
+    /// <summary>
+    /// 最多触发次数
+    /// </summary>
     public readonly int MaximumCount;
+    /// <summary>
+    /// 触发冷却时间（逻辑 AT）
+    /// </summary>
     public readonly long CooldownAt;
+    /// <summary>
+    /// 效果目标选择方式
+    /// </summary>
     public readonly string Target;
+    /// <summary>
+    /// 触发时执行的效果列表
+    /// </summary>
     public readonly System.Collections.Generic.List<Effect> Effects;
+    /// <summary>
+    /// 是否允许继续触发反应链
+    /// </summary>
     public readonly bool AllowChain;
+    /// <summary>
+    /// 规则优先级
+    /// </summary>
     public readonly int Priority;
+    /// <summary>
+    /// 每个根事件是否只触发一次
+    /// </summary>
     public readonly bool OncePerRoot;
+    /// <summary>
+    /// 范围半径（米）
+    /// </summary>
     public readonly double RadiusMeters;
    
     public const int __ID__ = -994880106;

@@ -31,7 +31,7 @@ namespace ATFramework.Editor.Actors
         public bool interaction;
         // 独立 Unity 表现目录中的共享表现标识。
         public string presentationId = "";
-        // 权威 Actor.xlsx 的战斗模板引用。
+        // 权威 Actor角色配置表.xlsx 的战斗模板引用。
         public string battleTemplateId = "";
         // 候选选择策略的协议枚举名称。
         public string aiStrategy = "FullCandidates";
@@ -47,7 +47,7 @@ namespace ATFramework.Editor.Actors
         }
     }
 
-    /// <summary>Actor.xlsx 的只读引用信息；不在 Unity 资产中复制战斗数值。</summary>
+    /// <summary>Actor角色配置表.xlsx 的只读引用信息；不在 Unity 资产中复制战斗数值。</summary>
     [Serializable]
     internal sealed class ActorBattleTemplateOption
     {
@@ -152,7 +152,7 @@ namespace ATFramework.Editor.Actors
         {
             if (!IsLoaded)
             {
-                throw new InvalidOperationException("尚未读取 ActorProfile.xlsx。");
+                throw new InvalidOperationException("尚未读取 ActorProfile角色档案配置表.xlsx。");
             }
 
             return JsonUtility.ToJson(new ActorAuthoringSaveRequest

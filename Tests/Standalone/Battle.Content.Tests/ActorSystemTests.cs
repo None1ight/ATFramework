@@ -206,7 +206,7 @@ internal static partial class ContentTests
     private static void ActorCoordinates(BattleFrozenContent content)
     {
         var source = content.FindSource("ActorProfile", "npc.villager", "interactionKey");
-        Equal("Data/ActorProfile.xlsx", source.Workbook, "工作簿来源");
+        Equal("Data/ActorProfile角色档案配置表.xlsx", source.Workbook, "工作簿来源");
         Require(source.Cell.Length > 0, "保留A1坐标");
     }
 }

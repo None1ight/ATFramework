@@ -61,7 +61,7 @@ internal static partial class ContentTests
         Equal("Ability", diagnostic.Table, "适配错误表");
         Equal("remove.fury", diagnostic.RecordId, "适配错误记录");
         Equal(field, diagnostic.FieldPath, "适配错误字段");
-        Equal("Data/Ability.xlsx", diagnostic.Workbook, "适配错误工作簿");
+        Equal("Data/Ability技能配置表.xlsx", diagnostic.Workbook, "适配错误工作簿");
         Equal("Ability", diagnostic.Worksheet, "适配错误工作表");
         Equal(original.FindSource("Ability", "remove.fury", field).Cell, diagnostic.Cell, "适配错误单元格");
         Require(diagnostic.Cell.Length > 0 && diagnostic.ReferenceChain.Count > 0, "适配错误保留完整定位");
@@ -79,7 +79,7 @@ internal static partial class ContentTests
         {
             var source = content.FindSource("Ability", "remove.fury.source", "effects[0]." + field);
             Equal(root.Cell, source.Cell, "多态效果子字段来源");
-            Equal("Data/Ability.xlsx", source.Workbook, "子字段工作簿");
+            Equal("Data/Ability技能配置表.xlsx", source.Workbook, "子字段工作簿");
             Require(source.Cell.Length > 0, "来源坐标非空");
         }
     }

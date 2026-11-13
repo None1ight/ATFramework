@@ -173,13 +173,13 @@ namespace ATFramework.Tests.Actors.Editor
         {
             const string input = "{\"success\":false,\"diagnostics\":[{\"Code\":\"MissingReference\","
                 + "\"Message\":\"模板缺失\",\"Table\":\"ActorProfile\",\"RecordId\":\"npc_207\","
-                + "\"FieldPath\":\"battleTemplateId\",\"Workbook\":\"ActorProfile.xlsx\","
+                + "\"FieldPath\":\"battleTemplateId\",\"Workbook\":\"ActorProfile角色档案配置表.xlsx\","
                 + "\"Worksheet\":\"ActorProfile\",\"Cell\":\"K7\"}]}";
             var diagnostic = JsonUtility.FromJson<ActorAuthoringSnapshot>(input).diagnostics[0];
             Assert.That(diagnostic.Code, Is.EqualTo("MissingReference"));
             Assert.That(diagnostic.RecordId, Is.EqualTo("npc_207"));
             Assert.That(diagnostic.FieldPath, Is.EqualTo("battleTemplateId"));
-            Assert.That(diagnostic.Workbook, Is.EqualTo("ActorProfile.xlsx"));
+            Assert.That(diagnostic.Workbook, Is.EqualTo("ActorProfile角色档案配置表.xlsx"));
             Assert.That(diagnostic.Worksheet, Is.EqualTo("ActorProfile"));
             Assert.That(diagnostic.Cell, Is.EqualTo("K7"));
         }

@@ -29,11 +29,29 @@ public sealed partial class StatusRecord : Luban.BeanBase
         return new StatusRecord(_buf);
     }
 
+    /// <summary>
+    /// 状态 ID
+    /// </summary>
     public readonly string Id;
+    /// <summary>
+    /// 状态显示名
+    /// </summary>
     public readonly string Name;
+    /// <summary>
+    /// 周期触发间隔（逻辑 AT）
+    /// </summary>
     public readonly long IntervalAt;
+    /// <summary>
+    /// 周期触发次数
+    /// </summary>
     public readonly int TickCount;
+    /// <summary>
+    /// 最大层数
+    /// </summary>
     public readonly int MaxStacks;
+    /// <summary>
+    /// 按顺序执行的效果列表
+    /// </summary>
     public readonly System.Collections.Generic.List<Effect> Effects;
    
     public const int __ID__ = -2079244541;

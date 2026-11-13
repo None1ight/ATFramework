@@ -37,20 +37,62 @@ public sealed partial class ActorRecord : Luban.BeanBase
         return new ActorRecord(_buf);
     }
 
+    /// <summary>
+    /// 战斗模板 ID
+    /// </summary>
     public readonly string Id;
+    /// <summary>
+    /// 战斗角色名称
+    /// </summary>
     public readonly string Name;
+    /// <summary>
+    /// 最大生命值
+    /// </summary>
     public readonly int MaxHp;
+    /// <summary>
+    /// 最大 EP
+    /// </summary>
     public readonly int MaxEp;
+    /// <summary>
+    /// 物理攻击
+    /// </summary>
     public readonly int Attack;
+    /// <summary>
+    /// 魔法攻击
+    /// </summary>
     public readonly int MagicAttack;
+    /// <summary>
+    /// 物理防御
+    /// </summary>
     public readonly int Defense;
+    /// <summary>
+    /// 魔法防御
+    /// </summary>
     public readonly int MagicDefense;
+    /// <summary>
+    /// 行动速度
+    /// </summary>
     public readonly int Speed;
+    /// <summary>
+    /// 移动距离（米）
+    /// </summary>
     public readonly double MovementMeters;
+    /// <summary>
+    /// 攻击距离（米）
+    /// </summary>
     public readonly double AttackRangeMeters;
+    /// <summary>
+    /// 角色占位半径（米）
+    /// </summary>
     public readonly double RadiusMeters;
+    /// <summary>
+    /// 可使用的能力 ID 列表
+    /// </summary>
     public readonly System.Collections.Generic.List<string> Abilities;
     public System.Collections.Generic.List<AbilityRecord> Abilities_Ref;
+    /// <summary>
+    /// 表现配置 ID
+    /// </summary>
     public readonly string PresentationId;
    
     public const int __ID__ = -1605460346;

@@ -43,29 +43,89 @@ public sealed partial class BuffRecord : Luban.BeanBase
         return new BuffRecord(_buf);
     }
 
+    /// <summary>
+    /// Buff ID
+    /// </summary>
     public readonly string Id;
+    /// <summary>
+    /// 持续时间（逻辑 AT）
+    /// </summary>
     public readonly long DurationAt;
+    /// <summary>
+    /// 周期触发间隔（逻辑 AT）
+    /// </summary>
     public readonly long IntervalAt;
+    /// <summary>
+    /// 最大层数
+    /// </summary>
     public readonly int MaxStacks;
+    /// <summary>
+    /// 同类 Buff 的合并范围
+    /// </summary>
     public readonly string MergeScope;
+    /// <summary>
+    /// 来源属性读取方式
+    /// </summary>
     public readonly string SourceRead;
+    /// <summary>
+    /// 属性修改器 ID 列表
+    /// </summary>
     public readonly System.Collections.Generic.List<string> Mods;
     public System.Collections.Generic.List<ModifierRecord> Mods_Ref;
+    /// <summary>
+    /// Buff 标签列表
+    /// </summary>
     public readonly System.Collections.Generic.List<string> Tags;
+    /// <summary>
+    /// 临时授予的能力 ID 列表
+    /// </summary>
     public readonly System.Collections.Generic.List<string> GrantAbilities;
     public System.Collections.Generic.List<AbilityRecord> GrantAbilities_Ref;
+    /// <summary>
+    /// 施加时执行的效果列表
+    /// </summary>
     public readonly System.Collections.Generic.List<Effect> OnApply;
+    /// <summary>
+    /// 周期触发时执行的效果列表
+    /// </summary>
     public readonly System.Collections.Generic.List<Effect> Tick;
+    /// <summary>
+    /// 事件反应规则 ID 列表
+    /// </summary>
     public readonly System.Collections.Generic.List<string> Reactions;
     public System.Collections.Generic.List<ReactionRuleRecord> Reactions_Ref;
+    /// <summary>
+    /// 上下文修正规则 ID 列表
+    /// </summary>
     public readonly System.Collections.Generic.List<string> ContextRules;
     public System.Collections.Generic.List<ContextRuleRecord> ContextRules_Ref;
+    /// <summary>
+    /// 持续时间计算方式
+    /// </summary>
     public readonly string DurationKind;
+    /// <summary>
+    /// 层数处理方式
+    /// </summary>
     public readonly string StackPolicy;
+    /// <summary>
+    /// 互斥组
+    /// </summary>
     public readonly string ExclusiveGroup;
+    /// <summary>
+    /// 处理优先级
+    /// </summary>
     public readonly int Priority;
+    /// <summary>
+    /// 周期触发次数
+    /// </summary>
     public readonly int TickCount;
+    /// <summary>
+    /// 事件触发次数
+    /// </summary>
     public readonly int EventUses;
+    /// <summary>
+    /// 禁止施加时检查的标签列表
+    /// </summary>
     public readonly System.Collections.Generic.List<string> BlockedByTags;
    
     public const int __ID__ = -950748508;

@@ -36,7 +36,7 @@ flowchart LR
 
 ### Step 1: 新增或复用属性贡献
 
-在 `Content/Battle/Data/Modifier.xlsx` 中建立记录。整数平加与比率使用 `value`，米制属性的平加／覆盖使用 `unit` 和 `metresValue`；派生项使用 `sourceAttribute` 与 `coefficientBp`。
+在 `Content/Battle/Data/Modifier属性修改器配置表.xlsx` 中建立记录。整数平加与比率使用 `value`，米制属性的平加／覆盖使用 `unit` 和 `metresValue`；派生项使用 `sourceAttribute` 与 `coefficientBp`。
 
 | 需求 | 属性／操作／数值 |
 | --- | --- |
@@ -50,7 +50,7 @@ flowchart LR
 
 ### Step 2: 让 Buff 引用贡献与规则
 
-在 `Buff.xlsx` 的 `mods` 中填 Modifier ID；多项用逗号分隔。需要条件倍率或事件触发时分别引用 `contextRules` 和 `reactions`，需要临时技能时填 `grantAbilities`。
+在 `Buff配置表.xlsx` 的 `mods` 中填 Modifier ID；多项用逗号分隔。需要条件倍率或事件触发时分别引用 `contextRules` 和 `reactions`，需要临时技能时填 `grantAbilities`。
 
 | 字段 | 选择与含义 |
 | --- | --- |
@@ -66,7 +66,7 @@ flowchart LR
 
 ### Step 3: 从能力施加 Buff
 
-在 `Ability.xlsx` 的 `effects` 中使用 `ApplyBuff,sample.vigor,1`，并在 `Actor.xlsx` 的 `abilities` 中授予该能力。仅定义能力记录不会自动授予角色。
+在 `Ability技能配置表.xlsx` 的 `effects` 中使用 `ApplyBuff,sample.vigor,1`，并在 `Actor角色配置表.xlsx` 的 `abilities` 中授予该能力。仅定义能力记录不会自动授予角色。
 
 临时增加 MaxHp 不会补血；真实 `vigor` 后使用治疗，才能将 HP 提高到原上限以上。降低上限会在同一效果中夹取 HP；普通治疗和上限变化不会复活死亡角色。
 
@@ -84,7 +84,7 @@ dotnet run --configuration Release --project Tests/Standalone/Battle.Integration
 
 ## 配置条件与触发
 
-`ContextRule.xlsx` 当前修饰入站／出站伤害倍率，条件只观察 `Before`；`healBp` 必须为 `10000`。`ReactionRule.xlsx` 描述事实发生后的效果，其条件明确选择 `Source`、`Target`、`Owner` 及 `Before`、`After`。波次结束时另做存活、绑定和准入资格检查；不要将资格检查与事实条件的观察时刻混用。
+`ContextRule上下文规则配置表.xlsx` 当前修饰入站／出站伤害倍率，条件只观察 `Before`；`healBp` 必须为 `10000`。`ReactionRule反应规则配置表.xlsx` 描述事实发生后的效果，其条件明确选择 `Source`、`Target`、`Owner` 及 `Before`、`After`。波次结束时另做存活、绑定和准入资格检查；不要将资格检查与事实条件的观察时刻混用。
 
 当前冻结适配器支持 `Always`、`HasTag`、HP `ResourceThreshold` 和 `All` 组合。Schema 能表达的 Bean 不代表当前内核都支持；`Any`、`Not` 等暂不支持的组合会明确拒绝。
 

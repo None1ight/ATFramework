@@ -1,16 +1,16 @@
 {
   "Workbooks": {
-    "Ability.xlsx": "1897bdd3f24ebd071fe90253cccc6fd33638107a3f60cac95d85622ab2eb4dd2",
-    "Actor.xlsx": "db31fef0025e5edf439b9e514ab3d190f071053ee5c76e4a28445d4e0627436c",
-    "ActorProfile.xlsx": "6c74b047dd8cae2c0946ac3669c62fe4ed8f0f591a84b62e39e8de553f42d3bc",
-    "BattleRules.xlsx": "b0865e28388fa54fc5f4d8093adc436d91a44be091ff00303e1dec09c1d8715f",
-    "Buff.xlsx": "1a9f4eb151ab5608683f039e9bb8dbeef4e91a976e810e5650e93343d2c25969",
-    "ContextRule.xlsx": "7ee4a49573e60c3324b5b1658ab9a2da099f90f4c02bdac32810799eeca481ff",
-    "Encounter.xlsx": "aac8e8cb590055feb1c963267c6cffa059b7a3f0b1c0816427cb9861d3bb76bd",
-    "Modifier.xlsx": "080945c2b029086d7da35a0a8166b141a160caf04c4ea2343e974a05e4444900",
-    "ReactionRule.xlsx": "bb8df9ef0e0e4a4ba991a3896f595a526a9aa0b8107f342e0ccac915a1229871",
-    "Relic.xlsx": "8dfb0360cbcd2d6ba7ab43f686ae9e281b79a09728b3c28577273c05e071c646",
-    "Spawn.xlsx": "56041c418373de0b8b223a16511a4aff40e6aa8ea0d29a07a416dd4c4b9ddd76",
-    "Status.xlsx": "95c99dad5cebe11e44f44115740131cb8d444bd298680e64d413a3f3b9a3d180"
+    "Ability技能配置表.xlsx": "c7955bd0b3273b4ff8065ca4afdf3b26587a3ae64218a7d1ada05011a8e95470",
+    "ActorProfile角色档案配置表.xlsx": "a09fcef32114d12b94095d31579574c928624fab52cec1d3a2df8ef946071fc5",
+    "Actor角色配置表.xlsx": "da725a0ed0c12c46ce8ce076871515524c29bf5f09c4eaef1b13a6f32f1e53de",
+    "BattleRules战斗规则配置表.xlsx": "12a925cf1f6158c39c51ac82f89ca914dffd3a50cef14b993f43398aca8eb475",
+    "Buff配置表.xlsx": "c36ba5e7c9fa90dedcd7b738232587b4c329acffcd1362f533a4670edb8e03f3",
+    "ContextRule上下文规则配置表.xlsx": "fa1da9f65af30bfb07707bccf6501983c2c25df2eae27654deb26929ff9286c7",
+    "Encounter战斗遭遇配置表.xlsx": "4ffe5905154f23e22ac4181c498f9db1d7cf6dd4921f1f3461e67079993da08e",
+    "Modifier属性修改器配置表.xlsx": "0a091ca3543ccfc32dc0b0d84aed0f003aca76a54a7f45e03824a015dd222661",
+    "ReactionRule反应规则配置表.xlsx": "a2c05c3461f60cd496a8fc0d54fd0dac9f9cca8013e3a23655c2d209d9eacdc0",
+    "Relic遗物配置表.xlsx": "97ee97cffdbc68ff7d74b3d09a88ecf715dd7a570e6aebf90617147b557f6970",
+    "Spawn出场配置表.xlsx": "e6dd94b1d4291db7b50764b706d99055ecd8e9f05c184f506af7c92d4aa28bab",
+    "Status状态配置表.xlsx": "1bfac918b80f090c140db89cb5f42120b06c3d15a77aa0eae59fc4a7c9d4e27c"
   }
 }

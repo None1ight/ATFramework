@@ -6,6 +6,20 @@ import { FileBlob, SpreadsheetFile } from '@oai/artifact-tool';
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const fixtureRoot = path.join(projectRoot, 'Tools/BattleContent/Fixtures');
 const sourceRoot = path.join(projectRoot, 'Content/Battle/Data');
+const workbookNames = {
+  Ability: 'Ability技能配置表.xlsx',
+  Actor: 'Actor角色配置表.xlsx',
+  ActorProfile: 'ActorProfile角色档案配置表.xlsx',
+  BattleRules: 'BattleRules战斗规则配置表.xlsx',
+  Buff: 'Buff配置表.xlsx',
+  ContextRule: 'ContextRule上下文规则配置表.xlsx',
+  Encounter: 'Encounter战斗遭遇配置表.xlsx',
+  Modifier: 'Modifier属性修改器配置表.xlsx',
+  ReactionRule: 'ReactionRule反应规则配置表.xlsx',
+  Relic: 'Relic遗物配置表.xlsx',
+  Spawn: 'Spawn出场配置表.xlsx',
+  Status: 'Status状态配置表.xlsx',
+};
 const schema = await fs.readFile(path.join(projectRoot, 'Content/Battle/Schemas/battle.xml'), 'utf8');
 const fieldMap = new Map([...schema.matchAll(/<bean name="([^"]+)"[^>]*>([\s\S]*?)<\/bean>/g)]
   .map(match => [match[1], [...match[2].matchAll(/<var name="([^"]+)" type="([^"]+)"/g)].map(field => field[1])]));
@@ -65,7 +79,7 @@ for (const item of cases.filter(item => !process.argv[2] || item.id === process.
   await fs.mkdir(destination, { recursive: true });
   const tables = [...new Set([...item.edits.map(edit => edit[0]), ...(item.copy ? [item.copy[0]] : [])])];
   for (const table of tables) {
-    const workbook = await SpreadsheetFile.importXlsx(await FileBlob.load(path.join(sourceRoot, `${table}.xlsx`)));
+    const workbook = await SpreadsheetFile.importXlsx(await FileBlob.load(path.join(sourceRoot, workbookNames[table])));
     const sheet = workbook.worksheets.getItem(table);
     const recordBean = table === 'BattleRules' ? 'RulesRecord' : `${table}Record`;
     const fields = fieldMap.get(recordBean);
@@ -94,7 +108,7 @@ for (const item of cases.filter(item => !process.argv[2] || item.id === process.
     }
     workbook.recalculate();
     const output = await SpreadsheetFile.exportXlsx(workbook);
-    const outputPath = path.join(destination, `${table}.xlsx`);
+    const outputPath = path.join(destination, workbookNames[table]);
     await output.save(outputPath);
     await fs.rm(`${outputPath}.inspect.ndjson`, { force: true });
     if (item.id === 'designer-copy' && table === 'Ability') {

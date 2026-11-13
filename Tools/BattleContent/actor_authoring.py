@@ -44,7 +44,7 @@ class AuthoringFailure(ValueError):
         self.recovery_paths = list(recovery_paths or [])
         self.diagnostic = {
             "Code": code, "Message": message, "Table": "ActorProfile", "RecordId": record,
-            "FieldPath": field, "Workbook": "Data/ActorProfile.xlsx", "Worksheet": "ActorProfile",
+            "FieldPath": field, "Workbook": "Data/ActorProfile角色档案配置表.xlsx", "Worksheet": "ActorProfile",
         }
 
 
@@ -74,7 +74,7 @@ def source_state(input_root):
     inputs.update({"schema/" + key: value for key, value in battle_export.files_digest(input_root / "Schemas").items()})
     inputs["luban.conf"] = battle_export.digest(input_root / "luban.conf")
     revision = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
-    return revision, inputs["data/ActorProfile.xlsx"]
+    return revision, inputs["data/ActorProfile角色档案配置表.xlsx"]
 
 
 def source_revision(input_root):
@@ -96,8 +96,8 @@ def read_profiles(source):
 def snapshot(input_root, message="已读取角色配置源"):
     # 前后摘要一致才返回快照，避免外部 Excel 正在保存时混合两批依赖。
     before = source_revision(input_root)
-    profiles = read_profiles(input_root / "Data/ActorProfile.xlsx")
-    battle_templates = table_records(input_root / "Data/Actor.xlsx")
+    profiles = read_profiles(input_root / "Data/ActorProfile角色档案配置表.xlsx")
+    battle_templates = table_records(input_root / "Data/Actor角色配置表.xlsx")
     after = source_revision(input_root)
     if before != after:
         raise AuthoringFailure("SourceChanged", "读取期间配置源变化，请重新读取")
@@ -244,9 +244,9 @@ def save(input_root, request):
     if not isinstance(request, dict) or request.get("revision") != revision:
         raise AuthoringFailure("SourceConflict", "Excel 或 schema 已被外部修改，请重新读取并合并草稿后保存")
     profiles = request.get("profiles")
-    battle_ids = {record["id"] for record in table_records(input_root / "Data/Actor.xlsx")}
+    battle_ids = {record["id"] for record in table_records(input_root / "Data/Actor角色配置表.xlsx")}
     validate_profiles(profiles, battle_ids)
-    source = input_root / "Data/ActorProfile.xlsx"
+    source = input_root / "Data/ActorProfile角色档案配置表.xlsx"
     original = source.read_bytes()
     if hashlib.sha256(original).hexdigest() != expected_digest:
         raise AuthoringFailure("SourceConflict", "读取期间工作簿变化，旧文件保留")

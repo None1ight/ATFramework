@@ -30,12 +30,33 @@ public sealed partial class ContextRuleRecord : Luban.BeanBase
         return new ContextRuleRecord(_buf);
     }
 
+    /// <summary>
+    /// 上下文规则 ID
+    /// </summary>
     public readonly string Id;
+    /// <summary>
+    /// 生效条件
+    /// </summary>
     public readonly Condition Condition;
+    /// <summary>
+    /// 规则优先级
+    /// </summary>
     public readonly int Priority;
+    /// <summary>
+    /// 伤害倍率（BP，10000=100%）
+    /// </summary>
     public readonly int DamageBp;
+    /// <summary>
+    /// 治疗倍率（BP，10000=100%）
+    /// </summary>
     public readonly int HealBp;
+    /// <summary>
+    /// 是否修正受到的伤害或治疗
+    /// </summary>
     public readonly bool Incoming;
+    /// <summary>
+    /// 限定能力 ID
+    /// </summary>
     public readonly string AbilityId;
    
     public const int __ID__ = 1382024540;

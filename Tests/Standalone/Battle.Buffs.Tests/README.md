@@ -102,7 +102,7 @@ Unity 可达区入口为 `ATFramework.Battle.Tests.BattleBuffUnityPresentationTe
 | 根链 | Facts包含depth0—8共9条；Chain仅含成功准入的8条；FactsTruncated=false | 真实 RootId 和 ParentSequence 回溯，不能混入另一根、旁支或被拒绝节点 |
 | 根消耗与候选总计 | 失败根Admissions/Outcomes/MaxDepth=8/9/9；候选为16/18/9；另一根Admissions=8、MaxDepth=8 | 两根独立 RootUsages；各根考察、准入、落地数之和等于 CandidateUsage |
 | 普通跳过 | 原因计数之和覆盖样本，样本数有界且根身份有效；截断标记与实际保留数一致 | SkipCounts / SkipSamples / SkipSamplesTruncated |
-| 表来源 | Origin精确保留 ReactionRule/diagnostic-stage-9/effects [ReactionRule.xlsx/Rules/J10]，祖先各保留自身坐标 | rule.Origin；真实 adapter 格式为 Table/RecordId/FieldPath [Workbook/Worksheet/Cell] |
+| 表来源 | Origin精确保留 ReactionRule/diagnostic-stage-9/effects [ReactionRule反应规则配置表.xlsx/Rules/J10]，祖先各保留自身坐标 | rule.Origin；真实 adapter 格式为 Table/RecordId/FieldPath [Workbook/Worksheet/Cell] |
 
 Origin 是按真实 adapter 格式传入的固定坐标输入，用于验证来源保留。本套件未运行 LuBan 导出与字节加载，不能记为真实内容链验收。
 

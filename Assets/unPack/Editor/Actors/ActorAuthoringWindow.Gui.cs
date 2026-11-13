@@ -70,7 +70,7 @@ namespace ATFramework.Editor.Actors
                         {
                             using (new EditorGUI.DisabledScope(sourceConflict))
                             {
-                                if (GUILayout.Button(new GUIContent("保存角色表格", "仅保存 ActorProfile.xlsx，不执行正式导出。")))
+                                if (GUILayout.Button(new GUIContent("保存角色表格", "仅保存 ActorProfile角色档案配置表.xlsx，不执行正式导出。")))
                                 {
                                     SaveProfiles();
                                 }
@@ -446,7 +446,7 @@ namespace ATFramework.Editor.Actors
 
             using (new EditorGUILayout.HorizontalScope())
             {
-                GUILayout.Label("HP、技能等数值只在 Actor.xlsx 编辑。", EditorStyles.wordWrappedMiniLabel);
+                GUILayout.Label("HP、技能等数值只在 Actor角色配置表.xlsx 编辑。", EditorStyles.wordWrappedMiniLabel);
                 if (GUILayout.Button("打开权威表", GUILayout.Width(100)))
                 {
                     OpenWorkbook(BattleWorkbook);
@@ -567,7 +567,7 @@ namespace ATFramework.Editor.Actors
 
                 using (new EditorGUILayout.HorizontalScope())
                 {
-                    if (GUILayout.Button("打开 ActorProfile.xlsx", EditorStyles.miniButton))
+                    if (GUILayout.Button("打开 ActorProfile角色档案配置表.xlsx", EditorStyles.miniButton))
                     {
                         OpenWorkbook(ProfileWorkbook);
                     }

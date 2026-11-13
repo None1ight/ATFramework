@@ -4,6 +4,7 @@
 import argparse
 import csv
 import ctypes
+import html
 import hashlib
 import io
 import json
@@ -71,6 +72,61 @@ def read_sheet(path):
                 values[cell_column(address)] = (address, text)
             rows.append(values)
         return sheet.attrib["name"], rows
+
+
+def field_descriptions(input_root, schema):
+    descriptions = {}
+    for table in schema.findall("table"):
+        bean_name = table.attrib["value"]
+        workbook = input_root / "Data" / table.attrib["input"]
+        unused_sheet, rows = read_sheet(workbook)
+        var_row = next(row for row in rows if row.get(1, ("", ""))[1] == "##var")
+        desc_row = next(row for row in rows if row.get(1, ("", ""))[1] == "##desc")
+        fields = {column: text for column, (_, text) in var_row.items() if column > 1 and text}
+        descriptions[bean_name] = {
+            field: desc_row.get(column, ("", ""))[1].strip()
+            for column, field in fields.items()
+        }
+    return descriptions
+
+
+def annotate_generated_fields(generated, input_root, schema):
+    descriptions = field_descriptions(input_root, schema)
+    field_pattern = re.compile(r"^(\s*)public readonly (?P<type>.+?) (?P<name>[A-Za-z_][A-Za-z0-9_]*);$")
+    annotated = 0
+    for source in sorted((generated / "Code").glob("*.cs")):
+        field_descriptions_for_bean = descriptions.get(source.stem)
+        if not field_descriptions_for_bean:
+            continue
+        lines = source.read_text(encoding="utf-8-sig").splitlines(keepends=True)
+        output = []
+        seen = set()
+        for line in lines:
+            match = field_pattern.match(line.rstrip("\r\n"))
+            if match and match["name"] in {
+                field[:1].upper() + field[1:] for field in field_descriptions_for_bean
+            }:
+                property_name = match["name"]
+                field_name = next(
+                    field for field in field_descriptions_for_bean
+                    if field[:1].upper() + field[1:] == property_name
+                )
+                comment = field_descriptions_for_bean[field_name]
+                if comment:
+                    indent = match[1]
+                    output.extend([
+                        f"{indent}/// <summary>\n",
+                        f"{indent}/// {html.escape(comment, quote=False)}\n",
+                        f"{indent}/// </summary>\n",
+                    ])
+                    annotated += 1
+                    seen.add(field_name)
+            output.append(line)
+        missing = [field for field, comment in field_descriptions_for_bean.items() if comment and field not in seen]
+        if missing:
+            raise RuntimeError(f"生成 C# 缺少字段：{source.name}/{','.join(missing)}")
+        source.write_text("".join(output), encoding="utf-8")
+    return annotated
 
 
 def source_map(input_root, schema):
@@ -386,6 +442,7 @@ def main():
                      "-t", "battle", *extra, "-d", format_name, "--validationFailAsError",
                      "-x", "outputCodeDir=" + str(generated / "Code"),
                      "-x", "outputDataDir=" + str(generated / directory)], vendor, log)
+            annotate_generated_fields(generated, stage_input, schema)
             shutil.copytree(generated / "Bin", generated / "Resources/BattleContent")
             coordinates_code(generated, sources)
             identity_code(generated, "0" * 64)

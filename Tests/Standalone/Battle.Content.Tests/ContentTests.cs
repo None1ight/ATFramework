@@ -169,7 +169,7 @@ internal static partial class ContentTests
     private static void Coordinates(BattleFrozenContent content)
     {
         var source = content.FindSource("Ability", "bolt", "effects[0].amount");
-        Equal("Data/Ability.xlsx", source.Workbook, "来源文件");
+        Equal("Data/Ability技能配置表.xlsx", source.Workbook, "来源文件");
         Equal("Ability", source.Worksheet, "来源工作表");
         Equal("O8", source.Cell, "完整多态字段坐标");
         Equal("hero.mage", content.ActorIdentities["demo.2v2"][2].TemplateId, "模板 ID");

@@ -9,6 +9,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 
 from export import ROOT, digest, files_digest, write_json
 
@@ -24,6 +25,8 @@ def main():
     reports = []
     commands = []
     source_before = files_digest(ROOT / "Content/Battle/Data", "*.xlsx")
+    schema = ET.parse(ROOT / "Content/Battle/Schemas/battle.xml").getroot()
+    workbooks = {table.attrib["name"][2:]: table.attrib["input"] for table in schema.findall("table")}
     dotnet = os.environ.get("BATTLE_CONTENT_DOTNET", "dotnet")
 
     def invoke(command):
@@ -126,7 +129,7 @@ def main():
                           and diagnostic["FieldPath"] == item["field"]), None)
             require(match is not None, json.dumps(value, ensure_ascii=False))
             require(match["Cell"] == item["cell"], "错误单元格: " + json.dumps(match, ensure_ascii=False))
-            require(match["Workbook"] == "Data/" + item["table"] + ".xlsx", "缺来源文件")
+            require(match["Workbook"] == "Data/" + workbooks[item["table"]], "缺来源文件")
             require(match["Worksheet"] == item["table"] and len(match["ReferenceChain"]) > 0, "缺工作表/引用链")
             if item["id"] == "dependency-cycle":
                 require(len(match["ReferenceChain"]) >= 3, "未展示完整环路")

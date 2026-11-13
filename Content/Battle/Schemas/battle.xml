@@ -108,16 +108,16 @@
     <var name="onEnter" type="(list#sep=|),Effect"/><var name="grantAbilities" type="(list#sep=,),string#(ref=TbAbility)"/>
     <var name="relicId" type="string"/><var name="tags" type="(list#sep=,),string"/>
   </bean>
-  <table name="TbActor" value="ActorRecord" input="Actor.xlsx" mode="map" index="id"/>
-  <table name="TbActorProfile" value="ActorProfileRecord" input="ActorProfile.xlsx" mode="map" index="id"/>
-  <table name="TbAbility" value="AbilityRecord" input="Ability.xlsx" mode="map" index="id"/>
-  <table name="TbStatus" value="StatusRecord" input="Status.xlsx" mode="map" index="id"/>
-  <table name="TbSpawn" value="SpawnRecord" input="Spawn.xlsx" mode="map" index="id"/>
-  <table name="TbEncounter" value="EncounterRecord" input="Encounter.xlsx" mode="map" index="id"/>
-  <table name="TbBattleRules" value="RulesRecord" input="BattleRules.xlsx" mode="map" index="id"/>
-  <table name="TbModifier" value="ModifierRecord" input="Modifier.xlsx" mode="map" index="id"/>
-  <table name="TbBuff" value="BuffRecord" input="Buff.xlsx" mode="map" index="id"/>
-  <table name="TbContextRule" value="ContextRuleRecord" input="ContextRule.xlsx" mode="map" index="id"/>
-  <table name="TbReactionRule" value="ReactionRuleRecord" input="ReactionRule.xlsx" mode="map" index="id"/>
-  <table name="TbRelic" value="RelicRecord" input="Relic.xlsx" mode="map" index="id"/>
+  <table name="TbActor" value="ActorRecord" input="Actor角色配置表.xlsx" mode="map" index="id"/>
+  <table name="TbActorProfile" value="ActorProfileRecord" input="ActorProfile角色档案配置表.xlsx" mode="map" index="id"/>
+  <table name="TbAbility" value="AbilityRecord" input="Ability技能配置表.xlsx" mode="map" index="id"/>
+  <table name="TbStatus" value="StatusRecord" input="Status状态配置表.xlsx" mode="map" index="id"/>
+  <table name="TbSpawn" value="SpawnRecord" input="Spawn出场配置表.xlsx" mode="map" index="id"/>
+  <table name="TbEncounter" value="EncounterRecord" input="Encounter战斗遭遇配置表.xlsx" mode="map" index="id"/>
+  <table name="TbBattleRules" value="RulesRecord" input="BattleRules战斗规则配置表.xlsx" mode="map" index="id"/>
+  <table name="TbModifier" value="ModifierRecord" input="Modifier属性修改器配置表.xlsx" mode="map" index="id"/>
+  <table name="TbBuff" value="BuffRecord" input="Buff配置表.xlsx" mode="map" index="id"/>
+  <table name="TbContextRule" value="ContextRuleRecord" input="ContextRule上下文规则配置表.xlsx" mode="map" index="id"/>
+  <table name="TbReactionRule" value="ReactionRuleRecord" input="ReactionRule反应规则配置表.xlsx" mode="map" index="id"/>
+  <table name="TbRelic" value="RelicRecord" input="Relic遗物配置表.xlsx" mode="map" index="id"/>
 </module>

@@ -48,7 +48,9 @@ LuBan 的来源是 `/Users/wepie/UnityProjects/Weplay/hwgamemain/Tools/Luban`，
 Tools/BattleContent/export.sh
 ```
 
-脚本非交互执行；失败返回非零，结果写入 `Tools/BattleContent/Results/export.json`。诊断包含 `Code / Table / RecordId / FieldPath / ReferenceChain / Message / Workbook / Worksheet / Cell`。例如 `Ability/bolt/effects[0].amount` 对应 `Data/Ability.xlsx` 的 `Ability!O8`。
+脚本非交互执行；失败返回非零，结果写入 `Tools/BattleContent/Results/export.json`。诊断包含 `Code / Table / RecordId / FieldPath / ReferenceChain / Message / Workbook / Worksheet / Cell`。例如 `Ability/bolt/effects[0].amount` 对应 `Data/Ability技能配置表.xlsx` 的 `Ability!O8`。
+
+每张表的第三行 `##desc` 用来写字段说明。说明会在导出时写入生成 C# 字段的 XML 注释，方便在代码提示和 IDE 中直接查看字段含义。修改说明后需要重新执行 `Tools/BattleContent/export.sh`；`Generated/Code/` 下的文件是导出产物，不要直接手改。
 
 自定义输入和输出：
 

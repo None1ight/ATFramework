@@ -33,16 +33,46 @@ public sealed partial class ModifierRecord : Luban.BeanBase
         return new ModifierRecord(_buf);
     }
 
+    /// <summary>
+    /// 属性修改器 ID
+    /// </summary>
     public readonly string Id;
+    /// <summary>
+    /// 被修改的属性
+    /// </summary>
     public readonly string Attribute;
+    /// <summary>
+    /// 修改操作类型
+    /// </summary>
     public readonly string Operation;
+    /// <summary>
+    /// 整数或倍率原始值
+    /// </summary>
     public readonly long Value;
+    /// <summary>
+    /// 依赖的其他修改器 ID 列表
+    /// </summary>
     public readonly System.Collections.Generic.List<string> Dependencies;
     public System.Collections.Generic.List<ModifierRecord> Dependencies_Ref;
+    /// <summary>
+    /// 数值单位
+    /// </summary>
     public readonly string Unit;
+    /// <summary>
+    /// 米制属性的修改值（米）
+    /// </summary>
     public readonly double MetresValue;
+    /// <summary>
+    /// 派生计算的来源属性
+    /// </summary>
     public readonly string SourceAttribute;
+    /// <summary>
+    /// 派生计算系数（BP，10000=100%）
+    /// </summary>
     public readonly long CoefficientBp;
+    /// <summary>
+    /// 应用优先级
+    /// </summary>
     public readonly int Priority;
    
     public const int __ID__ = -1357616600;

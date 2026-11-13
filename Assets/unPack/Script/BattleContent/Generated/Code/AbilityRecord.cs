@@ -38,20 +38,65 @@ public sealed partial class AbilityRecord : Luban.BeanBase
         return new AbilityRecord(_buf);
     }
 
+    /// <summary>
+    /// 能力配置 ID
+    /// </summary>
     public readonly string Id;
+    /// <summary>
+    /// 能力显示名
+    /// </summary>
     public readonly string Name;
+    /// <summary>
+    /// 目标类型
+    /// </summary>
     public readonly TargetKind TargetKind;
+    /// <summary>
+    /// 目标关系位掩码（Self=1，Ally=2，Enemy=4）
+    /// </summary>
     public readonly int Relations;
+    /// <summary>
+    /// 最大作用距离（米）
+    /// </summary>
     public readonly double RangeMeters;
+    /// <summary>
+    /// 范围半径（米）
+    /// </summary>
     public readonly double RadiusMeters;
+    /// <summary>
+    /// 是否使用角色攻击距离
+    /// </summary>
     public readonly bool UseActorAttackRange;
+    /// <summary>
+    /// 是否需要视线畅通
+    /// </summary>
     public readonly bool RequiresLineOfSight;
+    /// <summary>
+    /// 是否要求目标位置可行走
+    /// </summary>
     public readonly bool RequireWalkableGround;
+    /// <summary>
+    /// 使用后的恢复时间（逻辑 AT）
+    /// </summary>
     public readonly long RecoveryAt;
+    /// <summary>
+    /// 施法时间（逻辑 AT）
+    /// </summary>
     public readonly long CastAt;
+    /// <summary>
+    /// 效果是否在施法后延迟生效
+    /// </summary>
     public readonly bool Delayed;
+    /// <summary>
+    /// 消耗的 EP
+    /// </summary>
     public readonly int EpCost;
+    /// <summary>
+    /// 按顺序执行的效果列表
+    /// </summary>
     public readonly System.Collections.Generic.List<Effect> Effects;
+    /// <summary>
+    /// 表现配置键
+    /// </summary>
     public readonly string PresentationKey;
    
     public const int __ID__ = 379991547;
