@@ -141,4 +141,5 @@ HybridCLR 的本机输出继续使用包约定路径，现有 `.gitignore` 对 `
 | [原型森林素材接入指南](forest-environment-integration.md) | Kenney CC0 模型、URP 材质、原型地图与角色比例预览 |
 | [探索 3C 调校指南](exploration-3c.md) | 单角色试走、避障、角色姿态、固定低斜视镜头与验证 |
 | [Demo 需求](demo-requirements-v0.1.md) | 首版玩法与验收范围 |
+| [Actor 系统开发指南](actor-system-guide.md) | 统一角色模板、可视化配置、Prefab 装配和控制切换 |
 | [初版框架设计](continuous-space-at-battle-framework-design-v0.1.md) | 战斗框架设计参考 |

@@ -1,0 +1,6 @@
+{
+  "name": "ATFramework.Actors.Editor.Tests",
+  "references": ["ATFramework.Actors.Editor", "ATFramework.Actors.Core", "ATFramework.Unity"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

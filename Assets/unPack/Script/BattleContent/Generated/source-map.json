@@ -1,5 +1,5 @@
 {
-  "ContractVersion": "battle-content-c01-buff-v1",
+  "ContractVersion": "battle-content-c01-buff-actor-v1",
   "Entries": [
     {
       "Cell": "L4",
@@ -4216,6 +4216,630 @@
       "Table": "Actor",
       "Workbook": "Data/Actor.xlsx",
       "Worksheet": "Actor"
+    },
+    {
+      "Cell": "L9",
+      "FieldPath": "aiStrategy",
+      "RecordId": "boss.ruins",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "K9",
+      "FieldPath": "battleTemplateId",
+      "RecordId": "boss.ruins",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "H9",
+      "FieldPath": "combat",
+      "RecordId": "boss.ruins",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "F9",
+      "FieldPath": "defaultControl",
+      "RecordId": "boss.ruins",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "E9",
+      "FieldPath": "faction",
+      "RecordId": "boss.ruins",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "B9",
+      "FieldPath": "id",
+      "RecordId": "boss.ruins",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "I9",
+      "FieldPath": "interaction",
+      "RecordId": "boss.ruins",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "N9",
+      "FieldPath": "interactionKey",
+      "RecordId": "boss.ruins",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "D9",
+      "FieldPath": "kind",
+      "RecordId": "boss.ruins",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "G9",
+      "FieldPath": "movement",
+      "RecordId": "boss.ruins",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "C9",
+      "FieldPath": "name",
+      "RecordId": "boss.ruins",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "J9",
+      "FieldPath": "presentationId",
+      "RecordId": "boss.ruins",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "M9",
+      "FieldPath": "walkSpeedMetersPerSecond",
+      "RecordId": "boss.ruins",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "L6",
+      "FieldPath": "aiStrategy",
+      "RecordId": "enemy.front",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "K6",
+      "FieldPath": "battleTemplateId",
+      "RecordId": "enemy.front",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "H6",
+      "FieldPath": "combat",
+      "RecordId": "enemy.front",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "F6",
+      "FieldPath": "defaultControl",
+      "RecordId": "enemy.front",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "E6",
+      "FieldPath": "faction",
+      "RecordId": "enemy.front",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "B6",
+      "FieldPath": "id",
+      "RecordId": "enemy.front",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "I6",
+      "FieldPath": "interaction",
+      "RecordId": "enemy.front",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "N6",
+      "FieldPath": "interactionKey",
+      "RecordId": "enemy.front",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "D6",
+      "FieldPath": "kind",
+      "RecordId": "enemy.front",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "G6",
+      "FieldPath": "movement",
+      "RecordId": "enemy.front",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "C6",
+      "FieldPath": "name",
+      "RecordId": "enemy.front",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "J6",
+      "FieldPath": "presentationId",
+      "RecordId": "enemy.front",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "M6",
+      "FieldPath": "walkSpeedMetersPerSecond",
+      "RecordId": "enemy.front",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "L7",
+      "FieldPath": "aiStrategy",
+      "RecordId": "enemy.ranged",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "K7",
+      "FieldPath": "battleTemplateId",
+      "RecordId": "enemy.ranged",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "H7",
+      "FieldPath": "combat",
+      "RecordId": "enemy.ranged",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "F7",
+      "FieldPath": "defaultControl",
+      "RecordId": "enemy.ranged",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "E7",
+      "FieldPath": "faction",
+      "RecordId": "enemy.ranged",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "B7",
+      "FieldPath": "id",
+      "RecordId": "enemy.ranged",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "I7",
+      "FieldPath": "interaction",
+      "RecordId": "enemy.ranged",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "N7",
+      "FieldPath": "interactionKey",
+      "RecordId": "enemy.ranged",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "D7",
+      "FieldPath": "kind",
+      "RecordId": "enemy.ranged",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "G7",
+      "FieldPath": "movement",
+      "RecordId": "enemy.ranged",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "C7",
+      "FieldPath": "name",
+      "RecordId": "enemy.ranged",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "J7",
+      "FieldPath": "presentationId",
+      "RecordId": "enemy.ranged",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "M7",
+      "FieldPath": "walkSpeedMetersPerSecond",
+      "RecordId": "enemy.ranged",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "L4",
+      "FieldPath": "aiStrategy",
+      "RecordId": "hero.front",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "K4",
+      "FieldPath": "battleTemplateId",
+      "RecordId": "hero.front",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "H4",
+      "FieldPath": "combat",
+      "RecordId": "hero.front",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "F4",
+      "FieldPath": "defaultControl",
+      "RecordId": "hero.front",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "E4",
+      "FieldPath": "faction",
+      "RecordId": "hero.front",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "B4",
+      "FieldPath": "id",
+      "RecordId": "hero.front",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "I4",
+      "FieldPath": "interaction",
+      "RecordId": "hero.front",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "N4",
+      "FieldPath": "interactionKey",
+      "RecordId": "hero.front",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "D4",
+      "FieldPath": "kind",
+      "RecordId": "hero.front",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "G4",
+      "FieldPath": "movement",
+      "RecordId": "hero.front",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "C4",
+      "FieldPath": "name",
+      "RecordId": "hero.front",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "J4",
+      "FieldPath": "presentationId",
+      "RecordId": "hero.front",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "M4",
+      "FieldPath": "walkSpeedMetersPerSecond",
+      "RecordId": "hero.front",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "L5",
+      "FieldPath": "aiStrategy",
+      "RecordId": "hero.mage",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "K5",
+      "FieldPath": "battleTemplateId",
+      "RecordId": "hero.mage",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "H5",
+      "FieldPath": "combat",
+      "RecordId": "hero.mage",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "F5",
+      "FieldPath": "defaultControl",
+      "RecordId": "hero.mage",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "E5",
+      "FieldPath": "faction",
+      "RecordId": "hero.mage",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "B5",
+      "FieldPath": "id",
+      "RecordId": "hero.mage",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "I5",
+      "FieldPath": "interaction",
+      "RecordId": "hero.mage",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "N5",
+      "FieldPath": "interactionKey",
+      "RecordId": "hero.mage",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "D5",
+      "FieldPath": "kind",
+      "RecordId": "hero.mage",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "G5",
+      "FieldPath": "movement",
+      "RecordId": "hero.mage",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "C5",
+      "FieldPath": "name",
+      "RecordId": "hero.mage",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "J5",
+      "FieldPath": "presentationId",
+      "RecordId": "hero.mage",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "M5",
+      "FieldPath": "walkSpeedMetersPerSecond",
+      "RecordId": "hero.mage",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "L8",
+      "FieldPath": "aiStrategy",
+      "RecordId": "npc.villager",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "K8",
+      "FieldPath": "battleTemplateId",
+      "RecordId": "npc.villager",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "H8",
+      "FieldPath": "combat",
+      "RecordId": "npc.villager",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "F8",
+      "FieldPath": "defaultControl",
+      "RecordId": "npc.villager",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "E8",
+      "FieldPath": "faction",
+      "RecordId": "npc.villager",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "B8",
+      "FieldPath": "id",
+      "RecordId": "npc.villager",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "I8",
+      "FieldPath": "interaction",
+      "RecordId": "npc.villager",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "N8",
+      "FieldPath": "interactionKey",
+      "RecordId": "npc.villager",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "D8",
+      "FieldPath": "kind",
+      "RecordId": "npc.villager",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "G8",
+      "FieldPath": "movement",
+      "RecordId": "npc.villager",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "C8",
+      "FieldPath": "name",
+      "RecordId": "npc.villager",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "J8",
+      "FieldPath": "presentationId",
+      "RecordId": "npc.villager",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
+    },
+    {
+      "Cell": "M8",
+      "FieldPath": "walkSpeedMetersPerSecond",
+      "RecordId": "npc.villager",
+      "Table": "ActorProfile",
+      "Workbook": "Data/ActorProfile.xlsx",
+      "Worksheet": "ActorProfile"
     },
     {
       "Cell": "D4",

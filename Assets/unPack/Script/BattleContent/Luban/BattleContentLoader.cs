@@ -16,7 +16,7 @@ namespace ATFramework.Battle.Content
         /// <summary>
         /// 标识适配器支持的配置语义，参与内容身份计算。
         /// </summary>
-        public const string ContractVersion = "battle-content-c01-buff-v1";
+        public const string ContractVersion = "battle-content-c01-buff-actor-v1";
 
         /// <summary>
         /// 按无扩展名资源键读取身份和所有表，检查逐表摘要后一次性冻结；任何错误均拒绝整个目录。
@@ -100,6 +100,7 @@ namespace ATFramework.Battle.Content
 
             var validation = new BattleContentValidation(tables, sources);
             validation.Validate();
+            var actorProfiles = ActorContentProfiles.Freeze(tables, validation);
             var features = new BattleContentFeatures(tables, validation);
             var abilities = new List<BattleAbilityDefinition>();
             foreach (var ability in tables.TbAbility.DataList)
@@ -175,7 +176,8 @@ namespace ATFramework.Battle.Content
             }
 
             return new BattleFrozenContent(
-                contentHash, abilities, statuses, encounters, sources, identities, features.Buffs, features.Relics
+                contentHash, abilities, statuses, encounters, sources, identities, features.Buffs, features.Relics,
+                actorProfiles, ActorContentProfiles.FreezeCombatTemplates(tables)
             );
         }
 

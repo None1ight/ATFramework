@@ -59,3 +59,6 @@ crashlytics-build.properties
 /[Aa]ssets/StreamingAssets/aa/*
 
 # Packages/manifest.json、packages-lock.json、ProjectSettings 和 Assets 的 .meta 必须入库。
+
+# Actor 保存时保留的原工作簿与冲突恢复副本；不要当作权威配置提交。
+/Content/.actor-save-*/

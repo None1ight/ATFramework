@@ -1,0 +1,6 @@
+{
+  "name": "ATFramework.Actors.Editor",
+  "rootNamespace": "ATFramework.Editor.Actors",
+  "references": ["ATFramework.Actors.Core", "ATFramework.Unity"],
+  "includePlatforms": ["Editor"]
+}

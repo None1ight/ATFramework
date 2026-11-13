@@ -20,11 +20,12 @@ Content/Battle/Schemas/battle.xml + Data/*.xlsx + luban.conf
 | 程序集 | 直接依赖 | 职责 |
 | --- | --- | --- |
 | `ATFramework.Battle.Core` | 无内容库依赖 | 不可变领域定义与战斗运行时 |
+| `ATFramework.Actors.Core` | 无 Unity/战斗依赖 | 通用角色模板、实例身份与控制租约 |
 | `ATFramework.Battle.Content.LubanRuntime` | 无 Core 依赖 | 与生成器匹配的 ByteBuf、BeanBase、StringUtil；开启 unsafe |
 | `ATFramework.Battle.Content.LubanGenerated` | LubanRuntime | 真实生成的 Tables、Bean、内容身份和坐标 |
-| `ATFramework.Battle.Content.Luban` | Core、Generated、LubanRuntime | 加载、语义校验和冻结适配 |
+| `ATFramework.Battle.Content.Luban` | Battle.Core、Actors.Core、Generated、LubanRuntime | 加载、语义校验和冻结适配 |
 
-`Tests/Standalone/Battle.Content.Tests/Assemblies/` 中的四个独立项目均以 C# 9、.NET Standard 2.1 编译，与上述程序集名称及依赖方向对应。测试可执行程序目标为 .NET 9。导出候选也必须经过这四库编译，禁止用同程序集源码合并掩盖可见性问题。
+`Tests/Standalone/Battle.Content.Tests/Assemblies/` 中的五个独立项目均以 C# 9、.NET Standard 2.1 编译，与上述程序集名称及依赖方向对应。测试可执行程序目标为 .NET 9。导出候选也必须经过这五库编译，禁止用同程序集源码合并掩盖可见性问题。
 
 ## 导出与接入
 
@@ -63,7 +64,7 @@ Tools/BattleContent/export.sh \
 | 默认输出 | 用途 |
 | --- | --- |
 | `Assets/unPack/Script/BattleContent/Generated/Code/` | LuBan cs-bin 和两个身份/来源辅助类型 |
-| `Generated/Bin/*.bytes` | 11 表二进制以及 `contentidentity.bytes` |
+| `Generated/Bin/*.bytes` | 12 表二进制以及 `contentidentity.bytes` |
 | `Generated/Review/*.json` | LuBan 直接导出的逐表审查数据 |
 | `Generated/Resources/BattleContent/*.bytes` | 与 Bin 完全一致的 12 个 TextAsset |
 | `Generated/manifest.json` | 规范内容身份及逐文件 SHA256 |
@@ -261,7 +262,7 @@ dotnet run --configuration Release \
 
 | 文件 | 职责 |
 | --- | --- |
-| `Content/Battle/Schemas/battle.xml` | 11表与 Effect/Condition 多态 schema |
+| `Content/Battle/Schemas/battle.xml` | 12表（含 ActorProfile）与 Effect/Condition 多态 schema |
 | `Tools/BattleContent/export.py` | 真实导出、辅助类模板、身份和原子发布 |
 | `Tools/BattleContent/verify.py` | 重跑、失败保护、fixture、Resources、style 验证 |
 | `Tools/BattleContent/seed_workbooks.mjs` | 初始 xlsx authoring 源；需要 artifact-tool |

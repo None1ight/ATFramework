@@ -10,6 +10,7 @@
   <ItemGroup>
     <Compile Include="../../../../../Assets/unPack/Script/BattleContent/Luban/**/*.cs" LinkBase="Adapter" />
     <ProjectReference Include="../Core/ATFramework.Battle.Core.csproj" />
+    <ProjectReference Include="../Actors/ATFramework.Actors.Core.csproj" />
     <ProjectReference Include="../Generated/ATFramework.Battle.Content.LubanGenerated.csproj" />
     <ProjectReference Include="../Runtime/ATFramework.Battle.Content.LubanRuntime.csproj" />
   </ItemGroup>

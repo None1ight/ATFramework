@@ -19,7 +19,7 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[2]
-CONTRACT = "battle-content-c01-buff-v1"
+CONTRACT = "battle-content-c01-buff-actor-v1"
 DERIVED_FILES = {"manifest.json", "source-workbooks.json", "Bin/contentidentity.bytes", "Code/GeneratedContentIdentity.cs",
                  "Resources/BattleContent/contentidentity.bytes"}
 XML_NS = {"s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
@@ -424,6 +424,7 @@ def main():
                 "Tool": lock["Tool"],
                 "Runtime": lock["Runtime"],
                 "Adapter": files_digest(ROOT / "Assets/unPack/Script/BattleContent/Luban", "*.cs"),
+                "Actors": files_digest(ROOT / "Assets/unPack/Script/Actors", "*.cs"),
             }
             content_hash = hashlib.sha256(json.dumps(identity, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
             identity_code(generated, content_hash)

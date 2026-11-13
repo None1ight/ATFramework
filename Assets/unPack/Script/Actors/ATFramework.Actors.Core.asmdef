@@ -1,0 +1,7 @@
+{
+  "name": "ATFramework.Actors.Core",
+  "rootNamespace": "ATFramework.Actors",
+  "references": [],
+  "autoReferenced": false,
+  "noEngineReferences": true
+}

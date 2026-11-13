@@ -2,6 +2,7 @@
   "name": "ATFramework.BattleDemo.PlayMode.Tests",
   "rootNamespace": "ATFramework.Tests.BattleDemo",
   "references": [
+    "ATFramework.Actors.Core",
     "ATFramework.Unity",
     "ATFramework.Application",
     "ATFramework.Battle.Core",

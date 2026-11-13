@@ -37,6 +37,7 @@ internal static partial class ContentTests
         Check(cases, "CONTENT/RemoveBuffMissingReference", () => InvalidRemoveBuff(directory, "missing.buff", "empowered", "", "MissingReference", "effects[0].buffId"));
         Check(cases, "CONTENT/RemoveBuffEmptySelector", () => InvalidRemoveBuff(directory, "", "", "", "InvalidBuffSelector", "effects[0]"));
         Check(cases, "CONTENT/RemoveBuffCoordinates", () => RemoveBuffCoordinates(Program.Load(directory)));
+        ActorCases(cases, directory);
         var failed = cases.Count(item => !item.Passed);
         Program.Write(report, new
         {
@@ -57,7 +58,7 @@ internal static partial class ContentTests
         return failed == 0 ? 0 : 1;
     }
 
-    /// <summary>按 Unity 的四个程序集边界检查可见性，避免同程序集源码编译掩盖 internal 引用错误。</summary>
+    /// <summary>按 Unity 的五个程序集边界检查可见性，避免同程序集源码编译掩盖 internal 引用错误。</summary>
     private static void IndependentAssemblies()
     {
         var assemblies = AssemblyNames();
@@ -65,18 +66,19 @@ internal static partial class ContentTests
         Equal("ATFramework.Battle.Content.LubanRuntime", assemblies[1], "LubanRuntime 程序集");
         Equal("ATFramework.Battle.Content.LubanGenerated", assemblies[2], "Generated 程序集");
         Equal("ATFramework.Battle.Content.Luban", assemblies[3], "Adapter 程序集");
-        Equal(4, assemblies.Distinct().Count(), "领域、运行库、生成物和适配器独立编译");
+        Equal("ATFramework.Actors.Core", assemblies[4], "通用 Actor 程序集");
+        Equal(5, assemblies.Distinct().Count(), "战斗、Actor、运行库、生成物和适配器独立编译");
         Require(typeof(GeneratedContentIdentity).IsVisible, "生成身份类型跨程序集公开");
         Require(typeof(GeneratedContentCoordinates).IsVisible, "生成坐标类型跨程序集公开");
         Require(typeof(RemoveBuff).IsVisible, "移除 Buff Bean 跨程序集公开");
         Require(typeof(RemoveBuff).GetField("BuffId").IsPublic && typeof(RemoveBuff).GetField("RequiredTag").IsPublic
             && typeof(RemoveBuff).GetField("SourceKey").IsPublic, "移除选择器跨程序集公开");
         Equal(64, GeneratedContentIdentity.ContentHash.Length, "身份字段跨程序集公开");
-        Equal(11, GeneratedContentCoordinates.DataHashes.Count, "数据摘要字段跨程序集公开");
+        Equal(12, GeneratedContentCoordinates.DataHashes.Count, "数据摘要字段跨程序集公开");
         Require(GeneratedContentCoordinates.Rows.Length > 0, "来源坐标字段跨程序集公开");
     }
 
-    /// <summary>记录实际加载的生产库名称，便于检查测试是否误把四个库合并进测试程序。</summary>
+    /// <summary>记录实际加载的生产库名称，便于检查测试是否误把五个库合并进测试程序。</summary>
     private static string[] AssemblyNames()
     {
         return new[]
@@ -84,7 +86,8 @@ internal static partial class ContentTests
             typeof(BattleRuntime).Assembly.GetName().Name,
             typeof(ByteBuf).Assembly.GetName().Name,
             typeof(Tables).Assembly.GetName().Name,
-            typeof(BattleContentLoader).Assembly.GetName().Name
+            typeof(BattleContentLoader).Assembly.GetName().Name,
+            typeof(ATFramework.Actors.ActorRegistry).Assembly.GetName().Name
         };
     }
 
@@ -206,7 +209,7 @@ internal static partial class ContentTests
             loads++;
             return buffers[name];
         });
-        Equal(12, loads, "11 表及身份加载一次");
+        Equal(13, loads, "12 表及身份加载一次");
         foreach (var buffer in buffers.Values)
         {
             Array.Clear(buffer, 0, buffer.Length);
@@ -214,7 +217,7 @@ internal static partial class ContentTests
 
         Damage(content, "bolt", 10);
         content.CreateInitial("demo.2v2");
-        Equal(12, loads, "开局与重试不重新查询外部字节");
+        Equal(13, loads, "开局与重试不重新查询外部字节");
     }
 
     private static void InputArray(BattleFrozenContent content)

@@ -6,6 +6,7 @@ using ATFramework.Battle.Content;
 using UnityEngine;
 using ATFramework.Unity.Battle.Space;
 using ATFramework.Unity.Battle.Content;
+using ATFramework.Unity.Actors;
 
 namespace ATFramework.Unity.Battle.Demo
 {
@@ -17,6 +18,34 @@ namespace ATFramework.Unity.Battle.Demo
         [HideInInspector] public int SchemaVersion;
         public bool UseLubanContent;
         public string ContentEncounterId = "demo.2v2";
+        // 可选直接资源引用；为空时由表现资源句柄加载默认目录。
+        [Tooltip("为空时加载统一默认表现目录；仅存资源映射，不在此复制导表数值。")]
+        public ActorPresentationCatalog ActorPresentations;
+        // 显式出生身份配置；不从战斗模板的第一条匹配结果推断 Profile。
+        [Tooltip("明确指定出生槽位使用的 Profile，同一战斗模板的普通敌人与 Boss 不能靠首条匹配区分。")]
+        public BattleDemoActorProfileBinding[] ActorProfiles =
+        {
+            new BattleDemoActorProfileBinding
+            {
+                ActorId = 1,
+                ProfileId = "hero.front"
+            },
+            new BattleDemoActorProfileBinding
+            {
+                ActorId = 2,
+                ProfileId = "hero.mage"
+            },
+            new BattleDemoActorProfileBinding
+            {
+                ActorId = 3,
+                ProfileId = "enemy.front"
+            },
+            new BattleDemoActorProfileBinding
+            {
+                ActorId = 4,
+                ProfileId = "enemy.ranged"
+            }
+        };
         public GameObject[] ActorPrefabs = new GameObject[4];
         public GameObject PanelPrefab;
         public Material MarkerMaterial;
@@ -100,6 +129,38 @@ namespace ATFramework.Unity.Battle.Demo
         internal void CopyRuntimeDefinitionsFrom(BattleDemoConfiguration source) =>
             ConfigureDefinitions(source.additionalAbilities, source.additionalStatuses);
 
+        /// <summary>按显式出生槽位解析唯一 Profile；不通过战斗模板相同而挑选首个角色。</summary>
+        public string ResolveActorProfile(int actorId)
+        {
+            if (ActorProfiles == null)
+            {
+                throw new BattlePreparationException("ActorProfiles 不能为空。");
+            }
+
+            var seenIds = new HashSet<int>();
+            string result = null;
+            foreach (var binding in ActorProfiles)
+            {
+                if (binding == null || binding.ActorId <= 0 || string.IsNullOrWhiteSpace(binding.ProfileId)
+                    || !seenIds.Add(binding.ActorId))
+                {
+                    throw new BattlePreparationException("ActorProfiles 存在空条目、非法编号或重复出生槽位。");
+                }
+
+                if (binding.ActorId == actorId)
+                {
+                    result = binding.ProfileId;
+                }
+            }
+
+            if (result == null)
+            {
+                throw new BattlePreparationException("ActorProfiles 缺少出生槽位：" + actorId);
+            }
+
+            return result;
+        }
+
         /// <summary>准备前拒绝坏调参；错误包含 Inspector 字段路径。</summary>
         public void ValidateTuning(UnityBattleSpaceConfiguration geometry)
         {
@@ -161,8 +222,15 @@ namespace ATFramework.Unity.Battle.Demo
             Require(PanelPrefab, nameof(PanelPrefab), "缺少面板引用");
             Require(MarkerMaterial && MarkerMaterial.shader, nameof(MarkerMaterial), "缺少材质或 Shader");
             Require(SurfaceMaterial && SurfaceMaterial.shader, nameof(SurfaceMaterial), "缺少材质或 Shader");
-            Require(ActorPrefabs != null && ActorPrefabs.Length == BattleDemoGeometry.ActorCount, nameof(ActorPrefabs), "必须配置四个角色资源");
-            for (var index = 0; index < ActorPrefabs.Length; index++) Require(ActorPrefabs[index], "ActorPrefabs[" + index + "]", "缺少角色资源");
+            if (!UseLubanContent)
+            {
+                Require(ActorPrefabs != null && ActorPrefabs.Length == BattleDemoGeometry.ActorCount,
+                    nameof(ActorPrefabs), "必须配置四个角色资源");
+                for (var index = 0; index < ActorPrefabs.Length; index++)
+                {
+                    Require(ActorPrefabs[index], "ActorPrefabs[" + index + "]", "缺少角色资源");
+                }
+            }
         }
         private static void Point(Vector2 value, string path) { Nonnegative(Mathf.Abs(value.x), path + ".x"); Nonnegative(Mathf.Abs(value.y), path + ".y"); }
         private static void Positive(float value, string path) => Require(Finite(value) && value > 0, path, "必须为有限正数");
@@ -170,6 +238,16 @@ namespace ATFramework.Unity.Battle.Demo
         private static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
         private static void Require(bool condition, string path, string reason)
         { if (!condition) throw new BattlePreparationException(path + ": " + reason); }
+    }
+
+    /// <summary>Demo 出生槽位和通用 ActorProfile 的明确关联；同一模板可以由多个不同实例消费。</summary>
+    [Serializable]
+    public sealed class BattleDemoActorProfileBinding
+    {
+        // 遭遇定义中的实例出生槽位。
+        public int ActorId;
+        // 本次出生明确选择的通用模板标识。
+        public string ProfileId;
     }
 
     [Serializable]

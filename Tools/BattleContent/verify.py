@@ -142,7 +142,7 @@ def main():
             require(completed.returncode == 0, completed.stdout[-3000:])
             generated = ROOT / "Assets/unPack/Script/BattleContent/Generated"
             require(files_digest(generated / "Bin", "*.bytes") == files_digest(generated / "Resources/BattleContent", "*.bytes"), "Resources 与二进制版本不匹配")
-            require(len(list((generated / "Resources/BattleContent").glob("*.bytes"))) == 12, "Resources 缺少表或身份")
+            require(len(list((generated / "Resources/BattleContent").glob("*.bytes"))) == 13, "Resources 缺少表或身份")
             return value
 
         check("CONTENT/ProductionResources", resources)
@@ -168,7 +168,7 @@ def main():
                               "check", str(ROOT), "--scope", str(scope), "--json", str(report)])
             require(checked.returncode == 0, checked.stdout[-3000:])
             value = json.loads(report.read_text(encoding="utf-8"))
-            require(value["fileCount"] == 6 and not value["diagnostics"], "自有适配器风格检查不通过")
+            require(value["fileCount"] == 7 and not value["diagnostics"], "自有适配器风格检查不通过")
             return {"FileCount": value["fileCount"], "Problems": len(value["diagnostics"])}
 
         check("CONTENT/AdapterStyle", style)

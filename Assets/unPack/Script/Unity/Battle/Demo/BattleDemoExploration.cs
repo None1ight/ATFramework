@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using ATFramework.Battle;
 using ATFramework.Presentation;
+using ATFramework.Actors;
 using ATFramework.Unity.Battle.Space;
 using UnityEngine;
 
@@ -44,14 +45,24 @@ namespace ATFramework.Unity.Battle.Demo
             geometry = new BattleDemoGeometry(geometryConfiguration ?? UnityBattleSpaceConfiguration.CreateDemo());
         }
 
+        /// <summary>先原子交接玩家控制再更新领队和轨迹；旧领队进入 Follow，旧租约立即失效。</summary>
         public void SetLeader(int id)
         {
+            actors[id].TakePlayerControl();
             LeaderId = id;
             ResetTrail();
         }
 
+        /// <summary>入场恢复时重置探索状态并重新指定首位领队；战斗资源由 Party 单独投影。</summary>
         public void Reset()
-        { LeaderId = 1; EnemiesCleared = false; contactArmed = true; suppressionUntil = 0; attackElapsed = -1; lostFollowerTime = 0; ResetTrail(); }
+        {
+            EnemiesCleared = false;
+            contactArmed = true;
+            suppressionUntil = 0;
+            attackElapsed = -1;
+            lostFollowerTime = 0;
+            SetLeader(1);
+        }
 
         public void ResetTrail()
         {
@@ -65,9 +76,14 @@ namespace ATFramework.Unity.Battle.Demo
         public void SuppressFailedEncounter()
         { suppressionUntil = Time.unscaledTime + config.FailedEncounterSuppressionSeconds; contactArmed = false; attackElapsed = -1; }
 
+        /// <summary>探索攻击只接受当前玩家领队的战斗能力，不通过阵营推断输入权限。</summary>
         public bool TryStartAttack()
         {
-            if (IsAttacking || !Leader.IsAlive) return false;
+            if (IsAttacking || !Leader.IsAlive
+                || !Leader.CanUseControl(ActorControlMode.Player, ActorCapability.Combat))
+            {
+                return false;
+            }
             ResetFollowerTurn();
             attackElapsed = 0;
             Leader.Play(CharacterMotion.Attack, true);
@@ -86,7 +102,9 @@ namespace ATFramework.Unity.Battle.Demo
             var dt = Mathf.Clamp(deltaTime, 0, BattleDemoGeometry.MaximumTickSeconds);
             if (dt <= 0) return;
             var leader = Leader;
-            var leaderDelta = IsAttacking ? Vector2.zero : SafeDelta(leader.Point,
+            var leaderDelta = IsAttacking
+                || !leader.CanUseControl(ActorControlMode.Player, ActorCapability.Movement)
+                ? Vector2.zero : SafeDelta(leader.Point,
                 GroundInput(input) * ((running ? config.RunSpeed : config.WalkSpeed) * dt));
             var enemyDeltas = new Dictionary<int, Vector2>();
             if (!EnemiesCleared)
@@ -95,7 +113,8 @@ namespace ATFramework.Unity.Battle.Demo
                 {
                     var enemy = actors[id];
                     var delta = Vector2.zero;
-                    if (id == 3 && enemy.IsAlive)
+                    if (id == 3 && enemy.IsAlive
+                        && enemy.CanUseControl(ActorControlMode.AI, ActorCapability.Movement))
                     {
                         var chase = Vector2.Distance(enemy.Point, leader.Point) < config.EnemyChaseDistance &&
                             space.HasLineOfSight(Point(enemy.Point), Point(leader.Point));
@@ -188,7 +207,12 @@ namespace ATFramework.Unity.Battle.Demo
             if (IsAttacking) return;
             var actor = Leader;
             var before = actor.Point;
-            actor.Body.Move(new Vector3(delta.x, -BattleDemoGeometry.GroundStickSpeed * dt, delta.y));
+            if (!actor.TryMove(new Vector3(delta.x, -BattleDemoGeometry.GroundStickSpeed * dt, delta.y),
+                ActorControlMode.Player))
+            {
+                actor.Play(CharacterMotion.Idle);
+                return;
+            }
             var moved = actor.Point - before;
             var screenHorizontal = Vector3.Dot(new Vector3(moved.x, 0, moved.y), camera.transform.right);
             if (Mathf.Abs(screenHorizontal) > 0.0001f) actor.SetFacing(screenHorizontal < 0);
@@ -200,7 +224,12 @@ namespace ATFramework.Unity.Battle.Demo
         {
             var isFollower = actor.ActorId == (LeaderId == 1 ? 2 : 1);
             var before = actor.Point;
-            actor.Body.Move(new Vector3(delta.x, -BattleDemoGeometry.GroundStickSpeed * dt, delta.y));
+            var mode = isFollower ? ActorControlMode.Follow : ActorControlMode.AI;
+            if (!actor.TryMove(new Vector3(delta.x, -BattleDemoGeometry.GroundStickSpeed * dt, delta.y), mode))
+            {
+                actor.Play(CharacterMotion.Idle);
+                return;
+            }
             var moved = actor.Point - before;
             if (delta.sqrMagnitude < BattleDemoGeometry.MovementEpsilonSquared
                 || moved.sqrMagnitude < BattleDemoGeometry.MovementEpsilonSquared)
@@ -263,6 +292,11 @@ namespace ATFramework.Unity.Battle.Demo
         private void Follow(float dt)
         {
             var follower = actors[LeaderId == 1 ? 2 : 1];
+            if (!follower.CanUseControl(ActorControlMode.Follow, ActorCapability.Movement))
+            {
+                ResetFollowerTurn();
+                return;
+            }
             if (!follower.IsAlive) return;
             if (trail.Count == 0 || Vector2.Distance(trail[trail.Count - 1], Leader.Point) > BattleDemoGeometry.TrailSampleDistance) trail.Add(Leader.Point);
             while (trail.Count > BattleDemoGeometry.MaximumTrailSamples) trail.RemoveAt(0);

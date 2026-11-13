@@ -5,7 +5,10 @@ using System.Linq;
 using System.Text;
 using ATFramework.Application;
 using ATFramework.Battle;
+using ATFramework.Battle.Content;
+using ATFramework.Actors;
 using ATFramework.Presentation;
+using ATFramework.Unity.Actors;
 using ATFramework.Unity.Battle.Content;
 using ATFramework.Unity.Battle.Space;
 using ATFramework.Unity.Battle.UI;
@@ -86,6 +89,25 @@ namespace ATFramework.Unity.Battle.Demo
         private Camera viewCamera;
         // 场景角色表现索引；规则只从快照读取，入场恢复可按同一 ActorId 替换失效视图。
         private readonly Dictionary<int, BattleDemoActor> actors = new Dictionary<int, BattleDemoActor>();
+        // 本场冻结内容与统一宿主；宿主拥有注册和角色克隆，目录资源句柄最后释放。
+        private BattleFrozenContent actorContent;
+        // 本场统一注册与克隆的所有者，退出时先于资源句柄释放。
+        private ActorUnityHost actorHost;
+        // 源目录与 Prefab 依赖的借用句柄，最后归还。
+        private ActorPresentationResources actorResources;
+        // 接收玩家当前决策输入时捕获；切换控制或清理决策后不能沿用旧租约。
+        private ActorControlLease? playerControlLease;
+        // 旧非导表夹具的显式控制路由，保留四槽样例行为，禁止用阵营推断自动控制。
+        private readonly Dictionary<int, ActorControlMode> fixtureControlModes = new Dictionary<int, ActorControlMode>
+        {
+            { 1, ActorControlMode.Player },
+            { 2, ActorControlMode.Follow },
+            { 3, ActorControlMode.AI },
+            { 4, ActorControlMode.AI }
+        };
+
+        /// <summary>借用本场统一 Actor 注册表；非导表夹具没有通用模板时为空。</summary>
+        public ActorRegistry ActorRegistry => actorHost?.Registry;
         // 本控制器最近六条已观察战斗事件，供调试面板读取；事件本身不在这里结算。
         private readonly Queue<string> eventLog = new Queue<string>();
         // 本场景创建的导航与规则空间端口；会话借用，场景销毁时由控制器 Dispose。
@@ -375,7 +397,7 @@ namespace ATFramework.Unity.Battle.Demo
         }
 
         /// <summary>
-        /// 准备前登记源配置和相机；准备后校验资源引用不变，仅接纳下一次完整重置的调参。
+        /// 准备前登记源配置和相机；准备后保持公共资源引用不变，内容来源随下一次完整重置切换。
         /// 探索或结算阶段立即重置，其余阶段保留到显式重置；本场 Retry 继续使用原冻结初态。
         /// </summary>
         public void Configure(BattleDemoConfiguration value, Camera camera)
@@ -397,15 +419,25 @@ namespace ATFramework.Unity.Battle.Demo
             if (camera != viewCamera || value.PanelPrefab != activeConfiguration.PanelPrefab
                 || value.MarkerMaterial != activeConfiguration.MarkerMaterial
                 || value.SurfaceMaterial != activeConfiguration.SurfaceMaterial
-                || !value.ActorPrefabs.SequenceEqual(activeConfiguration.ActorPrefabs))
+                || value.ActorPresentations != activeConfiguration.ActorPresentations
+                || !value.UseLubanContent && !value.ActorPrefabs.SequenceEqual(activeConfiguration.ActorPrefabs))
             {
                 throw new InvalidOperationException("GameplayReady 后只支持替换调参；资源或相机变化需要重新加载场景。");
             }
 
+            var previousSource = configuration;
             configuration = value;
-            if (Mode == BattleDemoMode.Exploration || Mode == BattleDemoMode.Result)
+            try
             {
-                DebugResetDemo();
+                if (Mode == BattleDemoMode.Exploration || Mode == BattleDemoMode.Result)
+                {
+                    DebugResetDemo();
+                }
+            }
+            catch
+            {
+                configuration = previousSource;
+                throw;
             }
         }
 
@@ -447,6 +479,7 @@ namespace ATFramework.Unity.Battle.Demo
         {
             if (!capturedConfiguration.UseLubanContent)
             {
+                actorContent = null;
                 return null;
             }
 
@@ -455,13 +488,304 @@ namespace ATFramework.Unity.Battle.Demo
                 throw new BattlePreparationException("RunSeed 必须为非负整数");
             }
 
-            return BattleRunContentAdapter.CreateRun(BattleContentResources.Load(),
+            actorContent = BattleContentResources.Load();
+            return BattleRunContentAdapter.CreateRun(actorContent,
                 capturedConfiguration.ContentEncounterId, Guid.NewGuid().ToString("N"), (ulong)runSeed);
         }
 
         /// <summary>
-        /// 按稳定角色编号查询场景表现，未创建或编号不存在时返回空；调用方不取得资源所有权。
+        /// 暂存一次完整的导表角色装配；接纳前不发布到场景索引，失败时释放整组对象。
+        /// 资源句柄晚于宿主释放，避免 Prefab 依赖先于克隆卸载。
         /// </summary>
+        private sealed class DemoActorAssembly : IDisposable
+        {
+            /// <summary>导表组独占的注册与克隆所有者；旧夹具组为空，由暂存组直接拥有视图。</summary>
+            public ActorUnityHost Host;
+            /// <summary>本组借用的表现目录资源。</summary>
+            public ActorPresentationResources Resources;
+            /// <summary>尚未发布的 Demo 包装视图；不持有新的战斗可写状态。</summary>
+            public readonly Dictionary<int, BattleDemoActor> Views = new Dictionary<int, BattleDemoActor>();
+
+            /// <summary>完整撤销未接纳的装配；重复调用保持幂等。</summary>
+            public void Dispose()
+            {
+                if (Host != null)
+                {
+                    Host.Dispose();
+                }
+                else
+                {
+                    ReleaseFixtureViews(Views.Values);
+                }
+
+                Resources?.Dispose();
+                Views.Clear();
+            }
+        }
+
+        /// <summary>
+        /// 在发布前完整暂存导表或旧夹具的角色组；任何创建失败均回收本组而保留当前组。
+        /// 导表来源校验显式 Profile 与遭遇身份，旧夹具按调参槽位使用原有 Prefab。
+        /// </summary>
+        private DemoActorAssembly BuildActorAssembly(
+            BattleDemoConfiguration source, BattleFrozenContent content, BattleDefinition definition, PartyState party)
+        {
+            var assembly = new DemoActorAssembly();
+            try
+            {
+                if (!source.UseLubanContent)
+                {
+                    foreach (var stats in definition.Actors)
+                    {
+                        var slot = Array.FindIndex(source.Actors, item => item.ActorId == stats.ActorId);
+                        if (slot < 0 || slot >= source.ActorPrefabs.Length)
+                        {
+                            throw new BattlePreparationException("旧夹具缺少表现出生槽位：" + stats.ActorId);
+                        }
+
+                        var actor = new BattleDemoActor(stats.ActorId, source.ActorPrefabs[slot], runtimeRoot,
+                            viewCamera, markerMaterial, stats.Team);
+                        assembly.Views.Add(stats.ActorId, actor);
+                        actor.Root.SetActive(false);
+                        InitializeActorView(actor, stats, party);
+                    }
+
+                    return assembly;
+                }
+
+                assembly.Resources = new ActorPresentationResources(source.ActorPresentations);
+                var registry = new ActorRegistry(content.Actors);
+                assembly.Host = new ActorUnityHost(content.Actors, registry, assembly.Resources.Catalog, runtimeRoot);
+                var identities = content.ActorIdentities[source.ContentEncounterId];
+                foreach (var stats in definition.Actors)
+                {
+                    var profileId = source.ResolveActorProfile(stats.ActorId);
+                    var template = content.Actors.Get(profileId);
+                    if (!identities.TryGetValue(stats.ActorId, out var identity)
+                        || template.BattleTemplateId != identity.TemplateId
+                        || !template.HasCapability(ActorCapability.Combat))
+                    {
+                        throw new BattlePreparationException("Actor Profile 与遭遇战斗模板不匹配：" + profileId);
+                    }
+
+                    var member = stats.Team == BattleTeam.Player ? party.ReadSnapshot().GetActor(stats.ActorId) : null;
+                    assembly.Host.Spawn(profileId, stats.ActorId, member?.PersistentActorId ?? "", "local", binding =>
+                    {
+                        // 桥接验证冻结目录和战斗能力；本场成长与资源仍采用 Run 已经冻结的定义和 Party。
+                        var combat = content.CreateBattleActor(binding.Instance, stats.ActorId, stats.Team);
+                        var actor = new BattleDemoActor(stats.ActorId, binding.Root, viewCamera, markerMaterial, combat.Team);
+                        actor.ConfigureControl(assembly.Host);
+                        InitializeActorView(actor, stats, party);
+                        binding.Root.SetActive(false);
+                        assembly.Views.Add(stats.ActorId, actor);
+                    });
+                }
+
+                return assembly;
+            }
+            catch
+            {
+                assembly.Dispose();
+                throw;
+            }
+        }
+
+        /// <summary>从 Party 或冻结定义投影资源并绑定森林表现；不反写核心 HP/Buff。</summary>
+        private void InitializeActorView(BattleDemoActor actor, ActorDefinition stats, PartyState party)
+        {
+            if (forestPresentation)
+            {
+                forestPresentation.BindCharacter(actor.View);
+            }
+
+            var member = stats.Team == BattleTeam.Player ? party.ReadSnapshot().GetActor(stats.ActorId) : null;
+            actor.SetResources(stats, member?.Hp ?? stats.MaxHp, member?.Ep ?? stats.MaxEp);
+        }
+
+        /// <summary>接管已准备完成的视图组，再释放旧组；共享字典保持不变，播放与探索继续读取同一索引。</summary>
+        private void AdoptActorAssembly(DemoActorAssembly assembly)
+        {
+            var previousHost = actorHost;
+            var previousResources = actorResources;
+            var previousViews = actors.Values.ToArray();
+            actors.Clear();
+            foreach (var pair in assembly.Views)
+            {
+                actors.Add(pair.Key, pair.Value);
+            }
+
+            actorHost = assembly.Host;
+            actorResources = assembly.Resources;
+            playerControlLease = null;
+            previousHost?.Dispose();
+            if (previousHost == null)
+            {
+                ReleaseFixtureViews(previousViews);
+            }
+
+            previousResources?.Dispose();
+            foreach (var actor in actors.Values)
+            {
+                actor.Root.SetActive(true);
+            }
+        }
+
+        /// <summary>旧夹具没有 Host，显式停用并释放控制器或未接纳组拥有的根节点；源 Prefab 不受影响。</summary>
+        private static void ReleaseFixtureViews(IEnumerable<BattleDemoActor> views)
+        {
+            foreach (var actor in views)
+            {
+                if (!actor.Root)
+                {
+                    continue;
+                }
+
+                actor.Root.SetActive(false);
+                if (UnityEngine.Application.isPlaying)
+                {
+                    Destroy(actor.Root);
+                }
+                else
+                {
+                    DestroyImmediate(actor.Root);
+                }
+            }
+        }
+
+        /// <summary>自动规划只读取明确控制路由；阵营仅用于战斗目标关系与旧 UI 的适配限制。</summary>
+        private ActorControlMode ResolveActorControl(int actorId)
+        {
+            if (actorHost != null)
+            {
+                return actorHost.Registry.Get(actorId).ControlMode;
+            }
+
+            return fixtureControlModes.TryGetValue(actorId, out var mode) ? mode : ActorControlMode.None;
+        }
+
+        /// <summary>
+        /// 在手动队员的决策开始时交接本地控制；AI 队员始终由 AI 路由消费，不因 Player 阵营打开输入。
+        /// 获取的租约覆盖本次同步输入，控制切换命令会清理旧草稿并使旧租约失效。
+        /// </summary>
+        private bool CanAcceptControlledDecision()
+        {
+            if (Snapshot == null || Snapshot.Phase != BattlePhase.AwaitDecision || !Snapshot.DecisionActorId.HasValue)
+            {
+                return false;
+            }
+
+            var actorId = Snapshot.DecisionActorId.Value;
+            if (Snapshot.GetActor(actorId).Team != BattleTeam.Player)
+            {
+                return false;
+            }
+
+            var mode = ResolveActorControl(actorId);
+            if (mode != ActorControlMode.Player && mode != ActorControlMode.Follow)
+            {
+                return false;
+            }
+
+            if (actorHost == null)
+            {
+                return true;
+            }
+
+            var instance = actorHost.Registry.Get(actorId);
+            if (mode == ActorControlMode.Follow)
+            {
+                actorHost.Registry.TransferPlayerControl(actorId, "local", ActorControlMode.Follow);
+            }
+
+            if (instance.ControllerId != "local")
+            {
+                return false;
+            }
+
+            if (!playerControlLease.HasValue || playerControlLease.Value.InstanceId != actorId
+                || playerControlLease.Value.Revision != instance.ControlRevision)
+            {
+                playerControlLease = actorHost.Registry.AcquireControl(actorId);
+            }
+
+            return actorHost.TryAuthorize(playerControlLease.Value, ActorCapability.Combat);
+        }
+
+        /// <summary>内部手动输入使用接收决策时捕获的租约，拒绝失效控制来源后才调用战斗提交命令。</summary>
+        private BattleSessionReply SubmitControlledPlayerAction(
+            long expectedSessionId, BattleActionIntent intent, BattlePresentedMovement movement)
+        {
+            if (actorHost == null)
+            {
+                return GameArchitecture.Interface.SendCommand(
+                    new SubmitBattleActionCommand(expectedSessionId, intent, movement));
+            }
+
+            if (!playerControlLease.HasValue)
+            {
+                return new BattleSessionReply(false, "MissingActorControlLease");
+            }
+
+            return SubmitActorAction(playerControlLease.Value, expectedSessionId, intent, movement);
+        }
+
+        /// <summary>
+        /// 程序化手动输入必须携带原始租约；旧版本、其他 Registry、已释放角色和非当前角色均被拒绝。
+        /// 此门禁不替代 BattleSession 对会话、决策令牌、HP 和 Buff 的权威校验。
+        /// </summary>
+        public BattleSessionReply SubmitActorAction(
+            ActorControlLease lease, long expectedSessionId, BattleActionIntent intent,
+            BattlePresentedMovement movement = null)
+        {
+            if (!GameplayReady || Paused || Mode != BattleDemoMode.Battle || intent == null
+                || actorHost == null || lease.Mode != ActorControlMode.Player || lease.ControllerId != "local"
+                || lease.InstanceId != intent.ActorId || !actorHost.TryAuthorize(lease, ActorCapability.Combat))
+            {
+                return new BattleSessionReply(false, "InvalidActorControlLease");
+            }
+
+            return GameArchitecture.Interface.SendCommand(
+                new SubmitBattleActionCommand(expectedSessionId, intent, movement));
+        }
+
+        /// <summary>
+        /// 在可交互的探索或决策边界切换玩家队员 Player/AI；不重建 Actor，也不调用战斗资源修改接口。
+        /// 旧玩家来源原子释放为 AI，旧草稿与租约立即撤销；探索领队同步使用现有跟随流程。
+        /// </summary>
+        public bool TrySetActorControl(int actorId, ActorControlMode mode)
+        {
+            if (!GameplayReady || Paused || actorHost == null || !actors.TryGetValue(actorId, out var view)
+                || !view.IsAlive || view.Team != BattleTeam.Player
+                || mode != ActorControlMode.Player && mode != ActorControlMode.AI
+                || Mode != BattleDemoMode.Exploration && Mode != BattleDemoMode.Battle
+                || Mode == BattleDemoMode.Exploration && exploration.IsAttacking
+                || Mode == BattleDemoMode.Battle && Snapshot.Phase != BattlePhase.AwaitDecision)
+            {
+                return false;
+            }
+
+            if (mode == ActorControlMode.Player)
+            {
+                actorHost.Registry.TransferPlayerControl(actorId, "local", ActorControlMode.AI);
+                if (Mode == BattleDemoMode.Exploration)
+                {
+                    exploration.SetLeader(actorId);
+                    FollowLeader(actorId);
+                }
+            }
+            else
+            {
+                actorHost.Registry.SetControl(actorId, mode, "local");
+            }
+
+            playerControlLease = null;
+            stoppedAiToken = -1;
+            ClearDraft();
+            InvalidateInputLatch();
+            return true;
+        }
+
+        /// <summary>按稳定角色编号查询场景表现，未创建或编号不存在时返回空；调用方不取得资源所有权。</summary>
         public BattleDemoActor GetActor(int actorId)
         {
             return actors.TryGetValue(actorId, out var actor) ? actor : null;
@@ -574,26 +898,17 @@ namespace ATFramework.Unity.Battle.Demo
                 : run.Catalog.GetEncounter(activeConfiguration.ContentEncounterId).Initial.Definition;
             var party = journey?.Party ?? run?.Party ?? new PartyState(definition);
             journey = journey ?? new BattleDemoJourney(run, party);
-            for (var index = 0; index < BattleDemoGeometry.ActorCount; index++)
+            if (activeConfiguration.UseLubanContent)
             {
-                var actor = new BattleDemoActor(
-                    index + 1,
-                    activeConfiguration.ActorPrefabs[index],
-                    runtimeRoot,
-                    viewCamera,
-                    markerMaterial
-                );
-                if (forestPresentation)
+                actorContent = actorContent ?? BattleContentResources.Load();
+                if (run.Catalog.ContentId != actorContent.ContentHash)
                 {
-                    forestPresentation.BindCharacter(actor.View);
+                    throw new BattlePreparationException("跨地图 Actor 内容与当前 Run 版本不同，请重新开始旅程。");
                 }
 
-                var stats = definition.Actors.First(item => item.ActorId == actor.ActorId);
-                var member = stats.Team == BattleTeam.Player ? party.ReadSnapshot().GetActor(stats.ActorId) : null;
-                actor.SetResources(stats, member?.Hp ?? stats.MaxHp, member?.Ep ?? stats.MaxEp);
-                actors.Add(actor.ActorId, actor);
             }
 
+            AdoptActorAssembly(BuildActorAssembly(activeConfiguration, actorContent, definition, party));
             SetSpawnPositions();
             Physics.SyncTransforms();
             feedback = new BattleDemoFeedback(runtimeRoot, markerMaterial, actors, () => panel);
@@ -610,7 +925,7 @@ namespace ATFramework.Unity.Battle.Demo
                 space,
                 actors,
                 viewCamera,
-                () => GameplayReady && Mode == BattleDemoMode.Battle && !Paused,
+                () => GameplayReady && Mode == BattleDemoMode.Battle && !Paused && CanAcceptControlledDecision(),
                 runtimeRoot,
                 markerMaterial,
                 (id, intent) => GameArchitecture.Interface.SendQuery(new EvaluateBattleActionQuery(id, intent)),
@@ -618,7 +933,7 @@ namespace ATFramework.Unity.Battle.Demo
                     id,
                     intent,
                     movement
-                ) => GameArchitecture.Interface.SendCommand(new SubmitBattleActionCommand(id, intent, movement)),
+                ) => SubmitControlledPlayerAction(id, intent, movement),
                 sound => feedback?.Sound(sound),
                 SetMessage,
                 () => message,
@@ -971,7 +1286,9 @@ namespace ATFramework.Unity.Battle.Demo
                 return;
             }
 
-            if (Snapshot.GetActor(Snapshot.DecisionActorId.Value).Team == BattleTeam.Enemy)
+            var decisionActorId = Snapshot.DecisionActorId.Value;
+            var controlMode = ResolveActorControl(decisionActorId);
+            if (controlMode == ActorControlMode.AI)
             {
                 if (!AutomaticEnemyTurns)
                 {
@@ -983,9 +1300,20 @@ namespace ATFramework.Unity.Battle.Demo
                     return;
                 }
 
+                var lease = actorHost?.Registry.AcquireControl(decisionActorId);
+                if (lease.HasValue && !actorHost.TryAuthorize(lease.Value, ActorCapability.Combat))
+                {
+                    return;
+                }
+
                 var plannedDecision = session.PlanAi(session.SessionId, planningClock);
                 if (plannedDecision.Accepted && plannedDecision.Intent != null)
                 {
+                    if (lease.HasValue && !actorHost.TryAuthorize(lease.Value, ActorCapability.Combat))
+                    {
+                        return;
+                    }
+
                     var reply = GameArchitecture.Interface.SendCommand(
                         new SubmitBattleActionCommand(session.SessionId, plannedDecision.Intent)
                     );
@@ -994,14 +1322,20 @@ namespace ATFramework.Unity.Battle.Demo
                         return;
                     }
 
-                    SetMessage("敌方行动拒绝：" + reply.Reason);
+                    SetMessage("AI 行动拒绝：" + reply.Reason);
                 }
                 else
                 {
-                    SetMessage("敌方规划失败：" + plannedDecision.Reason);
+                    SetMessage("AI 规划失败：" + plannedDecision.Reason);
                 }
 
                 stoppedAiToken = Snapshot.DecisionToken ?? -1;
+                return;
+            }
+
+            if (!CanAcceptControlledDecision())
+            {
+                ClearDraft();
                 return;
             }
 
@@ -1246,8 +1580,8 @@ namespace ATFramework.Unity.Battle.Demo
         }
 
         /// <summary>
-        /// 完整重置前先捕获并验证新配置；遭遇流程交接成功后才销毁旧副本。
-        /// 交接失败只销毁新副本；此入口与继续使用本场冻结初态的 Retry 分开。
+        /// 完整重置前捕获配置并暂存整组新视图，允许导表与旧夹具来源互换。
+        /// 遭遇交接成功后才替换角色并撤销旧注册；准备或交接失败只释放未接纳组。
         /// </summary>
         public void DebugResetDemo()
         {
@@ -1258,13 +1592,22 @@ namespace ATFramework.Unity.Battle.Demo
 
             // 先捕获并校验；对象交接成功后才释放上一份配置，Retry 继续使用本场冻结值。
             var nextConfiguration = CaptureConfiguration();
+            var previousContent = actorContent;
+            DemoActorAssembly nextAssembly = null;
             RunState nextRun;
             try
             {
                 nextRun = CaptureRun(nextConfiguration);
+                var definition = nextRun == null
+                    ? nextConfiguration.CaptureDefinition()
+                    : nextRun.Catalog.GetEncounter(nextConfiguration.ContentEncounterId).Initial.Definition;
+                var nextParty = nextRun?.Party ?? new PartyState(definition);
+                nextAssembly = BuildActorAssembly(nextConfiguration, actorContent, definition, nextParty);
             }
             catch
             {
+                nextAssembly?.Dispose();
+                actorContent = previousContent;
                 Destroy(nextConfiguration);
                 throw;
             }
@@ -1273,6 +1616,12 @@ namespace ATFramework.Unity.Battle.Demo
             ResetConfirmation = false;
             if (encounter.Reset(nextConfiguration, nextRun, nextConfiguration.ContentEncounterId))
             {
+                AdoptActorAssembly(nextAssembly);
+                SetSpawnPositions();
+                Physics.SyncTransforms();
+                exploration.SetLeader(1);
+                FollowLeader(1);
+
                 journey = new BattleDemoJourney(nextRun, encounter.Party);
                 BattleDemoJourney.ClearPending();
                 if (previousConfiguration)
@@ -1282,6 +1631,8 @@ namespace ATFramework.Unity.Battle.Demo
             }
             else
             {
+                nextAssembly?.Dispose();
+                actorContent = previousContent;
                 Destroy(nextConfiguration);
             }
         }
@@ -1357,6 +1708,7 @@ namespace ATFramework.Unity.Battle.Demo
         private void ResetEnemyDecision()
         {
             stoppedAiToken = -1;
+            playerControlLease = null;
         }
 
         /// <summary>
@@ -1415,27 +1767,48 @@ namespace ATFramework.Unity.Battle.Demo
         }
 
         /// <summary>
-        /// 停用并销毁指定旧角色根节点，再按当前冻结资源建立替代视图；返回后由遭遇流程更新索引。
+        /// 按实例持有的表现身份重建视图；成功后才释放旧对象，核心身份和控制租约保持不变。
         /// </summary>
         private BattleDemoActor RecreateActor(int actorId)
         {
             var previous = GetActor(actorId);
-            if (previous?.Root)
+            if (previous == null)
             {
-                previous.Root.SetActive(false);
-                Destroy(previous.Root);
+                throw new BattlePreparationException("缺少待恢复角色：" + actorId);
             }
 
-            var actor = new BattleDemoActor(
-                actorId,
-                activeConfiguration.ActorPrefabs[actorId - 1],
-                runtimeRoot,
-                viewCamera,
-                markerMaterial
-            );
+            BattleDemoActor actor = null;
+            if (actorHost != null)
+            {
+                actorHost.RecreateView(actorId, binding =>
+                {
+                    actor = new BattleDemoActor(actorId, binding.Root, viewCamera, markerMaterial, previous.Team);
+                    actor.ConfigureControl(actorHost);
+                    if (forestPresentation)
+                    {
+                        forestPresentation.BindCharacter(actor.View);
+                    }
+                });
+                return actor;
+            }
+
+            var slot = Array.FindIndex(activeConfiguration.Actors, item => item.ActorId == actorId);
+            if (slot < 0 || slot >= activeConfiguration.ActorPrefabs.Length)
+            {
+                throw new BattlePreparationException("旧夹具缺少表现出生槽位：" + actorId);
+            }
+
+            actor = new BattleDemoActor(actorId, activeConfiguration.ActorPrefabs[slot], runtimeRoot,
+                viewCamera, markerMaterial, previous.Team);
             if (forestPresentation)
             {
                 forestPresentation.BindCharacter(actor.View);
+            }
+
+            if (previous.Root)
+            {
+                previous.Root.SetActive(false);
+                Destroy(previous.Root);
             }
 
             return actor;
@@ -1557,6 +1930,8 @@ namespace ATFramework.Unity.Battle.Demo
             }
 
             playback?.Cancel();
+            actorHost?.Dispose();
+            actorResources?.Dispose();
             feedback?.Dispose();
             actionRange?.Dispose();
             fireballCircle?.Dispose();
@@ -1617,7 +1992,7 @@ namespace ATFramework.Unity.Battle.Demo
             get
             {
                 var text = new StringBuilder();
-                foreach (var actor in actors.Values.Where(actor => actor.ActorId <= 2).OrderBy(actor => actor.ActorId))
+                foreach (var actor in actors.Values.Where(actor => actor.Team == BattleTeam.Player).OrderBy(actor => actor.ActorId))
                 {
                     text.Append(actor.ActorId == LeaderActorId ? "领队 " : "队员 ").Append(actor.DisplayName).Append(
                         "   HP "

@@ -10,6 +10,14 @@ const beans = new Map([...schema.matchAll(/<bean name="([^"]+)"[^>]*>([\s\S]*?)<
   .map(match => [match[1], [...match[2].matchAll(/<var name="([^"]+)" type="([^"]+)"/g)]
     .map(field => [field[1], field[2]])]));
 const rows = {
+  ActorProfile: [
+    ['hero.front', '蕾姆', 'Character', 'Player', 'Player', true, true, false, 'H01', 'hero.front', 'FullCandidates', 2.5, ''],
+    ['hero.mage', '优衣', 'Character', 'Player', 'Follow', true, true, false, 'H02', 'hero.mage', 'FullCandidates', 2.5, ''],
+    ['enemy.front', '怜', 'Enemy', 'Enemy', 'AI', true, true, false, 'E01', 'enemy.front', 'FullCandidates', 2, ''],
+    ['enemy.ranged', '拉姆', 'Enemy', 'Enemy', 'AI', true, true, false, 'E02', 'enemy.ranged', 'StationaryFirst', 2, ''],
+    ['npc.villager', '村民', 'Npc', 'Neutral', 'None', true, false, true, 'H01', '', 'FullCandidates', 1.5, 'demo.villager.greeting'],
+    ['boss.ruins', '遗迹守卫', 'Boss', 'Enemy', 'AI', true, true, false, 'E01', 'enemy.front', 'StationaryFirst', 1.5, ''],
+  ],
   Actor: [
     ['hero.front', 'H01', 160, 0, 30, 0, 8, 6, 100, 5, 1.2, 0.35, 'attack,defend,wait,demo.battlecry,demo.guard,demo.thorns,demo.armorbreak,demo.berserk', 'H01'],
     ['hero.mage', 'H02', 110, 60, 18, 30, 5, 8, 90, 4, 5.5, 0.35, 'attack,defend,wait,fireball,bolt,heal,poison,fury,burn,vigor,remove.fury,remove.empowered,remove.fury.source,demo.regeneration,demo.weakness,demo.slow,demo.cleanse', 'H02'],

@@ -1,7 +1,7 @@
 {
   "name": "ATFramework.Battle.Content.Luban",
   "rootNamespace": "ATFramework.Battle.Content",
-  "references": ["ATFramework.Battle.Core", "ATFramework.Battle.Content.LubanGenerated", "ATFramework.Battle.Content.LubanRuntime"],
+  "references": ["ATFramework.Battle.Core", "ATFramework.Actors.Core", "ATFramework.Battle.Content.LubanGenerated", "ATFramework.Battle.Content.LubanRuntime"],
   "autoReferenced": false,
   "noEngineReferences": true
 }

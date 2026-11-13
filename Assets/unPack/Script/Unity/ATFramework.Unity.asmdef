@@ -3,6 +3,7 @@
   "rootNamespace": "ATFramework.Unity",
   "references": [
     "ATFramework.Application",
+    "ATFramework.Actors.Core",
     "ATFramework.Battle.Core",
     "ATFramework.Presentation",
     "QFramework",

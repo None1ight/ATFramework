@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using ATFramework.Actors;
 
 namespace ATFramework.Battle.Content
 {
@@ -25,6 +27,10 @@ namespace ATFramework.Battle.Content
     /// </summary>
     public sealed class BattleFrozenContent
     {
+        /// <summary>内部冻结战斗原型，外部必须通过显式实例映射取得本场定义。</summary>
+        private readonly IReadOnlyDictionary<string, ActorDefinition> _combatTemplates;
+        /// <summary>通用角色冻结目录，含无战斗能力的 NPC；与本次战斗内容拥有相同内容身份。</summary>
+        public ActorCatalog Actors { get; }
         /// <summary>加载时建立的遭遇初态，只由构造器写入，随整个目录一起失效。</summary>
         private readonly IReadOnlyDictionary<string, BattleInitialSnapshot> _encounters;
 
@@ -54,10 +60,15 @@ namespace ATFramework.Battle.Content
             IEnumerable<BattleContentSource> sources,
             IDictionary<string, IReadOnlyDictionary<int, BattleContentActorIdentity>> identities,
             BattleBuffCatalog buffs,
-            IEnumerable<BattleContentRelicLevel> relics
+            IEnumerable<BattleContentRelicLevel> relics,
+            ActorCatalog actors,
+            IDictionary<string, ActorDefinition> combatTemplates
         )
         {
             ContentHash = contentHash;
+            Actors = actors;
+            _combatTemplates = new ReadOnlyDictionary<string, ActorDefinition>(
+                new Dictionary<string, ActorDefinition>(combatTemplates, StringComparer.Ordinal));
             Buffs = buffs;
             Relics = new ReadOnlyCollection<BattleContentRelicLevel>(new List<BattleContentRelicLevel>(relics));
             Abilities = new ReadOnlyCollection<BattleAbilityDefinition>(new List<BattleAbilityDefinition>(abilities));
@@ -70,6 +81,39 @@ namespace ATFramework.Battle.Content
             Sources = new ReadOnlyCollection<BattleContentSource>(new List<BattleContentSource>(sources));
             ActorIdentities = new ReadOnlyDictionary<string, IReadOnlyDictionary<int, BattleContentActorIdentity>>(
                 new Dictionary<string, IReadOnlyDictionary<int, BattleContentActorIdentity>>(identities)
+            );
+        }
+
+        /// <summary>
+        /// 将仍存活的世界角色映射为本场战斗定义；不复制战斗运行状态，HP/Buff 继续由 BattleWorld 持有。
+        /// 显式传入本场 ID 和阵营，NPC 和其他冻结目录的实例不得误入当前战斗。
+        /// </summary>
+        public ActorDefinition CreateBattleActor(ActorInstance actor, int battleActorId, BattleTeam team)
+        {
+            if (actor == null || !actor.IsSpawned || !actor.Template.HasCapability(ActorCapability.Combat))
+            {
+                throw new ArgumentException("只有存活且具有战斗能力的 Actor 可以进入战斗", nameof(actor));
+            }
+
+            if (!Actors.TryGet(actor.Template.Id, out var template) || !ReferenceEquals(template, actor.Template))
+            {
+                throw new ArgumentException("Actor 与战斗目录必须使用同一次冻结内容", nameof(actor));
+            }
+
+            if (battleActorId <= 0 || !Enum.IsDefined(typeof(BattleTeam), team))
+            {
+                throw new ArgumentException("本场 ActorId 必须为正数，BattleTeam 必须有效");
+            }
+
+            var combat = _combatTemplates[template.BattleTemplateId];
+            var strategy = template.AiStrategy == ActorAiStrategy.StationaryFirst
+                ? BattleAiStrategy.StationaryFirst
+                : BattleAiStrategy.FullCandidates;
+            return new ActorDefinition(
+                battleActorId, template.DisplayName, team, combat.MaxHp, combat.MaxEp, combat.Attack,
+                combat.MagicAttack, combat.Defense, combat.MagicDefense, combat.Speed,
+                combat.MovementBudget, combat.AttackRange, radius: combat.Radius,
+                aiStrategy: strategy, abilities: combat.Abilities
             );
         }
 

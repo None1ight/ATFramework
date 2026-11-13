@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b04c543dd43249f59e02d2d522dec2b, type: 3}
+  m_Name: ActorPresentations
+  m_EditorClassIdentifier:
+  Bindings:
+  - PresentationId: H01
+    Prefab: {fileID: 7270449869099398161, guid: a83574fd2137f4c14bd2da05a97018e4, type: 3}
+  - PresentationId: H02
+    Prefab: {fileID: 3170131308097389647, guid: 18bf345b432e34af6a469a5d201e5b53, type: 3}
+  - PresentationId: E01
+    Prefab: {fileID: 5919297065304789566, guid: d3f75b7dfbfdc48bb9886b917ba42d90, type: 3}
+  - PresentationId: E02
+    Prefab: {fileID: 3163417863041706754, guid: aa08ce616b6a54c55888f9a303e81351, type: 3}

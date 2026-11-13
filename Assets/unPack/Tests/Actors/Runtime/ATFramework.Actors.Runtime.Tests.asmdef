@@ -1,0 +1,10 @@
+{
+  "name": "ATFramework.Actors.Runtime.Tests",
+  "rootNamespace": "ATFramework.Tests.Actors",
+  "references": [
+    "ATFramework.Actors.Core",
+    "ATFramework.Unity"
+  ],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}
