@@ -1,0 +1,19 @@
+{
+  "Diagnostics": [
+    {
+      "Cell": "F4",
+      "Code": "UnsupportedContextRule",
+      "FieldPath": "healBp",
+      "Message": "当前核心上下文仅修饰伤害，治疗必须为 10000 BP",
+      "RecordId": "sample.burn.multiplier",
+      "ReferenceChain": [
+        "ContextRule/sample.burn.multiplier/healBp"
+      ],
+      "Table": "ContextRule",
+      "Workbook": "Data/ContextRule上下文规则配置表.xlsx",
+      "Worksheet": "ContextRule"
+    }
+  ],
+  "Stage": "Adapter",
+  "Success": false
+}

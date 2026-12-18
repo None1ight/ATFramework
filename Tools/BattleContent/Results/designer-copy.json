@@ -1,0 +1,33 @@
+{
+  "Success": true,
+  "ContentHash": "05ef2454e550d3064bf9d29dd0e46c7d2adf7566c67164935777ab5474be7275",
+  "AbilityId": "bolt.designer",
+  "Expected": 13,
+  "Actual": 13,
+  "Chain": [
+    {
+      "Table": "Actor",
+      "RecordId": "hero.mage",
+      "FieldPath": "abilities",
+      "Workbook": "Data/Actor\u89D2\u8272\u914D\u7F6E\u8868.xlsx",
+      "Worksheet": "Actor",
+      "Cell": "N5"
+    },
+    {
+      "Table": "Ability",
+      "RecordId": "bolt.designer",
+      "FieldPath": "id",
+      "Workbook": "Data/Ability\u6280\u80FD\u914D\u7F6E\u8868.xlsx",
+      "Worksheet": "Ability",
+      "Cell": "B27"
+    },
+    {
+      "Table": "Ability",
+      "RecordId": "bolt.designer",
+      "FieldPath": "effects[0].amount",
+      "Workbook": "Data/Ability\u6280\u80FD\u914D\u7F6E\u8868.xlsx",
+      "Worksheet": "Ability",
+      "Cell": "O27"
+    }
+  ]
+}

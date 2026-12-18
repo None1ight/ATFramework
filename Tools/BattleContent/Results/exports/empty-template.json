@@ -1,0 +1,20 @@
+{
+  "Diagnostics": [
+    {
+      "Cell": "D5",
+      "Code": "MissingReference",
+      "FieldPath": "templateId",
+      "Message": "引用不存在：Actor/",
+      "RecordId": "demo.h02",
+      "ReferenceChain": [
+        "Spawn/demo.h02/templateId",
+        "Actor/"
+      ],
+      "Table": "Spawn",
+      "Workbook": "Data/Spawn出场配置表.xlsx",
+      "Worksheet": "Spawn"
+    }
+  ],
+  "Stage": "Structure",
+  "Success": false
+}

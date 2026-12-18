@@ -1,0 +1,19 @@
+{
+  "Diagnostics": [
+    {
+      "Cell": "O8",
+      "Code": "UnknownBean",
+      "FieldPath": "effects[0].$type",
+      "Message": "未知 Effect Bean：ScriptEffect",
+      "RecordId": "bolt",
+      "ReferenceChain": [
+        "Ability/bolt/effects[0].$type"
+      ],
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    }
+  ],
+  "Stage": "Structure",
+  "Success": false
+}

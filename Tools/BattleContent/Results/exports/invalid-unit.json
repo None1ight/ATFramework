@@ -1,0 +1,32 @@
+{
+  "Diagnostics": [
+    {
+      "Cell": "G9",
+      "Code": "InvalidUnit",
+      "FieldPath": "unit",
+      "Message": "平加和覆盖必须匹配属性单位",
+      "RecordId": "movement.flat.1m",
+      "ReferenceChain": [
+        "Modifier/movement.flat.1m/unit"
+      ],
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier属性修改器配置表.xlsx",
+      "Worksheet": "Modifier"
+    },
+    {
+      "Cell": "H9",
+      "Code": "InvalidUnit",
+      "FieldPath": "metresValue",
+      "Message": "非米制操作不能携带米制值",
+      "RecordId": "movement.flat.1m",
+      "ReferenceChain": [
+        "Modifier/movement.flat.1m/metresValue"
+      ],
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier属性修改器配置表.xlsx",
+      "Worksheet": "Modifier"
+    }
+  ],
+  "Stage": "Adapter",
+  "Success": false
+}

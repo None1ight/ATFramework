@@ -1,0 +1,32 @@
+{
+  "Diagnostics": [
+    {
+      "Cell": "D5",
+      "Code": "InvalidAt",
+      "FieldPath": "intervalAt",
+      "Message": "逻辑 AT 必须非负且按速度折算不溢出",
+      "RecordId": "sample.burn",
+      "ReferenceChain": [
+        "Buff/sample.burn/intervalAt"
+      ],
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "S5",
+      "Code": "InvalidValue",
+      "FieldPath": "tickCount",
+      "Message": "数值超出该字段的有效范围",
+      "RecordId": "sample.burn",
+      "ReferenceChain": [
+        "Buff/sample.burn/tickCount"
+      ],
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    }
+  ],
+  "Stage": "Adapter",
+  "Success": false
+}

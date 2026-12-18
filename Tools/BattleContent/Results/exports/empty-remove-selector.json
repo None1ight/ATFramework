@@ -1,0 +1,19 @@
+{
+  "Diagnostics": [
+    {
+      "Cell": "O14",
+      "Code": "InvalidBuffSelector",
+      "FieldPath": "effects[0]",
+      "Message": "移除 Buff 必须声明 buffId、requiredTag 或 sourceKey，所有非空条件共同匹配",
+      "RecordId": "remove.fury",
+      "ReferenceChain": [
+        "Ability/remove.fury/effects[0]"
+      ],
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    }
+  ],
+  "Stage": "Adapter",
+  "Success": false
+}

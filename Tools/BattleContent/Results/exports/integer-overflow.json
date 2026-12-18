@@ -1,0 +1,19 @@
+{
+  "Diagnostics": [
+    {
+      "Cell": "F4",
+      "Code": "InvalidScalar",
+      "FieldPath": "attack",
+      "Message": "无法解析 int：2147483648",
+      "RecordId": "hero.front",
+      "ReferenceChain": [
+        "Actor/hero.front/attack"
+      ],
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    }
+  ],
+  "Stage": "Structure",
+  "Success": false
+}

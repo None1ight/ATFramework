@@ -1,0 +1,19 @@
+{
+  "Diagnostics": [
+    {
+      "Cell": "F4",
+      "Code": "UnsupportedMergeScope",
+      "FieldPath": "mergeScope",
+      "Message": "首版只支持每来源独立层池",
+      "RecordId": "sample.fury",
+      "ReferenceChain": [
+        "Buff/sample.fury/mergeScope"
+      ],
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    }
+  ],
+  "Stage": "Adapter",
+  "Success": false
+}

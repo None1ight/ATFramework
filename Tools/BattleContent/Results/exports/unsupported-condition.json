@@ -1,0 +1,19 @@
+{
+  "Diagnostics": [
+    {
+      "Cell": "C4",
+      "Code": "UnsupportedCondition",
+      "FieldPath": "condition.$type",
+      "Message": "当前核心不能表达该条件，拒绝近似转换",
+      "RecordId": "sample.burn.multiplier",
+      "ReferenceChain": [
+        "ContextRule/sample.burn.multiplier/condition.$type"
+      ],
+      "Table": "ContextRule",
+      "Workbook": "Data/ContextRule上下文规则配置表.xlsx",
+      "Worksheet": "ContextRule"
+    }
+  ],
+  "Stage": "Adapter",
+  "Success": false
+}

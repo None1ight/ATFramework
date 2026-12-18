@@ -1,0 +1,19 @@
+{
+  "Diagnostics": [
+    {
+      "Cell": "C4",
+      "Code": "InvalidScalar",
+      "FieldPath": "condition.children[0].thresholdBp",
+      "Message": "无法解析 int：not-an-int",
+      "RecordId": "sample.burn.multiplier",
+      "ReferenceChain": [
+        "ContextRule/sample.burn.multiplier/condition.children[0].thresholdBp"
+      ],
+      "Table": "ContextRule",
+      "Workbook": "Data/ContextRule上下文规则配置表.xlsx",
+      "Worksheet": "ContextRule"
+    }
+  ],
+  "Stage": "Structure",
+  "Success": false
+}

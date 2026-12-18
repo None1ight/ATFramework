@@ -1,0 +1,19 @@
+{
+  "Diagnostics": [
+    {
+      "Cell": "O8",
+      "Code": "InvalidBeanShape",
+      "FieldPath": "effects[0]",
+      "Message": "Bean 参数数量不匹配",
+      "RecordId": "bolt",
+      "ReferenceChain": [
+        "Ability/bolt/effects[0]"
+      ],
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    }
+  ],
+  "Stage": "Structure",
+  "Success": false
+}

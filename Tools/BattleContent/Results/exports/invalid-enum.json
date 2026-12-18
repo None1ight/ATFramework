@@ -1,0 +1,19 @@
+{
+  "Diagnostics": [
+    {
+      "Cell": "D8",
+      "Code": "InvalidEnum",
+      "FieldPath": "targetKind",
+      "Message": "未知 TargetKind：NoSuchTarget",
+      "RecordId": "bolt",
+      "ReferenceChain": [
+        "Ability/bolt/targetKind"
+      ],
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    }
+  ],
+  "Stage": "Structure",
+  "Success": false
+}

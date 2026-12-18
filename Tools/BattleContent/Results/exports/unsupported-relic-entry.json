@@ -1,0 +1,19 @@
+{
+  "Diagnostics": [
+    {
+      "Cell": "G6",
+      "Code": "UnsupportedRelicOnEnter",
+      "FieldPath": "onEnter",
+      "Message": "当前 Run/Core 没有入场效果执行入口，拒绝忽略",
+      "RecordId": "ember.charm.1",
+      "ReferenceChain": [
+        "Relic/ember.charm.1/onEnter"
+      ],
+      "Table": "Relic",
+      "Workbook": "Data/Relic遗物配置表.xlsx",
+      "Worksheet": "Relic"
+    }
+  ],
+  "Stage": "Adapter",
+  "Success": false
+}

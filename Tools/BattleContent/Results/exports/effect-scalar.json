@@ -1,0 +1,19 @@
+{
+  "Diagnostics": [
+    {
+      "Cell": "O8",
+      "Code": "InvalidScalar",
+      "FieldPath": "effects[0].amount",
+      "Message": "无法解析 int：not-an-int",
+      "RecordId": "bolt",
+      "ReferenceChain": [
+        "Ability/bolt/effects[0].amount"
+      ],
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    }
+  ],
+  "Stage": "Structure",
+  "Success": false
+}

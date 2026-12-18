@@ -1,0 +1,20 @@
+{
+  "Diagnostics": [
+    {
+      "Cell": "O10",
+      "Code": "MissingReference",
+      "FieldPath": "effects[0].statusId",
+      "Message": "引用不存在：Status/missing.status",
+      "RecordId": "poison",
+      "ReferenceChain": [
+        "Ability/poison/effects[0].statusId",
+        "Status/missing.status"
+      ],
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    }
+  ],
+  "Stage": "Structure",
+  "Success": false
+}

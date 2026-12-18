@@ -1,0 +1,20 @@
+{
+  "Diagnostics": [
+    {
+      "Cell": "N5",
+      "Code": "MissingReference",
+      "FieldPath": "abilities[1]",
+      "Message": "引用不存在：Ability/missing.ability",
+      "RecordId": "hero.mage",
+      "ReferenceChain": [
+        "Actor/hero.mage/abilities[1]",
+        "Ability/missing.ability"
+      ],
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    }
+  ],
+  "Stage": "Structure",
+  "Success": false
+}

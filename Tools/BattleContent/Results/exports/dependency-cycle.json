@@ -1,0 +1,21 @@
+{
+  "Diagnostics": [
+    {
+      "Cell": "I4",
+      "Code": "DependencyCycle",
+      "FieldPath": "sourceAttribute",
+      "Message": "实时属性依赖环",
+      "RecordId": "attack.flat.10",
+      "ReferenceChain": [
+        "Modifier/attack.flat.10/sourceAttribute",
+        "Modifier/defense.from.attack/sourceAttribute",
+        "Modifier/attack.flat.10/sourceAttribute"
+      ],
+      "Table": "Modifier",
+      "Workbook": "Data/Modifier属性修改器配置表.xlsx",
+      "Worksheet": "Modifier"
+    }
+  ],
+  "Stage": "Adapter",
+  "Success": false
+}

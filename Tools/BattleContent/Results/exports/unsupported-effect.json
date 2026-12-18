@@ -1,0 +1,19 @@
+{
+  "Diagnostics": [
+    {
+      "Cell": "O8",
+      "Code": "UnsupportedEffectKind",
+      "FieldPath": "effects[0].$type",
+      "Message": "核心未实现的效果：script",
+      "RecordId": "bolt",
+      "ReferenceChain": [
+        "Ability/bolt/effects[0].$type"
+      ],
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    }
+  ],
+  "Stage": "Adapter",
+  "Success": false
+}

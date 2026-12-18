@@ -1,0 +1,19 @@
+{
+  "Diagnostics": [
+    {
+      "Cell": "C4",
+      "Code": "UnknownBean",
+      "FieldPath": "condition.children[1].$type",
+      "Message": "未知 Condition Bean：ScriptCondition",
+      "RecordId": "sample.burn.multiplier",
+      "ReferenceChain": [
+        "ContextRule/sample.burn.multiplier/condition.children[1].$type"
+      ],
+      "Table": "ContextRule",
+      "Workbook": "Data/ContextRule上下文规则配置表.xlsx",
+      "Worksheet": "ContextRule"
+    }
+  ],
+  "Stage": "Structure",
+  "Success": false
+}

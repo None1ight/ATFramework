@@ -1,0 +1,19 @@
+{
+  "Diagnostics": [
+    {
+      "Cell": "E5",
+      "Code": "InvalidBasisPoints",
+      "FieldPath": "probabilityBp",
+      "Message": "概率必须为 0..10000 BP",
+      "RecordId": "sample.crit.burn",
+      "ReferenceChain": [
+        "ReactionRule/sample.crit.burn/probabilityBp"
+      ],
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule反应规则配置表.xlsx",
+      "Worksheet": "ReactionRule"
+    }
+  ],
+  "Stage": "Adapter",
+  "Success": false
+}

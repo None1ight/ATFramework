@@ -1,0 +1,20 @@
+{
+  "Diagnostics": [
+    {
+      "Cell": "H4",
+      "Code": "MissingReference",
+      "FieldPath": "mods[0]",
+      "Message": "引用不存在：Modifier/missing.modifier",
+      "RecordId": "sample.fury",
+      "ReferenceChain": [
+        "Buff/sample.fury/mods[0]",
+        "Modifier/missing.modifier"
+      ],
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    }
+  ],
+  "Stage": "Structure",
+  "Success": false
+}

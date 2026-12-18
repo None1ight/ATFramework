@@ -1,0 +1,237 @@
+{
+  "Success": true,
+  "ContractVersion": "battle-content-c01-buff-actor-v1",
+  "ContentHash": "76fc8ce42e6e6bb033c634d481a0331d997ba2c3659401c82d74b92025294427",
+  "Discovered": 36,
+  "Executed": 36,
+  "Passed": 36,
+  "Failed": 0,
+  "Assemblies": [
+    "ATFramework.Battle.Core",
+    "ATFramework.Battle.Content.LubanRuntime",
+    "ATFramework.Battle.Content.LubanGenerated",
+    "ATFramework.Battle.Content.Luban",
+    "ATFramework.Actors.Core"
+  ],
+  "Vigor": {
+    "BuffId": "sample.vigor",
+    "AbilityId": "vigor",
+    "InitialHp": 110,
+    "BuffedMaxHp": 160,
+    "HpAfterApply": 110,
+    "HpAfterHeal": 145,
+    "HpAfterRefresh": 145,
+    "BaseMaxHp": 110
+  },
+  "RemoveBuff": [
+    {
+      "AbilityId": "remove.fury",
+      "BuffId": "sample.fury",
+      "RequiredTag": "",
+      "SourceKey": "",
+      "BeforeCount": 2,
+      "AfterCount": 1,
+      "Attack": 18
+    },
+    {
+      "AbilityId": "remove.empowered",
+      "BuffId": "",
+      "RequiredTag": "empowered",
+      "SourceKey": "",
+      "BeforeCount": 2,
+      "AfterCount": 1,
+      "Attack": 18
+    },
+    {
+      "AbilityId": "remove.fury.source",
+      "BuffId": "sample.fury",
+      "RequiredTag": "empowered",
+      "SourceKey": "0:1:24:fury",
+      "BeforeCount": 2,
+      "AfterCount": 1,
+      "Attack": 18
+    }
+  ],
+  "Cases": [
+    {
+      "Id": "CONTENT/IndependentAssemblies",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "T-C01/2v2",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "T-C01/DirectDamage10",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "T-C01/SourceCoordinates",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "T-C03/GeneratedMutation",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "T-C03/ByteMutation",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "T-C03/InputArray",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "T-C02/MissingBinary",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "T-C02/BinaryMismatch",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "CONTENT/FrozenFeatures",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "CONTENT/FuryStacks",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "CONTENT/BurnTicks",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "CONTENT/ContextDamage",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "CONTENT/ReactionHealing",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "CONTENT/RelicLevels",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "CONTENT/VigorWithoutAutoHeal",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "CONTENT/RemoveBuffById",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "CONTENT/RemoveBuffByTag",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "CONTENT/RemoveBuffBySource",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "CONTENT/RemoveBuffFrozen",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "CONTENT/RemoveBuffMissingReference",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "CONTENT/RemoveBuffEmptySelector",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "CONTENT/RemoveBuffCoordinates",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "ACTOR/FourKindsFromLuban",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "ACTOR/SparseAndIndependentInstances",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "ACTOR/ExclusivePlayerAndAtomicTransfer",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "ACTOR/LeaseRevocationAndRespawn",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "ACTOR/ForeignRegistryLease",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "ACTOR/RejectInvalidControlWithoutMutation",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "ACTOR/NonCombatNpc",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "ACTOR/BossUsesSharedBattleAssembly",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "ACTOR/FrozenAfterGeneratedMutation",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "ACTOR/RejectOtherContentEpoch",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "ACTOR/BattleHpBuffIsolationAndControlSwitch",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "ACTOR/InvalidProfilesFailAtPreparation",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    },
+    {
+      "Id": "ACTOR/SourceCoordinates",
+      "Passed": true,
+      "Detail": "\u901A\u8FC7"
+    }
+  ]
+}

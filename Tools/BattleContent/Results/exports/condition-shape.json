@@ -1,0 +1,19 @@
+{
+  "Diagnostics": [
+    {
+      "Cell": "C4",
+      "Code": "InvalidBeanShape",
+      "FieldPath": "condition.children",
+      "Message": "Condition 列表缺少结束标记 }",
+      "RecordId": "sample.burn.multiplier",
+      "ReferenceChain": [
+        "ContextRule/sample.burn.multiplier/condition.children"
+      ],
+      "Table": "ContextRule",
+      "Workbook": "Data/ContextRule上下文规则配置表.xlsx",
+      "Worksheet": "ContextRule"
+    }
+  ],
+  "Stage": "Structure",
+  "Success": false
+}

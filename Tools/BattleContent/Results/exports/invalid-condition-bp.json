@@ -1,0 +1,19 @@
+{
+  "Diagnostics": [
+    {
+      "Cell": "D4",
+      "Code": "InvalidBasisPoints",
+      "FieldPath": "condition.thresholdBp",
+      "Message": "资源阈值必须为 0..10000 BP",
+      "RecordId": "sample.heal.on.hit",
+      "ReferenceChain": [
+        "ReactionRule/sample.heal.on.hit/condition.thresholdBp"
+      ],
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule反应规则配置表.xlsx",
+      "Worksheet": "ReactionRule"
+    }
+  ],
+  "Stage": "Adapter",
+  "Success": false
+}

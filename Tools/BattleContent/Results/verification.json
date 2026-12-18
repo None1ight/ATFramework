@@ -1,0 +1,1534 @@
+{
+  "Cases": [
+    {
+      "Detail": {
+        "ContentHash": "76fc8ce42e6e6bb033c634d481a0331d997ba2c3659401c82d74b92025294427",
+        "Files": {
+          "ATFramework.Battle.Content.LubanGenerated.asmdef": "8a17b162b05cb9bcea8c40eeeb402d78b8951083271182389ce31d0c17f55ad8",
+          "Bin/contentidentity.bytes": "8b4b7cf8a6fd968048417a1e402a2f795888fd0f1c8c5c1b1f26d750caba701b",
+          "Bin/tbability.bytes": "f2ea1172729eaf16affb5068a3e792218acd86eb073d6931f66a66c86450d284",
+          "Bin/tbactor.bytes": "7191d3223e5c9db76daaaa0c5aed8088e67e2dbd3bf1cf300fa729c111706729",
+          "Bin/tbactorprofile.bytes": "450b7d900e0923408f126ebcd72efd86e20e66824441b3e8d384f2fc5e20170b",
+          "Bin/tbbattlerules.bytes": "b574fecbcdf7ad38affe1ce5303a80a54bb67e0fe2c94c93ebf9164c1ace5f08",
+          "Bin/tbbuff.bytes": "b4b69730b862c402a5db5630e4b45ddd80f03dfde503cb7f795845cb1217f672",
+          "Bin/tbcontextrule.bytes": "bf4d385b616a66376aaa18769b060c3de55fa3c23874080ca57beda3c9281c8f",
+          "Bin/tbencounter.bytes": "660358943832cbe725b3bf23d77681faec1d235e7b72c79cb30ceede4630724e",
+          "Bin/tbmodifier.bytes": "6de5f8e5aa3e0032580e19da13136578bd68ae2d9496c0658744c67e1cd39913",
+          "Bin/tbreactionrule.bytes": "e2bd96aec0362f86cabca25a57fd555f57fdc3322b495e07e208b0e935350a98",
+          "Bin/tbrelic.bytes": "34d827952606a151ca06b7e955f01b852548cba302695743eb3fc0b7c9f2a7e1",
+          "Bin/tbspawn.bytes": "d67d2dff8713c29d85e3016066206d3359aa8bcff96b225dbdeec5c383ce5941",
+          "Bin/tbstatus.bytes": "27c50817d8eb070082c26cd579f0403598b208397b4741cecb41b70aec6c286a",
+          "Code/AbilityRecord.cs": "4f4bd33f0a0d0d0f4c2b7a37b6d0d9c6890eebd97f903879408e4cf14bd9ff0f",
+          "Code/ActorControlMode.cs": "0595c4d42e9e1b3133eb0aa08b1d111a1abe8dfc1cc2964ab2b6005661a53022",
+          "Code/ActorFaction.cs": "f3efd96432741b686ede108a90011e39326a0677999bc30c6ca3a6f162c61c6d",
+          "Code/ActorKind.cs": "c419ce5c4db372a953b9830fb6b895fb806ed335652f10bd59af14bd403285c4",
+          "Code/ActorProfileRecord.cs": "3f5ebd791f4225898e5465306f0ad96dfbc6a9ee0a5700ab54daec868eb04c39",
+          "Code/ActorRecord.cs": "5e26ccf38aa81e9c2ca9d8313d2bcb354be905f30b4193c3d07660b56c5d2aab",
+          "Code/AiStrategy.cs": "7c42e418b64ca19579f7b9b1146302782ae4d0bb50e179b416d70f27061287b1",
+          "Code/All.cs": "0a9a3a2d2d3499c7eb72bdc53fdb9d00e3cd033cf8f3f01b81ce95843729eec9",
+          "Code/Always.cs": "6b1b6179fe5f6a558f26b4cbd86cd1881632071030348a784faf43db4c2d7e98",
+          "Code/Any.cs": "e5c6db03d39997f4a5ec3908d511236ff30fc137bb0d3e88f891593db959d5bb",
+          "Code/ApplyBuff.cs": "816e8ce14d21b5074dd379c35c5efb0b533d37a3b06faf3929a8c04d727e9135",
+          "Code/ApplyStatus.cs": "29ce08de324160f7e310ef0810717bb6bb4c1440ebbcf1c74b94d38fb6b5f674",
+          "Code/AttributeThreshold.cs": "83571864ba17c9bbbe6d83492c4ed48c38c77e141a1edf600a4209514b246e6a",
+          "Code/BuffRecord.cs": "beb4155d3f8ce29ea1557888879643c938ca0206fa768f4b9bdf1d21ac67c696",
+          "Code/Condition.cs": "ec8c73f9a92aa838fa9851de57274fd8dd4d1db7651543e61499a94d006d0ae7",
+          "Code/ContextRuleRecord.cs": "4aab9206d1d65e2930d59f7dd67873259ffba1e48ae13e76d67b9cad0a034dbf",
+          "Code/Defend.cs": "9c3d2e56bb2947f2ff2d47c00576bb3fd1f1627db1272ec1e24ae9204e89d28c",
+          "Code/DirectDamage.cs": "9559c3e107d5f64c917c578f3917c6e0e1af1fbf446f88effffaf7c222cb33a1",
+          "Code/Effect.cs": "183be29efb0fcbf81bbff8eac8c215dd935dc0b2ff91be2715b0e63e789b1a88",
+          "Code/EncounterRecord.cs": "f6167b08b0d7b6cebe5a20f84bb03f139ce8a6718805d90667d3021a412c6b87",
+          "Code/EventAmount.cs": "34560aea3530c0f5d3cdb931f428393af30cf534f2a9f69fda3bffc7f85434c2",
+          "Code/GeneratedContentCoordinates.cs": "312bd33de8e9d03c602f7e89a4f5c3641216797ef1535030758a2589be28828a",
+          "Code/GeneratedContentIdentity.cs": "fcd9b2e3e2c15789877fec4fad9a4072ba197ca3318bace9d9beefea582dbaef",
+          "Code/HasTag.cs": "a71c9c7235f0f14d0b443a36153f67c86b211a37e5a9205e45b57cc9c63e5c12",
+          "Code/Heal.cs": "c5ba1ea852ad129f31922260657d9000316143ab5b9bb3676ec783fb7bea36a8",
+          "Code/MagicDamage.cs": "90871ef650d8383a341247fbc456be9fd94c9e7099f6b43af8fb26683851b52a",
+          "Code/ModifierRecord.cs": "7b2e21708d351b55dc4357e78c6e250aa93b2804c8657b57da50cad569934577",
+          "Code/Not.cs": "7d4af265a9ef47ef5aacfc7b494d807b94ecd54b21e60dc58e6e9a002fcde7fa",
+          "Code/Opening.cs": "abc884e6d2635ed52376ba5ed547e85a69fb3eb1d7ec8de3d421fc9da5fd9bba",
+          "Code/PhysicalDamage.cs": "e56751b84ede302e6ad3ebbb48fb872cf4bc62cbe12c86d6b468a484aa35deea",
+          "Code/ReactionRuleRecord.cs": "7b628e39bfbb49645663f959d0be1765c36131e289449099d0e1c13574d3e3ee",
+          "Code/RelicRecord.cs": "b8f4a4e0c619496011f476673757893dd3e0860d23a9790537071ee5b4b28049",
+          "Code/RemoveBuff.cs": "08221ac5132f022d1761ebea42732f4e1069934e5e5f29c16e637e95ae72c65c",
+          "Code/ResourceThreshold.cs": "d68cc787bca227b9e5b637f765c43bd15738ed293ee104621023aa8b1218592e",
+          "Code/RulesRecord.cs": "da2951920ea4e082837a0abeb12d8953729c1385437eca8065f75d8866d1a48e",
+          "Code/SpawnRecord.cs": "8efa37f92d095e54c98e78e0cafa4ad85131b1c9e228c68336d297b26ddec137",
+          "Code/StatusRecord.cs": "875d0047a7bb45c617eb021bde3d75393fdd2d7643529d43acc4e758ad2defb1",
+          "Code/Tables.cs": "86b7da30eaa131bfa39f1e9b53acccb3a846240cf5d989cddb8c6a3aae8f45d5",
+          "Code/TargetKind.cs": "b0b9e96515a1677e9b6f11b3688510ee4949ca64339e287d10a23a1f34624315",
+          "Code/TbAbility.cs": "eeb7828e0cf95c240421646197c20697ba37b566e2993a635f6059de1af81ba3",
+          "Code/TbActor.cs": "7a1687214dd2ae0ddbf22c65a54d64503e9ad91fb10168d11d050cf915488ac2",
+          "Code/TbActorProfile.cs": "8fc6b8a7cb4d287eb7747e7c9417cca148970260298f57f08ea4982e15947ebc",
+          "Code/TbBattleRules.cs": "c8addda14147f32fc1796ebbc21759ef5e2848e82a889aebf6f68c137ee90e15",
+          "Code/TbBuff.cs": "d4ffc047510ac9ab24a9a8cf2e021d83c035e55bbcaa746ff24111e436f0ef3b",
+          "Code/TbContextRule.cs": "f662032b410077e6ac05a183b4a0f189d59f20a0eee6edcaaf1a6a1f16085e63",
+          "Code/TbEncounter.cs": "8465bc44ef08caa35717bb59b20cd69dd6f2c8d60f0d118277927877bb458309",
+          "Code/TbModifier.cs": "c05b45c181cfa60a61a7b492eeb01c6d0490bc0a893e29c498c1c00bda7ca51b",
+          "Code/TbReactionRule.cs": "dd519c44de483f9d6bf54d68e0191ed9bb330283c66bd2d386c3bd4c5cfee791",
+          "Code/TbRelic.cs": "8d7800f31a7c73347006121984579f77c9241bf072c3740af2f83aa7414ee21b",
+          "Code/TbSpawn.cs": "f6dbc99a64ced752036e7f9126d954b12a06638a9d1851846cf9e261c49f2d56",
+          "Code/TbStatus.cs": "1731bd16f67b232c51a4b9c751f88e25ecc98f829ed151c075bf93ee9e7b3d8a",
+          "Code/Team.cs": "9b7e8530de20fe9489e371f43e5a2c5e1f7186b1929ede04b51f52020a3eabaf",
+          "Code/UnsupportedEffect.cs": "7fd1f577a696b2ade5d7d6ecaa4fdb61c42f7a58f59e0965e6da89bf0ca84d53",
+          "Resources/BattleContent/contentidentity.bytes": "8b4b7cf8a6fd968048417a1e402a2f795888fd0f1c8c5c1b1f26d750caba701b",
+          "Resources/BattleContent/tbability.bytes": "f2ea1172729eaf16affb5068a3e792218acd86eb073d6931f66a66c86450d284",
+          "Resources/BattleContent/tbactor.bytes": "7191d3223e5c9db76daaaa0c5aed8088e67e2dbd3bf1cf300fa729c111706729",
+          "Resources/BattleContent/tbactorprofile.bytes": "450b7d900e0923408f126ebcd72efd86e20e66824441b3e8d384f2fc5e20170b",
+          "Resources/BattleContent/tbbattlerules.bytes": "b574fecbcdf7ad38affe1ce5303a80a54bb67e0fe2c94c93ebf9164c1ace5f08",
+          "Resources/BattleContent/tbbuff.bytes": "b4b69730b862c402a5db5630e4b45ddd80f03dfde503cb7f795845cb1217f672",
+          "Resources/BattleContent/tbcontextrule.bytes": "bf4d385b616a66376aaa18769b060c3de55fa3c23874080ca57beda3c9281c8f",
+          "Resources/BattleContent/tbencounter.bytes": "660358943832cbe725b3bf23d77681faec1d235e7b72c79cb30ceede4630724e",
+          "Resources/BattleContent/tbmodifier.bytes": "6de5f8e5aa3e0032580e19da13136578bd68ae2d9496c0658744c67e1cd39913",
+          "Resources/BattleContent/tbreactionrule.bytes": "e2bd96aec0362f86cabca25a57fd555f57fdc3322b495e07e208b0e935350a98",
+          "Resources/BattleContent/tbrelic.bytes": "34d827952606a151ca06b7e955f01b852548cba302695743eb3fc0b7c9f2a7e1",
+          "Resources/BattleContent/tbspawn.bytes": "d67d2dff8713c29d85e3016066206d3359aa8bcff96b225dbdeec5c383ce5941",
+          "Resources/BattleContent/tbstatus.bytes": "27c50817d8eb070082c26cd579f0403598b208397b4741cecb41b70aec6c286a",
+          "Review/tbability.json": "ebe5c8d294086973e0677fa0ce16417abc92dcf61d16c8e0c7d63e255346f292",
+          "Review/tbactor.json": "3c662171863b693807d6dc4f215d121e8bb0c72db5dd7abac66c2fdcfd0d2d00",
+          "Review/tbactorprofile.json": "e78ac62daffe4a813db23f4e5b1c0cff2b360e5603cadd564455f63f6e482b91",
+          "Review/tbbattlerules.json": "a7596d0a8f865d7787558fe15503a88f816e341cbc23227d65c43b55f649389d",
+          "Review/tbbuff.json": "ab6fc8c4be83ab3876a0b832953792b9207b2037cc9b1a5d12034f73bb30c6dc",
+          "Review/tbcontextrule.json": "c76abc9e0341d1d98696a0d1837e40d87e8dbd5088312f46466f0ddd7776cb42",
+          "Review/tbencounter.json": "9b4f127bedff950ccf418b9a6780e60ed1d9e2b6ed43621c70066ba99e4f355f",
+          "Review/tbmodifier.json": "e9b1bf173bdf01aec66ffef8035513fee3bc2535a09181e8aa898985ec182b0b",
+          "Review/tbreactionrule.json": "b0e4736f6dadd5a7d655ae7677b4b3619ed34c39afc716b40a39fd370bd36278",
+          "Review/tbrelic.json": "e5b10e71bedd11dc981331d34b3753775d98b77e274d94fa34fc72fb2426fd76",
+          "Review/tbspawn.json": "033884cf3dedd8a802fde33a85dae0930422c25bcf265d82fdb1e4d8f900b425",
+          "Review/tbstatus.json": "e70200c1b21be2d91d7767fa4ab6b3248f7ec0e582ec87d8f557699c95991e31",
+          "manifest.json": "cbbccd52fa215dff36d85d1bf96fcafc2408a26bbd6b68bfc4ad039aa3cec189",
+          "source-map.csv": "a7e13bb615de1441026c7290a36f9e452a69b48b0a01e172262bb61de80b728f",
+          "source-map.json": "ff0fcd0fade4362319f2659f3b2325677db89d05fb5326e01f23355663944f06",
+          "source-workbooks.json": "a472387ce2fb12d323984d908b6fe3954aba962a1e54dac02e4a0b42c6331afd"
+        },
+        "StableMetaCount": 101
+      },
+      "Id": "T-C04/RepeatExport",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Cell": "N5",
+        "Code": "MissingReference",
+        "FieldPath": "abilities[1]",
+        "Message": "引用不存在：Ability/missing.ability",
+        "RecordId": "hero.mage",
+        "ReferenceChain": [
+          "Actor/hero.mage/abilities[1]",
+          "Ability/missing.ability"
+        ],
+        "Table": "Actor",
+        "Workbook": "Data/Actor角色配置表.xlsx",
+        "Worksheet": "Actor"
+      },
+      "Id": "EXPORT/missing-ability",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Cell": "O10",
+        "Code": "MissingReference",
+        "FieldPath": "effects[0].statusId",
+        "Message": "引用不存在：Status/missing.status",
+        "RecordId": "poison",
+        "ReferenceChain": [
+          "Ability/poison/effects[0].statusId",
+          "Status/missing.status"
+        ],
+        "Table": "Ability",
+        "Workbook": "Data/Ability技能配置表.xlsx",
+        "Worksheet": "Ability"
+      },
+      "Id": "EXPORT/missing-status",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Cell": "O12",
+        "Code": "MissingReference",
+        "FieldPath": "effects[0].buffId",
+        "Message": "引用不存在：Buff/missing.buff",
+        "RecordId": "burn",
+        "ReferenceChain": [
+          "Ability/burn/effects[0].buffId",
+          "Buff/missing.buff"
+        ],
+        "Table": "Ability",
+        "Workbook": "Data/Ability技能配置表.xlsx",
+        "Worksheet": "Ability"
+      },
+      "Id": "EXPORT/missing-buff",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Cell": "D5",
+        "Code": "MissingReference",
+        "FieldPath": "templateId",
+        "Message": "引用不存在：Actor/",
+        "RecordId": "demo.h02",
+        "ReferenceChain": [
+          "Spawn/demo.h02/templateId",
+          "Actor/"
+        ],
+        "Table": "Spawn",
+        "Workbook": "Data/Spawn出场配置表.xlsx",
+        "Worksheet": "Spawn"
+      },
+      "Id": "EXPORT/empty-template",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Cell": "O8",
+        "Code": "UnknownBean",
+        "FieldPath": "effects[0].$type",
+        "Message": "未知 Effect Bean：ScriptEffect",
+        "RecordId": "bolt",
+        "ReferenceChain": [
+          "Ability/bolt/effects[0].$type"
+        ],
+        "Table": "Ability",
+        "Workbook": "Data/Ability技能配置表.xlsx",
+        "Worksheet": "Ability"
+      },
+      "Id": "EXPORT/unknown-effect",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Cell": "O8",
+        "Code": "InvalidBeanShape",
+        "FieldPath": "effects[0]",
+        "Message": "Bean 参数数量不匹配",
+        "RecordId": "bolt",
+        "ReferenceChain": [
+          "Ability/bolt/effects[0]"
+        ],
+        "Table": "Ability",
+        "Workbook": "Data/Ability技能配置表.xlsx",
+        "Worksheet": "Ability"
+      },
+      "Id": "EXPORT/effect-shape",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Cell": "O8",
+        "Code": "InvalidScalar",
+        "FieldPath": "effects[0].amount",
+        "Message": "无法解析 int：not-an-int",
+        "RecordId": "bolt",
+        "ReferenceChain": [
+          "Ability/bolt/effects[0].amount"
+        ],
+        "Table": "Ability",
+        "Workbook": "Data/Ability技能配置表.xlsx",
+        "Worksheet": "Ability"
+      },
+      "Id": "EXPORT/effect-scalar",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Cell": "F4",
+        "Code": "InvalidScalar",
+        "FieldPath": "attack",
+        "Message": "无法解析 int：2147483648",
+        "RecordId": "hero.front",
+        "ReferenceChain": [
+          "Actor/hero.front/attack"
+        ],
+        "Table": "Actor",
+        "Workbook": "Data/Actor角色配置表.xlsx",
+        "Worksheet": "Actor"
+      },
+      "Id": "EXPORT/integer-overflow",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Cell": "D8",
+        "Code": "InvalidEnum",
+        "FieldPath": "targetKind",
+        "Message": "未知 TargetKind：NoSuchTarget",
+        "RecordId": "bolt",
+        "ReferenceChain": [
+          "Ability/bolt/targetKind"
+        ],
+        "Table": "Ability",
+        "Workbook": "Data/Ability技能配置表.xlsx",
+        "Worksheet": "Ability"
+      },
+      "Id": "EXPORT/invalid-enum",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Cell": "D4",
+        "Code": "InvalidAt",
+        "FieldPath": "intervalAt",
+        "Message": "逻辑 AT 必须非负且按速度折算不溢出",
+        "RecordId": "sample.poison",
+        "ReferenceChain": [
+          "Status/sample.poison/intervalAt"
+        ],
+        "Table": "Status",
+        "Workbook": "Data/Status状态配置表.xlsx",
+        "Worksheet": "Status"
+      },
+      "Id": "EXPORT/negative-status-interval",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Cell": "D5",
+        "Code": "InvalidAt",
+        "FieldPath": "intervalAt",
+        "Message": "逻辑 AT 必须非负且按速度折算不溢出",
+        "RecordId": "sample.burn",
+        "ReferenceChain": [
+          "Buff/sample.burn/intervalAt"
+        ],
+        "Table": "Buff",
+        "Workbook": "Data/Buff配置表.xlsx",
+        "Worksheet": "Buff"
+      },
+      "Id": "EXPORT/negative-buff-interval",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Cell": "E5",
+        "Code": "InvalidBasisPoints",
+        "FieldPath": "probabilityBp",
+        "Message": "概率必须为 0..10000 BP",
+        "RecordId": "sample.crit.burn",
+        "ReferenceChain": [
+          "ReactionRule/sample.crit.burn/probabilityBp"
+        ],
+        "Table": "ReactionRule",
+        "Workbook": "Data/ReactionRule反应规则配置表.xlsx",
+        "Worksheet": "ReactionRule"
+      },
+      "Id": "EXPORT/invalid-probability",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Cell": "D4",
+        "Code": "InvalidBasisPoints",
+        "FieldPath": "condition.thresholdBp",
+        "Message": "资源阈值必须为 0..10000 BP",
+        "RecordId": "sample.heal.on.hit",
+        "ReferenceChain": [
+          "ReactionRule/sample.heal.on.hit/condition.thresholdBp"
+        ],
+        "Table": "ReactionRule",
+        "Workbook": "Data/ReactionRule反应规则配置表.xlsx",
+        "Worksheet": "ReactionRule"
+      },
+      "Id": "EXPORT/invalid-condition-bp",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Cell": "C4",
+        "Code": "UnknownBean",
+        "FieldPath": "condition.children[1].$type",
+        "Message": "未知 Condition Bean：ScriptCondition",
+        "RecordId": "sample.burn.multiplier",
+        "ReferenceChain": [
+          "ContextRule/sample.burn.multiplier/condition.children[1].$type"
+        ],
+        "Table": "ContextRule",
+        "Workbook": "Data/ContextRule上下文规则配置表.xlsx",
+        "Worksheet": "ContextRule"
+      },
+      "Id": "EXPORT/unknown-condition",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Cell": "C4",
+        "Code": "InvalidBeanShape",
+        "FieldPath": "condition.children",
+        "Message": "Condition 列表缺少结束标记 }",
+        "RecordId": "sample.burn.multiplier",
+        "ReferenceChain": [
+          "ContextRule/sample.burn.multiplier/condition.children"
+        ],
+        "Table": "ContextRule",
+        "Workbook": "Data/ContextRule上下文规则配置表.xlsx",
+        "Worksheet": "ContextRule"
+      },
+      "Id": "EXPORT/condition-shape",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Cell": "C4",
+        "Code": "InvalidScalar",
+        "FieldPath": "condition.children[0].thresholdBp",
+        "Message": "无法解析 int：not-an-int",
+        "RecordId": "sample.burn.multiplier",
+        "ReferenceChain": [
+          "ContextRule/sample.burn.multiplier/condition.children[0].thresholdBp"
+        ],
+        "Table": "ContextRule",
+        "Workbook": "Data/ContextRule上下文规则配置表.xlsx",
+        "Worksheet": "ContextRule"
+      },
+      "Id": "EXPORT/condition-scalar",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Cell": "H4",
+        "Code": "MissingReference",
+        "FieldPath": "mods[0]",
+        "Message": "引用不存在：Modifier/missing.modifier",
+        "RecordId": "sample.fury",
+        "ReferenceChain": [
+          "Buff/sample.fury/mods[0]",
+          "Modifier/missing.modifier"
+        ],
+        "Table": "Buff",
+        "Workbook": "Data/Buff配置表.xlsx",
+        "Worksheet": "Buff"
+      },
+      "Id": "EXPORT/missing-modifier",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Cell": "F4",
+        "Code": "UnsupportedMergeScope",
+        "FieldPath": "mergeScope",
+        "Message": "首版只支持每来源独立层池",
+        "RecordId": "sample.fury",
+        "ReferenceChain": [
+          "Buff/sample.fury/mergeScope"
+        ],
+        "Table": "Buff",
+        "Workbook": "Data/Buff配置表.xlsx",
+        "Worksheet": "Buff"
+      },
+      "Id": "EXPORT/shared-layer-pool",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Cell": "C4",
+        "Code": "UnsupportedCondition",
+        "FieldPath": "condition.$type",
+        "Message": "当前核心不能表达该条件，拒绝近似转换",
+        "RecordId": "sample.burn.multiplier",
+        "ReferenceChain": [
+          "ContextRule/sample.burn.multiplier/condition.$type"
+        ],
+        "Table": "ContextRule",
+        "Workbook": "Data/ContextRule上下文规则配置表.xlsx",
+        "Worksheet": "ContextRule"
+      },
+      "Id": "EXPORT/unsupported-condition",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Cell": "C4",
+        "Code": "UnsupportedCondition",
+        "FieldPath": "condition.$type",
+        "Message": "当前核心不能表达该条件，拒绝近似转换",
+        "RecordId": "sample.burn.multiplier",
+        "ReferenceChain": [
+          "ContextRule/sample.burn.multiplier/condition.$type"
+        ],
+        "Table": "ContextRule",
+        "Workbook": "Data/ContextRule上下文规则配置表.xlsx",
+        "Worksheet": "ContextRule"
+      },
+      "Id": "EXPORT/unsupported-any",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Cell": "C4",
+        "Code": "UnsupportedCondition",
+        "FieldPath": "condition.$type",
+        "Message": "当前核心不能表达该条件，拒绝近似转换",
+        "RecordId": "sample.burn.multiplier",
+        "ReferenceChain": [
+          "ContextRule/sample.burn.multiplier/condition.$type"
+        ],
+        "Table": "ContextRule",
+        "Workbook": "Data/ContextRule上下文规则配置表.xlsx",
+        "Worksheet": "ContextRule"
+      },
+      "Id": "EXPORT/unsupported-not",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Cell": "G6",
+        "Code": "UnsupportedRelicOnEnter",
+        "FieldPath": "onEnter",
+        "Message": "当前 Run/Core 没有入场效果执行入口，拒绝忽略",
+        "RecordId": "ember.charm.1",
+        "ReferenceChain": [
+          "Relic/ember.charm.1/onEnter"
+        ],
+        "Table": "Relic",
+        "Workbook": "Data/Relic遗物配置表.xlsx",
+        "Worksheet": "Relic"
+      },
+      "Id": "EXPORT/unsupported-relic-entry",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Cell": "F4",
+        "Code": "UnsupportedContextRule",
+        "FieldPath": "healBp",
+        "Message": "当前核心上下文仅修饰伤害，治疗必须为 10000 BP",
+        "RecordId": "sample.burn.multiplier",
+        "ReferenceChain": [
+          "ContextRule/sample.burn.multiplier/healBp"
+        ],
+        "Table": "ContextRule",
+        "Workbook": "Data/ContextRule上下文规则配置表.xlsx",
+        "Worksheet": "ContextRule"
+      },
+      "Id": "EXPORT/unsupported-heal-context",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Cell": "G9",
+        "Code": "InvalidUnit",
+        "FieldPath": "unit",
+        "Message": "平加和覆盖必须匹配属性单位",
+        "RecordId": "movement.flat.1m",
+        "ReferenceChain": [
+          "Modifier/movement.flat.1m/unit"
+        ],
+        "Table": "Modifier",
+        "Workbook": "Data/Modifier属性修改器配置表.xlsx",
+        "Worksheet": "Modifier"
+      },
+      "Id": "EXPORT/invalid-unit",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Cell": "I4",
+        "Code": "DependencyCycle",
+        "FieldPath": "sourceAttribute",
+        "Message": "实时属性依赖环",
+        "RecordId": "attack.flat.10",
+        "ReferenceChain": [
+          "Modifier/attack.flat.10/sourceAttribute",
+          "Modifier/defense.from.attack/sourceAttribute",
+          "Modifier/attack.flat.10/sourceAttribute"
+        ],
+        "Table": "Modifier",
+        "Workbook": "Data/Modifier属性修改器配置表.xlsx",
+        "Worksheet": "Modifier"
+      },
+      "Id": "EXPORT/dependency-cycle",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Conditions": 2,
+        "ContentHash": "c2d8d82a34285b57a6100602013d3a2f73779e68f62739235e5b7175678dfa7d",
+        "FirstHp": 90,
+        "SecondHp": 75,
+        "Success": true
+      },
+      "Id": "EXPORT/condition-all",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "AbilityId": "bolt.designer",
+        "Actual": 13,
+        "Chain": [
+          {
+            "Cell": "N5",
+            "FieldPath": "abilities",
+            "RecordId": "hero.mage",
+            "Table": "Actor",
+            "Workbook": "Data/Actor角色配置表.xlsx",
+            "Worksheet": "Actor"
+          },
+          {
+            "Cell": "B27",
+            "FieldPath": "id",
+            "RecordId": "bolt.designer",
+            "Table": "Ability",
+            "Workbook": "Data/Ability技能配置表.xlsx",
+            "Worksheet": "Ability"
+          },
+          {
+            "Cell": "O27",
+            "FieldPath": "effects[0].amount",
+            "RecordId": "bolt.designer",
+            "Table": "Ability",
+            "Workbook": "Data/Ability技能配置表.xlsx",
+            "Worksheet": "Ability"
+          }
+        ],
+        "ContentHash": "05ef2454e550d3064bf9d29dd0e46c7d2adf7566c67164935777ab5474be7275",
+        "Expected": 13,
+        "Success": true
+      },
+      "Id": "U01/DesignerCopy",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Cell": "O14",
+        "Code": "MissingReference",
+        "FieldPath": "effects[0].buffId",
+        "Message": "引用不存在：Buff/missing.buff",
+        "RecordId": "remove.fury",
+        "ReferenceChain": [
+          "Ability/remove.fury/effects[0].buffId",
+          "Buff/missing.buff"
+        ],
+        "Table": "Ability",
+        "Workbook": "Data/Ability技能配置表.xlsx",
+        "Worksheet": "Ability"
+      },
+      "Id": "EXPORT/missing-remove-buff",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Cell": "O14",
+        "Code": "InvalidBuffSelector",
+        "FieldPath": "effects[0]",
+        "Message": "移除 Buff 必须声明 buffId、requiredTag 或 sourceKey，所有非空条件共同匹配",
+        "RecordId": "remove.fury",
+        "ReferenceChain": [
+          "Ability/remove.fury/effects[0]"
+        ],
+        "Table": "Ability",
+        "Workbook": "Data/Ability技能配置表.xlsx",
+        "Worksheet": "Ability"
+      },
+      "Id": "EXPORT/empty-remove-selector",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Cell": "O14",
+        "Code": "InvalidBeanShape",
+        "FieldPath": "effects[0]",
+        "Message": "Bean 参数数量不匹配",
+        "RecordId": "remove.fury",
+        "ReferenceChain": [
+          "Ability/remove.fury/effects[0]"
+        ],
+        "Table": "Ability",
+        "Workbook": "Data/Ability技能配置表.xlsx",
+        "Worksheet": "Ability"
+      },
+      "Id": "EXPORT/remove-buff-shape",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "AfterAttack": 28,
+        "AfterSources": [
+          "0:1:211:fury.second"
+        ],
+        "BeforeAttack": 38,
+        "BeforeSources": [
+          "0:1:24:fury",
+          "0:1:211:fury.second"
+        ],
+        "BuffId": "sample.fury",
+        "ContentHash": "2f6dce8cc690334b8f6f38a64711fcc369a8cb47e4a608b52c3a1d7e8e7bfcc5",
+        "Discovered": 1,
+        "Executed": 1,
+        "Failed": 0,
+        "Passed": 1,
+        "RequiredTag": "empowered",
+        "SourceKey": "0:1:24:fury",
+        "Success": true
+      },
+      "Id": "EXPORT/remove-buff-sources",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "AfterAttack": 28,
+        "AfterSources": [
+          "0:1:211:fury.second"
+        ],
+        "BeforeAttack": 38,
+        "BeforeSources": [
+          "0:1:24:fury",
+          "0:1:211:fury.second"
+        ],
+        "BuffId": "",
+        "ContentHash": "5aa87001acb33b569b9e2e9a99a98a44ce4eec636f8aa53d7d0384806ed5a78d",
+        "Discovered": 1,
+        "Executed": 1,
+        "Failed": 0,
+        "Passed": 1,
+        "RequiredTag": "",
+        "SourceKey": "0:1:24:fury",
+        "Success": true
+      },
+      "Id": "EXPORT/remove-buff-source-only",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Cell": "O8",
+        "Code": "UnsupportedEffectKind",
+        "FieldPath": "effects[0].$type",
+        "Message": "核心未实现的效果：script",
+        "RecordId": "bolt",
+        "ReferenceChain": [
+          "Ability/bolt/effects[0].$type"
+        ],
+        "Table": "Ability",
+        "Workbook": "Data/Ability技能配置表.xlsx",
+        "Worksheet": "Ability"
+      },
+      "Id": "EXPORT/unsupported-effect",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "ContentHash": "76fc8ce42e6e6bb033c634d481a0331d997ba2c3659401c82d74b92025294427",
+        "Diagnostics": [],
+        "Success": true,
+        "Tables": 12
+      },
+      "Id": "CONTENT/ProductionResources",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "Assemblies": [
+          "ATFramework.Battle.Core",
+          "ATFramework.Battle.Content.LubanRuntime",
+          "ATFramework.Battle.Content.LubanGenerated",
+          "ATFramework.Battle.Content.Luban",
+          "ATFramework.Actors.Core"
+        ],
+        "Cases": [
+          {
+            "Detail": "通过",
+            "Id": "CONTENT/IndependentAssemblies",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "T-C01/2v2",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "T-C01/DirectDamage10",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "T-C01/SourceCoordinates",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "T-C03/GeneratedMutation",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "T-C03/ByteMutation",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "T-C03/InputArray",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "T-C02/MissingBinary",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "T-C02/BinaryMismatch",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "CONTENT/FrozenFeatures",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "CONTENT/FuryStacks",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "CONTENT/BurnTicks",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "CONTENT/ContextDamage",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "CONTENT/ReactionHealing",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "CONTENT/RelicLevels",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "CONTENT/VigorWithoutAutoHeal",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "CONTENT/RemoveBuffById",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "CONTENT/RemoveBuffByTag",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "CONTENT/RemoveBuffBySource",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "CONTENT/RemoveBuffFrozen",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "CONTENT/RemoveBuffMissingReference",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "CONTENT/RemoveBuffEmptySelector",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "CONTENT/RemoveBuffCoordinates",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "ACTOR/FourKindsFromLuban",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "ACTOR/SparseAndIndependentInstances",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "ACTOR/ExclusivePlayerAndAtomicTransfer",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "ACTOR/LeaseRevocationAndRespawn",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "ACTOR/ForeignRegistryLease",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "ACTOR/RejectInvalidControlWithoutMutation",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "ACTOR/NonCombatNpc",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "ACTOR/BossUsesSharedBattleAssembly",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "ACTOR/FrozenAfterGeneratedMutation",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "ACTOR/RejectOtherContentEpoch",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "ACTOR/BattleHpBuffIsolationAndControlSwitch",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "ACTOR/InvalidProfilesFailAtPreparation",
+            "Passed": true
+          },
+          {
+            "Detail": "通过",
+            "Id": "ACTOR/SourceCoordinates",
+            "Passed": true
+          }
+        ],
+        "ContentHash": "76fc8ce42e6e6bb033c634d481a0331d997ba2c3659401c82d74b92025294427",
+        "ContractVersion": "battle-content-c01-buff-actor-v1",
+        "Discovered": 36,
+        "Executed": 36,
+        "Failed": 0,
+        "Passed": 36,
+        "RemoveBuff": [
+          {
+            "AbilityId": "remove.fury",
+            "AfterCount": 1,
+            "Attack": 18,
+            "BeforeCount": 2,
+            "BuffId": "sample.fury",
+            "RequiredTag": "",
+            "SourceKey": ""
+          },
+          {
+            "AbilityId": "remove.empowered",
+            "AfterCount": 1,
+            "Attack": 18,
+            "BeforeCount": 2,
+            "BuffId": "",
+            "RequiredTag": "empowered",
+            "SourceKey": ""
+          },
+          {
+            "AbilityId": "remove.fury.source",
+            "AfterCount": 1,
+            "Attack": 18,
+            "BeforeCount": 2,
+            "BuffId": "sample.fury",
+            "RequiredTag": "empowered",
+            "SourceKey": "0:1:24:fury"
+          }
+        ],
+        "Success": true,
+        "Vigor": {
+          "AbilityId": "vigor",
+          "BaseMaxHp": 110,
+          "BuffId": "sample.vigor",
+          "BuffedMaxHp": 160,
+          "HpAfterApply": 110,
+          "HpAfterHeal": 145,
+          "HpAfterRefresh": 145,
+          "InitialHp": 110
+        }
+      },
+      "Id": "CONTENT/Standalone",
+      "Passed": true
+    },
+    {
+      "Detail": {
+        "FileCount": 7,
+        "Problems": 0
+      },
+      "Id": "CONTENT/AdapterStyle",
+      "Passed": true
+    },
+    {
+      "Detail": null,
+      "Id": "T-C04/SourceUnchanged",
+      "Passed": true
+    }
+  ],
+  "Commands": [
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Content/Battle",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/repeat-first.json"
+      ],
+      "ExitCode": 0
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Content/Battle",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/repeat-second.json"
+      ],
+      "ExitCode": 0
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/missing-ability/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/missing-ability.json"
+      ],
+      "ExitCode": 1
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/missing-status/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/missing-status.json"
+      ],
+      "ExitCode": 1
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/missing-buff/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/missing-buff.json"
+      ],
+      "ExitCode": 1
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/empty-template/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/empty-template.json"
+      ],
+      "ExitCode": 1
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/unknown-effect/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/unknown-effect.json"
+      ],
+      "ExitCode": 1
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/effect-shape/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/effect-shape.json"
+      ],
+      "ExitCode": 1
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/effect-scalar/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/effect-scalar.json"
+      ],
+      "ExitCode": 1
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/integer-overflow/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/integer-overflow.json"
+      ],
+      "ExitCode": 1
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/invalid-enum/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/invalid-enum.json"
+      ],
+      "ExitCode": 1
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/negative-status-interval/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/negative-status-interval.json"
+      ],
+      "ExitCode": 1
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/negative-buff-interval/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/negative-buff-interval.json"
+      ],
+      "ExitCode": 1
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/invalid-probability/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/invalid-probability.json"
+      ],
+      "ExitCode": 1
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/invalid-condition-bp/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/invalid-condition-bp.json"
+      ],
+      "ExitCode": 1
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/unknown-condition/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/unknown-condition.json"
+      ],
+      "ExitCode": 1
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/condition-shape/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/condition-shape.json"
+      ],
+      "ExitCode": 1
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/condition-scalar/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/condition-scalar.json"
+      ],
+      "ExitCode": 1
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/missing-modifier/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/missing-modifier.json"
+      ],
+      "ExitCode": 1
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/shared-layer-pool/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/shared-layer-pool.json"
+      ],
+      "ExitCode": 1
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/unsupported-condition/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/unsupported-condition.json"
+      ],
+      "ExitCode": 1
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/unsupported-any/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/unsupported-any.json"
+      ],
+      "ExitCode": 1
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/unsupported-not/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/unsupported-not.json"
+      ],
+      "ExitCode": 1
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/unsupported-relic-entry/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/unsupported-relic-entry.json"
+      ],
+      "ExitCode": 1
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/unsupported-heal-context/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/unsupported-heal-context.json"
+      ],
+      "ExitCode": 1
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/invalid-unit/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/invalid-unit.json"
+      ],
+      "ExitCode": 1
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/dependency-cycle/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/dependency-cycle.json"
+      ],
+      "ExitCode": 1
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/condition-all/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/condition-all/Generated",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/condition-all.json"
+      ],
+      "ExitCode": 0
+    },
+    {
+      "Arguments": [
+        "dotnet",
+        "run",
+        "--configuration",
+        "Release",
+        "--project",
+        "/Users/wepie/UnityProjects/ATFramework/Tests/Standalone/Battle.Content.Tests/Battle.Content.Tests.csproj",
+        "--property:BattleGeneratedDirectory=/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/condition-all/Generated",
+        "--property:BattleContentBuildRoot=/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/conditions-build",
+        "--",
+        "conditions",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/condition-all/Generated",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/conditions.json"
+      ],
+      "ExitCode": 0
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/designer-copy/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/designer-copy/Generated",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/designer-copy.json"
+      ],
+      "ExitCode": 0
+    },
+    {
+      "Arguments": [
+        "dotnet",
+        "run",
+        "--configuration",
+        "Release",
+        "--project",
+        "/Users/wepie/UnityProjects/ATFramework/Tests/Standalone/Battle.Content.Tests/Battle.Content.Tests.csproj",
+        "--property:BattleGeneratedDirectory=/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/designer-copy/Generated",
+        "--property:BattleContentBuildRoot=/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/designer-build",
+        "--",
+        "smoke",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/designer-copy/Generated",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/designer-copy.json",
+        "bolt.designer",
+        "13"
+      ],
+      "ExitCode": 0
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/missing-remove-buff/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/missing-remove-buff.json"
+      ],
+      "ExitCode": 1
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/empty-remove-selector/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/empty-remove-selector.json"
+      ],
+      "ExitCode": 1
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/remove-buff-shape/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/remove-buff-shape.json"
+      ],
+      "ExitCode": 1
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/remove-buff-sources/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/remove-buff-sources/Generated",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/remove-buff-sources.json"
+      ],
+      "ExitCode": 0
+    },
+    {
+      "Arguments": [
+        "dotnet",
+        "run",
+        "--configuration",
+        "Release",
+        "--project",
+        "/Users/wepie/UnityProjects/ATFramework/Tests/Standalone/Battle.Content.Tests/Battle.Content.Tests.csproj",
+        "--property:BattleGeneratedDirectory=/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/remove-buff-sources/Generated",
+        "--property:BattleContentBuildRoot=/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/remove-buff-sources-build",
+        "--",
+        "remove-buff",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/remove-buff-sources/Generated",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/remove-buff-sources.json"
+      ],
+      "ExitCode": 0
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/remove-buff-source-only/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/remove-buff-source-only/Generated",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/remove-buff-source-only.json"
+      ],
+      "ExitCode": 0
+    },
+    {
+      "Arguments": [
+        "dotnet",
+        "run",
+        "--configuration",
+        "Release",
+        "--project",
+        "/Users/wepie/UnityProjects/ATFramework/Tests/Standalone/Battle.Content.Tests/Battle.Content.Tests.csproj",
+        "--property:BattleGeneratedDirectory=/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/remove-buff-source-only/Generated",
+        "--property:BattleContentBuildRoot=/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/remove-buff-source-only-build",
+        "--",
+        "remove-buff",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/remove-buff-source-only/Generated",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/remove-buff-source-only.json"
+      ],
+      "ExitCode": 0
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/unsupported-effect/Input",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/Published",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/unsupported-effect.json"
+      ],
+      "ExitCode": 1
+    },
+    {
+      "Arguments": [
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/export.sh",
+        "--input",
+        "/Users/wepie/UnityProjects/ATFramework/Content/Battle",
+        "--output",
+        "/Users/wepie/UnityProjects/ATFramework/Assets/unPack/Script/BattleContent/Generated",
+        "--result",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/exports/production.json"
+      ],
+      "ExitCode": 0
+    },
+    {
+      "Arguments": [
+        "dotnet",
+        "run",
+        "--configuration",
+        "Release",
+        "--project",
+        "/Users/wepie/UnityProjects/ATFramework/Tests/Standalone/Battle.Content.Tests/Battle.Content.Tests.csproj",
+        "--",
+        "test",
+        "/Users/wepie/UnityProjects/ATFramework/Assets/unPack/Script/BattleContent/Generated",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/content-tests.json"
+      ],
+      "ExitCode": 0
+    },
+    {
+      "Arguments": [
+        "dotnet",
+        "build",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/CodeStyle/CodeStyle.csproj",
+        "--nologo",
+        "--configuration",
+        "Release",
+        "--artifacts-path",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/style-build"
+      ],
+      "ExitCode": 0
+    },
+    {
+      "Arguments": [
+        "dotnet",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/style-build/bin/CodeStyle/release/CodeStyle.dll",
+        "check",
+        "/Users/wepie/UnityProjects/ATFramework",
+        "--scope",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/.cache/verify/luban-style-scope.json",
+        "--json",
+        "/Users/wepie/UnityProjects/ATFramework/Tools/BattleContent/Results/style-check.json"
+      ],
+      "ExitCode": 0
+    }
+  ],
+  "Discovered": 38,
+  "Executed": 38,
+  "Failed": 0,
+  "SourceWorkbooks": {
+    "Ability技能配置表.xlsx": "c7955bd0b3273b4ff8065ca4afdf3b26587a3ae64218a7d1ada05011a8e95470",
+    "ActorProfile角色档案配置表.xlsx": "a09fcef32114d12b94095d31579574c928624fab52cec1d3a2df8ef946071fc5",
+    "Actor角色配置表.xlsx": "da725a0ed0c12c46ce8ce076871515524c29bf5f09c4eaef1b13a6f32f1e53de",
+    "BattleRules战斗规则配置表.xlsx": "12a925cf1f6158c39c51ac82f89ca914dffd3a50cef14b993f43398aca8eb475",
+    "Buff配置表.xlsx": "c36ba5e7c9fa90dedcd7b738232587b4c329acffcd1362f533a4670edb8e03f3",
+    "ContextRule上下文规则配置表.xlsx": "fa1da9f65af30bfb07707bccf6501983c2c25df2eae27654deb26929ff9286c7",
+    "Encounter战斗遭遇配置表.xlsx": "4ffe5905154f23e22ac4181c498f9db1d7cf6dd4921f1f3461e67079993da08e",
+    "Modifier属性修改器配置表.xlsx": "0a091ca3543ccfc32dc0b0d84aed0f003aca76a54a7f45e03824a015dd222661",
+    "ReactionRule反应规则配置表.xlsx": "a2c05c3461f60cd496a8fc0d54fd0dac9f9cca8013e3a23655c2d209d9eacdc0",
+    "Relic遗物配置表.xlsx": "97ee97cffdbc68ff7d74b3d09a88ecf715dd7a570e6aebf90617147b557f6970",
+    "Spawn出场配置表.xlsx": "e6dd94b1d4291db7b50764b706d99055ecd8e9f05c184f506af7c92d4aa28bab",
+    "Status状态配置表.xlsx": "1bfac918b80f090c140db89cb5f42120b06c3d15a77aa0eae59fc4a7c9d4e27c"
+  },
+  "Success": true
+}

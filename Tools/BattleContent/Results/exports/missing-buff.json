@@ -1,0 +1,20 @@
+{
+  "Diagnostics": [
+    {
+      "Cell": "O12",
+      "Code": "MissingReference",
+      "FieldPath": "effects[0].buffId",
+      "Message": "引用不存在：Buff/missing.buff",
+      "RecordId": "burn",
+      "ReferenceChain": [
+        "Ability/burn/effects[0].buffId",
+        "Buff/missing.buff"
+      ],
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    }
+  ],
+  "Stage": "Structure",
+  "Success": false
+}

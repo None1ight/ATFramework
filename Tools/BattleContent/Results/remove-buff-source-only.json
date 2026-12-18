@@ -1,0 +1,20 @@
+{
+  "Success": true,
+  "Discovered": 1,
+  "Executed": 1,
+  "Passed": 1,
+  "Failed": 0,
+  "ContentHash": "5aa87001acb33b569b9e2e9a99a98a44ce4eec636f8aa53d7d0384806ed5a78d",
+  "BuffId": "",
+  "RequiredTag": "",
+  "SourceKey": "0:1:24:fury",
+  "BeforeSources": [
+    "0:1:24:fury",
+    "0:1:211:fury.second"
+  ],
+  "AfterSources": [
+    "0:1:211:fury.second"
+  ],
+  "BeforeAttack": 38,
+  "AfterAttack": 28
+}
