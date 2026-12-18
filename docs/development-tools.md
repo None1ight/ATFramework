@@ -1,54 +1,41 @@
-# 开发工具接入与使用指南
+# 开发工具汇总
 
-## 概述
+本页汇总项目已接入的编辑器扩展、第三方包和仓库级 CLI 工具，方便快速找到入口和边界。
 
-本工程接入资源引用查看器、目录外部依赖检查、DOTween、ProBuilder 和 Memory Profiler，分别用于素材整理、表现动画、验证地图制作和内存分析。编辑器工具独立编译，不进入 Player。
+## 工具一览
 
-## 架构
-
-| 内容 | 位置 | 作用范围 |
+| 工具 | 位置 / 来源 | 用途 |
 |---|---|---|
-| 自有资源工具 | `Assets/unPack/Editor/DevelopmentTools` | Editor；改编自 hwgamemain 的 ReferenceFinder 与 DependenceChecker |
-| DOTween 1.3.045 基础版 | `Assets/unPack/ThirdParty/Demigiant/DOTween` | 核心 DLL、独立 Modules 程序集、官方编辑器工具 |
-| ProBuilder 6.1.3 | `Packages/manifest.json` | 地图原型和几何制作 |
-| Memory Profiler 1.1.12 | `Packages/manifest.json` | 内存快照和对象分析 |
-| ProBuilder 项目设置 | `ProjectSettings/Packages/com.unity.probuilder/Settings.json` | 官方工具自动生成的项目级默认配置 |
-| 接入检查 | `Assets/unPack/Tests/DevelopmentTools` | Editor 依赖扫描检查、PlayMode 补间生命周期检查 |
+| 资源引用查看器 & 目录外部依赖检查 | `Assets/unPack/Editor/DevelopmentTools/` | 排查资产引用关系、反向查找和打包依赖边界（仅 Editor 编译） |
+| DOTween `1.3.045`（基础免费版） | `Assets/unPack/ThirdParty/Demigiant/DOTween/` | UI 和表现补间动画 |
+| ProBuilder `6.1.3` | `Packages/manifest.json` | 关卡几何原型搭建 |
+| Memory Profiler `1.1.12` | `Packages/manifest.json` | 采集与对比 Editor / Player 内存快照 |
+| Unity MCP (`com.coplaydev.unity-mcp`) | `Packages/manifest.json` | 面向 Unity 6 的 MCP 编辑器桥接 |
+| LuBan `4.5.0` 导表工具链 | `Tools/BattleContent/` | 12 张 Excel 配置表导出、校验与 Actor 写表桥（详见 [工具 README](../Tools/BattleContent/README.md)） |
+| C# 代码规范检查器 | `Tools/CodeStyle/` | 基于 Roslyn 的排版与中文 XML 注释检查（详见 [工具 README](../Tools/CodeStyle/README.md)） |
+| 原生分配采集探针 | `Tools/BattlePerformance/` | macOS arm64 下的 `GC.Alloc` 同步分配统计插件（详见 [工具 README](../Tools/BattlePerformance/README.md)） |
 
-DOTween 使用官方免费包，不包含 Pro。ProBuilder、Memory Profiler 由 Unity Package Manager 安装并维护锁文件。Odin、UniTask、Luban 和 Cinemachine 尚未纳入本批。
+## 1. 资源引用与目录外部依赖检查
 
-## 使用资源检查工具
+### 查看资源引用（正/反向）
 
-### Step 1: 查看依赖与反向引用
-
-1. 在 Project 中选中一个资源或目录。
+1. 在 Project 窗口选中任意资产或目录。
 2. 打开 `ATFramework > 工具 > 资源引用查看器`，或右键 `ATFramework > 查看资源引用`。
-3. 切换“谁引用了它”和“它依赖什么”，双击树节点定位资产。
-4. 修改、删除或移动资产后点击“刷新引用图”。
+3. 可切换“谁引用了它”和“它依赖什么”，双击树节点定位资产；移动或增删文件后点击“刷新引用图”。
 
-扫描使用 Unity AssetDatabase 的直接依赖，包含可索引的 Packages 资产。引用图只驻留内存，每次刷新完整重建，取消时保留上次成功结果；不再使用源工具的 BinaryFormatter 缓存。循环引用停止展开，树最多显示 10,000 行、64 层，超限会提示缩小选择。
+引用图仅驻留内存，按需完整重建（基于 Unity `AssetDatabase` 直接依赖），遇到循环引用自动停止展开，显示上限 10,000 行 / 64 层。
 
-### Step 2: 检查目录外部引用
+### 检查目录外部依赖
 
-1. 在 Project 中选择一个或多个目录。
-2. 右键 `ATFramework > 检查目录外部依赖`。
-3. 在 Console 查看排序后的外部路径。
+1. 在 Project 窗口选中一个或多个目录。
+2. 右键 `ATFramework > 检查目录外部依赖`，在 Console 查看排序后的外部依赖路径。
 
-多个选中目录视为一个整体。例如同时选中两个角色目录时，它们之间的依赖不会报告为外部依赖。目录按完整路径段判断，`A` 不会错误包含 `AB`。
+同时选中多个目录时会把它们视为同一集合，相互之间的引用不报为外部依赖。注意外部依赖不等于错误（例如 `Load` 引用公共 Shader 很正常），且字符串路径、反射或运行时加载不会被静态依赖扫描完全覆盖，不要直接据此删资源。
 
-> 外部依赖不等于违规依赖。`Load` 引用公共 Shader 可以是合理设计；字符串资源路径、反射和运行时下载不属于此扫描的完整覆盖范围。不要据此自动删除资源或判断最终包体。
+## 2. DOTween
 
-## 使用 DOTween
-
-### Step 1: 添加程序集引用
-
-DOTween 核心是预编译 `DOTween.dll`，模块程序集为 `DOTween.Modules`。业务 `.asmdef` 需要 UI 等模块快捷方法时，添加 `DOTween.Modules` 引用；若该程序集启用了 Override References，还需显式添加 `DOTween.dll`。未使用补间的现有业务程序集无需添加引用。
-
-官方设置入口为 `Tools > Demigiant > DOTween Utility Panel`。本工程已提供 Modules asmdef，并通过 Unity PluginImporter 保存运行时／Editor DLL 的平台设置；必要时可执行 `ATFramework > 工具 > 配置 DOTween 导入` 重新生成这两项设置。未导入 Pro 与示例场景。模块保持官方源文件，UIKit 所用 uGUI 支持默认启用；UI Toolkit 模块以官方宏控制，尚未启用。
-
-### Step 2: 将补间绑定到表现对象
-
-下面代码用于新增表现脚本，放在 `Assets/unPack/Script/Presentation`，添加上述模块引用后使用：
+- **程序集引用**：业务 `.asmdef` 需要 uGUI 等模块扩展方法时引用 `DOTween.Modules`；若开启了 `Override References`，同时添加 `DOTween.dll`。官方设置面板位于 `Tools > Demigiant > DOTween Utility Panel`；如需重置 DLL 导入平台设置，可执行 `ATFramework > 工具 > 配置 DOTween 导入`。
+- **生命周期约定**：UI 补间建议配合 `.SetUpdate(true)`（允许暂停时继续播放）与 `.SetLink(gameObject, LinkBehaviour.KillOnDestroy)`，并在 `OnDisable` 中 `Kill()` 防止残留。不要依赖 Tween 的时长或完成回调驱动战斗逻辑结算。
 
 ```csharp
 using DG.Tweening;
@@ -62,8 +49,8 @@ public sealed class PanelFade : MonoBehaviour
     public void Show()
     {
         tween?.Kill();
-        canvasGroup.alpha = 0;
-        tween = canvasGroup.DOFade(1, 0.2f)
+        canvasGroup.alpha = 0f;
+        tween = canvasGroup.DOFade(1f, 0.2f)
             .SetUpdate(true)
             .SetLink(gameObject, LinkBehaviour.KillOnDestroy);
     }
@@ -72,43 +59,11 @@ public sealed class PanelFade : MonoBehaviour
 }
 ```
 
-`SetUpdate(true)` 让 UI 在 `Time.timeScale = 0` 时继续变化；对象隐藏时主动取消，对象销毁时由 Link 清理。伤害、逻辑位置、AT 顺序与行动完成由战斗规则决定，不能依赖 Tween 的秒数或回调作为结算权威。
+## 3. ProBuilder 与 Memory Profiler
 
-## 使用地图与内存工具
+- **ProBuilder**：入口 `Tools > ProBuilder`，仅用于快速搭建白盒墙体、地面和通道。搭建后需检查 Collider 是否符合导航与规则墙约定。
+- **Memory Profiler**：入口 `Window > Analysis > Memory Profiler`，建议在真实 Player 中分别采集进入战斗前、退出战斗后和多次重试后的快照做对比，排查资源或表现对象泄漏。
 
-| 目标 | 入口 | 操作 |
-|---|---|---|
-| 制作地图原型 | `Tools > ProBuilder` | 制作墙、地面、通道；根据碰撞方案检查 Collider，不假设所有 API 生成的形状都自动带碰撞体 |
-| 分析内存 | `Window > Analysis > Memory Profiler` | 对同一 Player 采集进入战斗前、退出后、重复重试后的快照，比较残留对象及引用 |
+## 相关测试
 
-ProBuilder 只制作几何，不负责移动预算、寻路和攻击视线规则。内存分析应标明 Editor 或 Player 来源；包压缩体积、内存占用和显存估算分别记录。
-
-## 来源与本地调整
-
-| 内容 | 来源／调整 |
-|---|---|
-| ReferenceFinder | hwgamemain `Assets/Editor/ReferenceFinder`；保留 IMGUI 树行与双击定位，添加命名空间、Unity 6.6 泛型 TreeView，重建引用图以避免旧缓存残留反向引用 |
-| 目录检查 | hwgamemain `Assets/Editor/DependenceChecker.cs`；修正多目录合并边界、路径前缀与菜单校验 |
-| DOTween | [官方 1.3.045 下载页](https://dotween.demigiant.com/download.php)；保留的官方文件保持原样，额外提供 Modules asmdef 与许可证页面副本；省略旧 `.mdb` 调试文件和一次性 DOTweenUpgradeManager 升级助手，避免新工程在无图形回归时弹迁移窗口 |
-| 官方包 | [ProBuilder](https://docs.unity3d.com/Packages/com.unity.probuilder@6.1/manual/index.html)、[Memory Profiler](https://docs.unity3d.com/Packages/com.unity.memoryprofiler@1.1/manual/index.html) |
-
-## 验证记录
-
-2026-10-20，Unity `6000.6.6f1` / macOS：
-
-| 检查 | 结果 |
-|---|---|
-| 全量 EditMode | 19/19 通过；包括目录前缀、多目录边界、引用刷新与删除、窗口实例创建、ProBuilder 几何及现有应用／角色检查 |
-| 全量 PlayMode | 5/5 通过；包括暂停时 UI 补间、销毁对象后清理 Tween，以及现有启动、资源和 Spine 检查 |
-| macOS Mono Player | 入口 SampleScene 构建成功，实际启动输出应用就绪日志 |
-
-日志与 NUnit XML 保存在本机 `work/tool-integration/`。批处理验证不代表交互式窗口布局、真实地图画面和 Player 内存快照已验收，这三项需在实际使用时验证。
-
-官方 DOTween ZIP 的 SHA-256：`32eba5c48520a541775d00cb396e18975b83587ba79175dbb878d753725ba5d9`。
-
-## 最佳实践
-
-1. 移动资源时保留 `.meta`，移动后刷新引用图。
-2. 保留 Unity 包清单、锁文件和官方插件许可证；更新时单独验证。
-3. 不用 Tween、ActionKit 或真实秒数推进逻辑 AT。
-4. 按会话、对象生命周期清理表现动画和资源；退出及重试后比较真实内存。
+Unity Test Runner 中的 `Assets/unPack/Tests/DevelopmentTools/` 覆盖了目录依赖边界、引用图刷新、ProBuilder 几何与 DOTween 暂停/销毁清理检查。

@@ -1,145 +1,115 @@
-# 工程目录与加载分层指南
+# 工程目录与资源分层
 
-## 概述
+本文说明仓库的顶层目录组织、`Assets` 内部的资源分层规则、全部 `.asmdef` 程序集边界，以及新增文件和资源时的放置约定。
 
-`Assets` 就是本游戏的内容根目录。参考捣蛋鹅 `Assets/LocalResources/UntitledGoose` 内的组织方式，以 `BasePack / Load / unPack` 区分基础包内容、按需发布资源和开发内容，再在各层内部按用途归类。
-
-目录约定帮助确定资源归属；实际打包范围与加载时序必须由构建配置和运行代码执行。当前先落实目录及现有启动路径，外部资源下载、AssetBundle 构建和异步加载管线后续接入。
-
-## 架构
+## 仓库顶层结构
 
 ```text
-ATFramework/                           Unity 工程和 Git 仓库根目录
-├── Assets/
-│   ├── BasePack/                      启动和基础流程需要的包内资源
-│   │   ├── Scene/                     当前入口 SampleScene.unity
-│   │   └── Configs/
-│   │       ├── Input/                 Input System Actions
-│   │       └── Rendering/             URP、Renderer、Volume Profile
-│   ├── Load/                          发布资源；已接入 Characters/PrincessConnect
-│   ├── unPack/                        开发内容；不作为整目录资源包入口
-│   │   ├── Script/
-│   │   │   ├── Application/           QF 应用状态、命令、查询、事件
-│   │   │   ├── Unity/                 基础包启动与反射入口
-│   │   │   ├── HotUpdate/             热更新业务与后续业务流程
-│   │   │   └── Presentation/          Spine 角色表现及 URP Shader
-│   │   ├── Editor/                    自有编辑器程序集和 HybridCLR 工具
-│   │   ├── Tests/                     EditMode、PlayMode 集成检查
-│   │   ├── Scene/                     公主连结角色独立预览场景
-│   │   └── ThirdParty/
-│   │       ├── QFramework/            官方 QF 源码、工具与许可证
-│   │       └── UnityTemplate/         官方模板附带说明、图标、样式
-│   └── QFrameworkData/                QF 工具约定的自动配置路径
-├── Packages/                          UPM 清单与锁文件，包括 HybridCLR
-├── ProjectSettings/                   全局设置、构建场景和 HybridCLR 配置
-├── docs/                              需求、设计和开发指南
-└── README.md                          工程入口和文档导航
+ATFramework/
+├── Assets/                  Unity 工程内容根目录（按 BasePack / Load / unPack 分层）
+├── Content/                 策划配置权威源（LuBan Schema 与 12 张 Excel 配置表）
+│   └── Battle/
+│       ├── Data/            *.xlsx 设计师工作簿
+│       ├── Schemas/         battle.xml 表结构定义
+│       └── luban.conf       LuBan 导出配置
+├── Tests/
+│   └── Standalone/          11 个脱离 Unity 运行的纯 C# 独立测试工程（.NET 9）
+├── Tools/
+│   ├── BattleContent/       LuBan 4.5.0 导表、校验、Actor 写表桥与锁定工具链
+│   ├── BattlePerformance/   macOS 原生 GC.Alloc 采集插件源码与构建脚本
+│   └── CodeStyle/           基于 Roslyn 的自有 C# 排版与中文注释检查工具（.NET 10）
+├── Packages/                Unity UPM 包清单与锁文件
+├── ProjectSettings/         Unity 全局项目设置（含 Input、URP、HybridCLR、Build Settings）
+├── docs/                    现行架构文档、各模块开发指南与 archive/ 历史归档
+├── AGENTS.md                项目代码风格、架构边界与 Git 提交约定
+└── README.md                项目入口与文档导航
 ```
 
-### 资源归属与代码编译
+`Library/`、`Temp/`、`Logs/`、`Builds/` 和本地 IDE 配置均已由 `.gitignore` 忽略。
 
-| 层 | 主要放什么 | 当前实际行为 |
-|---|---|---|
-| `BasePack` | 启动必需场景、配置；后续可放首屏 UI、加载提示等基础资源 | SampleScene 已在 Build Settings；配置通过项目与场景引用进入 Player |
-| `Load` | 按关卡、战斗等需要加载的 Prefab、模型、贴图、音频等发布资源 | 已有 9 名公主连结角色／形态资产，仍未构建按需资源包 |
-| `unPack` | 源码、编辑器、测试、外部库，后续可加源表与开发素材 | C# 仍由 `.asmdef` 决定编译与热更新归属 |
-| `QFrameworkData` | QF 自动配置 | 遵循工具原有路径，避免改动多个工具的生成约定 |
+## `Assets/` 内部目录结构
 
-`unPack` 不是 Unity 的特殊排除目录。被场景直接引用的资产、`Resources` 中的资产仍可能进入 Player；QF 内置 `Resources/UIRoot.prefab` 就属于后者。今后构建 AB 时应明确扫描 `Load` 的发布资源，审计引用依赖，不能仅凭父目录名称判断最终包体。
+`Assets` 内部按资源的生命周期与加载阶段分为 `BasePack`、`Load`、`unPack` 三层，再保留 QFramework 工具约定的 `QFrameworkData` 目录：
 
-## 理解加载时序
-
-```mermaid
-flowchart TD
-    Scene[BasePack/Scene/SampleScene\nPlayer 入口场景] --> Bootstrap[unPack/Script/Unity\nApplicationBootstrap 自动创建]
-    Bootstrap --> App[GameArchitecture.InitArchitecture\n注册应用模块]
-    App --> Resources[ResKit.Init\n当前同步初始化资源模块]
-    Resources --> Entry[HotUpdateEntryPoint.Run\n反射调用已加载的业务程序集]
-    Entry --> Game[GameEntry.Start]
-    Game --> Ready[CompleteApplicationStartupCommand\n标记就绪并发送事件]
-    Ready -.后续.-> Request[请求进入战斗 / 关卡]
-    Request -.后续.-> Load[准备 Load 中该模块资源\n异步加载并等待完成]
-    Load -.后续.-> Runtime[创建战斗运行时与表现\n进入游戏]
+```text
+Assets/
+├── BasePack/                        基础包资源（启动必需的场景与核心配置）
+│   ├── Scene/
+│   │   ├── SampleScene.unity        最小应用启动入口场景
+│   │   ├── ATBattleDemo.unity       可玩 Demo：森林营地
+│   │   ├── ATTownDemo.unity         可玩 Demo：琥珀小镇
+│   │   └── ATRuinsDemo.unity        可玩 Demo：回声遗迹
+│   └── Configs/
+│       ├── Actors/                  ActorPresentations.asset（表现 ID → Prefab 映射）
+│       ├── Input/                   InputSystem_Actions.inputactions
+│       └── Rendering/               URP 管线资产、Renderer 与全局 Volume Profile
+│
+├── Load/                            发布资源（后续按关卡/模块打包与按需加载的内容）
+│   ├── Characters/PrincessConnect/  9 名 Spine 角色骨骼、图集、动作映射与 Prefab
+│   ├── Configs/Battle/              Demo 战斗配置（ATBattleDemo.asset）与共用材质
+│   ├── Environments/
+│   │   ├── KenneyNature/            森林原型模型、共享空地布景与 3C 渲染配置
+│   │   └── Regions/                 森林/小镇/遗迹区域配置、布景 Prefab、光照与景深资产
+│   ├── Prefabs/Battle/              BattleDemoPanel.prefab 等战斗 UI 预制体
+│   └── Textures/Battle/             战斗 HUD 头像等贴图
+│
+├── unPack/                          开发期源码、编辑器、测试、预览场景与第三方库
+│   ├── Script/                      运行时 C# 代码（按职责分目录与独立 .asmdef）
+│   │   ├── Actors/                  纯 C# 通用角色模板、实例与控制租约
+│   │   ├── Application/             QF 应用模型/命令，以及 Battle 会话接口、PartyState、RunState
+│   │   ├── Battle/                  纯 C# 战斗核心（World、Components、Attributes、Buffs、Effects、Random）
+│   │   ├── BattleContent/           C# 样例内容、LuBan 运行库、生成代码/二进制与冻结加载器
+│   │   ├── HotUpdate/               独立热更新业务程序集（GameEntry、BattleSessionSystem）
+│   │   ├── Presentation/            Animancer + Spine 播放驱动与探索 3C 表现组件
+│   │   └── Unity/                   启动入口、导航空间、Actor 宿主、Demo 流程与 UI 面板
+│   ├── Editor/                      编辑器扩展（HybridCLR、Actor 工作台、Demo/美术生成器、开发工具）
+│   ├── Plugins/                     原生插件产物（如 macOS arm64 分配采集动态库）
+│   ├── Scene/                       仅限开发期使用的预览场景（森林预览、角色九宫格预览）
+│   ├── Tests/                       Unity EditMode 与 PlayMode 自动化测试程序集
+│   └── ThirdParty/                  随仓库管理的第三方源码与许可证（QFramework、Animancer、DOTween、Spine36、SpineURPShaders）
+│
+└── QFrameworkData/                  QFramework 工具约定目录（CodeGenKit / UIKit 生成配置）
 ```
 
-Unity 的 `BeforeSceneLoad` 回调会在首场景对象的 `Awake` 之前创建 `ApplicationBootstrap`，其 `Start()` 执行上图初始化流程。当前入口可从任意场景启动；Build Settings 使用 BasePack 内的 SampleScene。
+> 注意：`unPack` 只是人工约定目录，不是 Unity 的内置排除目录。凡是被 Build Settings 场景直接引用的资源，或位于任意 `Resources/` 子目录内的资产（例如 `BattleContent/Generated/Resources/BattleContent/` 和 QF 内置的 `Resources/UIRoot.prefab`），依然会被打进 Player。后续接入 AssetBundle 时，应以显式扫描和依赖审计为准，不能仅靠父目录名判断包体内容。
 
-以后如果业务入口本身需要额外资源或热更新 DLL，就在调用 `HotUpdateEntryPoint.Run()` **之前**完成加载；如果只是某场战斗所需资源，则在进入该战斗前加载。全局应用就绪与某场战斗资源就绪应各自表达，避免将所有资源都塞进首屏预加载。
+## 程序集清单
 
-目前 `HotUpdateEntryPoint` 只查找 Editor / Mono 已加载的程序集；没有网络下载、DLL 动态装载或原生 HybridCLR 解释执行。目录调整不改变这一验证边界。
+代码编译边界由 `.asmdef` 控制，与资源目录分层相互独立。
 
-## 放置新增内容
+### 运行时程序集
 
-### Step 1: 按阶段放资源
-
-| 内容 | 推荐位置 |
-|---|---|
-| 启动场景与基础配置 | `Assets/BasePack/Scene`、`Assets/BasePack/Configs` |
-| 启动加载页、基础 UI | 首次添加时创建 `Assets/BasePack/Prefabs` 等目录 |
-| 按需角色、技能、关卡、音频 | 首次添加时创建 `Assets/Load/Prefabs`、`Models`、`Textures`、`Audio` 等目录，再按模块细分 |
-| 美术源文件、编辑器测试场景 | 按实际需要创建 `Assets/unPack/Art`、`Assets/unPack/Scene` |
-| 源表、生成工具 | 按实际需要创建 `Assets/unPack/ConfigSource` 等目录 |
-
-发布配置放 BasePack 还是 Load，取决于使用阶段；配表源文件和生成后的运行时配置应分别管理。目录内部命名不直接决定 AB 粒度。
-
-### Step 2: 按程序集边界放代码
-
-| 内容 | 放置位置 | 约束 |
+| 程序集 | 目录 | 职责与核心约束 |
 |---|---|---|
-| 应用状态和公共应用契约 | `Assets/unPack/Script/Application` | 当前禁止直接引用 UnityEngine |
-| Unity 启动与基础包适配 | `Assets/unPack/Script/Unity` | 通过反射调用热更新业务，保持编译依赖方向 |
-| 业务流程与后续战斗会话接入 | `Assets/unPack/Script/HotUpdate` | 按业务建子目录，沿用独立热更新程序集 |
-| 编辑器菜单与导出工具 | `Assets/unPack/Editor` | 仅在 Editor 编译 |
-| 自动测试 | `Assets/unPack/Tests/EditMode`、`PlayMode` | 测试程序集与运行时隔离 |
-| 源码外部依赖 | `Assets/unPack/ThirdParty` | 保留许可证和本地兼容修改记录 |
+| `ATFramework.Battle.Core` | `unPack/Script/Battle` | 纯 C# 战斗核心，零外部依赖 |
+| `ATFramework.Actors.Core` | `unPack/Script/Actors` | 纯 C# Actor 模板、实例注册与控制租约，零外部依赖 |
+| `ATFramework.Battle.Content` | `unPack/Script/BattleContent` | C# 编写的 Demo 固定定义、F 局面和扩展样例，仅依赖 `Battle.Core` |
+| `ATFramework.Battle.Content.LubanRuntime` | `unPack/Script/BattleContent/LubanRuntime` | 与 LuBan 4.5.0 匹配的 `ByteBuf` / `BeanBase`（启用 `unsafe`） |
+| `ATFramework.Battle.Content.LubanGenerated` | `unPack/Script/BattleContent/Generated` | LuBan 自动生成的表结构、Bean 与坐标常量，禁止手改 |
+| `ATFramework.Battle.Content.Luban` | `unPack/Script/BattleContent/Luban` | 加载二进制、校验哈希并冻结为 `BattleFrozenContent` 与 `ActorCatalog` |
+| `ATFramework.Application` | `unPack/Script/Application` | QF 应用模型/命令/事件、会话接口、`PartyState`、`RunState`；不直接引用 `UnityEngine` |
+| `ATFramework.HotUpdate` | `unPack/Script/HotUpdate` | 独立业务热更程序集（`autoReferenced=false`），含 `GameEntry` 与 `BattleSessionSystem` |
+| `ATFramework.Presentation` | `unPack/Script/Presentation` | Animancer + Spine 驱动、角色受光/景深与探索 3C；不依赖战斗核心和 QF |
+| `ATFramework.Unity` | `unPack/Script/Unity` | 自动启动、反射入口、NavMesh 空间适配、Actor 宿主、Demo 控制器与 UI |
 
-战斗核心接入时再创建 `Assets/unPack/Script/Battle` 和独立程序集。领域逻辑保持为纯 C#，由应用服务持有；是否随业务热更新再按需求配置。
+### 编辑器程序集
 
-### Step 3: 使用工具生成目录
+| 程序集 | 目录 | 职责 |
+|---|---|---|
+| `ATFramework.Editor` | `unPack/Editor` | Hot Reload 编辑器适配、HybridCLR 预接入菜单 |
+| `ATFramework.Actors.Editor` | `unPack/Editor/Actors` | Actor 可视化配置工作台与 Prefab 隔离预览 |
+| `ATFramework.BattleDemo.Editor` | `unPack/Editor/Battle` | Demo 场景/面板/区域生成器与独立 Player 构建入口 |
+| `ATFramework.DevelopmentTools.Editor` | `unPack/Editor/DevelopmentTools` | 资源引用查看器、目录外部依赖检查、DOTween 导入配置 |
+| `ATFramework.EnvironmentImport.Editor` | `unPack/Editor/Environment` | Kenney 森林素材与共享林地布景生成器 |
+| `ATFramework.CharacterImport.Editor` | `unPack/Editor/PrincessConnect` | Spine 角色资产生成与动作验证图采集 |
 
-QF 多个工具在源码中约定 `Assets/QFrameworkData`，因此保留该路径。QF 源码移动后，其 PackageKit 安装和导出路径已同步指向 `Assets/unPack/ThirdParty/QFramework`。
+## 新增内容放置约定
 
-项目已保存 CodeGenKit 和 UIKit 生成配置：脚本分别输出到 `unPack/Script/HotUpdate/View`、`unPack/Script/HotUpdate/UI`，Prefab 输出到 `Load/Prefabs`、`Load/Prefabs/UI`。首次实际生成 UI 代码前，需为业务程序集添加 UIKit 等代码所用模块的引用；启动加载页若归属 BasePack，应按该面板修改生成目标。
+- **启动必需场景、首屏配置、全局渲染/输入资产**：放在 `Assets/BasePack/`。
+- **角色、场景、技能特效、UI Prefab、音频等发布内容**：放在 `Assets/Load/` 下对应模块子目录。
+- **配置表源数据**：放在 `Content/Battle/Data/`，修改后通过 `Tools/BattleContent/export.sh` 导出，不要直接编辑 `Generated/` 下的生成物。
+- **开发期预览场景、临时测试素材、编辑器工具、自动测试**：放在 `Assets/unPack/` 对应目录。
+- **跨基础包与热更层的公共契约**：放在 `ATFramework.Application` 或 `ATFramework.Battle.Core`，禁止让 `ATFramework.Unity` 直接引用 `ATFramework.HotUpdate`。
+- **移动或重命名 Unity 资产**：始终连同 `.meta` 一起移动以保持 GUID，并同步排查编辑器生成器中的路径引用。
 
-HybridCLR 的本机输出继续使用包约定路径，现有 `.gitignore` 对 `Library/HybridCLR`、`Assets/HybridCLR`、热更新输出和构建产物的规则继续生效。UPM 依赖在 `Packages` 管理。
-
-## 本次迁移速查
-
-| 原位置 | 当前位置 |
-|---|---|
-| `Assets/ATFramework/Application` | `Assets/unPack/Script/Application` |
-| `Assets/ATFramework/Unity` | `Assets/unPack/Script/Unity` |
-| `Assets/ATFramework/HotUpdate` | `Assets/unPack/Script/HotUpdate` |
-| `Assets/ATFramework/Editor` | `Assets/unPack/Editor` |
-| `Assets/Tests` | `Assets/unPack/Tests` |
-| `Assets/Scenes` | `Assets/BasePack/Scene` |
-| `Assets/Settings` | `Assets/BasePack/Configs/Rendering` |
-| `Assets/InputSystem_Actions.inputactions` | `Assets/BasePack/Configs/Input/InputSystem_Actions.inputactions` |
-| `Assets/QFramework` | `Assets/unPack/ThirdParty/QFramework` |
-| `Assets/TutorialInfo`、`Assets/Readme.asset` | `Assets/unPack/ThirdParty/UnityTemplate` |
-
-资源与原 `.meta` 一起移动以保持 GUID；同步更新 Build Settings、默认场景、构建入口、QF 安装路径、模板清理路径和现有开发指南。程序集名称、引用关系和 HybridCLR 配置保持一致。
-
-2026-10-19 验证：原有 2,379 个资产文件均保留，原 `.meta` 内容未变化。迁移内容的独立副本通过 EditMode 5/5、PlayMode 3/3 检查，macOS Mono Player 构建成功，启动后输出热更新业务入口和应用就绪日志，无异常。副本使用本次任务开始时的包清单，排除了并行接入中的 Hot Reload 包及临时验证代码；此结果不验证 Hot Reload。
-
-## 最佳实践
-
-1. 先判断内容的加载阶段，再在该层按用途分类；在真实内容出现后创建子目录。
-2. 用代码或状态机控制加载、失败、重试和取消，并在资源就绪后推进流程。
-3. 移动资产时同时移动 `.meta`，检索字符串路径和构建设置。
-4. 将资源分层与程序集编译边界分别管理，不能用 `unPack` 替代 `.asmdef` 或打包规则。
-5. 以实际 Player、AB 内容和加载验证判断首包与延迟加载是否生效。
-
-## 文档导航
-
-| 文档 | 用途 |
-|---|---|
-| [QFramework 接入指南](qframework-integration.md) | 应用入口、资源/UI 工具和兼容修改 |
-| [HybridCLR 接入指南](hybridclr-integration.md) | 预接入流程、程序集边界与原生运行条件 |
-| [动画开发指南](animancer-spine-animation.md) | Animancer + Spine 播放、暂停、回调、来源与兼容范围 |
-| [角色素材接入指南](princess-connect-integration.md) | Spine 角色、动作配置、URP 与预览验证 |
-| [原型森林素材接入指南](forest-environment-integration.md) | Kenney CC0 模型、URP 材质、原型地图与角色比例预览 |
-| [探索 3C 调校指南](exploration-3c.md) | 单角色试走、避障、角色姿态、固定低斜视镜头与验证 |
-| [Demo 需求](demo-requirements-v0.1.md) | 首版玩法与验收范围 |
-| [Actor 系统开发指南](actor-system-guide.md) | 统一角色模板、可视化配置、Prefab 装配和控制切换 |
-| [初版框架设计](continuous-space-at-battle-framework-design-v0.1.md) | 战斗框架设计参考 |
+QFramework 的 CodeGenKit 和 UIKit 输出路径已预设为脚本输出到 `Assets/unPack/Script/HotUpdate/View`（或 `UI`），Prefab 输出到 `Assets/Load/Prefabs`（或 `UI`）。

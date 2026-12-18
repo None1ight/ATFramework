@@ -1,66 +1,96 @@
 # ATFramework
 
-面向 Unity 的连续空间、AT 时间轴驱动的战术战斗框架。
+一个面向 Unity 的**连续空间 + AT 时间轴**回合制战术战斗框架，附带可运行的三图探索与原地 2v2 战斗 Demo。
 
-已实现纯 C# 战斗核心、QF 会话门禁、Unity 导航适配和可运行的独立战斗 Demo，入口见文末「AT 战斗样例」。
+项目的核心思路很直接：**战斗规则与表现彻底解耦**。整套战斗内核（`ATFramework.Battle.Core`）是纯 C# 实现，不依赖 Unity、QFramework 或任何渲染/动画组件，可以直接用 `dotnet` 跑单元测试；Unity 侧只负责输入、导航查询、Spine 动画播放和 UI 展示。
 
-已接入免登录下载的 Kenney Nature Kit 原型森林素材，提供 18 个模型的 URP Prefab 与独立场景，见 [原型森林素材接入指南](docs/forest-environment-integration.md)。场景提供 H01 的 WASD／Shift 试走、避障与低斜视镜头跟随，并接入角色受光、投影和景深，见 [探索 3C 调校指南](docs/exploration-3c.md)；该预览场景尚未接入遇敌和战斗流程。
+## 目前已经做了什么
 
-已接入怜、优衣、蕾姆、拉姆、爱蜜莉雅、夏日佩可、夏日可可萝、夏日黑猫和春黑，共 9 名 Spine 2D 角色／形态及 URP 预览场景。爱梅斯待提供素材，操作见 [角色素材接入指南](docs/princess-connect-integration.md)。
+- **纯 C# 战斗核心**：支持连续坐标走位、AT 时间轴排程、技能吟唱与打断、精确属性计算（整数定点数 + 依赖图）、Buff 生命周期与叠层、条件倍率（ContextRule）、事件反应链（ReactionRule）、效果后处理管线、确定性随机流（PCG32）以及副本事务回滚。
+- **跨战斗 Run 与队伍管理**：通过 `RunState` 管理一轮游戏中的遗物成长、多场遭遇与失败重试，通过 `PartyState` 维护跨战斗的队伍 HP/EP 并在胜利时做单次校验写回。
+- **LuBan 配置管线**：12 张 Excel 配置表覆盖角色档案、技能、Buff、属性修改器、条件/反应规则、遗物和遭遇，由 LuBan 4.5.0 导出 C# 与二进制字节，启动时校验 SHA-256 内容摘要并冻结为只读目录。
+- **统一 Actor 系统与工作台**：用同一套模板和实例注册表描述玩家、NPC、敌人与 Boss，支持控制权租约交接，提供 Unity 编辑器可视化工作台直接读写 Excel 并预览 Prefab。
+- **可玩连通 Demo**：包含森林营地、琥珀小镇、回声遗迹三张连通地图，支持 WASD/Shift 探索、队伍跟随、调查、原野先制攻击、原地展开 2v2 战斗、自由试走与范围预览、正负面 Buff 技能演示以及跨图保留队伍与清敌进度。
+- **表现与基础设施**：Animancer 7.3 驱动 9 名 Spine 3.6 角色、URP 3D 受光/投影与 Bokeh 景深、QFramework 应用入口、HybridCLR 预接入（Editor/Mono）、开发期 Hot Reload，以及配套的代码规范检查和性能分析工具。
 
-角色播放已接入 Animancer `7.3.0`，通过自定义 Spine 桥接统一管理播放时间、淡变与回调，操作和边界见 [动画开发指南](docs/animancer-spine-animation.md)。
+## 架构速览
 
-已接入 QFramework `v1.0.246` 官方工具集，提供应用入口与资源、UI、音频等基础能力。
-使用方式、版本来源和兼容修改见 [QFramework 接入指南](docs/qframework-integration.md)。
-
-已接入资源引用与目录依赖检查、DOTween、ProBuilder 和 Memory Profiler，入口与用法见 [开发工具指南](docs/development-tools.md)。
-
-已接入开发期 Hot Reload `1.13.25`，支持 Play 中修改已有方法并保留运行状态；使用范围、实测结果与 Debug 配置见 [开发期热重载指南](docs/hot-reload-development.md)。
-
-已预接入 HybridCLR `9.0.3`，建立独立业务程序集与反射入口，可在 Editor / Mono 下开发和编译 DLL。
-当前 Unity `6000.6.6f1` 不在该版本原生安装器支持列表中，IL2CPP 热更新尚未启用。
-配置、边界和剩余条件见 [HybridCLR 接入指南](docs/hybridclr-integration.md)。
-
-## 开发环境与打开方法
-
-- Unity：`6000.6.6f1`（Unity 6.6）
-- 模板：官方 3D URP 空白模板
-- 渲染管线：Universal Render Pipeline（URP）
-- 工程目录：本仓库根目录（包含 `Assets/`、`Packages/`、`ProjectSettings/`）
-
-在 Unity Hub 中选择“添加磁盘中的项目”，选中仓库根目录，并使用对应版本的编辑器打开。首次打开需等待包解析和资源导入，然后打开 `Assets/BasePack/Scene/SampleScene.unity`。
-
-点击 Play 后会自动创建 `ATFramework.Application`，Console 输出
-`[ATFramework] QFramework application ready.`。当前要求 Play 时启用 Domain Reload；项目设置已配置。
-
-提交项目资源、`.meta`、包清单与锁文件以及项目设置；`Library/`、`Temp/`、`Logs/` 和个人 IDE 设置由 `.gitignore` 忽略。
-
-## 工程目录
-
-本工程以 `Assets` 作为单游戏根目录，参考捣蛋鹅游戏目录内按用途分类的方式。
+整个代码库按依赖方向从内到外分成五层（更细的调用链和模块拆分见 [系统架构说明](docs/architecture.md)）：
 
 ```text
-Assets/
-├── BasePack/         基础包内容：入口场景、Input 与 Rendering 配置
-├── Load/             后续运行时按需加载的发布资源
-├── unPack/           Script、Editor、Tests、ThirdParty 等开发内容
-└── QFrameworkData/   QF 工具约定的自动配置目录
+Excel / Schema (Content/Battle/)
+        │  Tools/BattleContent/export.sh (LuBan 4.5.0)
+        ▼
+内容冻结层 (ATFramework.Battle.Content.Luban*)
+        │  产出不可变的 BattleFrozenContent / ActorCatalog
+        ▼
+纯 C# 领域层 (ATFramework.Battle.Core / ATFramework.Actors.Core)
+        │  BattleRuntime → BattleWorld (7 组件) + BattleWorldData (Fork 事务)
+        ▼
+应用与会话层 (ATFramework.Application / ATFramework.HotUpdate)
+        │  BattleSessionSystem (播放门禁与 Pump 推进) / RunState / PartyState
+        ▼
+Unity 表现与 Demo 层 (ATFramework.Presentation / ATFramework.Unity)
+        │  UnityBattleSpace (NavMesh) / SpineCharacterView (Animancer) / BattleDemo*
 ```
 
-新增文件的放置规则与目录迁移说明见 [工程目录指南](docs/project-structure.md)。
+## 快速开始
 
-## 设计文档
+### 环境要求
 
-- [初版框架设计](docs/continuous-space-at-battle-framework-design-v0.1.md)
-- [Demo 需求策划案](docs/demo-requirements-v0.1.md)
+- **Unity**：`6000.6.6f1`（Unity 6.6，3D URP 模板）
+- **.NET**：纯 C# 独立测试需 .NET 9 SDK；LuBan 导表需 Python 3.9+ 与 .NET 8/9；代码风格检查工具需 .NET 10 SDK
 
-Demo 的范围和玩家行为以需求策划案为准，框架设计稿用于架构参考。
+### 运行 Demo
 
-## AT 战斗样例
+1. 在 Unity Hub 中以磁盘项目打开仓库根目录，等待包解析与资源导入完成。
+2. 打开 `Assets/BasePack/Scene/ATBattleDemo.unity` 并点击 Play。
+3. Console 输出 `[ATFramework] Battle Demo gameplay ready.` 且界面出现后即可游玩：
+   - **探索**：`WASD` 移动、`Shift` 跑步、`E` 调查路牌、`J` 原野先制、`F` 在出口切换地图（森林 ↔ 小镇 ↔ 遗迹）。
+   - **战斗**：`WASD` 在回合范围内自由试走，`Tab` 切换目标，`J / Enter` 普攻，`G` 打开技能列表（含火球与多种 Buff/Debuff 技能），`Q` 防御、`R` 待机，`F1` 开关事件日志，`F5` 重开。
 
-打开 `Assets/BasePack/Scene/ATBattleDemo.unity` 进入 Play。样例包含探索、原地 2v2、四种指令、AT、先制、胜利恢复与失败重试。
+如果只是验证最小启动流程，可以打开 `Assets/BasePack/Scene/SampleScene.unity` 进入 Play，观察 Console 输出 `[ATFramework] Hot-update entry ready.` 与 `[ATFramework] QFramework application ready.`。注意项目要求开启 Play 时的 Domain Reload（已在项目设置中默认开启）。
 
-- [框架开发指南与操作方法](docs/battle-framework.md)
-- [技能、效果与状态扩展](docs/battle-extension-guide.md)
-- [本轮重构前后对照与设计原因](docs/battle-refactor-before-after.md)
-- [实际验证记录与待人工验收项](docs/battle-framework-validation.md)
+### 运行纯 C# 独立测试
+
+无需启动 Unity，在仓库根目录直接运行核心或集成测试：
+
+```bash
+dotnet run --configuration Release --project Tests/Standalone/Battle.Core.Tests/Battle.Core.Tests.csproj
+dotnet run --configuration Release --project Tests/Standalone/Battle.Session.Tests/Battle.Session.Tests.csproj
+dotnet run --configuration Release --project Tests/Standalone/Battle.Integration.Tests/Battle.Integration.Tests.csproj
+```
+
+`Tests/Standalone/` 下共有 11 个独立测试工程，分别覆盖数值精度、事务候选、Buff、外部扩展、LuBan 内容、Run、会话与性能基准。
+
+## 文档导航
+
+### 核心架构与目录
+
+- [系统架构说明](docs/architecture.md)：从启动流程、程序集边界到战斗核心、内容管线和表现层的完整逻辑梳理
+- [工程目录与资源分层](docs/project-structure.md)：仓库顶层目录、`BasePack / Load / unPack` 划分、程序集清单与新增文件规范
+
+### 战斗框架与内容系统
+
+- [AT 战斗框架指南](docs/battle-framework.md)：`BattleWorld` 七组件、事务模型、AT 时间轴、会话门禁、空间查询与测试入口
+- [技能、效果与后处理扩展](docs/battle-extension-guide.md)：新增技能、类型化 Effect Spec/Processor、效果后处理器、事件载荷与 AI 替换
+- [Buff、属性、反应与 Run 指南](docs/battle-buff-guide.md)：属性修改器、Buff 策略、条件倍率与反应规则、`RunState` 跨战交接及 Demo Buff 技能表
+- [Actor 系统与配置工作台](docs/actor-system-guide.md)：统一角色模板、实例与控制租约、可视化编辑工作台与 Prefab 绑定
+- [LuBan 导表工具说明](Tools/BattleContent/README.md)：12 张 Excel 配置表结构、导表命令、内容哈希校验与排查方式
+
+### 可玩 Demo、动画与美术表现
+
+- [连通 Demo 与地图说明](docs/demo-regions.md)：森林/小镇/遗迹操作方式、切图交接、Demo 配置调校与场景生成菜单
+- [Animancer + Spine 动画指南](docs/animancer-spine-animation.md)：自定义 Animancer 桥接驱动 Spine 3.6 的用法、回调与限制
+- [探索 3C 与视觉调校](docs/exploration-3c.md)：低斜视镜头、移动避障、角色受光/投影和 Bokeh 景深参数
+- [原型森林素材说明](docs/forest-environment-integration.md)：Kenney Nature Kit 模型导入、碰撞规则与共用布景
+- [Spine 角色素材说明](docs/princess-connect-integration.md)：9 名 Spine 角色资产目录、动作映射与九宫格预览场景
+
+### 基础设施与开发规范
+
+- [QFramework 接入说明](docs/qframework-integration.md)：应用架构、ResKit/UIKit 用法与 Unity 6.6 兼容补丁
+- [HybridCLR 预接入说明](docs/hybridclr-integration.md)：热更新程序集边界、DLL 编译方式及原生 IL2CPP 尚未启用的原因
+- [开发期 Hot Reload 说明](docs/hot-reload-development.md)：Play 中热改方法体的操作方式、边界与批处理开关
+- [开发工具汇总](docs/development-tools.md)：资源引用/依赖检查、DOTween、ProBuilder、Memory Profiler、Unity MCP 等工具入口
+- [自有 C# 代码规范](docs/csharp-code-style.md)：排版、中文注释、命名规范与 [自动检查工具](Tools/CodeStyle/README.md)
+- [历史设计稿与阶段归档](docs/archive/README.md)：早期 v0.1 设计稿、策划案以及历史重构/CR 记录
