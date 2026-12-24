@@ -23,5 +23,8 @@ namespace ATFramework.Battle.Tests
         [Test] public void C16_TargetRelationsStayConsistentAcrossPreviewAndSubmit() => BattleCoreScenarios.C16_TargetRelationsStayConsistentAcrossPreviewAndSubmit();
         [Test] public void C17_WorldIsolationAcrossContinuousTransactions() => BattleCoreScenarios.C17_WorldIsolationAcrossContinuousTransactions();
         [Test] public void C18_FailedCompletionPreservesCastAndExistingStatus() => BattleCoreScenarios.C18_FailedCompletionPreservesCastAndExistingStatus();
+        [Test] public void P2_RoundSchedule_TwoVersusTwo_SpeedReorder_SignalBuffs_And_OneMore() => BattleTimelinePolicyScenarios.P2_RoundSchedule_TwoVersusTwo_SpeedReorder_SignalBuffs_And_OneMore();
+        [Test] public void P2_ModeB_ImmediateContinuous_FactionPhase_And_EndWindow() => BattleTimelinePolicyScenarios.P2_ModeB_ImmediateContinuous_FactionPhase_And_EndWindow();
+        [Test] public void P2_ModeC_CollectBatch_BlindSelect_TrickRoom_And_FasterKillCancelsSlower() => BattleTimelinePolicyScenarios.P2_ModeC_CollectBatch_BlindSelect_TrickRoom_And_FasterKillCancelsSlower();
     }
 }
