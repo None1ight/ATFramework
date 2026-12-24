@@ -1,6 +1,6 @@
 # BattleContent LuBan 导表工具说明
 
-`Content/Battle/Data/` 下的 12 张 Excel 配置表经锁定版本的 **LuBan 4.5.0** 导出为 C# 代码、二进制 `.bytes` 与审阅 JSON，再由 `BattleContentLoader` 校验内容哈希并冻结成纯 C# 的只读目录（`BattleFrozenContent`）。
+`Content/Battle/Data/` 下的 11 张 Excel 配置表经锁定版本的 **LuBan 4.5.0** 导出为 C# 代码、二进制 `.bytes` 与审阅 JSON，再由 `BattleContentLoader` 校验内容哈希并冻结成纯 C# 的只读目录（`BattleFrozenContent`）。
 
 默认战斗遭遇 ID 为 `demo.2v2`。Unity 侧仅提供 `TextAsset` 字节，`ATFramework.Battle.Core` 只接收冻结后的领域定义。
 
@@ -87,7 +87,7 @@ var content = BattleContentLoader.Load(name =>
 var initial = content.CreateInitial("demo.2v2");
 ```
 
-加载回调按无扩展名 key 读取以下 13 个字节资源：`contentidentity`、`tbactor`、`tbactorprofile`、`tbability`、`tbstatus`、`tbspawn`、`tbencounter`、`tbbattlerules`、`tbmodifier`、`tbbuff`、`tbcontextrule`、`tbreactionrule`、`tbrelic`。
+加载回调按无扩展名 key 读取以下 12 个字节资源：`contentidentity`、`tbactor`、`tbactorprofile`、`tbability`、`tbspawn`、`tbencounter`、`tbbattlerules`、`tbmodifier`、`tbbuff`、`tbcontextrule`、`tbreactionrule`、`tbrelic`。
 
 `BattleContentLoader.Load` 会校验 `contentidentity`（64 位小写 SHA-256）与生成代码一致，并检查表完整性、尾部多余字节和跨表引用；任何校验失败直接抛异常，没有静默回退。
 
@@ -99,26 +99,27 @@ var initial = content.CreateInitial("demo.2v2");
 - `content.GetRelicLevel(relicId, level).CreateContribution(...)`：构造遗物来源贡献
 - `content.FindSource(table, recordId, fieldPath)`：反查某个配置字段的 Excel 坐标
 
-## 4. 12 张配置表与填表规则
+## 4. 11 张配置表与 v2 填表规则
 
 | 表 | 内容 |
 |---|---|
 | `ActorProfile` | 统一 Actor 档案（种类、阵营、默认控制、能力开关、表现 ID、探索移速） |
 | `Actor` | 战斗角色基础属性与已授予能力 ID 列表 |
-| `Ability` / `Status` | 目标规则、AT 时机与按顺序执行的多态 Effect 列表 |
-| `Spawn` / `Encounter` / `BattleRules` | 本场角色出生、阵营/AI 策略、遭遇组合与战斗规则系数 |
-| `Modifier` | 整数平加、BP 比率、米制距离与派生属性修改器 |
-| `Buff` | 持续/叠层/来源策略、属性修改、标签、临时授予技能、施加/周期效果、条件与反应规则 |
-| `ContextRule` / `ReactionRule` | 类型化条件、伤害倍率修饰、触发事件、概率/次数/冷却与追加效果 |
-| `Relic` | 遗物等级、属性修饰、规则与能力授予 |
+| `Ability` | 目标规则、AT 时机、纯行为 Effect 列表与宿主数值参数（`baseValue` / `scaleBp` / `stacks` / `extraParams`） |
+| `Spawn` / `Encounter` / `BattleRules` | 本场角色出生、阵营/AI 策略、遭遇组合与全局战斗规则（含 `timelineMode`） |
+| `Modifier` | 共享/米制/派生属性修改器 |
+| `Buff` | 双轨持续（`durationMode` / `durationSignal`）、叠层/来源策略、内联或外联属性修改（`inlineMods` / `mods`）、标签、临时授予技能、施加/周期效果及宿主数值参数 |
+| `ContextRule` / `ReactionRule` | 类型化条件、伤害倍率修饰、触发事件、概率/次数/双轨冷却与追加效果及宿主数值参数 |
+| `Relic` | 遗物等级、内联或外联属性修饰（`inlineMods` / `mods`）、规则与能力授予 |
 
 填表要点：
 
-- **Effect 列表**：多项用 `|` 分隔，单个 Bean 参数用 `,` 分隔，例如 `DirectDamage,10|ApplyBuff,sample.vigor,1`。
+- **纯行为 Effect 与宿主数值分离**：`effects` / `onApply` / `tick` 中只写行为类型与引用标识，不再填数值，例如 `DirectDamage`、`MagicDamage`、`ApplyBuff,sample.vigor`（多项用 `|` 分隔）；具体伤害/治疗基值、万分比倍率、施加层数统一填在宿主表的 `baseValue`、`scaleBp`、`stacks`（或 `onApply*` / `tick*`）列中；多效果技能可用 `extraParams`（`key=value;...`）配合具名参数键。
+- **内联属性修改（`inlineMods`）**：`Buff` 与 `Relic` 表的简单属性修饰可直接写 `attribute,operation,value,unit`（如 `Attack,Flat,10,Integer`），多项用 `|` 分隔。
 - **`RemoveBuff` 空参数写法**：格式为 `RemoveBuff,buffId,requiredTag,sourceKey`，至少填写一个选择器，多条件按 AND 匹配；留空的字符串参数必须写为 `""`（如 `RemoveBuff,sample.fury,"",""`），不能直接裸空，否则 LuBan 会跳过参数占位。
 - **Condition 嵌套语法**：`All` 列表使用 `}` 闭合，例如 `All,HasTag,burning,Target,Before,ResourceThreshold,Hp,10000,Target,Before,}`。
 - **当前适配器支持范围**：
-  - Effect：`PhysicalDamage`、`MagicDamage`、`DirectDamage`、`Heal`、`Defend`、`ApplyStatus`、`ApplyBuff`、`RemoveBuff`
+  - Effect：`PhysicalDamage`、`MagicDamage`、`DirectDamage`、`Heal`、`Defend`、`ApplyBuff`、`RemoveBuff`
   - Condition：`Always`、`HasTag`、HP `ResourceThreshold`、`All`（`AttributeThreshold`、`EventAmount`、`Any`、`Not` 当前会明确拒绝）
   - ContextRule：仅观察 `Before` 且仅修饰伤害（`healBp` 须为 `10000`）
   - 层池合并范围仅支持 `PerSource`；`Relic.OnEnter` 当前须留空
@@ -126,9 +127,14 @@ var initial = content.CreateInitial("demo.2v2");
 ## 5. 校验与测试命令
 
 ```bash
-# 运行完整导表与负例夹具验证（或用 --only <case> 跑单项）
+# 运行完整导表与 31 组负例/正例夹具验证（或用 --only <case> 跑单项）
+# macOS / Linux
 Tools/BattleContent/verify.sh
 Tools/BattleContent/verify.sh --only designer-copy
+
+# Windows PowerShell
+powershell -ExecutionPolicy Bypass -File Tools/BattleContent/verify.ps1
+powershell -ExecutionPolicy Bypass -File Tools/BattleContent/verify.ps1 --only designer-copy
 
 # 单独运行纯 C# 内容与运行结算测试
 dotnet run --configuration Release \

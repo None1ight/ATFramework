@@ -6,7 +6,7 @@
 
 整套框架围绕四条硬约束构建：
 
-1. **规则核心不碰引擎**：`ATFramework.Battle.Core` 和 `ATFramework.Actors.Core` 是纯 C#，不引用 `UnityEngine`、`QFramework`、`Spine` 或任何表现代码。所有伤害、移动代价、Buff、AT 排序和胜负判定都可以脱离 Unity 独立运行和测试。
+1. **规则核心不碰引擎**：`ATFramework.Battle.Core` 和 `ATFramework.Actors.Core` 是纯 C#，不引用 `UnityEngine`、`QFramework`、`Spine` 或任何表现代码。所有伤害、移动代价、Buff、抽象时间线调度和胜负判定都可以脱离 Unity 独立运行和测试。
 2. **表现只消费事实，不反写规则**：动画事件、特效回调、UI 点击和 Spine 骨骼位移都不能直接改血量、位置或行动权。战斗过程只通过“提交意图 → 核心结算并输出只读事件批次 → 表现播放 → 解除门禁”单向流动。
 3. **配置与运行时状态分离**：Excel 导出的内容在开战或开 Run 时冻结成不可变对象（`BattleFrozenContent`、`BattleDefinition`），运行时的可变事实集中在 `BattleWorldData` 中，失败重试始终基于同一份冻结初态。
 4. **单次行动具备事务性**：`Submit` 和 `Advance` 先把 `BattleWorldData` 深拷贝一份，在副本上跑完校验、效果、反应和死亡清理，确认无误后再整体替换当前数据；普通拒绝或内部异常不会留下“扣了蓝但没打伤害”的半成品状态。
@@ -94,21 +94,21 @@ sequenceDiagram
 
 对外暴露的入口是 `BattleRuntime`，它本身是一层很薄的外观类，真正的组装和事务边界在 `BattleWorld` 里。
 
-### 4.1 World、Data 与七个领域组件
+### 4.1 World、Data、调度策略与六个领域组件
 
-一场战斗对应一个 `BattleWorld` 实例。它在构造时固定注册七个无状态领域组件，并在整场战斗中复用这批组件实例；所有可变数据则全部集中在 `BattleWorldData` 中：
+一场战斗对应一个 `BattleWorld` 实例。它在构造时固定注册六个无状态领域组件，并绑定一个可替换的调度策略（`IBattleSchedulePolicy`，默认为 `AtSchedulePolicy`，也可注入 `RoundSchedulePolicy` 或自定义策略）；所有可变数据全部集中在 `BattleWorldData` 中：
 
 | 模块 / 组件 | 职责 |
 |---|---|
-| `BattleWorld` | 持有冻结依赖（`Initial`、`IBattleSpace`、`BattleEffectRegistry`）、七个组件和当前已接纳的 `BattleWorldData`，负责 `Evaluate` / `Submit` / `Advance` 的事务边界 |
-| `BattleWorldData` | 保存本场全部可变事实：角色列表及索引、时间轴队列、当前 AT、各类自增序列号（Revision / ActionId / BatchId / BuffSequence 等）、PCG32 随机流、当前决策令牌与待交付批次。提供 `Fork()` 深拷贝 |
+| `BattleWorld` | 持有冻结依赖（`Initial`、`IBattleSpace`、`BattleEffectRegistry`、`IBattleSchedulePolicy`）、六个组件和当前已接纳的 `BattleWorldData`，负责 `Evaluate` / `Submit` / `Advance` / `EndWindow` 的事务边界 |
+| `BattleWorldData` | 保存本场全部可变事实：角色列表及索引、统一有序事件队列（`Entries`）、当前主刻度 `At`、开放决策窗口（`ActiveWindow`）、策略私有的可深拷贝状态（`ScheduleState`）、自增序列号、PCG32 随机流与待交付批次。提供 `Fork()` 深拷贝 |
+| `IBattleSchedulePolicy` | 抽象时间线调度策略（`Battle/Timeline/`）：负责开场排程、行动后重排、窗口模式（单人 / 阵营连续 / 同步批量）、双轨周期驱动（主刻度与生命周期信号）及策略状态克隆 |
 | `BattleActorComponent` | 角色初始化、属性重算、HP/EP 变更、位置/朝向更新、防御姿态与吟唱状态维护 |
 | `BattleTargetingComponent` | 阵营关系、射程、AOE 半径、视线（委托给 `IBattleSpace`）与目标排序，只读 |
-| `BattleActionComponent` | 校验行动意图、规划路径、扣除移动/行动/EP 代价、开启即时执行或吟唱排程 |
-| `BattleTimelineComponent` | 维护 AT 时间轴队列、条目有效性校验、排序与逻辑时间推进 |
-| `BattleEffectComponent` | 构建只读 `BattleEffectContext`，调度默认 Effect Processor、效果后处理器（PostProcessor）与上下文伤害倍率 |
-| `BattleStatusComponent` | 管理 Buff 实例与兼容旧 `Status` 的周期触发、到期和死亡清理 |
-| `BattleResolutionComponent` | 统一把候选结果（Outcome）写入角色状态、生成 `BattleCombatFact`、推进事件反应链、做死亡清理与胜负判定 |
+| `BattleActionComponent` | 校验行动意图、规划路径、扣除移动/行动/EP 代价、开启即时执行或吟唱排程，并支持同步批量窗口暂存意图 |
+| `BattleTimelineComponent` | 维护五元组有序时间线队列（`Tick / SortKey / Priority / ActorId / CreationSequence`）、条目有效性校验、排序与逻辑推进 |
+| `BattleEffectComponent` | 构建携带宿主数值参数（`BattleEffectParameters`）的只读 `BattleEffectContext`，调度纯行为 Effect Processor、效果后处理器与上下文伤害倍率 |
+| `BattleResolutionComponent` | 统一把候选结果（Outcome）写入角色状态、生成 `BattleCombatFact`、推进事件反应链、维护 Buff 生命周期、做死亡清理与胜负判定 |
 
 组件本身**不缓存**任何角色引用或事务上下文，每次方法调用都显式传入本次事务的 `BattleReadContext` 或 `BattleExecutionContext`。这样 `Fork()` 时只需拷贝 `BattleWorldData`，不需要重建整套组件。
 
@@ -130,7 +130,8 @@ flowchart TD
 
 核心结算有几条固定规则：
 
-- **时间轴同刻排序**：同一逻辑 AT 刻度下，优先级固定为 `CastComplete`（吟唱完成）→ `StatusTick`（Buff/状态周期与到期）→ `ActorReady`（角色就绪）；同类再按 `ActorId` 升序和 `CreationSequence` 升序排列，保证结果确定。
+- **抽象时间线与五元组排序**：时间线条目统一按 `(Tick, SortKey, Priority, ActorId, CreationSequence)` 排序。默认 `AtSchedulePolicy` 下同刻度优先级固定为 `CastComplete`（吟唱完成）→ `BuffTick`（周期触发）→ `BuffExpire`（Buff 到期）→ `ActorReady`（角色就绪）；切换为 `RoundSchedulePolicy` 等大回合/阵营/同步策略时，无需改动 `BattleWorld` 主流程。
+- **宿主参数化效果**：内置 Effect Spec 只声明行为逻辑（不再携带伤害/倍率/层数），具体数值由宿主（`Ability`、`Buff`、`ReactionRule`）通过不可变的 `BattleEffectParameters` 注入，并在开战准备期完成键名与数值区间校验。
 - **延迟技能重查目标**：吟唱期间目标可能移出或死亡，因此 `CastComplete` 落地时会按当时的战场站位重新计算命中目标。
 - **属性精确计算**：属性系统（`Battle/Attributes/`）区分整数属性、基点比率（BP，`10000 = 100%`）和米制距离。整数属性按 `Flat → AddRateBp → MultiplyBp` 保留精确中间值，使用 `Int64` 快路径加 `BigInteger` 精确回退，仅在最终输出时向下取整；派生属性通过依赖图在加载期检测环路。
 - **确定性随机**：每场战斗由 `RunSeed + EncounterOrdinal + EncounterId` 派生独立的 `BattlePcg32` 随机流，`Fork()` 时同步克隆，保证预览不消耗正式随机状态，重试时可复现。
@@ -150,8 +151,8 @@ flowchart TD
 
 配置数据走“权威表格 → 校验导出 → 冻结目录”的单向流：
 
-1. 策划在 `Content/Battle/Data/` 下维护 12 张 Excel（角色档案、战斗角色模板、技能、Buff、属性修改器、条件规则、反应规则、遗物、状态、出场、遭遇、规则）。
-2. 执行 `Tools/BattleContent/export.sh`，调用锁定版本的 LuBan 4.5.0 生成 C# 代码、二进制 `.bytes`、`contentidentity` 哈希文件、审阅 JSON 以及 Excel 单元格坐标映射表，并编译验证独立程序集。
+1. 策划在 `Content/Battle/Data/` 下维护 11 张 Excel（角色档案、战斗角色模板、技能、Buff、属性修改器、条件规则、反应规则、遗物、出场、遭遇、规则）。其中技能、Buff、反应规则直接持有宿主数值参数列，简单属性修改可直接内联在 `Buff` / `Relic` 表的 `inlineMods` 列中；原独立 `Status` 表已合并入统一 `Buff` 体系。
+2. 执行 `Tools/BattleContent/export.sh`（macOS/Linux）或 `Tools/BattleContent/export.ps1`（Windows），调用锁定版本的 LuBan 4.5.0 生成 C# 代码、二进制 `.bytes`、`contentidentity` 哈希文件、审阅 JSON 以及 Excel 单元格坐标映射表，并编译验证独立程序集。
 3. 运行时由 `BattleContentLoader.Load(...)` 读取字节，核对 `contentidentity` 摘要和所有表结构/引用完整性后，冻结为不可变的 `BattleFrozenContent`。加载失败会直接报错阻断，不会静默回退到旧数据。
 
 ### 6.2 统一 Actor 系统

@@ -24,8 +24,8 @@
 
 对外暴露的 `BattleRuntime` 只负责转发公开入口，每场战斗内部由独立的 `BattleWorld` 驱动：
 
-- **组件保持无状态**：`BattleWorld` 在构造时固定注册七个领域组件——`BattleActorComponent`、`BattleTargetingComponent`、`BattleActionComponent`、`BattleTimelineComponent`、`BattleEffectComponent`、`BattleStatusComponent`、`BattleResolutionComponent`。组件不缓存角色引用或上下文，跨事务复用。
-- **可变状态集中存放**：本场所有可变事实都在 `BattleWorldData` 中（角色列表与 ID 索引、时间轴、当前 AT、序列号、PCG32 随机流、决策令牌与待交付批次）。
+- **组件保持无状态**：`BattleWorld` 在构造时固定注册六个领域组件——`BattleActorComponent`、`BattleTargetingComponent`、`BattleActionComponent`、`BattleTimelineComponent`、`BattleEffectComponent`、`BattleResolutionComponent`，并持有不可变的调度策略 `IBattleSchedulePolicy`（默认 `AtSchedulePolicy`）。组件不缓存角色引用或上下文，跨事务复用。
+- **可变状态集中存放**：本场所有可变事实都在 `BattleWorldData` 中（角色列表与 ID 索引、有序时间线队列 `Entries`、当前主刻度 `At`、开放决策窗口 `ActiveWindow`、策略私有状态 `ScheduleState`、序列号、PCG32 随机流与待交付批次）。
 - **副本执行、整体提交**：`Submit` 与 `Advance` 先调用 `BattleWorldData.Fork()` 深拷贝可变状态，在副本上执行移动、扣费、效果结算、反应链与死亡清理，全部完成后再整体替换当前数据。
   - 普通非法意图（如超距、缺蓝、旧令牌）会直接返回拒绝，原数据不受影响。
   - 若执行中抛出内部异常，半成品副本会被丢弃，原场进入 `Faulted` 状态并输出故障诊断。
@@ -33,23 +33,30 @@
 
 核心路径索引：
 
-- `Battle/World/BattleWorld.cs`：组件注册、准备校验、`Evaluate / Submit / Advance` 事务边界
+- `Battle/World/BattleWorld.cs`：组件注册、准备校验、`Evaluate / Submit / Advance / EndWindow` 事务边界
 - `Battle/World/BattleWorldData.cs`：可变事实与唯一 `Fork()` 入口
 - `Battle/World/BattleContext.cs`：只读上下文与事务内可写上下文
-- `Battle/Components/`：七个领域组件实现
-- `Battle/Effects/`：类型化效果 Spec、默认 Processor 与后处理器管线
+- `Battle/Timeline/`：抽象时间线五元组条目、双轨寿命（`BattleDuration`）、三模式决策窗口与内置策略（`AtSchedulePolicy` / `RoundSchedulePolicy`）
+- `Battle/Components/`：六个领域组件实现
+- `Battle/Effects/`：宿主参数包（`BattleEffectParameters`）、纯行为 Spec、默认 Processor 与后处理器管线
 
-## AT 时间轴与结算顺序
+## 抽象时间线与调度策略（`Battle/Timeline/`）
 
-战斗推进完全按逻辑 AT（整数刻度）计算，与 Unity 的动画秒数无关：
+战斗推进完全按抽象逻辑时间线驱动，与 Unity 动画秒数无关，并通过 `IBattleSchedulePolicy` 把“时间如何流逝、何时开放决策”从 `BattleWorld` 主循环中解耦出来：
 
-1. **移动代价**：`ceil(起点到终点的权威导航路径长度 × MovementAtPerMetre)`；自由试走时来回折返不累计路程，只按回合起点到最终落点的最短合法路径计费。
-2. **速度折算**：基础 AT 按角色速度折算并向上取整，至少为 `1 AT`。
-3. **同刻排序优先级**：当多个条目落在同一逻辑 AT 时，固定按以下顺序执行：
-   `CastComplete`（吟唱完成）→ `StatusTick`（Buff/状态周期与到期）→ `ActorReady`（角色就绪）。
-   同类条目再按 `ActorId` 升序、`CreationSequence` 升序排列。
-4. **整批结算**：同一波效果先基于当前快照算出所有候选结果，再依次落地；若前序伤害致死，后续治疗和施加状态自动跳过；整波结束后统一做死亡清理（失效对应吟唱与就绪条目），最后判胜负。
-5. **延迟技能重查目标**：吟唱期间目标可能移出或倒下，因此在 `CastComplete` 时重新根据当时战场位置计算命中目标。
+1. **统一五元组有序队列**：队列中的每个调度条目都按 `(Tick, SortKey, Priority, ActorId, CreationSequence)` 确定性排序。`Tick` 表达主时间轴（AT 制为逻辑 AT，大回合制为回合序号），`SortKey` 用于同主刻度内的动态重排（如按 `-Speed` 降序或戏法空间反转），`Priority` 区分同刻事件种类。
+2. **双轨寿命与冷却（`BattleDuration`）**：Buff 持续时间、周期触发、技能吟唱和反应冷却同时支持两种轨道：
+   - **轨道 A（`TimelineTicks`）**：按主刻度数推进，适配 AT / CTB 制。
+   - **轨道 B（`LifecycleSignals`）**：按策略发出的离散生命周期信号（`TurnStart` / `TurnEnd` / `RoundStart` / `RoundEnd`）倒计数，适配大回合制、阵营回合制与同步制；且再动（1 More）期间不会误扣 `TurnEnd` / `RoundEnd` 寿命。
+3. **三种决策窗口模式（`BattleDecisionWindowMode`）**：
+   - `SingleActor`：单人轮动（默认 AT 制与标准大回合制），单次提交后立即关闭窗口。
+   - `ImmediateContinuous`：阵营回合制（如战棋我方全员自由选序行动），多人共享窗口、提交即执行，支持 `EndWindow` 提前结束本方阶段。
+   - `CollectBatch`：同步盲选制（如宝可梦式双方先提交意图），窗口暂存所有合法意图，收齐后按策略重新计算 `SortKey` 依次结算，前者击杀后者时自动取消其待执行行动。
+4. **内置策略与切换方式**：
+   - **`AtSchedulePolicy`（默认）**：实现移动代价 `ceil(路径长度 × MovementAtPerMetre)`、速度折算向上取整（至少 `1 AT`），同刻度按 `CastComplete → BuffTick → BuffExpire → ActorReady` 排序。
+   - **`RoundSchedulePolicy`**：开箱即用的大回合策略，支持 `SortKey = -Speed` 排序、回合中改速通过递增 `Generation` 实时重排、生命周期信号驱动 Buff 与蓄力、以及 `TryInsertImmediate` 再动插队。
+   - 创建战斗或绑定会话时，可通过可选参数注入任意策略：`BattleRuntime.Create(initial, space, effects, schedulePolicy)` 或 `session.Bind(space, playback, planner, effects, schedulePolicy)`。
+5. **整批结算与延迟重查**：同一波效果先基于当前快照算出所有候选结果再依次落地；前序伤害致死则跳过后续治疗与施加 Buff；吟唱期间目标可能移出或倒下，因此在 `CastComplete` 时按当时战场站位重新计算命中目标。
 
 ## 接入自己的界面或表现层
 
@@ -122,7 +129,7 @@ session.End(sessionId);               // 结束会话并解绑，下次开战需
 
 ### 纯 C# 独立测试（无需启动 Unity）
 
-在仓库根目录执行：
+在仓库根目录执行（`Tests/Standalone/Directory.Build.props` 会自动适配本机 .NET 6/8/9/10 SDK）：
 
 ```bash
 dotnet run --configuration Release --project Tests/Standalone/Battle.Core.Tests/Battle.Core.Tests.csproj

@@ -18,6 +18,7 @@
 | 新技能动画、音效、伤害飘字 | 在表现层按 `PresentationKey` 或事件载荷类型注册步骤 | 不需要 |
 | 替换敌人决策逻辑或技能评分 | 实现 `IBattleDecisionPlanner` 或 `IBattleAbilityScorer` | 不需要 |
 | 新增全新目标几何（如扇形）或新权威原语（如护盾、复活） | 扩展目标查询或 Outcome/事件/落地契约 | 需要 |
+| 切换为大回合制、阵营回合制或同步盲选制 | 实现 `IBattleSchedulePolicy`（或直接使用内置 `RoundSchedulePolicy`）并在开战时注入 | 不需要 |
 
 整体执行链路如下：
 
@@ -40,24 +41,27 @@ Unity 表现层：技能列表发现、试走草稿、按事件载荷执行注�
 
 ```csharp
 var heal = new BattleAbilityDefinition(
-    id: "game.heal",
-    name: "治疗术",
+    abilityId: "game.heal",
+    displayName: "治疗术",
     targeting: new BattleTargetingDefinition(
         BattleTargetKind.SingleActor,
         BattleTargetRelation.Self | BattleTargetRelation.Ally,
         range: 6
     ),
     timing: new BattleTimingDefinition(recoveryAt: 80),
-    effects: new[] { BattleEffectDefinition.FromSpec(new BattleHealSpec(35)) },
+    effects: new[] { BattleEffectDefinition.FromSpec(new BattleHealSpec()) },
     epCost: 6,
-    presentationKey: "heal"
+    presentationKey: "heal",
+    parameters: new BattleEffectParameters(baseValue: 35)
 );
 ```
+
+内置效果采用**“行为与数值解耦”**设计：`BattleHealSpec`、`BattleMagicDamageSpec`、`BattleApplyBuffSpec` 等只表达纯行为模板，实际数值（`BaseValue`、`ScaleBp`、`Stacks` 以及多效果具名槽位 `Extra`）全部归属宿主（`Ability`、`Buff` 或 `ReactionRule`），由 `BattleEffectContext.Parameters` 注入。多个效果需要各自独立数值时，可在 Spec 中指定 `valueKey` / `scaleKey` / `stacksKey`，并在宿主的 `Extra` 字典中填入对应键值；开战准备阶段会自动校验键名存在且数值在合法区间内。
 
 几个细节容易踩坑：
 
 - `BattleTargetRelation.Ally` **不包含自身**，允许奶自己必须显式写成 `Self | Ally`。当前只选择存活目标，治疗不能复活倒下单位。
-- 向 `BattleDefinition` 传入自定义技能目录时，不会暗中合并内置普攻/防御/待机，需要保留基础指令时先从 `BattleBuiltInAbilities.Create(rules)` 复制。
+- 向 `BattleDefinition` 传入自定义技能目录时，不会暗中合并内置普攻/防御/待机，需要保留基础指令时先从 `BattleBuiltInAbilities.Create()` 复制。
 - 技能加入目录不等于角色会用，必须在 `ActorDefinition.Abilities` 中显式授予该技能 ID；缺失定义或重复授权会在开战准备阶段被拒绝。
 - 提交自定义技能统一使用通用意图 `BattleActionIntent.UseAbility(actorId, decisionToken, "game.heal", targetActorId: allyId)`。
 
@@ -88,7 +92,7 @@ public sealed class RecoverByMagicSpec : BattleEffectSpec
 
 ### 第二步：编写无状态 Processor
 
-`Validate` 在开战准备阶段检查字段合法性；`Resolve` 读取只读的 `BattleEffectContext`（包含 `Source / Target / Rules / At / Status / Trigger` 快照）并返回受控的 `BattleEffectOutcome` 列表：
+`Validate` 在开战准备阶段检查字段合法性；`Resolve` 读取只读的 `BattleEffectContext`（包含 `Source / Target / Rules / At / Trigger / Parameters` 快照）并返回受控的 `BattleEffectOutcome` 列表：
 
 ```csharp
 public sealed class RecoverByMagicProcessor : IBattleEffectProcessor<RecoverByMagicSpec>
@@ -154,7 +158,7 @@ session.Bind(battleSpace, playback, decisionPlanner, registry);
 
 ```mermaid
 flowchart TD
-    A["技能 / Buff OnApply / Buff Tick / 旧 Status / 反应"] --> B["默认 Processor 计算候选 Outcome"]
+    A["技能 / Buff OnApply / Buff Tick / 反应"] --> B["默认 Processor 读取宿主 Parameters 计算候选 Outcome"]
     B --> C["校验并冻结为只读列表"]
     C --> D{"是否有匹配类型与 Key 的后处理器？"}
     D -->|有| E["按 Priority 降序、ProcessorId 升序依次加工"]
@@ -178,10 +182,6 @@ public sealed class PoisonLayerBonus : IBattleEffectPostProcessor<BattleApplyBuf
 {
     public void Validate(BattleApplyBuffSpec effect)
     {
-        if (effect.Layers != 1)
-        {
-            throw new BattlePreparationException("此规则仅接收一层中毒申请");
-        }
     }
 
     public IReadOnlyList<BattleEffectOutcome> Process(
@@ -189,9 +189,10 @@ public sealed class PoisonLayerBonus : IBattleEffectPostProcessor<BattleApplyBuf
         BattleApplyBuffSpec effect,
         IReadOnlyList<BattleEffectOutcome> outcomes)
     {
+        var stacks = context.Parameters.ResolveStacks(effect.StacksKey);
         return new BattleEffectOutcome[]
         {
-            new BattleApplyBuffOutcome(context.Target.ActorId, effect.BuffId, 2)
+            new BattleApplyBuffOutcome(context.Target.ActorId, effect.BuffId, stacks + 1)
         };
     }
 }
@@ -220,27 +221,27 @@ var registry = new BattleEffectRegistry(postProcessors: new[] { poisonBonus });
 - **逐阶段校验**：每跑完一个后处理器都会立刻校验输出，不允许靠后一个处理器掩盖前一个处理器的非法输出。
 - **覆盖范围**：`BattleRemoveBuffSpec` 等显式移除请求也走后处理管线；自然到期和死亡清理属于生命周期行为，不走后处理。
 
-## 4. 内置效果 Spec 与受控结果原语
+## 4. 内置纯行为 Spec 与受控结果原语
 
-| 内置 Spec | 主要字段 | 说明 |
+内置 Spec 不再内嵌具体数值，统一从宿主 `BattleEffectParameters` 读取参数（支持可选具名键）：
+
+| 内置 Spec | 结构参数 / 可选参数键 | 说明 |
 |---|---|---|
-| `BattlePhysicalDamageSpec` | `Amount`、`Numerator`、`Denominator` | 物攻倍率减物防（至少 1），再叠加旧状态层数与防御姿态 |
-| `BattleMagicDamageSpec` | `Amount`、`Numerator`、`Denominator` | 魔攻倍率减魔防（至少 1），再叠加旧状态层数与防御姿态 |
-| `BattleDirectDamageSpec` | `Amount` | 固定直接伤害，无视双防与防御姿态 |
-| `BattleHealSpec` | `Amount` | 请求治疗量，落地时夹取至 `MaxHp`，事件记录实际恢复量 |
+| `BattlePhysicalDamageSpec` | `ValueKey`、`ScaleKey` | 读取宿主基础值与万分比倍率（默认 10000），按物攻倍率减物防（至少 1）并叠防御姿态 |
+| `BattleMagicDamageSpec` | `ValueKey`、`ScaleKey` | 读取宿主基础值与万分比倍率（默认 10000），按魔攻倍率减魔防（至少 1）并叠防御姿态 |
+| `BattleDirectDamageSpec` | `ValueKey` | 固定直接伤害，无视双防与防御姿态 |
+| `BattleHealSpec` | `ValueKey` | 请求治疗量，落地时夹取至有效 `MaxHp`，事件记录实际恢复量 |
 | `BattleDefendSpec` | 无 | 开启防御姿态 |
-| `BattleApplyStatusSpec` | `StatusId`、`Stacks` | 创建旧有限周期状态的独立实例（兼容入口） |
-| `BattleApplyBuffSpec` | `BuffId`、`Layers` | 申请施加、叠层、刷新或替换正式 Buff |
+| `BattleApplyBuffSpec` | `BuffId`、`StacksKey` | 申请施加、叠层、刷新或替换 Buff（层数读取宿主 `Stacks`） |
 | `BattleRemoveBuffSpec` | `BuffId`、`RequiredTag`、`SourceKey` | 按组合条件显式移除 Buff 实例 |
 | `BattleReleaseSourceSpec` | `SourceHandle` | 释放当前目标上指定来源的贡献与 `SourceHeld` Buff |
-| `BattleEventAmountSpec` | `Numerator`、`Denominator`、`Heal` | 仅用于反应规则，按触发事实的实际损血量换算下一波伤害或治疗 |
+| `BattleEventAmountSpec` | `Heal`、`ScaleKey` | 仅用于反应规则，按触发事实实际损血量与宿主万分比倍率换算下一波伤害或治疗 |
 
-所有默认 Processor 和 PostProcessor 都只能产出以下七种受控结果原语，且目标必须指向当前 `context.Target`：
+所有默认 Processor 和 PostProcessor 都只能产出以下六种受控结果原语，且目标必须指向当前 `context.Target`：
 
 - `BattleDamageOutcome`
 - `BattleHealOutcome`
 - `BattleDefenseOutcome`
-- `BattleApplyStatusOutcome`
 - `BattleApplyBuffOutcome`
 - `BattleRemoveBuffOutcome`
 - `BattleReleaseSourceOutcome`
@@ -248,17 +249,18 @@ var registry = new BattleEffectRegistry(postProcessors: new[] { poisonBonus });
 ## 5. 事件、表现注册与自定义 AI
 
 - **事件载荷**：`BattleEvent.Payload` 是不可变的类型化事实（如 `BattleDamageAppliedPayload`、`BattleHealedPayload`、`BattleBuffChangedPayload` 等）。表现层通过 `BattleDemoPresentationRegistry` 按具体载荷类型或 `PresentationKey` 注册播放步骤，每个步骤同时声明播放逻辑和时长预算，保证普通播放和看门狗超时预算来自同一份定义。
-- **旧有限周期 `Status`**：保留为兼容入口（每次施加创建独立实例、按逻辑 AT 定时触发、禁止周期内递归施加状态）。新玩法建议统一使用 `BattleBuffDefinition`。
-- **自定义 AI 规划器**：`session.Bind(...)` 可传入自定义的 `IBattleDecisionPlanner`。规划器只能读取只读决策上下文和候选预览，无法绕过会话直接改状态；内置的 `CatalogBattleDecisionPlanner` 会自动读取角色已授予的技能目录生成候选，并支持替换 `IBattleAbilityScorer` 调整评分逻辑。
+- **统一周期 Buff**：原独立 `Status` 体系已合并入正式 `BattleBuffDefinition`（例如样例 `sample.poison` 通过 `BattleBuffStackPolicy.Independent` + 固定周期配置表达独立中毒层）。
+- **自定义 AI 规划器**：`session.Bind(...)` 可传入自定义的 `IBattleDecisionPlanner`。规划器只能读取只读决策上下文和候选预览，无法绕过会话直接改状态；内置的 `CatalogBattleDecisionPlanner` 会自动读取角色已授予的技能目录生成候选（含对纯周期伤害类减益 Buff 的正估值识别），并支持替换 `IBattleAbilityScorer` 调整评分逻辑。
 
 ## 关键文件索引
 
 | 文件 | 说明 |
 |---|---|
-| `Assets/unPack/Script/Battle/Effects/BattleEffectSpecs.cs` | 内置 Spec 定义与旧标量兼容投影 |
+| `Assets/unPack/Script/Battle/Effects/BattleEffectParameters.cs` | 宿主数值参数包（`BaseValue` / `ScaleBp` / `Stacks` / `Extra`）与内联属性修改器工厂 |
+| `Assets/unPack/Script/Battle/Effects/BattleEffectSpecs.cs` | 纯行为内置 Spec 定义与旧标量兼容投影 |
 | `Assets/unPack/Script/Battle/Effects/BattleEffectProcessorRegistration.cs` | 类型化 Processor 协议与旧 handler 适配 |
 | `Assets/unPack/Script/Battle/Effects/BattleEffectPostProcessorRegistration.cs` | 后处理器协议与类型/Key 分派 |
-| `Assets/unPack/Script/Battle/Effects/BattleBuiltInEffectProcessors.cs` | 内置伤害/治疗/防御/状态/Buff 公式 |
-| `Assets/unPack/Script/Battle/BattleAbilities.cs` | 技能/状态定义、注册表与内容准备校验 |
-| `Assets/unPack/Script/BattleContent/BattleSampleContent.cs` | 代码定义技能与有限周期状态示例 |
-| `Assets/unPack/Tests/BattleExtensions/` | 外部程序集扩展与后处理器完整测试集 |
+| `Assets/unPack/Script/Battle/Effects/BattleBuiltInEffectProcessors.cs` | 内置伤害/治疗/防御/Buff 公式与宿主参数校验 |
+| `Assets/unPack/Script/Battle/BattleAbilities.cs` | 技能定义、注册表与内容准备校验 |
+| `Assets/unPack/Script/BattleContent/BattleSampleContent.cs` | 代码定义技能与周期 Buff 示例 |
+| `Assets/unPack/Tests/BattleExtensions/` | 外部程序集扩展、宿主参数化与后处理器完整测试集 |

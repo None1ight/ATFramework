@@ -2,7 +2,7 @@
 
 本文介绍项目中的数值属性系统、正式 Buff 机制、条件倍率（ContextRule）、事件反应链（ReactionRule），以及跨战斗的 `RunState` / `PartyState` 交接方式。
 
-- 导表命令、12 张 Excel 表结构和故障排查，请看 [LuBan 导表工具说明](../Tools/BattleContent/README.md)。
+- 导表命令、11 张 Excel 表结构和故障排查，请看 [LuBan 导表工具说明](../Tools/BattleContent/README.md)。
 - 想了解底层效果管线和自定义 C# 处理器，请看 [技能、效果与后处理扩展](battle-extension-guide.md)。
 
 ## 整体数据流
@@ -26,13 +26,12 @@ flowchart LR
 - `RunState`：整轮游戏的遗物列表、成长命令去重历史、已通过场次和当前遭遇凭证。
 - `PartyState`：跨战斗的持久队伍角色与当前 HP/EP。
 
-## 1. 精确属性与修改器（Modifier）
+## 1. 精确属性与修改器（Modifier / InlineModifier）
 
-在 `Content/Battle/Data/Modifier属性修改器配置表.xlsx` 中定义属性修改项：
+属性修改支持两种配表入口：
 
-- 整数平加和百分比比率使用 `value`（比率使用基点 BP，`10000 = 100%`）。
-- 米制距离属性的平加或覆盖使用 `unit` 和 `metresValue`。
-- 派生属性使用 `sourceAttribute` 和 `coefficientBp`（如把有效攻击的 50% 加到防御）。
+- **简单属性修改（`inlineMods`）**：常见的单值平加、同乘区比率或独立倍率可以直接写在 `Buff配置表.xlsx` 或 `Relic遗物配置表.xlsx` 的 `inlineMods` 列中（格式为 `attribute,operation,value,unit`，如 `Attack,Flat,10,Integer` 或 `Attack,AddRateBp,3000,Bp`），无需再跨表新建一次性 `Modifier` 记录。
+- **共享 / 米制 / 派生修改器（`Modifier属性修改器配置表.xlsx`）**：跨 Buff 复用的修改器、米制距离修改（`Metres`）以及派生属性（`sourceAttribute` + `coefficientBp`，如把有效攻击的 50% 加到防御）继续在 `Modifier` 表维护，由 `mods` 列按 ID 引用。
 
 常见配置写法：
 
@@ -52,26 +51,30 @@ flowchart LR
 
 ## 2. Buff 生命周期与配置字段
 
-在 `Content/Battle/Data/Buff配置表.xlsx` 中，一条 Buff 可以同时组合属性修改（`mods`）、条件倍率（`contextRules`）、事件反应（`reactions`）、临时技能授予（`grantAbilities`）以及施加/周期效果（`onApply` / `tick`）。
+在 `Content/Battle/Data/Buff配置表.xlsx` 中，一条 Buff 可以同时组合内联/外联属性修改（`inlineMods` / `mods`）、条件倍率（`contextRules`）、事件反应（`reactions`）、临时技能授予（`grantAbilities`）以及施加/周期效果（`onApply` / `tick`）及其宿主数值参数。
 
 关键字段说明：
 
 | 字段 | 可选值与含义 |
 |---|---|
-| `durationKind` | `FixedAt`（固定 AT 时长）、`Infinite`（永久）、`SourceHeld`（跟随来源句柄存续）、`EventUses`（按反应触发次数消耗） |
-| `stackPolicy` | `Independent`（独立共存）、`Refresh`（刷新时长）、`StackAndRefresh`（叠层并刷新）、`Replace`（替换旧实例） |
+| `durationKind` | `FixedAt`（固定持续时长）、`Infinite`（永久）、`SourceHeld`（跟随来源句柄存续）、`EventUses`（按反应触发次数消耗） |
+| `durationMode` / `durationSignal` | 双轨计时：`TimelineTicks` 按逻辑刻度计；`LifecycleSignals` 按 `TurnStart` / `TurnEnd` / `RoundStart` / `RoundEnd` 离散信号倒计数 |
+| `stackPolicy` | `Independent`（独立共存，如独立中毒层）、`Refresh`（刷新时长）、`StackAndRefresh`（叠层并刷新）、`Replace`（替换旧实例） |
 | `sourceRead` | `SnapshotOnApply`（施加时快照来源属性）、`LiveAtTick`（周期触发时实时读取来源属性） |
-| `durationAt` / `intervalAt` | 持续时长、周期跳间隔（单位：AT） |
+| `durationAt` / `intervalAt` | 持续时长、周期跳间隔（刻度模式单位 AT，信号模式为信号次数） |
 | `tickCount` | 周期触发总次数（不是时长也不是层数） |
 | `maxStacks` / `eventUses` | 最大叠层数 / 反应可用次数，互相独立 |
-| `onApply` / `tick` | 多态 Effect 列表；多个效果用 `|` 分隔，参数用 `,` 分隔 |
+| `onApply` / `tick` | 纯行为多态 Effect 列表（不含数值，如 `DirectDamage`、`Heal`），多个效果用 `|` 分隔 |
+| `onApplyBaseValue` / `onApplyScaleBp` / `onApplyStacks` | `onApply` 效果的宿主数值参数（基础值、万分比倍率、施加层数） |
+| `tickBaseValue` / `tickScaleBp` | `tick` 周期效果的宿主数值参数 |
+| `inlineMods` | 内联属性修改列表（如 `Attack,Flat,10,Integer`），与 `mods` 引用表可同时使用 |
 
 几条需要牢记的行为规则：
 
 - **来源归属隔离**：不同来源施加的同名 Buff 各自保留独立归属（当前不支持跨来源共享层池）。
 - **刷新不重置旧层细节**：`Refresh` / `StackAndRefresh` 刷新到期时间时，不会重建已有层快照，也不会重置已消耗的 `tickCount`、`eventUses` 或重排下一次周期跳时刻。
-- **技能显式引用**：在 `Ability技能配置表.xlsx` 的 `effects` 中写 `ApplyBuff,<buffId>,<layers>` 或 `RemoveBuff,<buffId>,<requiredTag>,<sourceKey>`，并把技能 ID 填进角色表的 `abilities` 列才会生效。
-- **与旧 `Status` 区分**：快照里的 `Attributes` 和 `Buffs` 对应正式 Buff 系统；`Statuses` 仅保留给旧有限周期状态兼容接口。
+- **技能显式引用**：在 `Ability技能配置表.xlsx` 的 `effects` 中写纯行为 `ApplyBuff,<buffId>` 或 `RemoveBuff,<buffId>,<requiredTag>,<sourceKey>`（层数填在技能表的 `stacks` 列），并把技能 ID 填进角色表的 `abilities` 列才会生效。
+- **统一 Buff 体系**：原独立 `Status` 表已移除，周期持续伤害（如 `sample.poison`）统一由 `Buff` 表的 `Independent` 策略表达。
 
 ## 3. 条件倍率（ContextRule）与事件反应（ReactionRule）
 
@@ -85,7 +88,7 @@ flowchart LR
 
 - 条件只允许观察本波落地前的 `Before` 状态。
 - 当前仅修饰伤害，`healBp` 必须保持 `10000`。
-- 兼容旧 `Status` 的周期伤害与新 Buff 周期伤害共用同一个上下文倍率入口；两者都不做暴击抽样。
+- Buff 周期伤害同样经过统一的上下文倍率入口，且不做暴击抽样。
 
 ### ReactionRule（事件反应链）
 
@@ -144,13 +147,19 @@ flowchart LR
 | `demo.slow` / 迟缓 | 敌方单体，4 EP，6m | 240 AT 内目标速度 -30%（仅影响后续新建行动的恢复排程，不改已有就绪时刻） |
 | `demo.cleanse` / 净化 | 自身或友军，3 EP，6m | 移除带有 `demo.debuff` 标签的 Buff（含破甲、衰弱、迟缓、燃烧），保留 `demo.buff` 增益 |
 
-> 注：旧样例技能「毒刺」使用旧 `Status` 接口，不受新 Buff 净化影响；「燃烧」`sample.burn` 已打上 `demo.debuff` 标签，可以被净化移除。
+> 注：原样例技能「毒刺」已迁入统一 Buff 体系（`sample.poison`，`Independent` 独立叠层），与「燃烧」`sample.burn` 同样带有 `demo.debuff` 标签，均可被「净化」移除。
 
 修改上述任何配置后，在仓库根目录执行导出与验证：
 
 ```bash
+# macOS / Linux
 Tools/BattleContent/export.sh
 Tools/BattleContent/verify.sh
+
+# Windows PowerShell
+powershell -ExecutionPolicy Bypass -File Tools/BattleContent/export.ps1
+powershell -ExecutionPolicy Bypass -File Tools/BattleContent/verify.ps1
+
 dotnet run --configuration Release --project Tests/Standalone/Battle.Integration.Tests/Battle.Integration.Tests.csproj
 ```
 
