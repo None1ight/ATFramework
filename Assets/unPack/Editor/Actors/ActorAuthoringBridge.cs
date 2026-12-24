@@ -103,10 +103,14 @@ namespace ATFramework.Editor.Actors
 
             try
             {
+                var python = ResolvePythonExecutable(out var pythonPrefixArguments);
+                var scriptArguments = "\"" + scriptPath.Replace("\"", "\\\"") + "\" " + command;
                 var startInfo = new ProcessStartInfo
                 {
-                    FileName = "python3",
-                    Arguments = "\"" + scriptPath.Replace("\"", "\\\"") + "\" " + command,
+                    FileName = python,
+                    Arguments = string.IsNullOrEmpty(pythonPrefixArguments)
+                        ? scriptArguments
+                        : pythonPrefixArguments + " " + scriptArguments,
                     WorkingDirectory = projectRoot,
                     UseShellExecute = false,
                     CreateNoWindow = true,
@@ -152,6 +156,59 @@ namespace ATFramework.Editor.Actors
             return result;
         }
 
+        /// <summary>按显式环境变量、PATH 与平台习惯查找 Python 3 解释器，避开 Windows Store 占位桩。</summary>
+        private static string ResolvePythonExecutable(out string prefixArguments)
+        {
+            prefixArguments = "";
+            var configured = Environment.GetEnvironmentVariable("BATTLE_CONTENT_PYTHON");
+            if (!string.IsNullOrWhiteSpace(configured))
+            {
+                return configured;
+            }
+
+            var isWindows = Path.DirectorySeparatorChar == '\\';
+            if (!isWindows)
+            {
+                return "python3";
+            }
+
+            var directories = (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator);
+            foreach (var executableName in new[] { "python.exe", "python3.exe" })
+            {
+                foreach (var directory in directories)
+                {
+                    if (string.IsNullOrWhiteSpace(directory)
+                        || directory.IndexOf("WindowsApps", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        continue;
+                    }
+
+                    var candidate = Path.Combine(directory.Trim('"'), executableName);
+                    if (File.Exists(candidate))
+                    {
+                        return candidate;
+                    }
+                }
+            }
+
+            foreach (var directory in directories)
+            {
+                if (string.IsNullOrWhiteSpace(directory))
+                {
+                    continue;
+                }
+
+                var launcher = Path.Combine(directory.Trim('"'), "py.exe");
+                if (File.Exists(launcher))
+                {
+                    prefixArguments = "-3";
+                    return launcher;
+                }
+            }
+
+            throw new FileNotFoundException("找不到 Python 3；请安装 Python 3.9+，或在启动 Unity 前配置 BATTLE_CONTENT_PYTHON 绝对路径。");
+        }
+
         /// <summary>GUI 启动的 Unity 不一定继承终端 PATH；沿显式配置、PATH 和标准安装目录查找现有 SDK。</summary>
         private static string ResolveDotnetExecutable()
         {
@@ -161,24 +218,38 @@ namespace ATFramework.Editor.Actors
                 return configured;
             }
 
+            var isWindows = Path.DirectorySeparatorChar == '\\';
+            var executableName = isWindows ? "dotnet.exe" : "dotnet";
             var directories = (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator);
             foreach (var directory in directories)
             {
-                var candidate = Path.Combine(directory, "dotnet");
+                if (string.IsNullOrWhiteSpace(directory))
+                {
+                    continue;
+                }
+
+                var candidate = Path.Combine(directory.Trim('"'), executableName);
                 if (File.Exists(candidate))
                 {
                     return candidate;
                 }
             }
 
-            var standardDirectories = new[]
-            {
-                Environment.GetEnvironmentVariable("DOTNET_ROOT") ?? "",
-                "/usr/local/share/dotnet",
-                "/usr/share/dotnet",
-                "/opt/homebrew/bin",
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".dotnet")
-            };
+            var standardDirectories = isWindows
+                ? new[]
+                {
+                    Environment.GetEnvironmentVariable("DOTNET_ROOT") ?? "",
+                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "dotnet"),
+                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".dotnet")
+                }
+                : new[]
+                {
+                    Environment.GetEnvironmentVariable("DOTNET_ROOT") ?? "",
+                    "/usr/local/share/dotnet",
+                    "/usr/share/dotnet",
+                    "/opt/homebrew/bin",
+                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".dotnet")
+                };
             foreach (var directory in standardDirectories)
             {
                 if (string.IsNullOrWhiteSpace(directory))
@@ -186,7 +257,7 @@ namespace ATFramework.Editor.Actors
                     continue;
                 }
 
-                var candidate = Path.Combine(directory, "dotnet");
+                var candidate = Path.Combine(directory, executableName);
                 if (File.Exists(candidate))
                 {
                     return candidate;

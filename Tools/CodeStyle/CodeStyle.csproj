@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <_SdkDirName>$([System.IO.Path]::GetFileName($([System.String]::Copy('$(MSBuildBinPath)').TrimEnd('\').TrimEnd('/'))))</_SdkDirName>
+    <CodeStyleTargetFramework Condition="'$(CodeStyleTargetFramework)' == '' and $([System.String]::Copy('$(_SdkDirName)').StartsWith('10.'))">net10.0</CodeStyleTargetFramework>
+    <CodeStyleTargetFramework Condition="'$(CodeStyleTargetFramework)' == '' and $([System.String]::Copy('$(_SdkDirName)').StartsWith('9.'))">net9.0</CodeStyleTargetFramework>
+    <CodeStyleTargetFramework Condition="'$(CodeStyleTargetFramework)' == '' and $([System.String]::Copy('$(_SdkDirName)').StartsWith('8.'))">net8.0</CodeStyleTargetFramework>
+    <CodeStyleTargetFramework Condition="'$(CodeStyleTargetFramework)' == ''">net10.0</CodeStyleTargetFramework>
+    <TargetFramework>$(CodeStyleTargetFramework)</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RoslynBinCore>$([System.IO.Path]::GetFullPath('$(MSBuildSDKsPath)/../Roslyn/bincore'))</RoslynBinCore>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Microsoft.CodeAnalysis">
+      <HintPath>$(RoslynBinCore)/Microsoft.CodeAnalysis.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.CodeAnalysis.CSharp">
+      <HintPath>$(RoslynBinCore)/Microsoft.CodeAnalysis.CSharp.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

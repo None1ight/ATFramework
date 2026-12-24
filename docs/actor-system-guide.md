@@ -42,9 +42,9 @@ Unity 编辑器：ATFramework > Actor > 配置工作台
 
 ### 环境依赖与注意事项
 
-- 写表与导表需要本机具备 `python3`、.NET 8 运行时、.NET 9 SDK 以及仓库内锁定的 LuBan（位于 `Tools/BattleContent/Vendor/Luban/`）。
-- 如果 Unity 从桌面图标启动导致缺少终端 `PATH`，工作台会自动从 `DOTNET_ROOT` 和常见安装路径查找 `dotnet`；使用自定义路径时，可在启动 Unity 前设置环境变量 `BATTLE_CONTENT_DOTNET` 指向可执行文件。
-- **平台说明**：目前的写表桥（`actor_authoring.py`）依赖 macOS/Linux 的文件锁与原子目录交换 API，**尚未适配 Windows 原子交换**；在 Windows 下可直接用 Excel 编辑 `ActorProfile角色档案配置表.xlsx`。
+- 写表与导表需要本机具备 Python 3.9+、.NET 8 运行时（运行 LuBan）、.NET SDK（6/8/9/10，用于独立五库验证编译）以及仓库内锁定的 LuBan（位于 `Tools/BattleContent/Vendor/Luban/`）。
+- 如果 Unity 从桌面图标启动导致缺少终端 `PATH`，工作台会自动从 `BATTLE_CONTENT_PYTHON` / `BATTLE_CONTENT_DOTNET`、`DOTNET_ROOT` 以及 Windows/macOS/Linux 标准安装路径探测解释器（Windows 下自动避开 Store 占位桩）。
+- **跨平台支持**：`Tools/BattleContent/platform_fs.py` 已统一适配 macOS（`fcntl` + `renameatx_np`）、Linux（`fcntl` + `renameat2`）与 Windows（`msvcrt.locking` + Win32 `ReplaceFileW` 原子交换并保留被替换副本），三端行为一致。
 
 ### 编辑与导出流程
 

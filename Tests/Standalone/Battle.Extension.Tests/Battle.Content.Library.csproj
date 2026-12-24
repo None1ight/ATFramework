@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>$(BattleTestTargetFramework)</TargetFramework>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <Nullable>disable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -9,6 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="Battle.Core.Library.csproj" />
+    <Compile Include="../../../Assets/unPack/Script/Actors/**/*.cs" LinkBase="Actors" />
     <Compile Include="../../../Assets/unPack/Script/BattleContent/**/*.cs" />
   </ItemGroup>
 </Project>

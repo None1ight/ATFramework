@@ -3,7 +3,6 @@
 
 import argparse
 import csv
-import ctypes
 import html
 import hashlib
 import io
@@ -17,6 +16,8 @@ import sys
 import tempfile
 import xml.etree.ElementTree as ET
 import zipfile
+
+import platform_fs
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -32,7 +33,7 @@ def digest(path):
 
 def write_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def files_digest(directory, pattern="*"):
@@ -125,8 +126,19 @@ def annotate_generated_fields(generated, input_root, schema):
         missing = [field for field, comment in field_descriptions_for_bean.items() if comment and field not in seen]
         if missing:
             raise RuntimeError(f"生成 C# 缺少字段：{source.name}/{','.join(missing)}")
-        source.write_text("".join(output), encoding="utf-8")
+        source.write_text("".join(output), encoding="utf-8", newline="\n")
     return annotated
+
+
+def normalize_generated_line_endings(generated):
+    """统一 Luban 生成的 C# 与审阅 JSON 为 LF，保证跨平台内容哈希一致。"""
+    for folder, pattern in (("Code", "*.cs"), ("Review", "*.json")):
+        for path in sorted((generated / folder).rglob(pattern)):
+            if path.is_file():
+                raw = path.read_bytes()
+                normalized = raw.replace(b"\r\n", b"\n")
+                if normalized != raw:
+                    path.write_bytes(normalized)
 
 
 def source_map(input_root, schema):
@@ -339,7 +351,8 @@ def field_reference(definition):
 
 
 def run(command, cwd, log):
-    result = subprocess.run(command, cwd=cwd, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    result = subprocess.run(command, cwd=cwd, text=True, encoding="utf-8", errors="replace",
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     log.write(result.stdout)
     log.flush()
     if result.returncode:
@@ -352,14 +365,14 @@ def coordinates_code(generated, sources):
     rows = ["            new[] { " + ", ".join(quote(entry[key]) for key in ("Table", "RecordId", "FieldPath", "Workbook", "Worksheet", "Cell")) + " }," for entry in sources]
     hashes = ["            { " + quote(path.stem) + ", " + quote(digest(path)) + " }," for path in sorted((generated / "Bin").glob("*.bytes"))]
     code = "using System.Collections.Generic;\n\nnamespace ATFramework.Battle.Content.Generated\n{\n    public static class GeneratedContentCoordinates\n    {\n        public static readonly string[][] Rows =\n        {\n" + "\n".join(rows) + "\n        };\n        public static readonly IReadOnlyDictionary<string, string> DataHashes = new Dictionary<string, string>\n        {\n" + "\n".join(hashes) + "\n        };\n    }\n}\n"
-    (generated / "Code/GeneratedContentCoordinates.cs").write_text(code, encoding="utf-8")
+    (generated / "Code/GeneratedContentCoordinates.cs").write_text(code, encoding="utf-8", newline="\n")
 
 
 def identity_code(generated, content_hash):
     (generated / "Code/GeneratedContentIdentity.cs").write_text(
-        'namespace ATFramework.Battle.Content.Generated\n{\n    public static class GeneratedContentIdentity\n    {\n        public const string ContentHash = "' + content_hash + '";\n    }\n}\n', encoding="utf-8")
-    (generated / "Bin/contentidentity.bytes").write_text(content_hash + "\n", encoding="utf-8")
-    (generated / "Resources/BattleContent/contentidentity.bytes").write_text(content_hash + "\n", encoding="utf-8")
+        'namespace ATFramework.Battle.Content.Generated\n{\n    public static class GeneratedContentIdentity\n    {\n        public const string ContentHash = "' + content_hash + '";\n    }\n}\n', encoding="utf-8", newline="\n")
+    (generated / "Bin/contentidentity.bytes").write_text(content_hash + "\n", encoding="utf-8", newline="\n")
+    (generated / "Resources/BattleContent/contentidentity.bytes").write_text(content_hash + "\n", encoding="utf-8", newline="\n")
 
 
 def preserve_meta(generated, previous):
@@ -373,26 +386,11 @@ def preserve_meta(generated, previous):
             shutil.copyfile(old, meta)
         else:
             guid = hashlib.sha256(("ATFramework.BattleContent.Generated/" + relative.as_posix()).encode()).hexdigest()[:32]
-            meta.write_text("fileFormatVersion: 2\nguid: " + guid + ("\nfolderAsset: yes" if path.is_dir() else "") + "\n", encoding="utf-8")
+            meta.write_text("fileFormatVersion: 2\nguid: " + guid + ("\nfolderAsset: yes" if path.is_dir() else "") + "\n", encoding="utf-8", newline="\n")
 
 
 def atomic_publish(generated, destination):
-    if not destination.exists():
-        os.rename(generated, destination)
-        return
-    library = ctypes.CDLL(None, use_errno=True)
-    if sys.platform == "darwin":
-        function = library.renameatx_np
-        function.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
-        result = function(-2, os.fsencode(generated), -2, os.fsencode(destination), 2)
-    elif sys.platform.startswith("linux"):
-        function = library.renameat2
-        function.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
-        result = function(-100, os.fsencode(generated), -100, os.fsencode(destination), 2)
-    else:
-        raise RuntimeError("此平台没有已验证的原子目录交换，拒绝覆盖旧输出")
-    if result:
-        raise OSError(ctypes.get_errno(), "原子交换失败，旧输出保留")
+    platform_fs.publish_directory(generated, destination)
 
 
 def main():
@@ -422,7 +420,8 @@ def main():
         print(json.dumps(errors, ensure_ascii=False, indent=2), file=sys.stderr)
         return 1
     output_root.parent.mkdir(parents=True, exist_ok=True)
-    stage = Path(tempfile.mkdtemp(prefix=".staging-", dir=ROOT / "Tools/BattleContent"))
+    stage_parent = platform_fs.staging_parent_for(ROOT / "Tools/BattleContent", output_root)
+    stage = Path(tempfile.mkdtemp(prefix=".staging-", dir=stage_parent))
     try:
         stage_input = stage / "Input"
         shutil.copytree(input_root, stage_input)
@@ -431,9 +430,10 @@ def main():
         log_path = ROOT / "Tools/BattleContent/.cache/export.log"
         log_path.parent.mkdir(parents=True, exist_ok=True)
         dotnet = os.environ.get("BATTLE_CONTENT_DOTNET", "dotnet")
-        with log_path.open("w", encoding="utf-8") as log:
+        with log_path.open("w", encoding="utf-8", newline="\n") as log:
             version = subprocess.run([dotnet, str(vendor / "Luban.dll"), "--version"], cwd=vendor,
-                                     text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT).stdout.strip()
+                                     text=True, encoding="utf-8", errors="replace",
+                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT).stdout.strip()
             log.write(version + "\n")
             if lock["Version"] not in version:
                 raise RuntimeError("需要已锁定的 LuBan 4.5.0")
@@ -442,6 +442,7 @@ def main():
                      "-t", "battle", *extra, "-d", format_name, "--validationFailAsError",
                      "-x", "outputCodeDir=" + str(generated / "Code"),
                      "-x", "outputDataDir=" + str(generated / directory)], vendor, log)
+            normalize_generated_line_endings(generated)
             annotate_generated_fields(generated, stage_input, schema)
             shutil.copytree(generated / "Bin", generated / "Resources/BattleContent")
             coordinates_code(generated, sources)
@@ -457,13 +458,24 @@ def main():
             writer = csv.DictWriter(buffer, fieldnames=["Table", "RecordId", "FieldPath", "Workbook", "Worksheet", "Cell"])
             writer.writeheader()
             writer.writerows(sources)
-            (generated / "source-map.csv").write_text(buffer.getvalue(), encoding="utf-8")
+            (generated / "source-map.csv").write_text(buffer.getvalue(), encoding="utf-8", newline="")
             validation_file = stage / "adapter-validation.json"
-            command = [dotnet, "run", "--configuration", "Release", "--project", str(ROOT / "Tests/Standalone/Battle.Content.Tests/Battle.Content.Tests.csproj"),
-                 "--property:BattleGeneratedDirectory=" + str(generated),
-                 "--property:BattleContentBuildRoot=" + str(stage / "build"),
-                 "--", "validate", str(generated), str(validation_file)]
-            result = subprocess.run(command, cwd=ROOT, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            app_dir = stage / "build" / "app"
+            build_command = [
+                dotnet, "build", "--configuration", "Release", "--nologo", "-nodeReuse:false",
+                str(ROOT / "Tests/Standalone/Battle.Content.Tests/Battle.Content.Tests.csproj"),
+                "-p:BattleGeneratedDirectory=" + str(generated),
+                "-p:BattleContentBuildRoot=" + str(stage / "build"),
+                "--output", str(app_dir),
+            ]
+            build_result = subprocess.run(build_command, cwd=ROOT, text=True, encoding="utf-8", errors="replace",
+                                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            log.write(build_result.stdout)
+            if build_result.returncode:
+                raise RuntimeError(build_result.stdout[-12000:])
+            command = [dotnet, str(app_dir / "Battle.Content.Tests.dll"), "validate", str(generated), str(validation_file)]
+            result = subprocess.run(command, cwd=ROOT, text=True, encoding="utf-8", errors="replace",
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
             log.write(result.stdout)
             if not validation_file.exists():
                 raise RuntimeError(result.stdout[-12000:])

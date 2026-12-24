@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <!-- 按当前执行 MSBuild 的 .NET SDK 目录名自动选择可编译的 TargetFramework（支持 6/8/9/10），也允许外部显式覆盖 BattleTestTargetFramework。 -->
+    <_SdkDirName>$([System.IO.Path]::GetFileName($([System.String]::Copy('$(MSBuildBinPath)').TrimEnd('\').TrimEnd('/'))))</_SdkDirName>
+    <BattleTestTargetFramework Condition="'$(BattleTestTargetFramework)' == '' and $([System.String]::Copy('$(_SdkDirName)').StartsWith('10.'))">net10.0</BattleTestTargetFramework>
+    <BattleTestTargetFramework Condition="'$(BattleTestTargetFramework)' == '' and $([System.String]::Copy('$(_SdkDirName)').StartsWith('9.'))">net9.0</BattleTestTargetFramework>
+    <BattleTestTargetFramework Condition="'$(BattleTestTargetFramework)' == '' and $([System.String]::Copy('$(_SdkDirName)').StartsWith('8.'))">net8.0</BattleTestTargetFramework>
+    <BattleTestTargetFramework Condition="'$(BattleTestTargetFramework)' == '' and $([System.String]::Copy('$(_SdkDirName)').StartsWith('6.'))">net6.0</BattleTestTargetFramework>
+    <BattleTestTargetFramework Condition="'$(BattleTestTargetFramework)' == ''">net9.0</BattleTestTargetFramework>
+  </PropertyGroup>
+</Project>

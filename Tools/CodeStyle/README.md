@@ -6,7 +6,7 @@
 
 ## 环境要求
 
-需要 **.NET SDK 10.0**（工程目标为 `net10.0`，直接引用 `$(MSBuildSDKsPath)/../Roslyn/bincore` 中的 Roslyn 程序集，仅安装 SDK 8/9 无法编译本工具）。
+需要 **.NET SDK 8.0 及以上**（项目源码使用 C# 11/12 语法，`CodeStyle.csproj` 会按本机 SDK 主版本自动选择 `net8.0` / `net9.0` / `net10.0`，并直接引用 `$(MSBuildSDKsPath)/../Roslyn/bincore` 中的 Roslyn 程序集；仅安装 .NET 6 SDK 无法编译本工具）。
 
 ## 目录结构
 

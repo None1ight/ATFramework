@@ -1,4 +1,5 @@
 <Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
   <PropertyGroup Condition="'$(BattleContentBuildRoot)' != ''">
     <BaseIntermediateOutputPath>$(BattleContentBuildRoot)/projects/$(MSBuildProjectName)/obj/</BaseIntermediateOutputPath>
     <MSBuildProjectExtensionsPath>$(BaseIntermediateOutputPath)</MSBuildProjectExtensionsPath>

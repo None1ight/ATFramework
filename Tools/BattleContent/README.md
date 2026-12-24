@@ -32,8 +32,8 @@ BattleFrozenContent.CreateInitial("demo.2v2") → BattleRuntime / RunState
 ## 1. 环境准备
 
 - **Python 3.9+**
-- **.NET 8 运行时**（运行 LuBan 4.5.0 导出器）与 **.NET 9 SDK**（编译验证程序集及运行内容测试）
-- **.NET 10 SDK**（仅完整 `verify.sh` 中附带的 CodeStyle 检查需要）
+- **.NET 8 运行时**（运行 LuBan 4.5.0 导出器）与 **.NET SDK（6 / 8 / 9 / 10）**（编译独立验证程序集与运行纯 C# 测试；`Tests/Standalone/Directory.Build.props` 会按本机 SDK 主版本自动选择 `TargetFramework`）
+- **.NET 8+ SDK**（仅 `Tools/CodeStyle` 静态风格检查工具需要）
 
 锁定版本的 LuBan 位于 `Tools/BattleContent/Vendor/Luban/`（版本 `4.5.0+998c69c83bb8a8df8d4d7ee8b8856adef9281772`），文件哈希清单见 `Vendor/toolchain-lock.json`，MIT 许可证见 `Vendor/LICENSE`。
 
@@ -42,21 +42,17 @@ BattleFrozenContent.CreateInitial("demo.2v2") → BattleRuntime / RunState
 在仓库根目录执行：
 
 ```bash
+# macOS / Linux
 Tools/BattleContent/export.sh
+
+# Windows PowerShell
+powershell -ExecutionPolicy Bypass -File Tools/BattleContent/export.ps1
 ```
 
 - 导出失败会返回非零退出码并保留上一次可用的产物；结果与错误诊断写入 `Tools/BattleContent/Results/export.json`，诊断信息精确到 `Table / RecordId / FieldPath / ReferenceChain / Workbook / Worksheet / Cell`（例如 `Data/Ability技能配置表.xlsx` 的 `Ability!O8`）。
-- 每张表第 3 行 `##desc` 会被写入生成 C# 属性的 XML 注释，修改表结构或说明后必须重跑 `export.sh`，**不要直接手改 `Generated/Code/`**。
-- 可通过环境变量 `BATTLE_CONTENT_PYTHON`、`BATTLE_CONTENT_DOTNET` 指定解释器路径，也支持自定义参数：
-
-```bash
-Tools/BattleContent/export.sh \
-  --input <输入目录> \
-  --output <输出目录> \
-  --result <结果 JSON 路径>
-```
-
-> 平台说明：导出后的原子目录替换使用了 macOS `renamex_np(RENAME_SWAP)` 与 Linux `renameat2(RENAME_EXCHANGE)`，在不支持原子目录交换的平台上会明确报错，避免留下半截产物。
+- 每张表第 3 行 `##desc` 会被写入生成 C# 属性的 XML 注释，修改表结构或说明后必须重跑导出脚本，**不要直接手改 `Generated/Code/`**。
+- 可通过环境变量 `BATTLE_CONTENT_PYTHON`、`BATTLE_CONTENT_DOTNET` 指定解释器路径，也支持自定义参数（`--input` / `--output` / `--result`）。
+- **跨平台发布与哈希一致**：macOS 使用 `renameatx_np`、Linux 使用 `renameat2`、Windows 通过 `platform_fs.py` 使用同卷备份与回滚切换（备份落在 `Assets/` 外部，不产生多余 `.meta`），并统一将生成 C# 与审阅 JSON 换行规范为 LF，保证 Windows 与 macOS 产出完全一致的 `ContentHash`。
 
 ### 默认输出产物
 

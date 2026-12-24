@@ -4,7 +4,6 @@
 import argparse
 import ctypes
 import errno
-import fcntl
 import hashlib
 import io
 import json
@@ -19,6 +18,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 import export as battle_export
+import platform_fs
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -218,23 +218,8 @@ def verify_roundtrip(candidate, profiles):
 
 
 def atomic_exchange(candidate, source):
-    """只使用内核的双路径交换；平台、libc 或文件系统不支持时拒绝覆盖。"""
-    library = ctypes.CDLL(None, use_errno=True)
-    if sys.platform == "darwin":
-        function = getattr(library, "renameatx_np", None)
-        directory_fd = -2
-    elif sys.platform.startswith("linux"):
-        function = getattr(library, "renameat2", None)
-        directory_fd = -100
-    else:
-        function = None
-    if function is None:
-        raise OSError(errno.ENOTSUP, "此平台没有可用的原子文件交换，拒绝覆盖")
-    function.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
-    function.restype = ctypes.c_int
-    result = function(directory_fd, os.fsencode(candidate), directory_fd, os.fsencode(source), 2)
-    if result:
-        raise OSError(ctypes.get_errno(), "原子文件交换失败，拒绝回落到覆盖写入")
+    """原子交换 candidate 与 source，并保留被替换下来的原文件字节；平台不支持时拒绝覆盖。"""
+    platform_fs.atomic_exchange_file(candidate, source)
 
 
 def save(input_root, request):
@@ -293,8 +278,9 @@ def run_export(input_root, output_root, publish):
         destination = output_root if publish else temporary / "Generated"
         command = [sys.executable, str(Path(__file__).with_name("export.py")), "--input", str(input_root),
                    "--output", str(destination), "--result", str(result_file)]
-        result = subprocess.run(command, cwd=ROOT, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-        report = json.loads(result_file.read_text()) if result_file.exists() else {}
+        result = subprocess.run(command, cwd=ROOT, text=True, encoding="utf-8", errors="replace",
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        report = json.loads(result_file.read_text(encoding="utf-8")) if result_file.exists() else {}
         success = result.returncode == 0 and report.get("Success") is True
         response = snapshot(input_root) if success else {"success": False}
         response.update({
@@ -341,9 +327,8 @@ def main():
     cache = ROOT / "Tools/BattleContent/.cache"
     cache.mkdir(parents=True, exist_ok=True)
     try:
-        with (cache / "actor-authoring.lock").open("a") as lock:
-            # 非阻塞抢占；工作台显示明确繁忙错误，不与另一个 writer 交错保存。
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        # 非阻塞抢占；工作台显示明确繁忙错误，不与另一个 writer 交错保存。
+        with platform_fs.exclusive_lock(cache / "actor-authoring.lock"):
             if options.command == "read":
                 result = snapshot(options.input)
             elif options.command == "save":

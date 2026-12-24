@@ -30,16 +30,31 @@ def main():
     dotnet = os.environ.get("BATTLE_CONTENT_DOTNET", "dotnet")
 
     def invoke(command):
-        completed = subprocess.run(command, cwd=ROOT, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        completed = subprocess.run(command, cwd=ROOT, text=True, encoding="utf-8", errors="replace",
+                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         commands.append({"Arguments": command, "ExitCode": completed.returncode})
-        (cache / "last-command.log").write_text(completed.stdout, encoding="utf-8")
+        (cache / "last-command.log").write_text(completed.stdout, encoding="utf-8", newline="\n")
         return completed
 
     def export(input_path, destination, name):
         report = results / "exports" / (name + ".json")
-        completed = invoke([str(tool_root / "export.sh"), "--input", str(input_path), "--output", str(destination), "--result", str(report)])
+        completed = invoke([sys.executable, str(tool_root / "export.py"), "--input", str(input_path),
+                            "--output", str(destination), "--result", str(report)])
         value = json.loads(report.read_text(encoding="utf-8"))
         return completed, value
+
+    def run_content_tests(generated_dir, build_root, test_args):
+        app_dir = build_root / "app"
+        built = invoke([
+            dotnet, "build", "--configuration", "Release", "--nologo", "-nodeReuse:false",
+            str(ROOT / "Tests/Standalone/Battle.Content.Tests/Battle.Content.Tests.csproj"),
+            "-p:BattleGeneratedDirectory=" + str(generated_dir),
+            "-p:BattleContentBuildRoot=" + str(build_root),
+            "--output", str(app_dir),
+        ])
+        if built.returncode != 0:
+            return built
+        return invoke([dotnet, str(app_dir / "Battle.Content.Tests.dll"), *test_args])
 
     def require(condition, message):
         if not condition:
@@ -94,31 +109,21 @@ def main():
                 if item["id"] == "designer-copy":
                     smoke = results / "designer-copy.json"
                     smoke.unlink(missing_ok=True)
-                    command = [dotnet, "run", "--configuration", "Release", "--project",
-                               str(ROOT / "Tests/Standalone/Battle.Content.Tests/Battle.Content.Tests.csproj"),
-                               "--property:BattleGeneratedDirectory=" + str(destination),
-                               "--property:BattleContentBuildRoot=" + str(cache / "designer-build"),
-                               "--", "smoke", str(destination), str(smoke), "bolt.designer", "13"]
-                    result = invoke(command)
+                    result = run_content_tests(destination, cache / "designer-build",
+                                               ["smoke", str(destination), str(smoke), "bolt.designer", "13"])
                     require(result.returncode == 0, result.stdout[-3000:] + (smoke.read_text(encoding="utf-8") if smoke.exists() else ""))
                     return json.loads(smoke.read_text(encoding="utf-8"))
                 if item["id"] == "condition-all":
                     smoke = results / "conditions.json"
                     smoke.unlink(missing_ok=True)
-                    result = invoke([dotnet, "run", "--configuration", "Release", "--project",
-                                     str(ROOT / "Tests/Standalone/Battle.Content.Tests/Battle.Content.Tests.csproj"),
-                                     "--property:BattleGeneratedDirectory=" + str(destination),
-                                     "--property:BattleContentBuildRoot=" + str(cache / "conditions-build"),
-                                     "--", "conditions", str(destination), str(smoke)])
+                    result = run_content_tests(destination, cache / "conditions-build",
+                                               ["conditions", str(destination), str(smoke)])
                     require(result.returncode == 0, result.stdout[-3000:])
                     return json.loads(smoke.read_text(encoding="utf-8"))
                 if item["id"] in ("remove-buff-sources", "remove-buff-source-only"):
                     smoke = results / (item["id"] + ".json")
-                    result = invoke([dotnet, "run", "--configuration", "Release", "--project",
-                                     str(ROOT / "Tests/Standalone/Battle.Content.Tests/Battle.Content.Tests.csproj"),
-                                     "--property:BattleGeneratedDirectory=" + str(destination),
-                                     "--property:BattleContentBuildRoot=" + str(cache / (item["id"] + "-build")),
-                                     "--", "remove-buff", str(destination), str(smoke)])
+                    result = run_content_tests(destination, cache / (item["id"] + "-build"),
+                                               ["remove-buff", str(destination), str(smoke)])
                     require(result.returncode == 0, result.stdout[-3000:] + (smoke.read_text(encoding="utf-8") if smoke.exists() else ""))
                     return json.loads(smoke.read_text(encoding="utf-8"))
                 return value
@@ -163,11 +168,13 @@ def main():
             scope = cache / "luban-style-scope.json"
             write_json(scope, {"directories": ["Assets/unPack/Script/BattleContent/Luban"], "files": [], "exclude": []})
             artifacts = cache / "style-build"
+            if artifacts.exists():
+                shutil.rmtree(artifacts)
             built = invoke([dotnet, "build", str(ROOT / "Tools/CodeStyle/CodeStyle.csproj"), "--nologo",
-                            "--configuration", "Release", "--artifacts-path", str(artifacts)])
+                            "--configuration", "Release", "--output", str(artifacts)])
             require(built.returncode == 0, built.stdout[-3000:])
             report = results / "style-check.json"
-            checked = invoke([dotnet, str(artifacts / "bin/CodeStyle/release/CodeStyle.dll"),
+            checked = invoke([dotnet, str(artifacts / "CodeStyle.dll"),
                               "check", str(ROOT), "--scope", str(scope), "--json", str(report)])
             require(checked.returncode == 0, checked.stdout[-3000:])
             value = json.loads(report.read_text(encoding="utf-8"))

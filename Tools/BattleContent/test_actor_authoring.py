@@ -241,28 +241,46 @@ class ActorAuthoringTests(unittest.TestCase):
                 library = mock.Mock()
                 function = getattr(library, symbol)
                 function.return_value = 0
-                with mock.patch.object(bridge.sys, "platform", platform), \
-                        mock.patch.object(bridge.ctypes, "CDLL", return_value=library):
+                with mock.patch.object(bridge.platform_fs.sys, "platform", platform), \
+                        mock.patch.object(bridge.platform_fs.ctypes, "CDLL", return_value=library):
                     bridge.atomic_exchange(Path("/candidate"), Path("/source"))
-                function.assert_called_once_with(directory_fd, b"/candidate", directory_fd, b"/source", 2)
-                self.assertEqual(bridge.ctypes.c_int, function.restype)
+                function.assert_called_once_with(
+                    directory_fd, os.fsencode(Path("/candidate")),
+                    directory_fd, os.fsencode(Path("/source")), 2
+                )
+                self.assertEqual(bridge.platform_fs.ctypes.c_int, function.restype)
 
     def test_atomic_exchange_rejects_missing_symbols_platforms_and_syscall_errors(self):
-        for platform in ("darwin", "linux", "win32"):
-            with self.subTest(platform=platform), mock.patch.object(bridge.sys, "platform", platform), \
-                    mock.patch.object(bridge.ctypes, "CDLL", return_value=object()):
+        for platform in ("darwin", "linux", "unknown-os"):
+            with self.subTest(platform=platform), mock.patch.object(bridge.platform_fs.sys, "platform", platform), \
+                    mock.patch.object(bridge.platform_fs.ctypes, "CDLL", return_value=object()):
                 with self.assertRaises(OSError) as error:
                     bridge.atomic_exchange(Path("/candidate"), Path("/source"))
                 self.assertEqual(errno.ENOTSUP, error.exception.errno)
         for platform, symbol in (("darwin", "renameatx_np"), ("linux", "renameat2")):
             library = mock.Mock()
             getattr(library, symbol).return_value = -1
-            with self.subTest(platform=platform), mock.patch.object(bridge.sys, "platform", platform), \
-                    mock.patch.object(bridge.ctypes, "CDLL", return_value=library), \
-                    mock.patch.object(bridge.ctypes, "get_errno", return_value=errno.ENOTSUP):
+            with self.subTest(platform=platform), mock.patch.object(bridge.platform_fs.sys, "platform", platform), \
+                    mock.patch.object(bridge.platform_fs.ctypes, "CDLL", return_value=library), \
+                    mock.patch.object(bridge.platform_fs.ctypes, "get_errno", return_value=errno.ENOTSUP):
                 with self.assertRaises(OSError) as error:
                     bridge.atomic_exchange(Path("/candidate"), Path("/source"))
             self.assertEqual(errno.ENOTSUP, error.exception.errno)
+        if sys.platform == "win32":
+            kernel32 = mock.Mock()
+            kernel32.ReplaceFileW.return_value = 0
+            with mock.patch.object(bridge.platform_fs.ctypes, "WinDLL", return_value=kernel32), \
+                    mock.patch.object(bridge.platform_fs.ctypes, "get_last_error", return_value=50):
+                with self.assertRaises(OSError) as error:
+                    bridge.atomic_exchange(self.root / "candidate.xlsx", self.root / "source.xlsx")
+            self.assertEqual(errno.ENOTSUP, error.exception.errno)
+
+    def test_exclusive_lock_blocks_concurrent_holder(self):
+        lock_file = self.root / "concurrent.lock"
+        with bridge.platform_fs.exclusive_lock(lock_file):
+            with self.assertRaises(BlockingIOError):
+                with bridge.platform_fs.exclusive_lock(lock_file):
+                    pass
 
     def test_edit_duplicate_delete_roundtrip_preserves_other_workbooks(self):
         before = bridge.battle_export.files_digest(self.input / "Data")
@@ -333,13 +351,13 @@ class ActorAuthoringTests(unittest.TestCase):
         npc["name"] = "可视化编辑后的村民"
         npc["walkSpeedMetersPerSecond"] = 2.75
         saved = subprocess.run([sys.executable, str(Path(bridge.__file__)), "save", "--input", str(self.input)],
-                               input=json.dumps(request), text=True, capture_output=True)
+                               input=json.dumps(request), text=True, encoding="utf-8", capture_output=True)
         self.assertEqual(0, saved.returncode, saved.stdout + saved.stderr)
         self.assertTrue(json.loads(saved.stdout)["success"])
         output = self.root / "Published"
         exported = bridge.run_export(self.input, output, True)
         self.assertTrue(exported["success"], exported)
-        review = json.loads((output / "Review/tbactorprofile.json").read_text())
+        review = json.loads((output / "Review/tbactorprofile.json").read_text(encoding="utf-8"))
         edited = next(item for item in review if item["id"] == "npc.villager")
         self.assertEqual("可视化编辑后的村民", edited["name"])
         self.assertEqual(2.75, edited["walkSpeedMetersPerSecond"])

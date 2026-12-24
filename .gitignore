@@ -38,6 +38,7 @@ ExportedObj/
 *.userprefs
 *.csproj
 !Tests/Standalone/**/*.csproj
+!Tools/CodeStyle/CodeStyle.csproj
 Tests/Standalone/**/bin/
 Tests/Standalone/**/obj/
 *.sln
