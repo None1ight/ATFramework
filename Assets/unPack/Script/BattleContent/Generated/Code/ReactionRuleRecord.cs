@@ -41,71 +41,71 @@ public sealed partial class ReactionRuleRecord : Luban.BeanBase
     }
 
     /// <summary>
-    /// id
+    /// 反应规则ID
     /// </summary>
     public readonly string Id;
     /// <summary>
-    /// eventKind
+    /// 触发事件类型
     /// </summary>
     public readonly string EventKind;
     /// <summary>
-    /// condition
+    /// 触发条件
     /// </summary>
     public readonly Condition Condition;
     /// <summary>
-    /// probabilityBp
+    /// 触发概率(万分比)
     /// </summary>
     public readonly int ProbabilityBp;
     /// <summary>
-    /// maximumCount
+    /// 最大触发次数
     /// </summary>
     public readonly int MaximumCount;
     /// <summary>
-    /// 逻辑 AT
+    /// 冷却时长
     /// </summary>
     public readonly long CooldownAt;
     /// <summary>
-    /// target
+    /// 效果目标
     /// </summary>
     public readonly string Target;
     /// <summary>
-    /// effects
+    /// 纯行为效果列表
     /// </summary>
     public readonly System.Collections.Generic.List<Effect> Effects;
     /// <summary>
-    /// allowChain
+    /// 允许链式触发
     /// </summary>
     public readonly bool AllowChain;
     /// <summary>
-    /// priority
+    /// 优先级
     /// </summary>
     public readonly int Priority;
     /// <summary>
-    /// oncePerRoot
+    /// 同根行动限一次
     /// </summary>
     public readonly bool OncePerRoot;
     /// <summary>
-    /// 米
+    /// 范围半径(m)
     /// </summary>
     public readonly double RadiusMeters;
     /// <summary>
-    /// baseValue
+    /// 基础数值
     /// </summary>
     public readonly int BaseValue;
     /// <summary>
-    /// scaleBp
+    /// 倍率(万分比)
     /// </summary>
     public readonly int ScaleBp;
     /// <summary>
-    /// stacks
+    /// 施加层数
     /// </summary>
     public readonly int Stacks;
     /// <summary>
-    /// cooldownMode
+    /// 冷却轨道
     /// </summary>
     public readonly string CooldownMode;
     /// <summary>
-    /// cooldownSignal
+    /// 冷却信号
     /// </summary>
     public readonly string CooldownSignal;
    

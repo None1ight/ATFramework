@@ -34,47 +34,47 @@ public sealed partial class RelicRecord : Luban.BeanBase
     }
 
     /// <summary>
-    /// id
+    /// 遗物等级ID
     /// </summary>
     public readonly string Id;
     /// <summary>
-    /// level
+    /// 等级
     /// </summary>
     public readonly int Level;
     /// <summary>
-    /// mods
+    /// 引用修改器列表
     /// </summary>
     public readonly System.Collections.Generic.List<string> Mods;
     public System.Collections.Generic.List<ModifierRecord> Mods_Ref;
     /// <summary>
-    /// contextRules
+    /// 关联上下文规则
     /// </summary>
     public readonly System.Collections.Generic.List<string> ContextRules;
     public System.Collections.Generic.List<ContextRuleRecord> ContextRules_Ref;
     /// <summary>
-    /// reactions
+    /// 关联反应规则
     /// </summary>
     public readonly System.Collections.Generic.List<string> Reactions;
     public System.Collections.Generic.List<ReactionRuleRecord> Reactions_Ref;
     /// <summary>
-    /// onEnter
+    /// 入场触发效果
     /// </summary>
     public readonly System.Collections.Generic.List<Effect> OnEnter;
     /// <summary>
-    /// grantAbilities
+    /// 授予技能列表
     /// </summary>
     public readonly System.Collections.Generic.List<string> GrantAbilities;
     public System.Collections.Generic.List<AbilityRecord> GrantAbilities_Ref;
     /// <summary>
-    /// relicId
+    /// 遗物系列ID
     /// </summary>
     public readonly string RelicId;
     /// <summary>
-    /// tags
+    /// 附带标签
     /// </summary>
     public readonly System.Collections.Generic.List<string> Tags;
     /// <summary>
-    /// inlineMods
+    /// 内联列表（修改属性 / 修改操作 / 修改数值 / 数值单位）
     /// </summary>
     public readonly System.Collections.Generic.List<InlineModifier> InlineMods;
    

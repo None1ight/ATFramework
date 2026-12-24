@@ -38,15 +38,15 @@ public sealed partial class ActorProfileRecord : Luban.BeanBase
     }
 
     /// <summary>
-    /// 角色配置 ID
+    /// 角色档案ID
     /// </summary>
     public readonly string Id;
     /// <summary>
-    /// 角色显示名
+    /// 显示名称
     /// </summary>
     public readonly string Name;
     /// <summary>
-    /// 角色类型
+    /// 角色类别
     /// </summary>
     public readonly ActorKind Kind;
     /// <summary>
@@ -54,36 +54,36 @@ public sealed partial class ActorProfileRecord : Luban.BeanBase
     /// </summary>
     public readonly ActorFaction Faction;
     /// <summary>
-    /// 默认控制方式
+    /// 默认控制
     /// </summary>
     public readonly ActorControlMode DefaultControl;
     /// <summary>
-    /// 是否具备移动能力
+    /// 允许移动
     /// </summary>
     public readonly bool Movement;
     /// <summary>
-    /// 是否具备战斗能力
+    /// 参与战斗
     /// </summary>
     public readonly bool Combat;
     /// <summary>
-    /// 是否具备交互能力
+    /// 允许交互
     /// </summary>
     public readonly bool Interaction;
     /// <summary>
-    /// 表现配置 ID
+    /// 表现资源ID
     /// </summary>
     public readonly string PresentationId;
     /// <summary>
-    /// 战斗模板 ID
+    /// 战斗模板ID
     /// </summary>
     public readonly string BattleTemplateId;
     public ActorRecord BattleTemplateId_Ref;
     /// <summary>
-    /// AI 选行动策略
+    /// AI策略
     /// </summary>
     public readonly AiStrategy AiStrategy;
     /// <summary>
-    /// 探索移动速度（米/秒）
+    /// 探索移速(m/s)
     /// </summary>
     public readonly double WalkSpeedMetersPerSecond;
     /// <summary>

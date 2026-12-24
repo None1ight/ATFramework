@@ -14,7 +14,7 @@
         "attack,missing.ability"
       ]
     ],
-    "cell": "N5"
+    "cell": "N6"
   },
   {
     "id": "missing-buff",
@@ -31,7 +31,7 @@
         "ApplyBuff,missing.buff"
       ]
     ],
-    "cell": "O12"
+    "cell": "O13"
   },
   {
     "id": "empty-template",
@@ -48,7 +48,7 @@
         ""
       ]
     ],
-    "cell": "D5"
+    "cell": "D6"
   },
   {
     "id": "unknown-effect",
@@ -65,7 +65,7 @@
         "ScriptEffect"
       ]
     ],
-    "cell": "O8"
+    "cell": "O9"
   },
   {
     "id": "effect-shape",
@@ -82,7 +82,7 @@
         "DirectDamage,10,20"
       ]
     ],
-    "cell": "O8"
+    "cell": "O9"
   },
   {
     "id": "effect-scalar",
@@ -99,7 +99,7 @@
         "not-an-int"
       ]
     ],
-    "cell": "Q8"
+    "cell": "Q9"
   },
   {
     "id": "integer-overflow",
@@ -116,7 +116,7 @@
         2147483648
       ]
     ],
-    "cell": "F4"
+    "cell": "F5"
   },
   {
     "id": "invalid-enum",
@@ -133,7 +133,7 @@
         "NoSuchTarget"
       ]
     ],
-    "cell": "D8"
+    "cell": "D9"
   },
   {
     "id": "negative-buff-interval",
@@ -150,7 +150,7 @@
         -1
       ]
     ],
-    "cell": "D5"
+    "cell": "D7"
   },
   {
     "id": "invalid-probability",
@@ -167,7 +167,7 @@
         10001
       ]
     ],
-    "cell": "E5"
+    "cell": "E6"
   },
   {
     "id": "invalid-condition-bp",
@@ -184,7 +184,7 @@
         "ResourceThreshold,Hp,-1,Owner,After"
       ]
     ],
-    "cell": "D4"
+    "cell": "D5"
   },
   {
     "id": "unknown-condition",
@@ -201,7 +201,7 @@
         "All,Always,ScriptCondition,}"
       ]
     ],
-    "cell": "C4"
+    "cell": "C5"
   },
   {
     "id": "condition-shape",
@@ -218,7 +218,7 @@
         "All,Always"
       ]
     ],
-    "cell": "C4"
+    "cell": "C5"
   },
   {
     "id": "condition-scalar",
@@ -235,7 +235,7 @@
         "All,ResourceThreshold,Hp,not-an-int,Target,Before,}"
       ]
     ],
-    "cell": "C4"
+    "cell": "C5"
   },
   {
     "id": "missing-modifier",
@@ -252,7 +252,7 @@
         "missing.modifier"
       ]
     ],
-    "cell": "H4"
+    "cell": "H6"
   },
   {
     "id": "shared-layer-pool",
@@ -269,7 +269,7 @@
         "SharedAcrossSources"
       ]
     ],
-    "cell": "F4"
+    "cell": "F6"
   },
   {
     "id": "unsupported-condition",
@@ -286,7 +286,7 @@
         "EventAmount,1"
       ]
     ],
-    "cell": "C4"
+    "cell": "C5"
   },
   {
     "id": "unsupported-any",
@@ -303,7 +303,7 @@
         "Any,Always,HasTag,burning,Target,Before,}"
       ]
     ],
-    "cell": "C4"
+    "cell": "C5"
   },
   {
     "id": "unsupported-not",
@@ -320,7 +320,7 @@
         "Not,Always"
       ]
     ],
-    "cell": "C4"
+    "cell": "C5"
   },
   {
     "id": "unsupported-relic-entry",
@@ -337,7 +337,7 @@
         "DirectDamage"
       ]
     ],
-    "cell": "G6"
+    "cell": "G8"
   },
   {
     "id": "unsupported-heal-context",
@@ -354,7 +354,7 @@
         15000
       ]
     ],
-    "cell": "F4"
+    "cell": "F5"
   },
   {
     "id": "invalid-unit",
@@ -371,7 +371,7 @@
         "Integer"
       ]
     ],
-    "cell": "G9"
+    "cell": "G10"
   },
   {
     "id": "dependency-cycle",
@@ -406,7 +406,7 @@
         10000
       ]
     ],
-    "cell": "I4"
+    "cell": "I5"
   },
   {
     "id": "condition-all",
@@ -464,7 +464,7 @@
         "RemoveBuff,missing.buff,\"\",\"\""
       ]
     ],
-    "cell": "O14"
+    "cell": "O15"
   },
   {
     "id": "empty-remove-selector",
@@ -481,7 +481,7 @@
         "RemoveBuff,\"\",\"\",\"\""
       ]
     ],
-    "cell": "O14"
+    "cell": "O15"
   },
   {
     "id": "remove-buff-shape",
@@ -498,7 +498,7 @@
         "RemoveBuff,sample.fury"
       ]
     ],
-    "cell": "O14"
+    "cell": "O15"
   },
   {
     "id": "remove-buff-sources",
@@ -555,6 +555,6 @@
         "UnsupportedEffect,script"
       ]
     ],
-    "cell": "O8"
+    "cell": "O9"
   }
 ]

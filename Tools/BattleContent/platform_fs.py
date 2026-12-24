@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import shutil
 import sys
+import time
 import uuid
 
 if sys.platform == "win32":
@@ -112,6 +113,19 @@ def atomic_exchange_file(candidate, source):
         raise OSError(ctypes.get_errno(), "原子文件交换失败，拒绝回落到覆盖写入")
 
 
+def _win32_rename_with_retry(source, target, max_attempts=12, base_delay_seconds=0.05):
+    """Windows 下对目录 rename 做有限退避重试，规避杀毒扫描或 Unity 文件监视导致的瞬时 WinError 5/32。"""
+    for attempt in range(max_attempts):
+        try:
+            os.rename(source, target)
+            return
+        except PermissionError as error:
+            win_err = getattr(error, "winerror", None)
+            if win_err not in (5, 32) or attempt + 1 >= max_attempts:
+                raise
+            time.sleep(base_delay_seconds * (attempt + 1))
+
+
 def publish_directory(generated, destination):
     """
     将临时生成的目录发布到 destination：
@@ -121,24 +135,27 @@ def publish_directory(generated, destination):
     generated_path = Path(generated)
     destination_path = Path(destination)
     if not destination_path.exists():
-        os.rename(generated_path, destination_path)
+        if sys.platform == "win32":
+            _win32_rename_with_retry(generated_path, destination_path)
+        else:
+            os.rename(generated_path, destination_path)
         return
 
     if sys.platform == "win32":
         backup_path = generated_path.parent / f".previous-output-{uuid.uuid4().hex[:8]}"
-        os.rename(destination_path, backup_path)
+        _win32_rename_with_retry(destination_path, backup_path)
         try:
-            os.rename(generated_path, destination_path)
+            _win32_rename_with_retry(generated_path, destination_path)
         except OSError as error:
             try:
                 if not destination_path.exists() and backup_path.exists():
-                    os.rename(backup_path, destination_path)
+                    _win32_rename_with_retry(backup_path, destination_path)
             except OSError:
                 pass
             raise OSError(error.errno or errno.EIO, f"目录发布失败并已尝试回滚：{error}") from error
         # 成功后将旧目录移动到原 generated 路径，供外层 stage 统一清理。
         try:
-            os.rename(backup_path, generated_path)
+            _win32_rename_with_retry(backup_path, generated_path, max_attempts=4)
         except OSError:
             shutil.rmtree(backup_path, ignore_errors=True)
         return

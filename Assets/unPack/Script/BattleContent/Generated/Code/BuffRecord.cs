@@ -52,119 +52,119 @@ public sealed partial class BuffRecord : Luban.BeanBase
     }
 
     /// <summary>
-    /// id
+    /// BuffID
     /// </summary>
     public readonly string Id;
     /// <summary>
-    /// 逻辑 AT
+    /// 持续时长
     /// </summary>
     public readonly long DurationAt;
     /// <summary>
-    /// 逻辑 AT
+    /// 周期跳间隔
     /// </summary>
     public readonly long IntervalAt;
     /// <summary>
-    /// maxStacks
+    /// 最大层数
     /// </summary>
     public readonly int MaxStacks;
     /// <summary>
-    /// mergeScope
+    /// 层池合并范围
     /// </summary>
     public readonly string MergeScope;
     /// <summary>
-    /// sourceRead
+    /// 来源属性读取
     /// </summary>
     public readonly string SourceRead;
     /// <summary>
-    /// mods
+    /// 引用修改器列表
     /// </summary>
     public readonly System.Collections.Generic.List<string> Mods;
     public System.Collections.Generic.List<ModifierRecord> Mods_Ref;
     /// <summary>
-    /// tags
+    /// 附带标签
     /// </summary>
     public readonly System.Collections.Generic.List<string> Tags;
     /// <summary>
-    /// grantAbilities
+    /// 临时授予技能
     /// </summary>
     public readonly System.Collections.Generic.List<string> GrantAbilities;
     public System.Collections.Generic.List<AbilityRecord> GrantAbilities_Ref;
     /// <summary>
-    /// onApply
+    /// 施加时效果
     /// </summary>
     public readonly System.Collections.Generic.List<Effect> OnApply;
     /// <summary>
-    /// tick
+    /// 周期触发效果
     /// </summary>
     public readonly System.Collections.Generic.List<Effect> Tick;
     /// <summary>
-    /// reactions
+    /// 关联反应规则
     /// </summary>
     public readonly System.Collections.Generic.List<string> Reactions;
     public System.Collections.Generic.List<ReactionRuleRecord> Reactions_Ref;
     /// <summary>
-    /// contextRules
+    /// 关联上下文规则
     /// </summary>
     public readonly System.Collections.Generic.List<string> ContextRules;
     public System.Collections.Generic.List<ContextRuleRecord> ContextRules_Ref;
     /// <summary>
-    /// durationKind
+    /// 持续类型
     /// </summary>
     public readonly string DurationKind;
     /// <summary>
-    /// stackPolicy
+    /// 叠层策略
     /// </summary>
     public readonly string StackPolicy;
     /// <summary>
-    /// exclusiveGroup
+    /// 互斥组
     /// </summary>
     public readonly string ExclusiveGroup;
     /// <summary>
-    /// priority
+    /// 互斥优先级
     /// </summary>
     public readonly int Priority;
     /// <summary>
-    /// tickCount
+    /// 周期总次数
     /// </summary>
     public readonly int TickCount;
     /// <summary>
-    /// eventUses
+    /// 反应可用次数
     /// </summary>
     public readonly int EventUses;
     /// <summary>
-    /// blockedByTags
+    /// 免疫阻止标签
     /// </summary>
     public readonly System.Collections.Generic.List<string> BlockedByTags;
     /// <summary>
-    /// durationMode
+    /// 计时轨道
     /// </summary>
     public readonly string DurationMode;
     /// <summary>
-    /// durationSignal
+    /// 到期信号
     /// </summary>
     public readonly string DurationSignal;
     /// <summary>
-    /// onApplyBaseValue
+    /// 施加基础值
     /// </summary>
     public readonly int OnApplyBaseValue;
     /// <summary>
-    /// onApplyScaleBp
+    /// 施加倍率(万分比)
     /// </summary>
     public readonly int OnApplyScaleBp;
     /// <summary>
-    /// onApplyStacks
+    /// 施加子层数
     /// </summary>
     public readonly int OnApplyStacks;
     /// <summary>
-    /// tickBaseValue
+    /// 周期基础值
     /// </summary>
     public readonly int TickBaseValue;
     /// <summary>
-    /// tickScaleBp
+    /// 周期倍率(万分比)
     /// </summary>
     public readonly int TickScaleBp;
     /// <summary>
-    /// inlineMods
+    /// 内联列表（修改属性 / 修改操作 / 修改数值 / 数值单位）
     /// </summary>
     public readonly System.Collections.Generic.List<InlineModifier> InlineMods;
    

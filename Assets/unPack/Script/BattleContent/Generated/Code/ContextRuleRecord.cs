@@ -31,7 +31,7 @@ public sealed partial class ContextRuleRecord : Luban.BeanBase
     }
 
     /// <summary>
-    /// 上下文规则 ID
+    /// 上下文规则ID
     /// </summary>
     public readonly string Id;
     /// <summary>
@@ -39,23 +39,23 @@ public sealed partial class ContextRuleRecord : Luban.BeanBase
     /// </summary>
     public readonly Condition Condition;
     /// <summary>
-    /// 规则优先级
+    /// 优先级
     /// </summary>
     public readonly int Priority;
     /// <summary>
-    /// 伤害倍率（BP，10000=100%）
+    /// 伤害倍率(万分比)
     /// </summary>
     public readonly int DamageBp;
     /// <summary>
-    /// 治疗倍率（BP，10000=100%）
+    /// 治疗倍率(万分比)
     /// </summary>
     public readonly int HealBp;
     /// <summary>
-    /// 是否修正受到的伤害或治疗
+    /// 作用于承伤方
     /// </summary>
     public readonly bool Incoming;
     /// <summary>
-    /// 限定能力 ID
+    /// 限定技能ID
     /// </summary>
     public readonly string AbilityId;
    

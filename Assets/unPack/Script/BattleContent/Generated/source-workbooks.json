@@ -1,15 +1,15 @@
 {
   "Workbooks": {
-    "Ability技能配置表.xlsx": "abaefcf0703e7f24ff65dd95bb84a23f1e25cb25249675693e033f9a5d073a7e",
-    "ActorProfile角色档案配置表.xlsx": "a09fcef32114d12b94095d31579574c928624fab52cec1d3a2df8ef946071fc5",
-    "Actor角色配置表.xlsx": "da725a0ed0c12c46ce8ce076871515524c29bf5f09c4eaef1b13a6f32f1e53de",
-    "BattleRules战斗规则配置表.xlsx": "b4238f49de8437b02b3cc2f21faadb052d885346bc75452e25ca9d8e31d71972",
-    "Buff配置表.xlsx": "df1b5a1cc7dfe53faaf83126e655eecda2d76d081888dabddfc808a4fb831605",
-    "ContextRule上下文规则配置表.xlsx": "fa1da9f65af30bfb07707bccf6501983c2c25df2eae27654deb26929ff9286c7",
-    "Encounter战斗遭遇配置表.xlsx": "4ffe5905154f23e22ac4181c498f9db1d7cf6dd4921f1f3461e67079993da08e",
-    "Modifier属性修改器配置表.xlsx": "0a091ca3543ccfc32dc0b0d84aed0f003aca76a54a7f45e03824a015dd222661",
-    "ReactionRule反应规则配置表.xlsx": "be6f21187d83e575b52fc2d3ffdcf851528a2c88c00823d3efda3b4d5f2e8a4c",
-    "Relic遗物配置表.xlsx": "4f974efddb99a6f921a5c973b5c54b3c1ce15111b212252693d9e9607fbd23f5",
-    "Spawn出场配置表.xlsx": "e6dd94b1d4291db7b50764b706d99055ecd8e9f05c184f506af7c92d4aa28bab"
+    "Ability技能配置表.xlsx": "062a1000a615b3d5cf017d8b526f29a7d6910f8c2a741c5f4da743820558aed2",
+    "ActorProfile角色档案配置表.xlsx": "e7f48007a8f9813d0754f1e37fed30459bcefe665c1848f550399c075272c823",
+    "Actor角色配置表.xlsx": "7d5addf321324b10ce86ead12ad2b07533ff63831774b5f31b65e765016a9ada",
+    "BattleRules战斗规则配置表.xlsx": "40943bb30307a147a2c21cca7fc1a62a3ac323855655a9ff5736d28e689c0bc7",
+    "Buff配置表.xlsx": "7a49741cfd7bc9b4b818eb2bc83d1b1ee3b6754d4e8bc21d85667229e19f6eb5",
+    "ContextRule上下文规则配置表.xlsx": "41aba84826cb0e1a4662fd4696ac4f7b003796c1f99edf97b00395dfc2d83b32",
+    "Encounter战斗遭遇配置表.xlsx": "e9eb749ab65f72c96e376c53524a36b79e08084e17b2e23627a6e5863ef18f8c",
+    "Modifier属性修改器配置表.xlsx": "f528b21d4c24e88449a4ae4c6dabe05e01547a782f2b1cc1d7a2cab79527f84f",
+    "ReactionRule反应规则配置表.xlsx": "ec2ef380b2667a24aaaa77b998da157759bd92b6d9730896514a788ceee6896a",
+    "Relic遗物配置表.xlsx": "f324fcc06b32afa08e0a8887207eb4a3b8508f8d26e1a2e6bbbdb2a160c2dd7b",
+    "Spawn出场配置表.xlsx": "e4c2e80fce478283b9410e0ebf852df142b9a4b3ed3cc6c8c5bafe7c40c00b46"
   }
 }

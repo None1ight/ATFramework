@@ -33,11 +33,11 @@ public sealed partial class EncounterRecord : Luban.BeanBase
     }
 
     /// <summary>
-    /// 遭遇配置 ID
+    /// 遭遇ID
     /// </summary>
     public readonly string Id;
     /// <summary>
-    /// 战斗规则配置 ID
+    /// 战斗规则ID
     /// </summary>
     public readonly string RulesId;
     public RulesRecord RulesId_Ref;
@@ -46,24 +46,24 @@ public sealed partial class EncounterRecord : Luban.BeanBase
     /// </summary>
     public readonly Opening Opening;
     /// <summary>
-    /// 队长角色 ID
+    /// 领队序号
     /// </summary>
     public readonly int LeaderActorId;
     /// <summary>
-    /// 遭遇开始时间（逻辑 AT）
+    /// 起始刻度(AT)
     /// </summary>
     public readonly long At;
     /// <summary>
-    /// 本场出场配置 ID 列表
+    /// 出场单位列表
     /// </summary>
     public readonly System.Collections.Generic.List<string> Spawns;
     public System.Collections.Generic.List<SpawnRecord> Spawns_Ref;
     /// <summary>
-    /// 本场随机种子
+    /// 随机种子
     /// </summary>
     public readonly long RunSeed;
     /// <summary>
-    /// 遭遇在流程中的序号
+    /// 遭遇场次号
     /// </summary>
     public readonly int EncounterOrdinal;
    

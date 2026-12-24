@@ -171,11 +171,11 @@ internal static partial class ContentTests
         var source = content.FindSource("Ability", "bolt", "baseValue");
         Equal("Data/Ability技能配置表.xlsx", source.Workbook, "来源文件");
         Equal("Ability", source.Worksheet, "来源工作表");
-        Equal("Q8", source.Cell, "宿主数值列坐标");
+        Equal("Q9", source.Cell, "宿主数值列坐标");
         Equal("hero.mage", content.ActorIdentities["demo.2v2"][2].TemplateId, "模板 ID");
         Require(content.FindSource("Actor", "hero.mage", "abilities[4]").Cell.Length > 0, "Actor 引用的列表坐标");
         Require(content.FindSource("ReactionRule", "sample.heal.on.hit", "condition.thresholdBp").Cell.Length > 0, "条件 Bean 坐标");
-        Require(content.FindSource("Buff", "sample.fury", "inlineMods[0].value").Cell.Length > 0, "内联属性修饰坐标");
+        Equal("AE6", content.FindSource("Buff", "sample.fury", "inlineMods[0].value").Cell, "内联属性修饰数值子列坐标");
     }
 
     private static void GeneratedMutation(string directory)

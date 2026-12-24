@@ -34,23 +34,23 @@ public sealed partial class ModifierRecord : Luban.BeanBase
     }
 
     /// <summary>
-    /// 属性修改器 ID
+    /// 修改器ID
     /// </summary>
     public readonly string Id;
     /// <summary>
-    /// 被修改的属性
+    /// 目标属性
     /// </summary>
     public readonly string Attribute;
     /// <summary>
-    /// 修改操作类型
+    /// 修改操作
     /// </summary>
     public readonly string Operation;
     /// <summary>
-    /// 整数或倍率原始值
+    /// 数值
     /// </summary>
     public readonly long Value;
     /// <summary>
-    /// 依赖的其他修改器 ID 列表
+    /// 依赖修改器列表
     /// </summary>
     public readonly System.Collections.Generic.List<string> Dependencies;
     public System.Collections.Generic.List<ModifierRecord> Dependencies_Ref;
@@ -59,19 +59,19 @@ public sealed partial class ModifierRecord : Luban.BeanBase
     /// </summary>
     public readonly string Unit;
     /// <summary>
-    /// 米制属性的修改值（米）
+    /// 米制数值(m)
     /// </summary>
     public readonly double MetresValue;
     /// <summary>
-    /// 派生计算的来源属性
+    /// 派生源属性
     /// </summary>
     public readonly string SourceAttribute;
     /// <summary>
-    /// 派生计算系数（BP，10000=100%）
+    /// 派生系数(万分比)
     /// </summary>
     public readonly long CoefficientBp;
     /// <summary>
-    /// 应用优先级
+    /// 排序优先级
     /// </summary>
     public readonly int Priority;
    

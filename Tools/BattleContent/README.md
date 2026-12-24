@@ -115,7 +115,8 @@ var initial = content.CreateInitial("demo.2v2");
 填表要点：
 
 - **纯行为 Effect 与宿主数值分离**：`effects` / `onApply` / `tick` 中只写行为类型与引用标识，不再填数值，例如 `DirectDamage`、`MagicDamage`、`ApplyBuff,sample.vigor`（多项用 `|` 分隔）；具体伤害/治疗基值、万分比倍率、施加层数统一填在宿主表的 `baseValue`、`scaleBp`、`stacks`（或 `onApply*` / `tick*`）列中；多效果技能可用 `extraParams`（`key=value;...`）配合具名参数键。
-- **内联属性修改（`inlineMods`）**：`Buff` 与 `Relic` 表的简单属性修饰可直接写 `attribute,operation,value,unit`（如 `Attack,Flat,10,Integer`），多项用 `|` 分隔。
+- **统一表格样式（绿/粉多行表头）**：全部 11 张表采用标准 LuBan 表头配色（`##var` 与中文说明行 `##` 为浅绿底深绿字，`##type` 与 `##group` 为柔粉底暗红字，开启网格线、自适应列宽并冻结表头与前两列）；`Buff` 与 `Relic` 的 `*inlineMods` 展开为 `attribute / operation / value / unit` 四个子列。新增列或外部改乱格式后，可执行 `python Tools/BattleContent/excel_style.py --format-all` 一键恢复统一样式（无损保留数据）。
+- **内联属性修改（`*inlineMods`）**：`Buff` 与 `Relic` 表的简单属性修饰直接填在 `*inlineMods` 展开的 `修改属性 / 修改操作 / 修改数值 / 数值单位` 四个子列中；同一条记录需配置多项时，在下方新增一行留空 `id` 并续填该四列即可。
 - **`RemoveBuff` 空参数写法**：格式为 `RemoveBuff,buffId,requiredTag,sourceKey`，至少填写一个选择器，多条件按 AND 匹配；留空的字符串参数必须写为 `""`（如 `RemoveBuff,sample.fury,"",""`），不能直接裸空，否则 LuBan 会跳过参数占位。
 - **Condition 嵌套语法**：`All` 列表使用 `}` 闭合，例如 `All,HasTag,burning,Target,Before,ResourceThreshold,Hp,10000,Target,Before,}`。
 - **当前适配器支持范围**：

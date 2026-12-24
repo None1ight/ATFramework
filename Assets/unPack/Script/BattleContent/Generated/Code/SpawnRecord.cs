@@ -37,52 +37,52 @@ public sealed partial class SpawnRecord : Luban.BeanBase
     }
 
     /// <summary>
-    /// 出场配置 ID
+    /// 出场ID
     /// </summary>
     public readonly string Id;
     /// <summary>
-    /// 本场角色 ID
+    /// 角色序号
     /// </summary>
     public readonly int ActorId;
     /// <summary>
-    /// 战斗模板 ID
+    /// 战斗模板ID
     /// </summary>
     public readonly string TemplateId;
     public ActorRecord TemplateId_Ref;
     /// <summary>
-    /// 所属队伍
+    /// 参战队伍
     /// </summary>
     public readonly Team Team;
     /// <summary>
-    /// 出生位置 X（米）
+    /// 出生X(m)
     /// </summary>
     public readonly double XMeters;
     /// <summary>
-    /// 出生位置 Z（米）
+    /// 出生Z(m)
     /// </summary>
     public readonly double ZMeters;
     /// <summary>
-    /// 初始生命值
+    /// 初始HP
     /// </summary>
     public readonly int Hp;
     /// <summary>
-    /// 初始 EP
+    /// 初始EP
     /// </summary>
     public readonly int Ep;
     /// <summary>
-    /// 初始行动准备时间（逻辑 AT）
+    /// 初始就绪(AT)
     /// </summary>
     public readonly long ReadyAt;
     /// <summary>
-    /// 初始朝向 X 分量
+    /// 朝向X
     /// </summary>
     public readonly double FacingX;
     /// <summary>
-    /// 初始朝向 Z 分量
+    /// 朝向Z
     /// </summary>
     public readonly double FacingZ;
     /// <summary>
-    /// AI 选行动策略
+    /// AI策略
     /// </summary>
     public readonly AiStrategy AiStrategy;
    

@@ -80,7 +80,7 @@
     <var name="durationMode" type="string"/><var name="durationSignal" type="string"/>
     <var name="onApplyBaseValue" type="int"/><var name="onApplyScaleBp" type="int"/><var name="onApplyStacks" type="int"/>
     <var name="tickBaseValue" type="int"/><var name="tickScaleBp" type="int"/>
-    <var name="inlineMods" type="(list#sep=|),InlineModifier"/>
+    <var name="inlineMods" type="list,InlineModifier"/>
   </bean>
   <bean name="Condition"/>
   <bean name="Always" parent="Condition" sep=","/>
@@ -109,7 +109,7 @@
     <var name="contextRules" type="(list#sep=,),string#(ref=TbContextRule)"/><var name="reactions" type="(list#sep=,),string#(ref=TbReactionRule)"/>
     <var name="onEnter" type="(list#sep=|),Effect"/><var name="grantAbilities" type="(list#sep=,),string#(ref=TbAbility)"/>
     <var name="relicId" type="string"/><var name="tags" type="(list#sep=,),string"/>
-    <var name="inlineMods" type="(list#sep=|),InlineModifier"/>
+    <var name="inlineMods" type="list,InlineModifier"/>
   </bean>
   <table name="TbActor" value="ActorRecord" input="Actor角色配置表.xlsx" mode="map" index="id"/>
   <table name="TbActorProfile" value="ActorProfileRecord" input="ActorProfile角色档案配置表.xlsx" mode="map" index="id"/>

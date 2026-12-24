@@ -75,19 +75,47 @@ def read_sheet(path):
         return sheet.attrib["name"], rows
 
 
+def parse_var_columns(rows):
+    """解析单行或多行 ##var 表头（支持 *list 字段与子列展开）。"""
+    var_rows = [row for row in rows if row.get(1, ("", ""))[1] == "##var"]
+    if not var_rows:
+        raise ValueError("工作表缺少 ##var 行")
+    primary = var_rows[0]
+    secondary = var_rows[1] if len(var_rows) > 1 else {}
+    max_col = max((max(row.keys()) for row in var_rows if row), default=1)
+    flat_fields = {}
+    expanded_groups = {}  # field -> [(col, sub_field), ...]
+    active_star = None
+    for column in range(2, max_col + 1):
+        top = primary.get(column, ("", ""))[1].strip()
+        sub = secondary.get(column, ("", ""))[1].strip()
+        if top.startswith("*"):
+            active_star = top[1:]
+            expanded_groups.setdefault(active_star, []).append((column, sub))
+        elif top:
+            active_star = None
+            flat_fields[column] = top
+        elif active_star and sub:
+            expanded_groups.setdefault(active_star, []).append((column, sub))
+    return flat_fields, expanded_groups
+
+
 def field_descriptions(input_root, schema):
     descriptions = {}
     for table in schema.findall("table"):
         bean_name = table.attrib["value"]
         workbook = input_root / "Data" / table.attrib["input"]
         unused_sheet, rows = read_sheet(workbook)
-        var_row = next(row for row in rows if row.get(1, ("", ""))[1] == "##var")
-        desc_row = next(row for row in rows if row.get(1, ("", ""))[1] == "##desc")
-        fields = {column: text for column, (_, text) in var_row.items() if column > 1 and text}
-        descriptions[bean_name] = {
+        flat_fields, expanded_groups = parse_var_columns(rows)
+        desc_row = next((row for row in rows if row.get(1, ("", ""))[1] in ("##desc", "##")), {})
+        mapping = {
             field: desc_row.get(column, ("", ""))[1].strip()
-            for column, field in fields.items()
+            for column, field in flat_fields.items()
         }
+        for field, sub_cols in expanded_groups.items():
+            sub_labels = [desc_row.get(column, ("", ""))[1].strip() or sub for column, sub in sub_cols]
+            mapping[field] = f"内联列表（{' / '.join(sub_labels)}）"
+        descriptions[bean_name] = mapping
     return descriptions
 
 
@@ -142,33 +170,65 @@ def normalize_generated_line_endings(generated):
 
 
 def source_map(input_root, schema):
+    def col_label(column):
+        label = ""
+        remaining = column
+        while remaining:
+            remaining, digit = divmod(remaining - 1, 26)
+            label = chr(65 + digit) + label
+        return label
+
     entries = []
     raw_records = {}
     for table in schema.findall("table"):
         table_name = table.attrib["name"][2:]
         workbook_name = table.attrib["input"]
         sheet, rows = read_sheet(input_root / "Data" / workbook_name)
-        headers = next(row for row in rows if row.get(1, ("", ""))[1] == "##var")
-        fields = {column: text for column, (_, text) in headers.items() if column > 1 and text}
+        fields, expanded_groups = parse_var_columns(rows)
         id_column = next(column for column, field in fields.items() if field == "id")
         table_records = []
+        current_record = None
+        current_expanded_counts = {}
         for row in rows:
             marker = row.get(1, ("", ""))[1]
-            if marker.startswith("##") or not row.get(id_column, ("", ""))[1]:
+            if marker.startswith("##"):
                 continue
-            record_id = row[id_column][1]
+            record_id = row.get(id_column, ("", ""))[1]
+            if not record_id:
+                # 处理 *list 多行子记录
+                if current_record is not None and expanded_groups:
+                    any_cell = next((addr for addr, val in row.values() if addr and val != ""), "")
+                    row_number = re.search(r"[0-9]+", any_cell)[0] if any_cell else ""
+                    for field, sub_cols in expanded_groups.items():
+                        sub_vals = {sub: row.get(col, ("", ""))[1] for col, sub in sub_cols}
+                        if any(v != "" for v in sub_vals.values()):
+                            idx = current_expanded_counts.get(field, 0)
+                            current_expanded_counts[field] = idx + 1
+                            current_record.setdefault(field, []).append(sub_vals)
+                            first_col = sub_cols[0][0]
+                            first_addr = row.get(first_col, ("", ""))[0] or (col_label(first_col) + row_number)
+                            entries.append(dict(Table=table_name, RecordId=current_record["id"],
+                                                FieldPath=f"{field}[{idx}]", Workbook="Data/" + workbook_name,
+                                                Worksheet=sheet, Cell=first_addr))
+                            for col, sub in sub_cols:
+                                if not sub:
+                                    continue
+                                c_addr = row.get(col, ("", ""))[0] or (col_label(col) + row_number)
+                                entries.append(dict(Table=table_name, RecordId=current_record["id"],
+                                                    FieldPath=f"{field}[{idx}].{sub}", Workbook="Data/" + workbook_name,
+                                                    Worksheet=sheet, Cell=c_addr))
+                continue
             values = {field: row.get(column, ("", ""))[1] for column, field in fields.items()}
+            for field in expanded_groups:
+                values[field] = []
             table_records.append(values)
+            current_record = values
+            current_expanded_counts = {}
             row_number = re.search(r"[0-9]+", row[id_column][0])[0]
             for column, field in fields.items():
                 address, value = row.get(column, ("", ""))
                 if not address:
-                    label = ""
-                    remaining = column
-                    while remaining:
-                        remaining, digit = divmod(remaining - 1, 26)
-                        label = chr(65 + digit) + label
-                    address = label + row_number
+                    address = col_label(column) + row_number
                 base = dict(Table=table_name, RecordId=record_id, FieldPath=field,
                             Workbook="Data/" + workbook_name, Worksheet=sheet, Cell=address)
                 entries.append(base)
@@ -192,6 +252,23 @@ def source_map(input_root, schema):
                         entries.append(dict(base, FieldPath=f"{field}[{index}]"))
                 elif field == "condition":
                     condition_paths(value, "condition", base, schema, entries)
+            for field, sub_cols in expanded_groups.items():
+                first_col = sub_cols[0][0]
+                first_addr = row.get(first_col, ("", ""))[0] or (col_label(first_col) + row_number)
+                entries.append(dict(Table=table_name, RecordId=record_id, FieldPath=field,
+                                    Workbook="Data/" + workbook_name, Worksheet=sheet, Cell=first_addr))
+                sub_vals = {sub: row.get(col, ("", ""))[1] for col, sub in sub_cols}
+                if any(v != "" for v in sub_vals.values()):
+                    current_expanded_counts[field] = 1
+                    values[field].append(sub_vals)
+                    entries.append(dict(Table=table_name, RecordId=record_id, FieldPath=f"{field}[0]",
+                                        Workbook="Data/" + workbook_name, Worksheet=sheet, Cell=first_addr))
+                    for col, sub in sub_cols:
+                        if not sub:
+                            continue
+                        c_addr = row.get(col, ("", ""))[0] or (col_label(col) + row_number)
+                        entries.append(dict(Table=table_name, RecordId=record_id, FieldPath=f"{field}[0].{sub}",
+                                            Workbook="Data/" + workbook_name, Worksheet=sheet, Cell=c_addr))
         raw_records[table_name] = table_records
     return sorted(entries, key=lambda entry: (entry["Table"], entry["RecordId"], entry["FieldPath"])), raw_records
 
@@ -321,14 +398,24 @@ def structural_errors(schema, records, sources):
                 if field == "inlineMods" and value:
                     inline_bean = beans.get("InlineModifier")
                     children = inline_bean.findall("var") if inline_bean is not None else []
-                    for index, item in enumerate(value.split("|")):
-                        tokens = item.split(",")
-                        prefix = f"{field}[{index}]"
-                        if len(tokens) != len(children):
-                            errors.append(diagnostic("InvalidBeanShape", table_name, identity, prefix, "InlineModifier 参数数量不匹配", sources))
-                            continue
-                        for child, token in zip(children, tokens):
-                            scalar_error(child.attrib["type"], token, table_name, identity, prefix + "." + child.attrib["name"], sources, errors)
+                    if isinstance(value, list):
+                        for index, item in enumerate(value):
+                            prefix = f"{field}[{index}]"
+                            for child in children:
+                                token = item.get(child.attrib["name"], "")
+                                if token == "":
+                                    errors.append(diagnostic("InvalidBeanShape", table_name, identity, prefix + "." + child.attrib["name"], "InlineModifier 子列缺少必填值", sources))
+                                else:
+                                    scalar_error(child.attrib["type"], token, table_name, identity, prefix + "." + child.attrib["name"], sources, errors)
+                    else:
+                        for index, item in enumerate(value.split("|")):
+                            tokens = item.split(",")
+                            prefix = f"{field}[{index}]"
+                            if len(tokens) != len(children):
+                                errors.append(diagnostic("InvalidBeanShape", table_name, identity, prefix, "InlineModifier 参数数量不匹配", sources))
+                                continue
+                            for child, token in zip(children, tokens):
+                                scalar_error(child.attrib["type"], token, table_name, identity, prefix + "." + child.attrib["name"], sources, errors)
                 if data_type.split("#", 1)[0] == "Condition":
                     condition_errors(value, table_name, identity, field, schema, sources, errors)
                 scalar_error(data_type, value, table_name, identity, field, sources, errors)
@@ -481,6 +568,7 @@ def main():
             app_dir = stage / "build" / "app"
             build_command = [
                 dotnet, "build", "--configuration", "Release", "--nologo", "-nodeReuse:false",
+                "-p:UseSharedCompilation=false",
                 str(ROOT / "Tests/Standalone/Battle.Content.Tests/Battle.Content.Tests.csproj"),
                 "-p:BattleGeneratedDirectory=" + str(generated),
                 "-p:BattleContentBuildRoot=" + str(stage / "build"),

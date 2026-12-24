@@ -33,39 +33,39 @@ public sealed partial class RulesRecord : Luban.BeanBase
     }
 
     /// <summary>
-    /// id
+    /// 规则ID
     /// </summary>
     public readonly string Id;
     /// <summary>
-    /// timelineMode
+    /// 时间线模式
     /// </summary>
     public readonly string TimelineMode;
     /// <summary>
-    /// initialReadyBase
+    /// 初始就绪基数
     /// </summary>
     public readonly long InitialReadyBase;
     /// <summary>
-    /// movementAtPerMeter
+    /// 移动代价(AT/m)
     /// </summary>
     public readonly double MovementAtPerMeter;
     /// <summary>
-    /// defenseDamageDivisor
+    /// 防御减伤除数
     /// </summary>
     public readonly int DefenseDamageDivisor;
     /// <summary>
-    /// featureProfile
+    /// 特性配置档
     /// </summary>
     public readonly string FeatureProfile;
     /// <summary>
-    /// maxWaves
+    /// 最大波次
     /// </summary>
     public readonly int MaxWaves;
     /// <summary>
-    /// maxWorkItems
+    /// 最大工作项
     /// </summary>
     public readonly int MaxWorkItems;
     /// <summary>
-    /// maxReactionDepth
+    /// 最大反应深度
     /// </summary>
     public readonly int MaxReactionDepth;
    

@@ -43,79 +43,79 @@ public sealed partial class AbilityRecord : Luban.BeanBase
     }
 
     /// <summary>
-    /// id
+    /// 技能ID
     /// </summary>
     public readonly string Id;
     /// <summary>
-    /// name
+    /// 技能名称
     /// </summary>
     public readonly string Name;
     /// <summary>
-    /// targetKind
+    /// 目标形状
     /// </summary>
     public readonly TargetKind TargetKind;
     /// <summary>
-    /// relations
+    /// 目标关系掩码
     /// </summary>
     public readonly int Relations;
     /// <summary>
-    /// 米
+    /// 施法射程(m)
     /// </summary>
     public readonly double RangeMeters;
     /// <summary>
-    /// 米
+    /// 范围半径(m)
     /// </summary>
     public readonly double RadiusMeters;
     /// <summary>
-    /// useActorAttackRange
+    /// 沿用普攻射程
     /// </summary>
     public readonly bool UseActorAttackRange;
     /// <summary>
-    /// requiresLineOfSight
+    /// 需要视线
     /// </summary>
     public readonly bool RequiresLineOfSight;
     /// <summary>
-    /// requireWalkableGround
+    /// 地面须可行走
     /// </summary>
     public readonly bool RequireWalkableGround;
     /// <summary>
-    /// 逻辑 AT
+    /// 恢复代价(AT)
     /// </summary>
     public readonly long RecoveryAt;
     /// <summary>
-    /// 逻辑 AT
+    /// 吟唱时间(AT)
     /// </summary>
     public readonly long CastAt;
     /// <summary>
-    /// delayed
+    /// 是否延迟落地
     /// </summary>
     public readonly bool Delayed;
     /// <summary>
-    /// epCost
+    /// EP消耗
     /// </summary>
     public readonly int EpCost;
     /// <summary>
-    /// effects
+    /// 纯行为效果列表
     /// </summary>
     public readonly System.Collections.Generic.List<Effect> Effects;
     /// <summary>
-    /// presentationKey
+    /// 表现键
     /// </summary>
     public readonly string PresentationKey;
     /// <summary>
-    /// baseValue
+    /// 基础数值
     /// </summary>
     public readonly int BaseValue;
     /// <summary>
-    /// scaleBp
+    /// 倍率(万分比)
     /// </summary>
     public readonly int ScaleBp;
     /// <summary>
-    /// stacks
+    /// 施加层数
     /// </summary>
     public readonly int Stacks;
     /// <summary>
-    /// extraParams
+    /// 扩展具名参数
     /// </summary>
     public readonly string ExtraParams;
    

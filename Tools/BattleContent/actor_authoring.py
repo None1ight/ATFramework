@@ -169,36 +169,50 @@ def first_sheet_member(archive):
 
 
 def write_profiles(source, destination, profiles):
-    """只替换 ActorProfile 首表的数据块；保留其他 ZIP 成员、三行表头和首条记录的单元格样式。"""
+    """只替换 ActorProfile 首表的数据块；保留其他 ZIP 成员、全部 ## 表头行和首条记录的单元格样式。"""
     unused_sheet, rows = battle_export.read_sheet(source)
     headers = next(row for row in rows if row.get(1, ("", ""))[1] == "##var")
     columns = [(column, text) for column, (unused_address, text) in headers.items() if column > 1 and text]
     fields = [field for unused_column, field in columns]
     if len(fields) != len(PROFILE_FIELDS) or set(fields) != set(PROFILE_FIELDS):
         raise AuthoringFailure("InvalidFields", "ActorProfile 的 ##var 必须完整且不重复地列出当前字段")
+    header_row_count = 0
+    for row in rows:
+        if row.get(1, ("", ""))[1].startswith("##"):
+            header_row_count += 1
+        else:
+            break
+    header_row_count = max(header_row_count, 3)
     with zipfile.ZipFile(source) as original:
         member = first_sheet_member(original)
         sheet = ET.fromstring(original.read(member))
         data = sheet.find("s:sheetData", NS)
         styles = {}
+        data_row_height = None
         for row in list(data):
             row_number = int(row.attrib["r"])
-            if row_number <= 3:
+            if row_number <= header_row_count:
                 continue
+            if data_row_height is None and "ht" in row.attrib:
+                data_row_height = row.attrib["ht"]
             for cell in row:
                 if cell.find("s:f", NS) is not None:
                     raise AuthoringFailure("FormulaSource", "配置数据块含公式，请在 Excel 中确认后再编辑")
                 column = battle_export.cell_column(cell.attrib["r"])
                 styles.setdefault(column, cell.attrib.get("s"))
             data.remove(row)
-        for row_number, profile in enumerate(profiles, 4):
-            row = ET.SubElement(data, "{" + SHEET_NS + "}row", {"r": str(row_number)})
+        for row_number, profile in enumerate(profiles, header_row_count + 1):
+            row_attrs = {"r": str(row_number)}
+            if data_row_height is not None:
+                row_attrs["ht"] = data_row_height
+                row_attrs["customHeight"] = "1"
+            row = ET.SubElement(data, "{" + SHEET_NS + "}row", row_attrs)
             inline_cell(row, 1, row_number, "", styles.get(1))
             for column, field in sorted(columns):
                 inline_cell(row, column, row_number, profile[field], styles.get(column))
         dimension = sheet.find("s:dimension", NS)
         if dimension is not None:
-            dimension.attrib["ref"] = "A1:" + column_name(max(column for column, unused_field in columns)) + str(max(3, len(profiles) + 3))
+            dimension.attrib["ref"] = "A1:" + column_name(max(column for column, unused_field in columns)) + str(max(header_row_count, len(profiles) + header_row_count))
         with zipfile.ZipFile(destination, "w", zipfile.ZIP_DEFLATED) as output:
             for entry in original.infolist():
                 output.writestr(entry, ET.tostring(sheet, encoding="utf-8", xml_declaration=True)
