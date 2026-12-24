@@ -89,7 +89,7 @@ namespace ATFramework.Unity.Battle.Demo
         public float AttackWindowEnd = 0.30f;
         public float AttackRange = 1.8f;
         private BattleAbilityDefinition[] additionalAbilities = Array.Empty<BattleAbilityDefinition>();
-        private BattleStatusDefinition[] additionalStatuses = Array.Empty<BattleStatusDefinition>();
+        private BattleBuffDefinition[] additionalBuffs = Array.Empty<BattleBuffDefinition>();
         public Vector2[] DeploymentOffsets =
         {
             new Vector2(-1.2f, 0), new Vector2(0, -1.2f), new Vector2(0, 1.2f),
@@ -106,28 +106,73 @@ namespace ATFramework.Unity.Battle.Demo
                 return BattleContentResources.Load().CreateInitial(ContentEncounterId).Definition;
             }
 
-            var rules = new BattleRules(attackRecovery: AttackRecovery, defendRecovery: DefendRecovery,
-                waitRecovery: WaitRecovery, fireballCast: FireballCast, fireballRecovery: FireballRecovery,
-                fireballEp: FireballEp, fireballRange: FireballRange, fireballRadius: FireballRadius,
-                movementAtPerMetre: MovementAtPerMetre, fireballBaseDamage: FireballBaseDamage,
-                fireballMagicNumerator: FireballMagicNumerator, fireballMagicDenominator: FireballMagicDenominator,
-                defenseDamageDivisor: DefenseDamageDivisor);
-            return new BattleDefinition(Actors.Select(actor => actor.Capture()), "demo-config-v0.1", rules,
-                BattleBuiltInAbilities.Create(rules).Concat(BattleSampleContent.CreateAbilities()).Concat(additionalAbilities),
-                BattleSampleContent.CreateStatuses().Concat(additionalStatuses));
+            if (FireballMagicNumerator < 0 || FireballMagicDenominator <= 0)
+            {
+                throw new BattlePreparationException("FireballMagic: 分子必须非负且分母必须为正。");
+            }
+
+            var rules = new BattleRules(
+                movementAtPerMetre: MovementAtPerMetre,
+                defenseDamageDivisor: DefenseDamageDivisor
+            );
+            var fireballScaleBp = (int)((long)FireballMagicNumerator * BattleEffectParameters.DefaultScaleBp / FireballMagicDenominator);
+            var self = new BattleTargetingDefinition(BattleTargetKind.Self, BattleTargetRelation.Self);
+            var builtInAbilities = new[]
+            {
+                new BattleAbilityDefinition(
+                    BattleAbilityIds.Attack,
+                    "攻击",
+                    new BattleTargetingDefinition(BattleTargetKind.SingleActor, useActorAttackRange: true),
+                    new BattleTimingDefinition(AttackRecovery),
+                    new[] { BattleEffectDefinition.FromSpec(new BattlePhysicalDamageSpec()) }
+                ),
+                new BattleAbilityDefinition(
+                    BattleAbilityIds.Defend,
+                    "防御",
+                    self,
+                    new BattleTimingDefinition(DefendRecovery),
+                    new[] { BattleEffectDefinition.FromSpec(new BattleDefendSpec()) }
+                ),
+                new BattleAbilityDefinition(
+                    BattleAbilityIds.Wait,
+                    "待机",
+                    self,
+                    new BattleTimingDefinition(WaitRecovery),
+                    Array.Empty<BattleEffectDefinition>()
+                ),
+                new BattleAbilityDefinition(
+                    BattleAbilityIds.Fireball,
+                    "火球",
+                    new BattleTargetingDefinition(BattleTargetKind.GroundCircle, range: FireballRange, radius: FireballRadius),
+                    new BattleTimingDefinition(FireballRecovery, FireballCast, true),
+                    new[] { BattleEffectDefinition.FromSpec(new BattleMagicDamageSpec()) },
+                    epCost: FireballEp,
+                    parameters: new BattleEffectParameters(baseValue: FireballBaseDamage, scaleBp: fireballScaleBp)
+                )
+            };
+            var buffs = BattleSampleContent.CreateBuffs().Concat(additionalBuffs);
+            return new BattleDefinition(
+                Actors.Select(actor => actor.Capture()),
+                "demo-config-v0.1",
+                rules,
+                builtInAbilities.Concat(BattleSampleContent.CreateAbilities()).Concat(additionalAbilities),
+                new BattleFeatureSet(new BattleBuffCatalog(buffs))
+            );
         }
 
         /// <summary>向样例目录追加任意内容定义；重复 ID 由准备校验拒绝，不能静默覆盖正在使用的规则。</summary>
-        public void ConfigureDefinitions(IEnumerable<BattleAbilityDefinition> abilities,
-            IEnumerable<BattleStatusDefinition> statuses = null)
+        public void ConfigureDefinitions(
+            IEnumerable<BattleAbilityDefinition> abilities,
+            IEnumerable<BattleBuffDefinition> buffs = null
+        )
         {
             additionalAbilities = abilities?.ToArray() ?? Array.Empty<BattleAbilityDefinition>();
-            additionalStatuses = statuses?.ToArray() ?? Array.Empty<BattleStatusDefinition>();
+            additionalBuffs = buffs?.ToArray() ?? Array.Empty<BattleBuffDefinition>();
         }
 
         // Unity 克隆只复制序列化字段；运行时注入的不可变定义需与本场配置一并冻结。
         internal void CopyRuntimeDefinitionsFrom(BattleDemoConfiguration source) =>
-            ConfigureDefinitions(source.additionalAbilities, source.additionalStatuses);
+            ConfigureDefinitions(source.additionalAbilities, source.additionalBuffs);
 
         /// <summary>按显式出生槽位解析唯一 Profile；不通过战斗模板相同而挑选首个角色。</summary>
         public string ResolveActorProfile(int actorId)

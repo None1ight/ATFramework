@@ -190,16 +190,6 @@ namespace ATFramework.Battle
                     actionId = context.Get<BattleActionComponent>().CompleteCast(context, currentEntry.OwnerId, events);
                     context.Get<BattleResolutionComponent>().CheckVictory(context, events);
                     break;
-                case BattleTimelineEntryKind.StatusTick:
-                    context.Random = context.Data.Random.ReserveContext();
-                    context.Get<BattleStatusComponent>().Advance(
-                        context,
-                        currentEntry.OwnerId,
-                        currentEntry.InstanceId.Value,
-                        events
-                    );
-                    context.Get<BattleResolutionComponent>().CheckVictory(context, events);
-                    break;
                 case BattleTimelineEntryKind.BuffTick:
                     BattleFeatureRuntime.Tick(context, currentEntry.OwnerId, currentEntry.InstanceId.Value, events);
                     context.Get<BattleResolutionComponent>().CheckVictory(context, events);

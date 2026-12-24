@@ -27,7 +27,6 @@ public abstract partial class Effect : Luban.BeanBase
             case DirectDamage.__ID__: return new DirectDamage(_buf);
             case Heal.__ID__: return new Heal(_buf);
             case Defend.__ID__: return new Defend(_buf);
-            case ApplyStatus.__ID__: return new ApplyStatus(_buf);
             case ApplyBuff.__ID__: return new ApplyBuff(_buf);
             case RemoveBuff.__ID__: return new RemoveBuff(_buf);
             case UnsupportedEffect.__ID__: return new UnsupportedEffect(_buf);

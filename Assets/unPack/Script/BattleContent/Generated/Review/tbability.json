@@ -15,13 +15,14 @@
     "epCost": 0,
     "effects": [
       {
-        "$type": "PhysicalDamage",
-        "amount": 0,
-        "numerator": 1,
-        "denominator": 1
+        "$type": "PhysicalDamage"
       }
     ],
-    "presentationKey": "attack"
+    "presentationKey": "attack",
+    "baseValue": 0,
+    "scaleBp": 10000,
+    "stacks": 1,
+    "extraParams": ""
   },
   {
     "id": "defend",
@@ -42,7 +43,11 @@
         "$type": "Defend"
       }
     ],
-    "presentationKey": "defend"
+    "presentationKey": "defend",
+    "baseValue": 0,
+    "scaleBp": 10000,
+    "stacks": 1,
+    "extraParams": ""
   },
   {
     "id": "wait",
@@ -59,7 +64,11 @@
     "delayed": false,
     "epCost": 0,
     "effects": [],
-    "presentationKey": "wait"
+    "presentationKey": "wait",
+    "baseValue": 0,
+    "scaleBp": 10000,
+    "stacks": 1,
+    "extraParams": ""
   },
   {
     "id": "fireball",
@@ -77,13 +86,14 @@
     "epCost": 12,
     "effects": [
       {
-        "$type": "MagicDamage",
-        "amount": 10,
-        "numerator": 12,
-        "denominator": 10
+        "$type": "MagicDamage"
       }
     ],
-    "presentationKey": "fireball"
+    "presentationKey": "fireball",
+    "baseValue": 10,
+    "scaleBp": 12000,
+    "stacks": 1,
+    "extraParams": ""
   },
   {
     "id": "bolt",
@@ -101,11 +111,14 @@
     "epCost": 0,
     "effects": [
       {
-        "$type": "DirectDamage",
-        "amount": 10
+        "$type": "DirectDamage"
       }
     ],
-    "presentationKey": "bolt"
+    "presentationKey": "bolt",
+    "baseValue": 10,
+    "scaleBp": 10000,
+    "stacks": 1,
+    "extraParams": ""
   },
   {
     "id": "heal",
@@ -123,11 +136,14 @@
     "epCost": 6,
     "effects": [
       {
-        "$type": "Heal",
-        "amount": 35
+        "$type": "Heal"
       }
     ],
-    "presentationKey": "heal"
+    "presentationKey": "heal",
+    "baseValue": 35,
+    "scaleBp": 10000,
+    "stacks": 1,
+    "extraParams": ""
   },
   {
     "id": "poison",
@@ -145,12 +161,15 @@
     "epCost": 8,
     "effects": [
       {
-        "$type": "ApplyStatus",
-        "statusId": "sample.poison",
-        "stacks": 1
+        "$type": "ApplyBuff",
+        "buffId": "sample.poison"
       }
     ],
-    "presentationKey": "status"
+    "presentationKey": "status",
+    "baseValue": 0,
+    "scaleBp": 10000,
+    "stacks": 1,
+    "extraParams": ""
   },
   {
     "id": "fury",
@@ -169,11 +188,14 @@
     "effects": [
       {
         "$type": "ApplyBuff",
-        "buffId": "sample.fury",
-        "stacks": 1
+        "buffId": "sample.fury"
       }
     ],
-    "presentationKey": "buff"
+    "presentationKey": "buff",
+    "baseValue": 0,
+    "scaleBp": 10000,
+    "stacks": 1,
+    "extraParams": ""
   },
   {
     "id": "burn",
@@ -192,11 +214,14 @@
     "effects": [
       {
         "$type": "ApplyBuff",
-        "buffId": "sample.burn",
-        "stacks": 1
+        "buffId": "sample.burn"
       }
     ],
-    "presentationKey": "buff"
+    "presentationKey": "buff",
+    "baseValue": 0,
+    "scaleBp": 10000,
+    "stacks": 1,
+    "extraParams": ""
   },
   {
     "id": "vigor",
@@ -215,11 +240,14 @@
     "effects": [
       {
         "$type": "ApplyBuff",
-        "buffId": "sample.vigor",
-        "stacks": 1
+        "buffId": "sample.vigor"
       }
     ],
-    "presentationKey": "buff"
+    "presentationKey": "buff",
+    "baseValue": 0,
+    "scaleBp": 10000,
+    "stacks": 1,
+    "extraParams": ""
   },
   {
     "id": "remove.fury",
@@ -243,7 +271,11 @@
         "sourceKey": ""
       }
     ],
-    "presentationKey": "buff"
+    "presentationKey": "buff",
+    "baseValue": 0,
+    "scaleBp": 10000,
+    "stacks": 1,
+    "extraParams": ""
   },
   {
     "id": "remove.empowered",
@@ -267,7 +299,11 @@
         "sourceKey": ""
       }
     ],
-    "presentationKey": "buff"
+    "presentationKey": "buff",
+    "baseValue": 0,
+    "scaleBp": 10000,
+    "stacks": 1,
+    "extraParams": ""
   },
   {
     "id": "remove.fury.source",
@@ -291,7 +327,11 @@
         "sourceKey": "0:1:24:fury"
       }
     ],
-    "presentationKey": "buff"
+    "presentationKey": "buff",
+    "baseValue": 0,
+    "scaleBp": 10000,
+    "stacks": 1,
+    "extraParams": ""
   },
   {
     "id": "demo.battlecry",
@@ -310,11 +350,14 @@
     "effects": [
       {
         "$type": "ApplyBuff",
-        "buffId": "demo.battlecry",
-        "stacks": 1
+        "buffId": "demo.battlecry"
       }
     ],
-    "presentationKey": "heal"
+    "presentationKey": "heal",
+    "baseValue": 0,
+    "scaleBp": 10000,
+    "stacks": 1,
+    "extraParams": ""
   },
   {
     "id": "demo.guard",
@@ -333,11 +376,14 @@
     "effects": [
       {
         "$type": "ApplyBuff",
-        "buffId": "demo.guard",
-        "stacks": 1
+        "buffId": "demo.guard"
       }
     ],
-    "presentationKey": "heal"
+    "presentationKey": "heal",
+    "baseValue": 0,
+    "scaleBp": 10000,
+    "stacks": 1,
+    "extraParams": ""
   },
   {
     "id": "demo.thorns",
@@ -356,11 +402,14 @@
     "effects": [
       {
         "$type": "ApplyBuff",
-        "buffId": "demo.thorns",
-        "stacks": 1
+        "buffId": "demo.thorns"
       }
     ],
-    "presentationKey": "status"
+    "presentationKey": "status",
+    "baseValue": 0,
+    "scaleBp": 10000,
+    "stacks": 1,
+    "extraParams": ""
   },
   {
     "id": "demo.armorbreak",
@@ -379,11 +428,14 @@
     "effects": [
       {
         "$type": "ApplyBuff",
-        "buffId": "demo.armorbreak",
-        "stacks": 1
+        "buffId": "demo.armorbreak"
       }
     ],
-    "presentationKey": "status"
+    "presentationKey": "status",
+    "baseValue": 0,
+    "scaleBp": 10000,
+    "stacks": 1,
+    "extraParams": ""
   },
   {
     "id": "demo.empowered.strike",
@@ -401,13 +453,14 @@
     "epCost": 0,
     "effects": [
       {
-        "$type": "PhysicalDamage",
-        "amount": 0,
-        "numerator": 3,
-        "denominator": 2
+        "$type": "PhysicalDamage"
       }
     ],
-    "presentationKey": "attack"
+    "presentationKey": "attack",
+    "baseValue": 0,
+    "scaleBp": 15000,
+    "stacks": 1,
+    "extraParams": ""
   },
   {
     "id": "demo.regeneration",
@@ -426,11 +479,14 @@
     "effects": [
       {
         "$type": "ApplyBuff",
-        "buffId": "demo.regeneration",
-        "stacks": 1
+        "buffId": "demo.regeneration"
       }
     ],
-    "presentationKey": "heal"
+    "presentationKey": "heal",
+    "baseValue": 0,
+    "scaleBp": 10000,
+    "stacks": 1,
+    "extraParams": ""
   },
   {
     "id": "demo.weakness",
@@ -449,11 +505,14 @@
     "effects": [
       {
         "$type": "ApplyBuff",
-        "buffId": "demo.weakness",
-        "stacks": 1
+        "buffId": "demo.weakness"
       }
     ],
-    "presentationKey": "status"
+    "presentationKey": "status",
+    "baseValue": 0,
+    "scaleBp": 10000,
+    "stacks": 1,
+    "extraParams": ""
   },
   {
     "id": "demo.slow",
@@ -472,11 +531,14 @@
     "effects": [
       {
         "$type": "ApplyBuff",
-        "buffId": "demo.slow",
-        "stacks": 1
+        "buffId": "demo.slow"
       }
     ],
-    "presentationKey": "status"
+    "presentationKey": "status",
+    "baseValue": 0,
+    "scaleBp": 10000,
+    "stacks": 1,
+    "extraParams": ""
   },
   {
     "id": "demo.cleanse",
@@ -500,7 +562,11 @@
         "sourceKey": ""
       }
     ],
-    "presentationKey": "heal"
+    "presentationKey": "heal",
+    "baseValue": 0,
+    "scaleBp": 10000,
+    "stacks": 1,
+    "extraParams": ""
   },
   {
     "id": "demo.berserk",
@@ -519,15 +585,17 @@
     "effects": [
       {
         "$type": "ApplyBuff",
-        "buffId": "demo.battlecry",
-        "stacks": 1
+        "buffId": "demo.battlecry"
       },
       {
         "$type": "ApplyBuff",
-        "buffId": "demo.armorbreak",
-        "stacks": 1
+        "buffId": "demo.armorbreak"
       }
     ],
-    "presentationKey": "status"
+    "presentationKey": "status",
+    "baseValue": 0,
+    "scaleBp": 10000,
+    "stacks": 1,
+    "extraParams": ""
   }
 ]

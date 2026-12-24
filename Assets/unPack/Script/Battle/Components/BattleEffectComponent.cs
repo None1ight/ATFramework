@@ -153,54 +153,6 @@ namespace ATFramework.Battle
             return results;
         }
 
-        /// <summary>
-        /// 以本跳递减次数之前的状态快照展开周期效果，再应用公共伤害上下文倍率，不引入周期暴击。
-        /// 来源按实例原 ID 读取，允许已死亡；此入口不推进跳数，也不移除状态。
-        /// </summary>
-        /// <param name="context">已移动到周期 AT 的读取视角。</param>
-        /// <param name="status">本跳计算前的状态快照，包含层数与剩余次数。</param>
-        /// <param name="definition">实例绑定的冻结状态定义。</param>
-        /// <param name="abilityId">最初施加状态的能力 ID，供计算与事实追溯。</param>
-        internal List<BattleEffectOutcome> ResolveStatus(
-            BattleReadContext context,
-            BattleStatusSnapshot status,
-            BattleStatusDefinition definition,
-            string abilityId
-        )
-        {
-            var outcomes = new List<BattleEffectOutcome>();
-            var source = context.Actor(status.SourceActorId);
-            var target = context.Actor(status.TargetActorId);
-            foreach (var effect in definition.TickEffects)
-            {
-                var effectiveParameters = BattleEffectAmounts.ResolveEffectiveParameters(effect, definition.TickParameters);
-                ResolveEffects(
-                    context,
-                    new BattleEffectContext(
-                        source,
-                        target,
-                        context.Rules,
-                        abilityId,
-                        context.At,
-                        status,
-                        parameters: effectiveParameters
-                    ),
-                    new[] { effect },
-                    outcomes
-                );
-            }
-            for (var index = 0; index < outcomes.Count; index++)
-            {
-                if (outcomes[index] is BattleDamageOutcome damage)
-                {
-                    var amount = ScaleContextDamage(context, source, target, abilityId, damage.Amount);
-                    outcomes[index] = new BattleDamageOutcome(damage.TargetActorId, amount);
-                }
-            }
-
-            return outcomes;
-        }
-
         /// <summary>对处理器完成基础公式与叠层计算后的请求伤害统一应用上下文倍率，不判定暴击。</summary>
         private static int ScaleContextDamage(BattleReadContext context, ActorViewSnapshot source,
             ActorViewSnapshot target, string abilityId, int amount)
@@ -299,7 +251,6 @@ namespace ATFramework.Battle
 
                 if (!(outcome is BattleDamageOutcome) && !(outcome is BattleHealOutcome)
                     && !(outcome is BattleDefenseOutcome)
-                    && !(outcome is BattleApplyStatusOutcome)
                     && !(outcome is BattleApplyBuffOutcome)
                     && !(outcome is BattleRemoveBuffOutcome)
                     && !(outcome is BattleReleaseSourceOutcome))
@@ -314,22 +265,6 @@ namespace ATFramework.Battle
                     {
                         throw new InvalidOperationException("Buff 层数超限");
                     }
-                }
-
-                if (outcome is BattleApplyStatusOutcome status)
-                {
-                    var definition = context.Initial.Definition.GetStatus(status.StatusId);
-                    if (status.Stacks <= 0 || status.Stacks > definition.MaxStacks)
-                    {
-                        throw new InvalidOperationException("状态层数超限");
-                    }
-
-                    if (effectContext.Status != null)
-                    {
-                        throw new InvalidOperationException("周期效果不能递归施加状态");
-                    }
-
-                    _ = checked(context.At + checked(definition.IntervalAt * definition.TickCount));
                 }
 
                 if (outcome is BattleRemoveBuffOutcome remove)

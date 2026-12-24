@@ -10,7 +10,7 @@ internal static partial class Program
 {
     private const string AbilityId = "kernel.probe";
     private const string EffectId = "kernel.effect";
-    private const string StatusId = "kernel.status";
+    private const string BuffId = "kernel.buff";
 
     private static int Main()
     {
@@ -91,7 +91,7 @@ internal static partial class Program
         {
             new BattleDamageOutcome(context.Target.ActorId, 7),
             new BattleHealOutcome(context.Target.ActorId, 2),
-            new BattleApplyStatusOutcome(context.Target.ActorId, StatusId),
+            new BattleApplyBuffOutcome(context.Target.ActorId, BuffId),
             new BattleDefenseOutcome(context.Target.ActorId)
         };
         var intent = Intent(fixture, new BattlePoint(0, 1));
@@ -101,7 +101,7 @@ internal static partial class Program
         Equal(BattleCandidateAccuracy.Exact, preview.Candidate.Accuracy, "即时结果标为精确");
         Equal(95, preview.Candidate.Snapshot.GetActor(3).Hp, "最终状态包含伤害和治疗");
         Equal(55, preview.Candidate.Snapshot.GetActor(1).Ep, "最终状态包含费用");
-        Equal(1, preview.Candidate.Snapshot.GetActor(3).Statuses.Count, "最终状态包含状态实例");
+        Equal(1, preview.Candidate.Snapshot.GetActor(3).Buffs.Count, "最终状态包含周期 Buff 实例");
         Require(preview.Candidate.Snapshot.GetActor(3).IsDefending, "最终状态包含姿态");
         Equal(7, preview.PredictedHits.Single().Damage, "旧字段保留直接伤害请求");
         Equal(93, preview.PredictedHits.Single().HpAfter, "旧字段保留直接 HP 投影");
@@ -347,11 +347,13 @@ internal static partial class Program
     private static void ForkKeepsMutableStateAndRandomIndependent()
     {
         var fixture = Ready(castAt: 40);
+        var snapshot = fixture.Runtime.ReadSnapshot();
+        var applyBuffIntent = BattleActionIntent.UseAbility(snapshot.DecisionActorId.Value,
+            snapshot.DecisionToken.Value, "kernel.apply-buff", targetActorId: 3);
+        Require(fixture.Runtime.Submit(applyBuffIntent).Accepted, "先经公开入口施加真实周期 Buff");
+        fixture.Runtime.Advance();
         Require(fixture.Runtime.Submit(Intent(fixture)).Accepted, "准备已接纳吟唱");
         var origin = Data(fixture.World);
-        var execution = new BattleExecutionContext(fixture.World, origin, fixture.Space);
-        fixture.World.Get<BattleStatusComponent>().Apply(execution, 1, 3,
-            new BattleApplyStatusOutcome(3, StatusId), AbilityId, new List<BattleEvent>());
         origin.Random = BattleRandomStream.FromEncounter(11, 0, "kernel-tests");
         origin.ActorsById[1].Cast.Random = origin.Random.ReserveContext();
         var before = Fingerprint(fixture.World);
@@ -363,18 +365,17 @@ internal static partial class Program
         copy.ActorsById[1].Position = new BattlePoint(10, 10);
         copy.ActorsById[1].Cast.ResolveAt++;
         copy.ActorsById[1].Cast.Random.NextBoundedUInt32(10000);
-        copy.ActorsById[3].Statuses[0].RemainingTicks--;
+        copy.ActorsById[3].Features.Buffs[0].RemainingTicks--;
         copy.ActorsById[1].Features.Invalidate();
         copy.Random.ReserveContext();
-        copy.StatusSequence++;
         copy.CreationSequence++;
         copy.Entries.Clear();
         Equal(before, Fingerprint(fixture.World), "资源、吟唱、周期、缓存修订和主 RNG 独立");
         Equal(originalCastWords, origin.ActorsById[1].Cast.Random.WordsConsumed, "延迟 RNG 与原世界独立");
         Equal(originalCastWords, sibling.ActorsById[1].Cast.Random.WordsConsumed, "延迟 RNG 与兄弟 Fork 独立");
         Equal(origin.Entries.Count, sibling.Entries.Count, "兄弟排程独立");
-        Equal(origin.ActorsById[3].Statuses[0].RemainingTicks,
-            sibling.ActorsById[3].Statuses[0].RemainingTicks, "兄弟状态进度独立");
+        Equal(origin.ActorsById[3].Features.Buffs[0].RemainingTicks,
+            sibling.ActorsById[3].Features.Buffs[0].RemainingTicks, "兄弟周期 Buff 进度独立");
         Require(ReferenceEquals(origin.Actors[0].Definition, copy.Actors[0].Definition), "仅共享冻结定义");
         Require(!ReferenceEquals(origin.Actors[0].Features, copy.Actors[0].Features), "来源和绑定容器独立");
         Require(ReferenceEquals(copy.Actors[0], copy.ActorsById[copy.Actors[0].Definition.ActorId]),
@@ -428,19 +429,28 @@ internal static partial class Program
         {
             new BattleAbilityDefinition(AbilityId, "候选测试",
                 new BattleTargetingDefinition(BattleTargetKind.SingleActor, BattleTargetRelation.Enemy, range: 6),
-                new BattleTimingDefinition(60, castAt), effects ?? new[] { new BattleEffectDefinition(EffectId) }, 5)
+                new BattleTimingDefinition(60, castAt), effects ?? new[] { new BattleEffectDefinition(EffectId) }, 5),
+            new BattleAbilityDefinition("kernel.apply-buff", "施加周期 Buff",
+                new BattleTargetingDefinition(BattleTargetKind.SingleActor, BattleTargetRelation.Enemy, range: 6),
+                new BattleTimingDefinition(1), new[] { BattleEffectDefinition.FromSpec(new BattleApplyBuffSpec(BuffId)) })
         };
         var grants = abilities.Select(ability => ability.AbilityId).ToArray();
+        var kernelBuff = new BattleBuffDefinition(BuffId, BattleBuffDurationKind.FixedAt, durationAt: 100,
+            stackPolicy: BattleBuffStackPolicy.Independent, maxLayers: 2,
+            tickIntervalAt: 50, tickCount: 2,
+            tickEffects: new[] { BattleEffectDefinition.FromSpec(new BattleHealSpec()) },
+            tickParameters: new BattleEffectParameters(baseValue: 1));
+        var effectiveFeatures = features == null
+            ? new BattleFeatureSet(new BattleBuffCatalog(new[] { kernelBuff }))
+            : new BattleFeatureSet(
+                new BattleBuffCatalog(features.Buffs.Definitions.Concat(new[] { kernelBuff })),
+                features.Contributions, features.RunSeed, features.EncounterOrdinal, features.EncounterId);
         var definition = new BattleDefinition(new[]
         {
             new ActorDefinition(1, "施法者", BattleTeam.Player, 100, 60, 20, 30, 5, 4, 100, 5, 5,
                 abilities: grants),
             new ActorDefinition(3, "目标", BattleTeam.Enemy, 100, 0, 20, 0, 5, 4, 100, 5, 5)
-        }, abilities: abilities, statuses: new[]
-        {
-            new BattleStatusDefinition(StatusId, "候选周期", 50, 2,
-                new[] { new BattleEffectDefinition(BattleEffectIds.Heal, amount: 1) })
-        }, features: features);
+        }, abilities: abilities, features: effectiveFeatures);
         var initial = new BattleInitialSnapshot(definition, new[]
         {
             new ActorInitialState(1, new BattlePoint(0, 0), sourceHp, 60),
@@ -485,7 +495,7 @@ internal static partial class Program
     private static string MutableIdentity(BattleWorld world)
     {
         var data = Data(world);
-        return string.Join("|", data.ActionId, data.StatusSequence, data.CreationSequence,
+        return string.Join("|", data.ActionId, data.CreationSequence,
             data.BuffSequence, data.BindingSequence, data.CombatFactSequence, data.Random?.State,
             data.Random?.WordsConsumed, data.Random?.ReservedContexts,
             string.Join(",", data.Actors.Select(actor => actor.Features.AttributeRevision)));

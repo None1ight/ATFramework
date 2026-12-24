@@ -57,18 +57,11 @@ namespace ATFramework.Battle.Content
                 At(ability.RecoveryAt, path, "recoveryAt");
                 At(ability.CastAt, path, "castAt");
                 Number(ability.EpCost >= 0, path, "epCost");
-                Effects(ability.Effects, path, "effects", false);
-            }
-
-            foreach (var status in _tables.TbStatus.DataList)
-            {
-                var path = new RecordPath("Status", status.Id);
-                At(status.IntervalAt, path, "intervalAt");
-                Number(status.IntervalAt > 0, path, "intervalAt");
-                Number(status.TickCount > 0, path, "tickCount");
-                Number(status.MaxStacks > 0, path, "maxStacks");
-                Number(status.TickCount <= 0 || status.IntervalAt <= MaximumAt / status.TickCount, path, "tickCount");
-                Effects(status.Effects, path, "effects", true);
+                Number(ability.BaseValue >= 0, path, "baseValue");
+                Number(ability.ScaleBp >= 0, path, "scaleBp");
+                Number(ability.Stacks > 0 && ability.Stacks <= BattleFeatureLimits.MaxLayersPerBuff, path, "stacks");
+                ValidateExtraParams(ability.ExtraParams, path, "extraParams");
+                Effects(ability.Effects, path, "effects");
             }
 
             foreach (var spawn in _tables.TbSpawn.DataList)
@@ -95,19 +88,10 @@ namespace ATFramework.Battle.Content
             foreach (var rule in _tables.TbBattleRules.DataList)
             {
                 var path = new RecordPath("BattleRules", rule.Id);
+                Require(rule.TimelineMode == "AT" || rule.TimelineMode == "Round",
+                    "UnsupportedValue", path, "timelineMode", "timelineMode 仅支持 AT 或 Round");
                 At(rule.InitialReadyBase, path, "initialReadyBase");
-                At(rule.AttackRecovery, path, "attackRecovery");
-                At(rule.DefendRecovery, path, "defendRecovery");
-                At(rule.WaitRecovery, path, "waitRecovery");
-                At(rule.FireballCast, path, "fireballCast");
-                At(rule.FireballRecovery, path, "fireballRecovery");
-                Number(rule.FireballEp >= 0, path, "fireballEp");
-                Distance(rule.FireballRangeMeters, path, "fireballRangeMeters");
-                Distance(rule.FireballRadiusMeters, path, "fireballRadiusMeters");
                 Distance(rule.MovementAtPerMeter, path, "movementAtPerMeter");
-                Number(rule.FireballBaseDamage >= 0, path, "fireballBaseDamage");
-                Number(rule.FireballMagicNumerator >= 0, path, "fireballMagicNumerator");
-                Number(rule.FireballMagicDenominator > 0, path, "fireballMagicDenominator");
                 Number(rule.DefenseDamageDivisor > 0, path, "defenseDamageDivisor");
                 Require(rule.FeatureProfile == "legacy-v1" || rule.FeatureProfile == "buff-v1",
                     "UnsupportedRuntimeProfile", path, "featureProfile", "仅支持 legacy-v1 和 buff-v1");
@@ -164,8 +148,8 @@ namespace ATFramework.Battle.Content
             }
         }
 
-        /// <summary>逐项验证多态效果的数值和引用，并拒绝旧 Status 周期尚不支持的再施加行为。</summary>
-        private void Effects(IReadOnlyList<Effect> effects, RecordPath path, string field, bool statusTick)
+        /// <summary>逐项验证纯行为多态效果及其引用，数值由宿主参数列统一校验。</summary>
+        private void Effects(IReadOnlyList<Effect> effects, RecordPath path, string field)
         {
             for (var index = 0; index < effects.Count; index++)
             {
@@ -173,33 +157,14 @@ namespace ATFramework.Battle.Content
                 var prefix = field + "[" + index + "]";
                 switch (effect)
                 {
-                    case PhysicalDamage physical:
-                        Number(physical.Amount >= 0, path, prefix + ".amount");
-                        Number(physical.Numerator >= 0, path, prefix + ".numerator");
-                        Number(physical.Denominator > 0, path, prefix + ".denominator");
-                        break;
-                    case MagicDamage magic:
-                        Number(magic.Amount >= 0, path, prefix + ".amount");
-                        Number(magic.Numerator >= 0, path, prefix + ".numerator");
-                        Number(magic.Denominator > 0, path, prefix + ".denominator");
-                        break;
-                    case DirectDamage direct:
-                        Number(direct.Amount >= 0, path, prefix + ".amount");
-                        break;
-                    case Heal heal:
-                        Number(heal.Amount >= 0, path, prefix + ".amount");
-                        break;
-                    case Defend unused:
-                        break;
-                    case ApplyStatus status:
-                        Reference(status.StatusId, _tables.TbStatus.DataMap, path, prefix + ".statusId", "Status");
-                        Number(status.Stacks > 0, path, prefix + ".stacks");
-                        Require(!statusTick, "UnsupportedEffectKind", path, prefix + ".$type", "旧 Status 周期不得再施加 Status");
+                    case PhysicalDamage unused:
+                    case MagicDamage unused2:
+                    case DirectDamage unused3:
+                    case Heal unused4:
+                    case Defend unused5:
                         break;
                     case ApplyBuff buff:
                         Reference(buff.BuffId, _tables.TbBuff.DataMap, path, prefix + ".buffId", "Buff");
-                        Number(buff.Stacks > 0 && buff.Stacks <= BattleFeatureLimits.MaxLayersPerBuff, path, prefix + ".stacks");
-                        Require(!statusTick, "UnsupportedEffectKind", path, prefix + ".$type", "旧 Status 周期不支持施加新 Buff");
                         break;
                     case RemoveBuff remove:
                         if (!string.IsNullOrEmpty(remove.BuffId))
@@ -218,6 +183,24 @@ namespace ATFramework.Battle.Content
                         Require(false, "UnknownBean", path, prefix + ".$type", "未知 Effect Bean");
                         break;
                 }
+            }
+        }
+
+        /// <summary>检查可选命名扩展参数串的语法（key=int64;...）。</summary>
+        private void ValidateExtraParams(string text, RecordPath path, string field)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return;
+            }
+
+            try
+            {
+                _ = BattleContentLoader.ParseExtraParams(text);
+            }
+            catch (Exception exception)
+            {
+                Require(false, "InvalidValue", path, field, exception.Message);
             }
         }
 

@@ -15,15 +15,18 @@
     <var name="aiStrategy" type="AiStrategy"/><var name="walkSpeedMetersPerSecond" type="double"/><var name="interactionKey" type="string"/>
   </bean>
   <bean name="Effect" sep=","/>
-  <bean name="PhysicalDamage" parent="Effect" sep=","><var name="amount" type="int"/><var name="numerator" type="int"/><var name="denominator" type="int"/></bean>
-  <bean name="MagicDamage" parent="Effect" sep=","><var name="amount" type="int"/><var name="numerator" type="int"/><var name="denominator" type="int"/></bean>
-  <bean name="DirectDamage" parent="Effect" sep=","><var name="amount" type="int"/></bean>
-  <bean name="Heal" parent="Effect" sep=","><var name="amount" type="int"/></bean>
+  <bean name="PhysicalDamage" parent="Effect" sep=","/>
+  <bean name="MagicDamage" parent="Effect" sep=","/>
+  <bean name="DirectDamage" parent="Effect" sep=","/>
+  <bean name="Heal" parent="Effect" sep=","/>
   <bean name="Defend" parent="Effect" sep=","/>
-  <bean name="ApplyStatus" parent="Effect" sep=","><var name="statusId" type="string#(ref=TbStatus)"/><var name="stacks" type="int"/></bean>
-  <bean name="ApplyBuff" parent="Effect" sep=","><var name="buffId" type="string#(ref=TbBuff)"/><var name="stacks" type="int"/></bean>
+  <bean name="ApplyBuff" parent="Effect" sep=","><var name="buffId" type="string#(ref=TbBuff)"/></bean>
   <bean name="RemoveBuff" parent="Effect" sep=","><var name="buffId" type="string#(ref=TbBuff?)"/><var name="requiredTag" type="string"/><var name="sourceKey" type="string"/></bean>
   <bean name="UnsupportedEffect" parent="Effect" sep=","><var name="feature" type="string"/></bean>
+  <bean name="InlineModifier" sep=",">
+    <var name="attribute" type="string"/><var name="operation" type="string"/>
+    <var name="value" type="long"/><var name="unit" type="string"/>
+  </bean>
   <bean name="ActorRecord">
     <var name="id" type="string"/><var name="name" type="string"/>
     <var name="maxHp" type="int"/><var name="maxEp" type="int"/>
@@ -38,10 +41,7 @@
     <var name="useActorAttackRange" type="bool"/><var name="requiresLineOfSight" type="bool"/><var name="requireWalkableGround" type="bool"/>
     <var name="recoveryAt" type="long"/><var name="castAt" type="long"/><var name="delayed" type="bool"/><var name="epCost" type="int"/>
     <var name="effects" type="(list#sep=|),Effect"/><var name="presentationKey" type="string"/>
-  </bean>
-  <bean name="StatusRecord">
-    <var name="id" type="string"/><var name="name" type="string"/><var name="intervalAt" type="long"/>
-    <var name="tickCount" type="int"/><var name="maxStacks" type="int"/><var name="effects" type="(list#sep=|),Effect"/>
+    <var name="baseValue" type="int"/><var name="scaleBp" type="int"/><var name="stacks" type="int"/><var name="extraParams" type="string"/>
   </bean>
   <bean name="SpawnRecord">
     <var name="id" type="string"/><var name="actorId" type="int"/><var name="templateId" type="string#(ref=TbActor)"/>
@@ -56,12 +56,8 @@
     <var name="runSeed" type="long"/><var name="encounterOrdinal" type="int"/>
   </bean>
   <bean name="RulesRecord">
-    <var name="id" type="string"/><var name="initialReadyBase" type="long"/>
-    <var name="attackRecovery" type="long"/><var name="defendRecovery" type="long"/><var name="waitRecovery" type="long"/>
-    <var name="fireballCast" type="long"/><var name="fireballRecovery" type="long"/><var name="fireballEp" type="int"/>
-    <var name="fireballRangeMeters" type="double"/><var name="fireballRadiusMeters" type="double"/>
-    <var name="movementAtPerMeter" type="double"/><var name="fireballBaseDamage" type="int"/>
-    <var name="fireballMagicNumerator" type="int"/><var name="fireballMagicDenominator" type="int"/>
+    <var name="id" type="string"/><var name="timelineMode" type="string"/>
+    <var name="initialReadyBase" type="long"/><var name="movementAtPerMeter" type="double"/>
     <var name="defenseDamageDivisor" type="int"/><var name="featureProfile" type="string"/>
     <var name="maxWaves" type="int"/><var name="maxWorkItems" type="int"/><var name="maxReactionDepth" type="int"/>
   </bean>
@@ -81,6 +77,10 @@
     <var name="durationKind" type="string"/><var name="stackPolicy" type="string"/>
     <var name="exclusiveGroup" type="string"/><var name="priority" type="int"/>
     <var name="tickCount" type="int"/><var name="eventUses" type="int"/><var name="blockedByTags" type="(list#sep=,),string"/>
+    <var name="durationMode" type="string"/><var name="durationSignal" type="string"/>
+    <var name="onApplyBaseValue" type="int"/><var name="onApplyScaleBp" type="int"/><var name="onApplyStacks" type="int"/>
+    <var name="tickBaseValue" type="int"/><var name="tickScaleBp" type="int"/>
+    <var name="inlineMods" type="(list#sep=|),InlineModifier"/>
   </bean>
   <bean name="Condition"/>
   <bean name="Always" parent="Condition" sep=","/>
@@ -101,17 +101,19 @@
     <var name="probabilityBp" type="int"/><var name="maximumCount" type="int"/><var name="cooldownAt" type="long"/>
     <var name="target" type="string"/><var name="effects" type="(list#sep=|),Effect"/><var name="allowChain" type="bool"/>
     <var name="priority" type="int"/><var name="oncePerRoot" type="bool"/><var name="radiusMeters" type="double"/>
+    <var name="baseValue" type="int"/><var name="scaleBp" type="int"/><var name="stacks" type="int"/>
+    <var name="cooldownMode" type="string"/><var name="cooldownSignal" type="string"/>
   </bean>
   <bean name="RelicRecord">
     <var name="id" type="string"/><var name="level" type="int"/><var name="mods" type="(list#sep=,),string#(ref=TbModifier)"/>
     <var name="contextRules" type="(list#sep=,),string#(ref=TbContextRule)"/><var name="reactions" type="(list#sep=,),string#(ref=TbReactionRule)"/>
     <var name="onEnter" type="(list#sep=|),Effect"/><var name="grantAbilities" type="(list#sep=,),string#(ref=TbAbility)"/>
     <var name="relicId" type="string"/><var name="tags" type="(list#sep=,),string"/>
+    <var name="inlineMods" type="(list#sep=|),InlineModifier"/>
   </bean>
   <table name="TbActor" value="ActorRecord" input="Actor角色配置表.xlsx" mode="map" index="id"/>
   <table name="TbActorProfile" value="ActorProfileRecord" input="ActorProfile角色档案配置表.xlsx" mode="map" index="id"/>
   <table name="TbAbility" value="AbilityRecord" input="Ability技能配置表.xlsx" mode="map" index="id"/>
-  <table name="TbStatus" value="StatusRecord" input="Status状态配置表.xlsx" mode="map" index="id"/>
   <table name="TbSpawn" value="SpawnRecord" input="Spawn出场配置表.xlsx" mode="map" index="id"/>
   <table name="TbEncounter" value="EncounterRecord" input="Encounter战斗遭遇配置表.xlsx" mode="map" index="id"/>
   <table name="TbBattleRules" value="RulesRecord" input="BattleRules战斗规则配置表.xlsx" mode="map" index="id"/>

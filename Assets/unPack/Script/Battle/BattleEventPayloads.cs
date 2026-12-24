@@ -381,78 +381,10 @@ namespace ATFramework.Battle
         )
         {
             PayloadContracts.Transition(actorId, before, after);
-            if (after.IsAlive || after.ReadyAt.HasValue || after.CastingActionId.HasValue || after.Statuses.Count != 0)
+            if (after.IsAlive || after.ReadyAt.HasValue || after.CastingActionId.HasValue || after.Buffs.Count != 0)
             {
-                throw new ArgumentException("死亡事实必须完成就绪、吟唱和状态失效");
+                throw new ArgumentException("死亡事实必须完成就绪、吟唱和 Buff 清理");
             }
-        }
-    }
-
-    /// <summary>有限状态生命周期事实；携带实例快照与目标前后态，区分施加、周期和到期。</summary>
-    public sealed class BattleStatusChangedPayload : BattleEventPayload
-    {
-        /// <summary>本事实对应的单次状态实例快照；到期事实保留被移除实例的调度信息。</summary>
-        public BattleStatusSnapshot Status
-        {
-            get;
-        }
-
-        /// <summary>
-        /// 校验实例身份和有限 AT 范围，并确认施加或周期后实例仍在目标列表、到期后已移除。
-        /// </summary>
-        public BattleStatusChangedPayload(
-            BattleEventKind kind,
-            BattleStatusSnapshot status,
-            ActorViewSnapshot before,
-            ActorViewSnapshot after,
-            string abilityId = null
-        ) : base(
-            kind,
-            status?.SourceActorId,
-            status?.TargetActorId,
-            before,
-            after,
-            abilityId: abilityId
-        )
-        {
-            if (status == null)
-            {
-                throw new ArgumentNullException(nameof(status));
-            }
-
-            if (kind != BattleEventKind.StatusApplied && kind != BattleEventKind.StatusTicked && kind != BattleEventKind.StatusExpired)
-            {
-                throw new ArgumentException("非状态生命周期事实", nameof(kind));
-            }
-
-            PayloadContracts.Transition(status.TargetActorId, before, after);
-            PayloadContracts.OptionalAbility(abilityId);
-            if (status.InstanceId <= 0 || status.SourceActorId <= 0 || !BattleContentValidator.ValidId(status.StatusId)
-                || status.Stacks <= 0
-                || status.RemainingTicks < 0
-                || status.AppliedAt < 0
-                || status.ExpiresAt <= status.AppliedAt
-                || status.NextTickAt.HasValue
-                && (status.NextTickAt.Value <= status.AppliedAt || status.NextTickAt.Value > status.ExpiresAt))
-            {
-                throw new ArgumentException("状态事实 schema 非法");
-            }
-
-            var presentAfter = false;
-            foreach (var item in after.Statuses)
-            {
-                if (item.InstanceId == status.InstanceId)
-                {
-                    presentAfter = true;
-                }
-            }
-
-            if (presentAfter == (kind == BattleEventKind.StatusExpired))
-            {
-                throw new ArgumentException("状态事实与目标状态列表不匹配");
-            }
-
-            Status = status;
         }
     }
 

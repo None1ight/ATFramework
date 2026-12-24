@@ -69,12 +69,26 @@ namespace ATFramework.Battle.Content
                 Number(buff.TickCount <= 0 || buff.IntervalAt <= MaximumAt / buff.TickCount, path, "intervalAt");
                 Number(buff.EventUses >= 0 && (buff.DurationKind != "EventUses" || buff.EventUses > 0), path, "eventUses");
                 References(buff.Mods, _tables.TbModifier.DataMap, path, "mods", "Modifier");
+                ValidateInlineModifiers(buff.InlineMods, path, "inlineMods");
                 References(buff.GrantAbilities, _tables.TbAbility.DataMap, path, "grantAbilities", "Ability");
                 References(buff.Reactions, _tables.TbReactionRule.DataMap, path, "reactions", "ReactionRule");
                 References(buff.ContextRules, _tables.TbContextRule.DataMap, path, "contextRules", "ContextRule");
-                Effects(buff.OnApply, path, "onApply", false);
-                Effects(buff.Tick, path, "tick", false);
-                Number(buff.Mods.Count <= BattleFeatureLimits.MaxModifiersPerActor / Math.Max(1, buff.MaxStacks), path, "mods");
+                Effects(buff.OnApply, path, "onApply");
+                Effects(buff.Tick, path, "tick");
+                if (!string.IsNullOrWhiteSpace(buff.DurationMode))
+                {
+                    EnumValue<BattleDurationMode>(buff.DurationMode, path, "durationMode");
+                }
+                if (!string.IsNullOrWhiteSpace(buff.DurationSignal))
+                {
+                    EnumValue<BattleLifecycleSignalKind>(buff.DurationSignal, path, "durationSignal");
+                }
+                Number(buff.OnApplyBaseValue >= 0, path, "onApplyBaseValue");
+                Number(buff.OnApplyScaleBp >= 0, path, "onApplyScaleBp");
+                Number(buff.OnApplyStacks > 0 && buff.OnApplyStacks <= BattleFeatureLimits.MaxLayersPerBuff, path, "onApplyStacks");
+                Number(buff.TickBaseValue >= 0, path, "tickBaseValue");
+                Number(buff.TickScaleBp >= 0, path, "tickScaleBp");
+                Number(buff.Mods.Count + buff.InlineMods.Count <= BattleFeatureLimits.MaxModifiersPerActor / Math.Max(1, buff.MaxStacks), path, "mods");
                 Number(buff.Reactions.Count <= BattleFeatureLimits.MaxBindingsPerActor, path, "reactions");
             }
 
@@ -87,10 +101,21 @@ namespace ATFramework.Battle.Content
                     "InvalidBasisPoints", path, "probabilityBp", "概率必须为 0..10000 BP");
                 Number(rule.MaximumCount >= -1, path, "maximumCount");
                 At(rule.CooldownAt, path, "cooldownAt");
+                if (!string.IsNullOrWhiteSpace(rule.CooldownMode))
+                {
+                    EnumValue<BattleDurationMode>(rule.CooldownMode, path, "cooldownMode");
+                }
+                if (!string.IsNullOrWhiteSpace(rule.CooldownSignal))
+                {
+                    EnumValue<BattleLifecycleSignalKind>(rule.CooldownSignal, path, "cooldownSignal");
+                }
+                Number(rule.BaseValue >= 0, path, "baseValue");
+                Number(rule.ScaleBp >= 0, path, "scaleBp");
+                Number(rule.Stacks > 0 && rule.Stacks <= BattleFeatureLimits.MaxLayersPerBuff, path, "stacks");
                 Distance(rule.RadiusMeters, path, "radiusMeters");
                 Number(rule.Target != "EnemiesNearOwner" || rule.RadiusMeters > 0, path, "radiusMeters");
                 Condition(rule.Condition, path, "condition", false);
-                Effects(rule.Effects, path, "effects", false);
+                Effects(rule.Effects, path, "effects");
                 Number(rule.Effects.Count > 0, path, "effects");
             }
 
@@ -115,11 +140,32 @@ namespace ATFramework.Battle.Content
                 Number(relic.Level > 0, path, "level");
                 Require(relicLevels.Add(relic.RelicId + "/" + relic.Level), "DuplicateRelicLevel", path, "level", "遗物等级重复");
                 References(relic.Mods, _tables.TbModifier.DataMap, path, "mods", "Modifier");
+                ValidateInlineModifiers(relic.InlineMods, path, "inlineMods");
                 References(relic.ContextRules, _tables.TbContextRule.DataMap, path, "contextRules", "ContextRule");
                 References(relic.Reactions, _tables.TbReactionRule.DataMap, path, "reactions", "ReactionRule");
                 References(relic.GrantAbilities, _tables.TbAbility.DataMap, path, "grantAbilities", "Ability");
-                Effects(relic.OnEnter, path, "onEnter", false);
+                Effects(relic.OnEnter, path, "onEnter");
                 Require(relic.OnEnter.Count == 0, "UnsupportedRelicOnEnter", path, "onEnter", "当前 Run/Core 没有入场效果执行入口，拒绝忽略");
+            }
+        }
+
+        /// <summary>校验内联简单属性修饰列表的属性名、操作类型与单位一致性。</summary>
+        private void ValidateInlineModifiers(IReadOnlyList<InlineModifier> inlineMods, RecordPath path, string field)
+        {
+            for (var index = 0; index < inlineMods.Count; index++)
+            {
+                var item = inlineMods[index];
+                var prefix = field + "[" + index + "]";
+                var hasAttribute = EnumValue<BattleAttributeId>(item.Attribute, path, prefix + ".attribute");
+                EnumValue<BattleModifierOperation>(item.Operation, path, prefix + ".operation");
+                Require(item.Unit == "Integer" || item.Unit == "Bp",
+                    "InvalidUnit", path, prefix + ".unit", "内联修改器仅支持 Integer 或 Bp 单位");
+                var metres = hasAttribute && (item.Attribute == "MovementBudget" || item.Attribute == "AttackRange");
+                Require(!metres, "InvalidUnit", path, prefix + ".attribute", "米制属性修改请使用 Modifier 表");
+                var rate = item.Operation == "AddRateBp" || item.Operation == "MultiplyBp";
+                Require(!rate || item.Unit == "Bp", "InvalidUnit", path, prefix + ".unit", "比率操作必须使用 BP 单位");
+                Require(rate || item.Unit == "Integer", "InvalidUnit", path, prefix + ".unit", "平加与覆盖必须使用 Integer 单位");
+                Number(item.Operation != "MultiplyBp" || item.Value >= 0, path, prefix + ".value");
             }
         }
 

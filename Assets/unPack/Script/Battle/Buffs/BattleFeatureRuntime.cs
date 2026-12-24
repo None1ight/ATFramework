@@ -442,7 +442,6 @@ namespace ATFramework.Battle
                 actor.CastResolveAt,
                 actor.CastGroundTarget,
                 actor.CastAbilityId,
-                actor.Statuses,
                 attributes,
                 actor.Buffs,
                 actor.Tags,

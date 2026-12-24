@@ -2,9 +2,7 @@
   {
     "id": "attack.charm.1",
     "level": 1,
-    "mods": [
-      "attack.flat.10"
-    ],
+    "mods": [],
     "contextRules": [],
     "reactions": [],
     "onEnter": [],
@@ -12,14 +10,20 @@
     "relicId": "attack.charm",
     "tags": [
       "relic.attack"
+    ],
+    "inlineMods": [
+      {
+        "attribute": "Attack",
+        "operation": "Flat",
+        "value": 10,
+        "unit": "Integer"
+      }
     ]
   },
   {
     "id": "attack.charm.2",
     "level": 2,
-    "mods": [
-      "attack.flat.15"
-    ],
+    "mods": [],
     "contextRules": [],
     "reactions": [],
     "onEnter": [],
@@ -27,6 +31,14 @@
     "relicId": "attack.charm",
     "tags": [
       "relic.attack"
+    ],
+    "inlineMods": [
+      {
+        "attribute": "Attack",
+        "operation": "Flat",
+        "value": 15,
+        "unit": "Integer"
+      }
     ]
   },
   {
@@ -44,6 +56,7 @@
     "relicId": "ember.charm",
     "tags": [
       "relic.ember"
-    ]
+    ],
+    "inlineMods": []
   }
 ]

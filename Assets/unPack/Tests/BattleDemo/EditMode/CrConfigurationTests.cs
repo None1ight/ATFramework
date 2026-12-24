@@ -77,11 +77,10 @@ namespace ATFramework.Tests.BattleDemo
             config.FireballMagicDenominator = 2; config.DefenseDamageDivisor = 3;
             var next = config.CaptureDefinition();
             Assert.That(frozen.Rules.MovementAtPerMetre, Is.EqualTo(10));
-            Assert.That(frozen.Rules.FireballBaseDamage, Is.EqualTo(10));
+            Assert.That(frozen.GetAbility(BattleAbilityIds.Fireball).Parameters.BaseValue, Is.EqualTo(10));
             Assert.That(next.Rules.MovementAtPerMetre, Is.EqualTo(7));
-            Assert.That(next.Rules.FireballBaseDamage, Is.EqualTo(17));
-            Assert.That(next.Rules.FireballMagicNumerator, Is.EqualTo(3));
-            Assert.That(next.Rules.FireballMagicDenominator, Is.EqualTo(2));
+            Assert.That(next.GetAbility(BattleAbilityIds.Fireball).Parameters.BaseValue, Is.EqualTo(17));
+            Assert.That(next.GetAbility(BattleAbilityIds.Fireball).Parameters.ScaleBp, Is.EqualTo(15000));
             Assert.That(next.Rules.DefenseDamageDivisor, Is.EqualTo(3));
         }
 

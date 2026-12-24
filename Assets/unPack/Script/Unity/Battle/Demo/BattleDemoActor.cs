@@ -31,7 +31,6 @@ namespace ATFramework.Unity.Battle.Demo
         public bool Casting { get; private set; }
         public BattlePoint? CastGroundTarget { get; private set; }
         public string CastAbilityId { get; private set; }
-        public IReadOnlyList<BattleStatusSnapshot> Statuses { get; private set; } = System.Array.Empty<BattleStatusSnapshot>();
         public IReadOnlyList<BattleBuffSnapshot> Buffs { get; private set; } = System.Array.Empty<BattleBuffSnapshot>();
         private Vector2 lastKnownPoint;
         public Vector2 Point
@@ -171,7 +170,6 @@ namespace ATFramework.Unity.Battle.Demo
             Casting = false;
             CastGroundTarget = null;
             CastAbilityId = null;
-            Statuses = System.Array.Empty<BattleStatusSnapshot>();
             Buffs = System.Array.Empty<BattleBuffSnapshot>();
         }
 
@@ -191,7 +189,7 @@ namespace ATFramework.Unity.Battle.Demo
             Buffs = snapshot.Buffs;
             Defending = snapshot.IsDefending; Casting = snapshot.CastingActionId.HasValue;
             CastGroundTarget = snapshot.CastGroundTarget;
-            CastAbilityId = snapshot.CastAbilityId; Statuses = snapshot.Statuses;
+            CastAbilityId = snapshot.CastAbilityId;
             if (position) SetPosition(snapshot.Position);
             if (System.Math.Abs(snapshot.Facing.X) > 0.0001) SetFacing(snapshot.Facing.X < 0);
         }

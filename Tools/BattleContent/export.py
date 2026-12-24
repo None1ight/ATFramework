@@ -21,7 +21,7 @@ import platform_fs
 
 
 ROOT = Path(__file__).resolve().parents[2]
-CONTRACT = "battle-content-c01-buff-actor-v1"
+CONTRACT = "battle-content-c02-timeline-param-v2"
 DERIVED_FILES = {"manifest.json", "source-workbooks.json", "Bin/contentidentity.bytes", "Code/GeneratedContentIdentity.cs",
                  "Resources/BattleContent/contentidentity.bytes"}
 XML_NS = {"s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
@@ -180,6 +180,13 @@ def source_map(input_root, schema):
                         nested = ["$type"] + ([item.attrib["name"] for item in bean.findall("var")] if bean is not None else [])
                         for child in nested:
                             entries.append(dict(base, FieldPath=f"{field}[{index}].{child}"))
+                elif field == "inlineMods":
+                    inline_bean = next((item for item in schema.findall("bean") if item.attrib["name"] == "InlineModifier"), None)
+                    nested = [item.attrib["name"] for item in inline_bean.findall("var")] if inline_bean is not None else []
+                    for index, unused in enumerate(value.split("|") if value else []):
+                        entries.append(dict(base, FieldPath=f"{field}[{index}]"))
+                        for child in nested:
+                            entries.append(dict(base, FieldPath=f"{field}[{index}].{child}"))
                 elif field in ("abilities", "spawns", "mods", "reactions", "contextRules", "grantAbilities", "dependencies", "tags", "blockedByTags"):
                     for index, unused in enumerate(value.split(",") if value else []):
                         entries.append(dict(base, FieldPath=f"{field}[{index}]"))
@@ -310,6 +317,17 @@ def structural_errors(schema, records, sources):
                                     errors.append(diagnostic("MissingReference", table_name, identity, child_path,
                                                              f"引用不存在：{reference_table[2:]}/{token}", sources,
                                                              [f"{table_name}/{identity}/{child_path}", f"{reference_table[2:]}/{token}"]))
+                            scalar_error(child.attrib["type"], token, table_name, identity, prefix + "." + child.attrib["name"], sources, errors)
+                if field == "inlineMods" and value:
+                    inline_bean = beans.get("InlineModifier")
+                    children = inline_bean.findall("var") if inline_bean is not None else []
+                    for index, item in enumerate(value.split("|")):
+                        tokens = item.split(",")
+                        prefix = f"{field}[{index}]"
+                        if len(tokens) != len(children):
+                            errors.append(diagnostic("InvalidBeanShape", table_name, identity, prefix, "InlineModifier 参数数量不匹配", sources))
+                            continue
+                        for child, token in zip(children, tokens):
                             scalar_error(child.attrib["type"], token, table_name, identity, prefix + "." + child.attrib["name"], sources, errors)
                 if data_type.split("#", 1)[0] == "Condition":
                     condition_errors(value, table_name, identity, field, schema, sources, errors)

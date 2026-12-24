@@ -16,9 +16,6 @@ public sealed partial class PhysicalDamage : Effect
 {
     public PhysicalDamage(ByteBuf _buf)  : base(_buf) 
     {
-        Amount = _buf.ReadInt();
-        Numerator = _buf.ReadInt();
-        Denominator = _buf.ReadInt();
     }
 
     public static PhysicalDamage DeserializePhysicalDamage(ByteBuf _buf)
@@ -26,9 +23,6 @@ public sealed partial class PhysicalDamage : Effect
         return new PhysicalDamage(_buf);
     }
 
-    public readonly int Amount;
-    public readonly int Numerator;
-    public readonly int Denominator;
    
     public const int __ID__ = -1344673978;
     public override int GetTypeId() => __ID__;
@@ -41,9 +35,6 @@ public sealed partial class PhysicalDamage : Effect
     public override string ToString()
     {
         return "{ "
-        + "amount:" + Amount + ","
-        + "numerator:" + Numerator + ","
-        + "denominator:" + Denominator + ","
         + "}";
     }
 }

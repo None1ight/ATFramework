@@ -168,7 +168,7 @@ internal static partial class ContentTests
         var actors = new[] { content.CreateBattleActor(first, 101, BattleTeam.Player),
             content.CreateBattleActor(second, 205, BattleTeam.Player), content.CreateBattleActor(enemy, 999, BattleTeam.Enemy) };
         var source = content.CreateInitial("demo.2v2").Definition;
-        var definition = new BattleDefinition(actors, content.ContentHash, source.Rules, content.Abilities, content.Statuses, source.Features);
+        var definition = new BattleDefinition(actors, content.ContentHash, source.Rules, content.Abilities, source.Features);
         var states = new[] { new ActorInitialState(101, new BattlePoint(0, 0), 100, 60, 0),
             new ActorInitialState(205, new BattlePoint(2, 0), 110, 60, 1000),
             new ActorInitialState(999, new BattlePoint(4, 0), 100, 0, 1000) };

@@ -31,6 +31,10 @@ public sealed partial class AbilityRecord : Luban.BeanBase
         EpCost = _buf.ReadInt();
         {int n0 = _buf.ReadSize(); Effects = new System.Collections.Generic.List<Effect>(n0);for(var i0 = 0 ; i0 < n0 ; i0++) { Effect _e0;  _e0 = global::ATFramework.Battle.Content.Generated.Effect.DeserializeEffect(_buf); Effects.Add(_e0);}}
         PresentationKey = _buf.ReadString();
+        BaseValue = _buf.ReadInt();
+        ScaleBp = _buf.ReadInt();
+        Stacks = _buf.ReadInt();
+        ExtraParams = _buf.ReadString();
     }
 
     public static AbilityRecord DeserializeAbilityRecord(ByteBuf _buf)
@@ -39,65 +43,81 @@ public sealed partial class AbilityRecord : Luban.BeanBase
     }
 
     /// <summary>
-    /// 能力配置 ID
+    /// id
     /// </summary>
     public readonly string Id;
     /// <summary>
-    /// 能力显示名
+    /// name
     /// </summary>
     public readonly string Name;
     /// <summary>
-    /// 目标类型
+    /// targetKind
     /// </summary>
     public readonly TargetKind TargetKind;
     /// <summary>
-    /// 目标关系位掩码（Self=1，Ally=2，Enemy=4）
+    /// relations
     /// </summary>
     public readonly int Relations;
     /// <summary>
-    /// 最大作用距离（米）
+    /// 米
     /// </summary>
     public readonly double RangeMeters;
     /// <summary>
-    /// 范围半径（米）
+    /// 米
     /// </summary>
     public readonly double RadiusMeters;
     /// <summary>
-    /// 是否使用角色攻击距离
+    /// useActorAttackRange
     /// </summary>
     public readonly bool UseActorAttackRange;
     /// <summary>
-    /// 是否需要视线畅通
+    /// requiresLineOfSight
     /// </summary>
     public readonly bool RequiresLineOfSight;
     /// <summary>
-    /// 是否要求目标位置可行走
+    /// requireWalkableGround
     /// </summary>
     public readonly bool RequireWalkableGround;
     /// <summary>
-    /// 使用后的恢复时间（逻辑 AT）
+    /// 逻辑 AT
     /// </summary>
     public readonly long RecoveryAt;
     /// <summary>
-    /// 施法时间（逻辑 AT）
+    /// 逻辑 AT
     /// </summary>
     public readonly long CastAt;
     /// <summary>
-    /// 效果是否在施法后延迟生效
+    /// delayed
     /// </summary>
     public readonly bool Delayed;
     /// <summary>
-    /// 消耗的 EP
+    /// epCost
     /// </summary>
     public readonly int EpCost;
     /// <summary>
-    /// 按顺序执行的效果列表
+    /// effects
     /// </summary>
     public readonly System.Collections.Generic.List<Effect> Effects;
     /// <summary>
-    /// 表现配置键
+    /// presentationKey
     /// </summary>
     public readonly string PresentationKey;
+    /// <summary>
+    /// baseValue
+    /// </summary>
+    public readonly int BaseValue;
+    /// <summary>
+    /// scaleBp
+    /// </summary>
+    public readonly int ScaleBp;
+    /// <summary>
+    /// stacks
+    /// </summary>
+    public readonly int Stacks;
+    /// <summary>
+    /// extraParams
+    /// </summary>
+    public readonly string ExtraParams;
    
     public const int __ID__ = 379991547;
     public override int GetTypeId() => __ID__;
@@ -125,6 +145,10 @@ public sealed partial class AbilityRecord : Luban.BeanBase
         + "epCost:" + EpCost + ","
         + "effects:" + Luban.StringUtil.CollectionToString(Effects) + ","
         + "presentationKey:" + PresentationKey + ","
+        + "baseValue:" + BaseValue + ","
+        + "scaleBp:" + ScaleBp + ","
+        + "stacks:" + Stacks + ","
+        + "extraParams:" + ExtraParams + ","
         + "}";
     }
 }

@@ -18,7 +18,7 @@ namespace ATFramework.Battle
     /// <summary>
     /// 默认的连续空间 AT 时间轴排程策略：
     /// 保留原有速度折算（向上取整至少 1 AT）、先制领队立即就绪、移动基础 AT 合并恢复、
-    /// 同刻度按 CastComplete → StatusTick/BuffTick → BuffExpire → ActorReady 排序的完整行为。
+    /// 同刻度按 CastComplete → BuffTick → BuffExpire → ActorReady 排序的完整行为。
     /// </summary>
     public sealed class AtSchedulePolicy : IBattleSchedulePolicy
     {

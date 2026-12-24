@@ -14,7 +14,6 @@ namespace ATFramework.Battle
             yield return BattleEffectProcessorRegistration.Create(BattleEffectIds.DirectDamage, new DirectDamageProcessor());
             yield return BattleEffectProcessorRegistration.Create(BattleEffectIds.Heal, new HealProcessor());
             yield return BattleEffectProcessorRegistration.Create(BattleEffectIds.Defend, new DefendProcessor());
-            yield return BattleEffectProcessorRegistration.Create(BattleEffectIds.ApplyStatus, new ApplyStatusProcessor());
             foreach (var registration in BattleBuffEffectProcessors.Create())
             {
                 yield return registration;
@@ -117,12 +116,7 @@ namespace ATFramework.Battle
             public IReadOnlyList<BattleEffectOutcome> Resolve(BattleEffectContext context, BattleHealSpec effect)
             {
                 var baseValue = context.Parameters.ResolveBaseValue(effect.ValueKey);
-                return Single(
-                    new BattleHealOutcome(
-                        context.Target.ActorId,
-                        checked(baseValue * (context.Status?.Stacks ?? 1))
-                    )
-                );
+                return Single(new BattleHealOutcome(context.Target.ActorId, baseValue));
             }
         }
 
@@ -138,25 +132,6 @@ namespace ATFramework.Battle
             public IReadOnlyList<BattleEffectOutcome> Resolve(BattleEffectContext context, BattleDefendSpec effect)
             {
                 return Single(new BattleDefenseOutcome(context.Target.ActorId));
-            }
-        }
-
-        /// <summary>生成有限状态施加请求的过渡处理器（Phase 4 随旧状态体系移除）。</summary>
-        private sealed class ApplyStatusProcessor : IBattleEffectProcessor<BattleApplyStatusSpec>
-        {
-            /// <summary>准备阶段检查状态 ID 格式与正层数；目录存在性和层数上限由内容校验器继续检查。</summary>
-            public void Validate(BattleApplyStatusSpec effect)
-            {
-                if (!BattleContentValidator.ValidId(effect.StatusId) || effect.Stacks <= 0)
-                {
-                    throw new BattlePreparationException("Effects.apply-status: 状态 ID 或层数非法");
-                }
-            }
-
-            /// <summary>为当前目标生成一次独立状态施加请求，不在处理器中创建或缓存运行实例。</summary>
-            public IReadOnlyList<BattleEffectOutcome> Resolve(BattleEffectContext context, BattleApplyStatusSpec effect)
-            {
-                return Single(new BattleApplyStatusOutcome(context.Target.ActorId, effect.StatusId, effect.Stacks));
             }
         }
 
@@ -180,20 +155,20 @@ namespace ATFramework.Battle
         }
 
         /// <summary>拒绝负的固定数量，供固定伤害与治疗的准备校验共用。</summary>
-        internal static void ValidateAmount(int amount)
+        internal static void ValidateAmount(int amount, string path = "Effects")
         {
             if (amount < 0)
             {
-                throw new BattlePreparationException("Effects.Amount: 必须非负");
+                throw new BattlePreparationException(path + ".Amount: 必须非负");
             }
         }
 
         /// <summary>拒绝负基础值或负万分比倍率，确保执行期公式安全。</summary>
-        internal static void ValidateScaleBp(int baseValue, int scaleBp)
+        internal static void ValidateScaleBp(int baseValue, int scaleBp, string path = "Effects")
         {
             if (baseValue < 0 || scaleBp < 0)
             {
-                throw new BattlePreparationException("Effects: 基础值与万分比倍率必须非负");
+                throw new BattlePreparationException(path + ": 基础值与万分比倍率必须非负");
             }
         }
 
@@ -223,23 +198,25 @@ namespace ATFramework.Battle
                 {
                     ValidateScaleBp(
                         parameters.ResolveBaseValue(physical.ValueKey),
-                        parameters.ResolveScaleBp(physical.ScaleKey)
+                        parameters.ResolveScaleBp(physical.ScaleKey),
+                        path
                     );
                 }
                 else if (effect.Spec is BattleMagicDamageSpec magic)
                 {
                     ValidateScaleBp(
                         parameters.ResolveBaseValue(magic.ValueKey),
-                        parameters.ResolveScaleBp(magic.ScaleKey)
+                        parameters.ResolveScaleBp(magic.ScaleKey),
+                        path
                     );
                 }
                 else if (effect.Spec is BattleDirectDamageSpec direct)
                 {
-                    ValidateAmount(parameters.ResolveBaseValue(direct.ValueKey));
+                    ValidateAmount(parameters.ResolveBaseValue(direct.ValueKey), path);
                 }
                 else if (effect.Spec is BattleHealSpec heal)
                 {
-                    ValidateAmount(parameters.ResolveBaseValue(heal.ValueKey));
+                    ValidateAmount(parameters.ResolveBaseValue(heal.ValueKey), path);
                 }
                 else if (effect.Spec is BattleEventAmountSpec eventAmount)
                 {
@@ -296,10 +273,9 @@ namespace ATFramework.Battle
             );
         }
 
-        /// <summary>先乘当前状态层数；需服从防御时再按冻结除数向上取整且至少 1，最后 checked 转为 Int32 请求。</summary>
+        /// <summary>需服从防御时按冻结除数向上取整且至少 1，最后 checked 转为 Int32 请求。</summary>
         internal static BattleDamageOutcome Damage(BattleEffectContext context, long raw, bool respectsDefending)
         {
-            raw = checked(raw * (context.Status?.Stacks ?? 1));
             if (respectsDefending && context.Target.IsDefending)
             {
                 raw = Math.Max(

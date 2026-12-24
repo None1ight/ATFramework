@@ -387,7 +387,7 @@ internal static class Program
             new BattleAbilityDefinition("mend", "恢复", new BattleTargetingDefinition(BattleTargetKind.SingleActor, BattleTargetRelation.Ally, 8),
                 new BattleTimingDefinition(40), new[] { externalEffect ? new BattleEffectDefinition("test.restore", 35) : BattleEffectDefinition.Heal(35) }, 3),
             new BattleAbilityDefinition("venom", "周期侵蚀", new BattleTargetingDefinition(BattleTargetKind.SingleActor, BattleTargetRelation.Enemy, 8),
-                new BattleTimingDefinition(40), new[] { BattleEffectDefinition.ApplyStatus("toxin") }, 2)
+                new BattleTimingDefinition(40), new[] { BattleEffectDefinition.FromSpec(new BattleApplyBuffSpec("toxin")) }, 2)
         };
         var actors = new[]
         {
@@ -396,8 +396,16 @@ internal static class Program
             new ActorDefinition(3, "caster", BattleTeam.Enemy, 100, 30, 1, 0, 0, 0, 100, 3, 1, abilities: new[] { "wait", "mend", "venom" }),
             new ActorDefinition(4, "ally", BattleTeam.Enemy, 100, 0, 1, 0, 0, 0, 100, 3, 1)
         };
-        var statuses = new[] { new BattleStatusDefinition("toxin", "侵蚀", 5, 3, new[] { BattleEffectDefinition.DirectDamage(4) }) };
-        return new BattleInitialSnapshot(new BattleDefinition(actors, abilities: abilities, statuses: statuses), new[]
+        var buffs = new[]
+        {
+            new BattleBuffDefinition("toxin", BattleBuffDurationKind.FixedAt, durationAt: 15,
+                stackPolicy: BattleBuffStackPolicy.Independent, maxLayers: 2,
+                tickIntervalAt: 5, tickCount: 3,
+                tickEffects: new[] { BattleEffectDefinition.FromSpec(new BattleDirectDamageSpec()) },
+                tickParameters: new BattleEffectParameters(baseValue: 4))
+        };
+        return new BattleInitialSnapshot(new BattleDefinition(actors, abilities: abilities,
+            features: new BattleFeatureSet(new BattleBuffCatalog(buffs))), new[]
         {
             new ActorInitialState(1, new BattlePoint(0, 0), 100, 0, 100), new ActorInitialState(2, new BattlePoint(0, 2), 100, 0, 100),
             new ActorInitialState(3, new BattlePoint(2, 0), 100, 30, 0), new ActorInitialState(4, new BattlePoint(2, 2), woundedAlly ? 10 : 100, 0, 100)
@@ -429,7 +437,7 @@ internal static class Program
         s.Unbind(); s.Bind(new OpenSpace(), p, new CatalogBattleDecisionPlanner(scorer)); s.Begin(ExtendedInitial(false)); s.Pump(s.SessionId); p.Finish();
         var status = s.PlanAi(s.SessionId, new ZeroClock());
         Check(status.Accepted && status.Intent.AbilityId == "venom", "full party makes finite periodic ability preferable");
-        Check(s.Submit(s.SessionId, status.Intent).Accepted && s.Snapshot.GetActor(status.Intent.TargetActorId.Value).Statuses.Count == 1,
+        Check(s.Submit(s.SessionId, status.Intent).Accepted && s.Snapshot.GetActor(status.Intent.TargetActorId.Value).Buffs.Count == 1,
             "chosen periodic content creates actual scheduled state");
         Check(scorer.Seen.SetEquals(new[] { "wait", "mend", "venom" }), "scorer checked self, ally and enemy candidate targets");
     }
@@ -790,7 +798,7 @@ internal static class Program
                 abilities: new[] { "mend" }) : actor);
         foreach (var actor in source.Actors)
             initial.Add(actor.ActorId == 3 ? new ActorInitialState(3, actor.Position, actor.Hp, ep, actor.ReadyAt, actor.Facing) : actor);
-        return new BattleInitialSnapshot(new BattleDefinition(actors, abilities: source.Definition.Abilities, statuses: source.Definition.Statuses),
+        return new BattleInitialSnapshot(new BattleDefinition(actors, abilities: source.Definition.Abilities, features: source.Definition.Features),
             initial, source.Opening);
     }
 

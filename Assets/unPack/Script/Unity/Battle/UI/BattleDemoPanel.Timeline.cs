@@ -66,7 +66,6 @@ namespace ATFramework.Unity.Battle.UI
                 var state = entry.Kind switch
                 {
                     BattleTimelineKind.CastComplete => "咏唱完成",
-                    BattleTimelineKind.StatusTick => "状态生效",
                     BattleTimelineKind.BuffTick => "Buff 生效",
                     BattleTimelineKind.BuffExpire => "Buff 到期",
                     _ => "行动就绪"

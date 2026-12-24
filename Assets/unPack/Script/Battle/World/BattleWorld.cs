@@ -84,7 +84,6 @@ namespace ATFramework.Battle
             Register(new BattleActionComponent());
             Register(new BattleTimelineComponent());
             Register(new BattleEffectComponent());
-            Register(new BattleStatusComponent());
             Register(new BattleResolutionComponent());
         }
 

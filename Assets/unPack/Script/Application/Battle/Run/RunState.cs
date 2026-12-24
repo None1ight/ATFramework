@@ -500,7 +500,7 @@ namespace ATFramework.Application
             var features = new BattleFeatureSet(template.Definition.Features.Buffs,
                 contributions, snapshot.Seed, snapshot.EncounterOrdinal, definition.EncounterId);
             var battle = new BattleDefinition(template.Definition.Actors, template.Definition.Version,
-                template.Definition.Rules, template.Definition.Abilities, template.Definition.Statuses, features);
+                template.Definition.Rules, template.Definition.Abilities, features);
             var limits = PersistentLimits(snapshot.Relics, party);
             var initial = new List<ActorInitialState>();
             foreach (var actor in template.Actors)

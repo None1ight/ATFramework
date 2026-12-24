@@ -318,9 +318,22 @@ namespace ATFramework.Battle.Tests
                 new ActorDefinition(2, "法师", BattleTeam.Player, 100, 60, 30, 31, 0, 0, 100, 5, 6, true),
                 new ActorDefinition(3, "目标", BattleTeam.Enemy, 100, 0, 10, 0, 6, 5, 100, 5, 1)
             };
-            var rules = new BattleRules(movementAtPerMetre: 7, fireballBaseDamage: 11,
-                fireballMagicNumerator: 3, fireballMagicDenominator: 2, defenseDamageDivisor: 3);
-            var definition = new BattleDefinition(actors, rules: rules);
+            var rules = new BattleRules(movementAtPerMetre: 7, defenseDamageDivisor: 3);
+            var fireball = new BattleAbilityDefinition(
+                BattleAbilityIds.Fireball,
+                "火球",
+                new BattleTargetingDefinition(BattleTargetKind.GroundCircle, range: 6, radius: 2.5),
+                new BattleTimingDefinition(120, 50, true),
+                new[] { BattleEffectDefinition.FromSpec(new BattleMagicDamageSpec()) },
+                epCost: 12,
+                parameters: new BattleEffectParameters(baseValue: 11, scaleBp: 15000)
+            );
+            var customAbilities = new List<BattleAbilityDefinition>();
+            foreach (var item in BattleBuiltInAbilities.Create())
+            {
+                customAbilities.Add(item.AbilityId == BattleAbilityIds.Fireball ? fireball : item);
+            }
+            var definition = new BattleDefinition(actors, rules: rules, abilities: customAbilities);
             BattleDefinitionValidator.Validate(definition);
             var states = new[] { new ActorInitialState(2, P(0, 0), 100, 60, 100), new ActorInitialState(3, P(5, 0), 100, 0, 1000) };
             var initial = new BattleInitialSnapshot(definition, states, leaderActorId: 2);
@@ -331,7 +344,7 @@ namespace ATFramework.Battle.Tests
             Equal(291L, preview.NextReadyAt.Value, "移动系数参与恢复 AT");
             Equal(52, preview.PredictedHits[0].Damage, "先倍率整数除法再扣魔防");
             // 新配置只创建新定义，旧初始快照继续持有本场冻结系数，重试也复用它。
-            rules = new BattleRules(movementAtPerMetre: 99, fireballBaseDamage: 1, fireballMagicNumerator: 1);
+            rules = new BattleRules(movementAtPerMetre: 99);
             var replacement = new BattleDefinition(actors, rules: rules);
             Equal(99d, replacement.Rules.MovementAtPerMetre, "后续配置拥有新系数");
             Equal(7d, runtime.ReadSnapshot().Definition.Rules.MovementAtPerMetre, "旧场规则保持冻结");
@@ -351,38 +364,95 @@ namespace ATFramework.Battle.Tests
             var invalidRules = new[]
             {
                 new BattleRules(movementAtPerMetre: double.PositiveInfinity),
-                new BattleRules(fireballMagicDenominator: 0), new BattleRules(defenseDamageDivisor: 0),
-                new BattleRules(fireballBaseDamage: -1), new BattleRules(waitRecovery: long.MaxValue)
+                new BattleRules(defenseDamageDivisor: 0)
             };
-            var fields = new[] { "Rules.MovementAtPerMetre", "Rules.FireballMagicDenominator", "Rules.DefenseDamageDivisor", "Rules.FireballBaseDamage", "Rules.WaitRecovery" };
+            var fields = new[] { "Rules.MovementAtPerMetre", "Rules.DefenseDamageDivisor" };
             for (var index = 0; index < invalidRules.Length; index++)
             {
                 var invalidDefinition = new BattleDefinition(actors, rules: invalidRules[index]);
                 PreparationErrorContains(() => BattleDefinitionValidator.Validate(invalidDefinition), fields[index]);
             }
+            var negativeBaseFireball = new BattleAbilityDefinition(
+                BattleAbilityIds.Fireball,
+                "火球",
+                new BattleTargetingDefinition(BattleTargetKind.GroundCircle, range: 6, radius: 2.5),
+                new BattleTimingDefinition(120, 50, true),
+                new[] { BattleEffectDefinition.FromSpec(new BattleMagicDamageSpec()) },
+                epCost: 12,
+                parameters: new BattleEffectParameters(baseValue: -1, scaleBp: 12000)
+            );
+            var invalidWait = new BattleAbilityDefinition(
+                BattleAbilityIds.Wait,
+                "待机",
+                new BattleTargetingDefinition(BattleTargetKind.Self, BattleTargetRelation.Self),
+                new BattleTimingDefinition(long.MaxValue),
+                Array.Empty<BattleEffectDefinition>()
+            );
+            PreparationErrorContains(
+                () => BattleDefinitionValidator.Validate(new BattleDefinition(actors, abilities: ReplaceAbility(BattleBuiltInAbilities.Create(), negativeBaseFireball))),
+                "Abilities[fireball]"
+            );
+            PreparationErrorContains(
+                () => BattleDefinitionValidator.Validate(new BattleDefinition(actors, abilities: ReplaceAbility(BattleBuiltInAbilities.Create(), invalidWait))),
+                "Abilities[wait]"
+            );
             var overflowMove = new BattleDefinition(actors, rules: new BattleRules(movementAtPerMetre: 1e18));
             PreparationErrorContains(() => BattleDefinitionValidator.Validate(overflowMove), "Actors[0].MovementBudget");
             // 每个阶段单独可折算，不代表吟唱结束后再加移动恢复仍在 Int64 内。
             var maximumBaseAt = long.MaxValue / BattleRuleConstants.SpeedReference;
             var boundaryTarget = new ActorDefinition(3, "边界目标", BattleTeam.Enemy, 100, 0, 1, 0, 0, 0, 100, 0, 1);
             var slowCaster = new ActorDefinition(2, "慢速法师", BattleTeam.Player, 100, 60, 1, 1, 0, 0, 1, 0, 6, true);
-            var overflowingCast = new BattleDefinition(new[] { slowCaster, boundaryTarget }, rules:
-                new BattleRules(fireballCast: maximumBaseAt, fireballRecovery: maximumBaseAt));
-            PreparationErrorContains(() => BattleDefinitionValidator.Validate(overflowingCast), "Rules.FireballCast / Rules.FireballRecovery");
+            var overflowingFireball = new BattleAbilityDefinition(
+                BattleAbilityIds.Fireball,
+                "火球",
+                new BattleTargetingDefinition(BattleTargetKind.GroundCircle, range: 6, radius: 2.5),
+                new BattleTimingDefinition(maximumBaseAt, maximumBaseAt, true),
+                new[] { BattleEffectDefinition.FromSpec(new BattleMagicDamageSpec()) },
+                epCost: 12,
+                parameters: new BattleEffectParameters(baseValue: 10, scaleBp: 12000)
+            );
+            var overflowingCast = new BattleDefinition(
+                new[] { slowCaster, boundaryTarget },
+                abilities: ReplaceAbility(BattleBuiltInAbilities.Create(), overflowingFireball)
+            );
+            PreparationErrorContains(() => BattleDefinitionValidator.Validate(overflowingCast), "Abilities[fireball]");
             var castSpace = new TestSpace();
             Throws<BattlePreparationException>(() => BattleRuntime.Create(new BattleInitialSnapshot(overflowingCast,
                 states, BattleOpening.Preemptive, leaderActorId: 2), castSpace), "吟唱与恢复相加溢出在先制开战前拒绝");
             Equal(0, castSpace.QueryCount, "吟唱组合非法时不查询空间");
             var mobileCaster = new ActorDefinition(2, "移动法师", BattleTeam.Player, 100, 60, 1, 1, 0, 0, 1, 1, 6, true);
-            var movementOverflow = new BattleDefinition(new[] { mobileCaster, boundaryTarget }, rules:
-                new BattleRules(fireballCast: maximumBaseAt / 2, fireballRecovery: maximumBaseAt / 2, movementAtPerMetre: 1));
-            PreparationErrorContains(() => BattleDefinitionValidator.Validate(movementOverflow), "Rules.FireballCast / Rules.FireballRecovery");
+            var halfOverflowFireball = new BattleAbilityDefinition(
+                BattleAbilityIds.Fireball,
+                "火球",
+                new BattleTargetingDefinition(BattleTargetKind.GroundCircle, range: 6, radius: 2.5),
+                new BattleTimingDefinition(maximumBaseAt / 2, maximumBaseAt / 2, true),
+                new[] { BattleEffectDefinition.FromSpec(new BattleMagicDamageSpec()) },
+                epCost: 12,
+                parameters: new BattleEffectParameters(baseValue: 10, scaleBp: 12000)
+            );
+            var movementOverflow = new BattleDefinition(
+                new[] { mobileCaster, boundaryTarget },
+                rules: new BattleRules(movementAtPerMetre: 1),
+                abilities: ReplaceAbility(BattleBuiltInAbilities.Create(), halfOverflowFireball)
+            );
+            PreparationErrorContains(() => BattleDefinitionValidator.Validate(movementOverflow), "Abilities[fireball]");
             foreach (var speed in new[] { 1, 2 })
             {
                 var caster = new ActorDefinition(2, "边界法师", BattleTeam.Player, 100, 60, 1, 1, 0, 0, speed, 0, 6, true);
                 var stageBaseAt = speed == 1 ? maximumBaseAt / 2 : maximumBaseAt;
-                var boundaryDefinition = new BattleDefinition(new[] { caster, boundaryTarget }, rules:
-                    new BattleRules(fireballCast: stageBaseAt, fireballRecovery: stageBaseAt));
+                var boundaryFireball = new BattleAbilityDefinition(
+                    BattleAbilityIds.Fireball,
+                    "火球",
+                    new BattleTargetingDefinition(BattleTargetKind.GroundCircle, range: 6, radius: 2.5),
+                    new BattleTimingDefinition(stageBaseAt, stageBaseAt, true),
+                    new[] { BattleEffectDefinition.FromSpec(new BattleMagicDamageSpec()) },
+                    epCost: 12,
+                    parameters: new BattleEffectParameters(baseValue: 10, scaleBp: 12000)
+                );
+                var boundaryDefinition = new BattleDefinition(
+                    new[] { caster, boundaryTarget },
+                    abilities: ReplaceAbility(BattleBuiltInAbilities.Create(), boundaryFireball)
+                );
                 BattleDefinitionValidator.Validate(boundaryDefinition);
                 var boundaryStates = new[] { new ActorInitialState(2, P(0, 0), 100, 60), new ActorInitialState(3, P(5, 0), 100, 0) };
                 var boundary = BattleRuntime.Create(new BattleInitialSnapshot(boundaryDefinition, boundaryStates,
@@ -422,7 +492,10 @@ namespace ATFramework.Battle.Tests
             Equal(BattleRejectCode.InvalidPath, runtime.Submit(Current(runtime, BattleCommandKind.Wait, P(1, 0))).RejectCode, "整段路径非法普通拒绝"); Equal(before, Fingerprint(runtime.ReadSnapshot()), "整段路径拒绝零变更");
             space.WholePathRule = null; space.OnQuery = () => throw new InvalidOperationException("注入空间故障");
             runtime.Evaluate(Current(runtime, BattleCommandKind.Wait)); Equal(BattlePhase.Faulted, runtime.ReadSnapshot().Phase, "普通预览空间异常停机");
-            var faulty = new BattleDefinition(initial.Definition.Actors, rules: new BattleRules(waitRecovery: long.MaxValue));
+            var faultyWait = new BattleAbilityDefinition(BattleAbilityIds.Wait, "待机",
+                new BattleTargetingDefinition(BattleTargetKind.Self, BattleTargetRelation.Self),
+                new BattleTimingDefinition(long.MaxValue), Array.Empty<BattleEffectDefinition>());
+            var faulty = new BattleDefinition(initial.Definition.Actors, abilities: ReplaceAbility(BattleBuiltInAbilities.Create(), faultyWait));
             Throws<BattlePreparationException>(() => BattleRuntime.Create(new BattleInitialSnapshot(faulty, initial.Actors), new TestSpace()), "非法恢复 AT 在准备阶段拒绝");
             var lateStates = new List<ActorInitialState>();
             foreach (var actor in initial.Actors)
@@ -544,31 +617,33 @@ namespace ATFramework.Battle.Tests
 
             var poison = FeatureRuntime(); var applied = poison.Submit(FeatureIntent(poison, "venom", target: 3));
             Require(applied.Accepted, "定义中毒技能可提交");
-            var status = applied.Step.Snapshot.GetActor(3).Statuses[0];
-            Equal(1, status.SourceActorId, "状态保留来源"); Equal(2, status.Stacks, "状态保留层数");
-            Equal(30L, status.ExpiresAt, "有限状态到期AT"); Equal(3, status.RemainingTicks, "有限状态剩余次数");
+            var buff = applied.Step.Snapshot.GetActor(3).Buffs[0];
+            Equal(1, buff.SourceActorId, "周期 Buff 保留来源"); Equal(2, buff.Layers.Count, "周期 Buff 保留两层");
+            Equal(30L, buff.ExpiresAt.Value, "有限周期 Buff 到期 AT"); Equal(3, buff.RemainingTicks, "有限周期 Buff 剩余次数");
             var ticks = 0; var expired = 0;
             for (var index = 0; index < 3; index++)
             {
                 var step = poison.Advance(); Equal((index + 1) * 10L, step.At, "周期按AT调度");
                 foreach (var item in step.Batch.Events)
-                    if (item.Payload is BattleStatusChangedPayload changed)
-                    {
-                        Equal(status.InstanceId, changed.Status.InstanceId, "周期复用实例ID");
-                        if (changed.Kind == BattleEventKind.StatusTicked) ticks++;
-                        if (changed.Kind == BattleEventKind.StatusExpired) expired++;
-                    }
+                {
+                    if (item.Payload is BattleDamageAppliedPayload && item.EffectOrigin?.BuffInstanceId == buff.InstanceId) ticks++;
+                    if (item.Payload is BattleBuffChangedPayload changed && changed.Buff?.BuffId == "poison" && changed.Reason == "Expired") expired++;
+                }
             }
+            var expiryStep = poison.Advance();
+            Equal(30L, expiryStep.At, "同 AT 到期清理");
+            foreach (var item in expiryStep.Batch.Events)
+                if (item.Payload is BattleBuffChangedPayload changed && changed.Buff?.BuffId == "poison" && changed.Reason == "Expired") expired++;
             Equal(3, ticks, "有限三次tick"); Equal(1, expired, "到期仅移除一次");
             Equal(82, poison.ReadSnapshot().GetActor(3).Hp, "周期直伤按两层计算");
-            Equal(0, poison.ReadSnapshot().GetActor(3).Statuses.Count, "到期状态已移除");
-            Equal(3, status.RemainingTicks, "旧状态快照不可变");
-            foreach (var entry in poison.ReadSnapshot().Timeline) Require(entry.Kind != BattleTimelineKind.StatusTick, "到期无有效周期工作");
+            Equal(0, poison.ReadSnapshot().GetActor(3).Buffs.Count, "到期周期 Buff 已移除");
+            Equal(3, buff.RemainingTicks, "旧 Buff 快照不可变");
+            foreach (var entry in poison.ReadSnapshot().Timeline) Require(entry.Kind != BattleTimelineKind.BuffTick && entry.Kind != BattleTimelineKind.BuffExpire, "到期无有效周期工作");
 
-            var lethal = FeatureRuntime(enemyHp: 8); Require(lethal.Submit(FeatureIntent(lethal, "venom", target: 3)).Accepted, "致死状态施加");
-            lethal.Advance(); var death = lethal.Advance(); Equal(BattlePhase.Ended, death.Phase, "状态致死也结算胜负");
-            Equal(0, death.Snapshot.GetActor(3).Statuses.Count, "死亡立即使周期状态失效");
-            Equal(0, death.Snapshot.Timeline.Count, "死亡后无有效状态或就绪工作");
+            var lethal = FeatureRuntime(enemyHp: 8); Require(lethal.Submit(FeatureIntent(lethal, "venom", target: 3)).Accepted, "致死周期施加");
+            lethal.Advance(); var death = lethal.Advance(); Equal(BattlePhase.Ended, death.Phase, "周期致死也结算胜负");
+            Equal(0, death.Snapshot.GetActor(3).Buffs.Count, "死亡立即使周期 Buff 失效");
+            Equal(0, death.Snapshot.Timeline.Count, "死亡后无有效周期或就绪工作");
         }
 
         public static void C14_StagedFailuresAndTypedPayloadSchemas()
@@ -585,18 +660,23 @@ namespace ATFramework.Battle.Tests
             Equal(before.GetActor(1).Position, submitted.Step.Snapshot.GetActor(1).Position, "已暂存移动整体回滚");
             Equal(before.GetActor(1).Ep, submitted.Step.Snapshot.GetActor(1).Ep, "已暂存扣费整体回滚");
             Equal(before.GetActor(3).Hp, submitted.Step.Snapshot.GetActor(3).Hp, "前一个伤害效果整体回滚");
-            Equal(0, submitted.Step.Snapshot.GetActor(3).Statuses.Count, "已暂存32个状态整体回滚");
+            Equal(0, submitted.Step.Snapshot.GetActor(3).Buffs.Count, "已暂存 Buff 整体回滚");
             Equal(1, submitted.Step.Batch.Events.Count, "异常只发布故障事实");
             Require(submitted.Step.Batch.Events[0].Payload is BattleFaultedPayload, "故障载荷强类型");
 
-            var tickHandler = new TickFailureHandler();
-            var tick = FeatureRuntime(new BattleEffectRegistry(new[] { tickHandler }), faultTick: true);
+            var tickPost = BattleEffectPostProcessorRegistration.Create(
+                "tick-failure-post",
+                BattleEffectIds.DirectDamage,
+                new TickFailurePostProcessor()
+            );
+            var tick = FeatureRuntime(new BattleEffectRegistry(postProcessors: new[] { tickPost }));
             Require(tick.Submit(FeatureIntent(tick, "venom", target: 3)).Accepted, "故障tick前合法施加");
             var tickBefore = tick.ReadSnapshot(); var fault = tick.Advance();
             Equal(BattlePhase.Faulted, fault.Phase, "扩展周期异常停机"); Equal(tickBefore.At, fault.At, "推进AT事务回滚");
             Equal(tickBefore.GetActor(3).Hp, fault.Snapshot.GetActor(3).Hp, "周期规划中先产生伤害也不泄漏");
-            Equal(3, fault.Snapshot.GetActor(3).Statuses[0].RemainingTicks, "失败tick不消耗次数");
+            Equal(3, fault.Snapshot.GetActor(3).Buffs[0].RemainingTicks, "失败tick不消耗次数");
 
+            var tickHandler = new TickFailureHandler();
             var evaluateFailure = FeatureRuntime(new BattleEffectRegistry(new[] { tickHandler }),
                 new BattleAbilityDefinition("bad-preview", "故障预览", new BattleTargetingDefinition(BattleTargetKind.SingleActor, range: 5),
                     new BattleTimingDefinition(10), new[] { new BattleEffectDefinition(tickHandler.EffectId) }));
@@ -622,16 +702,15 @@ namespace ATFramework.Battle.Tests
             Throws<NotSupportedException>(() => ((IList<BattleAbilityDefinition>)definition.Abilities).Clear(), "能力目录冻结");
             Throws<NotSupportedException>(() => ((IList<BattleEffectDefinition>)definition.GetAbility("bolt").Effects).Clear(), "效果配置冻结");
             var duplicate = new List<BattleAbilityDefinition>(definition.Abilities) { definition.GetAbility("bolt") };
-            Throws<BattlePreparationException>(() => BattleDefinitionValidator.Validate(new BattleDefinition(definition.Actors, abilities: duplicate, statuses: definition.Statuses)), "重复能力准备拒绝");
+            Throws<BattlePreparationException>(() => BattleDefinitionValidator.Validate(new BattleDefinition(definition.Actors, abilities: duplicate, features: definition.Features)), "重复能力准备拒绝");
             Throws<BattlePreparationException>(() => new BattleEffectRegistry(new IBattleEffectHandler[] { new StatusBurstHandler(), new StatusBurstHandler() }), "重复处理器准备拒绝");
             var missing = new List<BattleAbilityDefinition>(definition.Abilities) { new BattleAbilityDefinition("missing", "缺少处理器",
                 new BattleTargetingDefinition(BattleTargetKind.Self, BattleTargetRelation.Self), new BattleTimingDefinition(10), new[] { new BattleEffectDefinition("not-registered") }) };
-            Throws<BattlePreparationException>(() => BattleDefinitionValidator.Validate(new BattleDefinition(definition.Actors, abilities: missing, statuses: definition.Statuses)), "缺少处理器准备拒绝");
-            var missingStatus = new List<BattleAbilityDefinition>(definition.Abilities) { new BattleAbilityDefinition("missing-status", "缺少状态",
-                new BattleTargetingDefinition(BattleTargetKind.Self, BattleTargetRelation.Self), new BattleTimingDefinition(10), new[] { BattleEffectDefinition.ApplyStatus("absent") }) };
-            Throws<BattlePreparationException>(() => BattleDefinitionValidator.Validate(new BattleDefinition(definition.Actors, abilities: missingStatus, statuses: definition.Statuses)), "缺少状态准备拒绝");
-            var invalidStatuses = new[] { new BattleStatusDefinition("poison", "非法周期", 0, 3, new[] { BattleEffectDefinition.DirectDamage(3) }, 2) };
-            Throws<BattlePreparationException>(() => BattleDefinitionValidator.Validate(new BattleDefinition(definition.Actors, abilities: definition.Abilities, statuses: invalidStatuses)), "非法周期准备拒绝");
+            Throws<BattlePreparationException>(() => BattleDefinitionValidator.Validate(new BattleDefinition(definition.Actors, abilities: missing, features: definition.Features)), "缺少处理器准备拒绝");
+            var missingBuff = new List<BattleAbilityDefinition>(definition.Abilities) { new BattleAbilityDefinition("missing-buff", "缺少 Buff",
+                new BattleTargetingDefinition(BattleTargetKind.Self, BattleTargetRelation.Self), new BattleTimingDefinition(10), new[] { BattleEffectDefinition.FromSpec(new BattleApplyBuffSpec("absent")) }) };
+            Throws<BattlePreparationException>(() => BattleDefinitionValidator.Validate(new BattleDefinition(definition.Actors, abilities: missingBuff, features: definition.Features)), "缺少 Buff 准备拒绝");
+            Throws<BattlePreparationException>(() => new BattleBuffDefinition("poison", tickIntervalAt: 0, tickCount: 3, tickEffects: new[] { BattleEffectDefinition.DirectDamage(3) }), "非法周期准备拒绝");
             var registry = new BattleEffectRegistry(); Require(ReferenceEquals(registry, registry.Freeze()), "注册表构造即冻结且重试复用");
 
             var custom = new BattleAbilityDefinition("only-content", "纯定义技能",
@@ -642,9 +721,7 @@ namespace ATFramework.Battle.Tests
                 new ActorDefinition(1, "纯定义玩家", BattleTeam.Player, 30, 0, 5, 0, 0, 0, 100, 2, 1, abilities: new[] { custom.AbilityId }),
                 new ActorDefinition(3, "纯定义敌人", BattleTeam.Enemy, 30, 0, 5, 0, 0, 0, 100, 2, 1, abilities: new[] { custom.AbilityId })
             };
-            var unrelatedLegacyRules = new BattleRules(attackRecovery: -1, defendRecovery: -1, waitRecovery: -1,
-                fireballCast: -1, fireballRecovery: -1, fireballEp: -1, fireballRange: double.NaN, fireballMagicDenominator: 0);
-            var pureDefinition = new BattleDefinition(pureActors, rules: unrelatedLegacyRules, abilities: new[] { custom });
+            var pureDefinition = new BattleDefinition(pureActors, rules: new BattleRules(), abilities: new[] { custom });
             BattleDefinitionValidator.Validate(pureDefinition);
             var pure = BattleRuntime.Create(new BattleInitialSnapshot(pureDefinition, new[] { new ActorInitialState(1, P(0, 0), 30, 0, 0),
                 new ActorInitialState(3, P(2, 0), 30, 0, 1000) }), new TestSpace()); pure.Advance();
@@ -754,8 +831,8 @@ namespace ATFramework.Battle.Tests
             Require(first.Accepted, "左 World 首次状态行动接受");
             Equal(original, Fingerprint(right.ReadSnapshot()), "共享冻结定义不共享角色或时间轴");
             var firstSnapshot = first.Step.Snapshot;
-            Equal(1L, firstSnapshot.GetActor(3).Statuses[0].InstanceId, "左 World 状态序号从1开始");
-            Require(right.Submit(FeatureIntent(right, "venom", target: 3)).Accepted, "右 World 独立施加状态");
+            Equal(1L, firstSnapshot.GetActor(3).Buffs[0].InstanceId, "左 World Buff 序号从1开始");
+            Require(right.Submit(FeatureIntent(right, "venom", target: 3)).Accepted, "右 World 独立施加周期 Buff");
             left.Advance(); right.Advance();
             Equal(94, left.ReadSnapshot().GetActor(3).Hp, "左 World 周期通过当前索引写入当前列表");
             Equal(94, right.ReadSnapshot().GetActor(3).Hp, "右 World 独立执行首跳");
@@ -763,25 +840,25 @@ namespace ATFramework.Battle.Tests
             var leftBeforeReject = Fingerprint(left.ReadSnapshot());
             Equal(BattleRejectCode.NotAwaitingDecision, left.Submit(BattleActionIntent.UseAbility(1, 1, "venom", targetActorId: 3)).RejectCode, "周期之间拒绝旧行动");
             Equal(leftBeforeReject, Fingerprint(left.ReadSnapshot()), "拒绝不接纳候选数据");
-            left.Advance(); left.Advance();
-            Equal(82, left.ReadSnapshot().GetActor(3).Hp, "多次推进接纳同一角色的后续状态变更");
-            Equal(0, left.ReadSnapshot().GetActor(3).Statuses.Count, "左 World 第一状态准确到期");
-            Equal(1, left.Advance().DecisionActorId.Value, "状态结束后恢复原就绪计划");
+            left.Advance(); left.Advance(); left.Advance();
+            Equal(82, left.ReadSnapshot().GetActor(3).Hp, "多次推进接纳同一角色的后续周期变更");
+            Equal(0, left.ReadSnapshot().GetActor(3).Buffs.Count, "左 World 第一周期准确到期");
+            Equal(1, left.Advance().DecisionActorId.Value, "周期结束后恢复原就绪计划");
             var second = left.Submit(FeatureIntent(left, "venom", target: 3, destination: P(0, 0)));
             Require(second.Accepted, "连续行动重新获取当前角色");
-            Equal(2L, second.Step.Snapshot.GetActor(3).Statuses[0].InstanceId, "状态序号跨多笔事务保留");
+            Equal(2L, second.Step.Snapshot.GetActor(3).Buffs[0].InstanceId, "Buff 序号跨多笔事务保留");
             Equal(26, second.Step.Snapshot.GetActor(1).Ep, "连续扣费累计到同一份当前数据");
             Equal(P(0, 0), second.Step.Snapshot.GetActor(1).Position, "后续移动不写入已抛弃的 Actor");
-            left.Advance(); left.Advance(); left.Advance(); left.Advance();
-            Require(left.Submit(FeatureIntent(left, "bolt", target: 3)).Accepted, "状态到期后仍可连续提交普通效果");
-            Equal(41, left.ReadSnapshot().GetActor(3).Hp, "两轮状态和普通伤害累计一致");
+            left.Advance(); left.Advance(); left.Advance(); left.Advance(); left.Advance();
+            Require(left.Submit(FeatureIntent(left, "bolt", target: 3)).Accepted, "周期到期后仍可连续提交普通效果");
+            Equal(41, left.ReadSnapshot().GetActor(3).Hp, "两轮周期和普通伤害累计一致");
             Equal(rightPaused, Fingerprint(right.ReadSnapshot()), "另一 World 暂停后不被连续事务污染");
             Equal(100, firstSnapshot.GetActor(3).Hp, "旧 Step 的 HP 快照保持首笔提交终态");
-            Equal(3, firstSnapshot.GetActor(3).Statuses[0].RemainingTicks, "旧 Step 的状态快照不随新事务递减");
-            Equal(3, first.Step.Batch.Events[first.Step.Batch.Events.Count - 1].After.Statuses[0].RemainingTicks,
-                "已交付批次中的 After 仍保持当时状态");
+            Equal(3, firstSnapshot.GetActor(3).Buffs[0].RemainingTicks, "旧 Step 的 Buff 快照不随新事务递减");
+            Equal(3, first.Step.Batch.Events[first.Step.Batch.Events.Count - 1].After.Buffs[0].RemainingTicks,
+                "已交付批次中的 After 仍保持当时周期状态");
             Equal(30, left.ReadSnapshot().GetActor(2).Hp, "左 World 盟友初态保留");
-            right.Advance(); right.Advance(); right.Advance();
+            right.Advance(); right.Advance(); right.Advance(); right.Advance();
             Require(right.Submit(FeatureIntent(right, "mend", target: 2)).Accepted, "右 World 可按自己的决策继续");
             Equal(65, right.ReadSnapshot().GetActor(2).Hp, "右 World 治疗独立落地");
             Equal(30, left.ReadSnapshot().GetActor(2).Hp, "右 World 治疗不跨场写入");
@@ -789,52 +866,55 @@ namespace ATFramework.Battle.Tests
 
         public static void C18_FailedCompletionPreservesCastAndExistingStatus()
         {
-            var handler = new StatusBurstHandler();
+            var handler = new StatusBurstHandler(faultAfterAt: 10);
             var abilities = new List<BattleAbilityDefinition>(BattleBuiltInAbilities.Create())
             {
                 new BattleAbilityDefinition("quick-poison", "快速毒印", new BattleTargetingDefinition(BattleTargetKind.SingleActor, range: 5),
-                    new BattleTimingDefinition(1), new[] { BattleEffectDefinition.ApplyStatus("poison", 2) }, 2),
+                    new BattleTimingDefinition(1), new[] { BattleEffectDefinition.FromSpec(new BattleApplyBuffSpec("poison")) }, 2,
+                    parameters: new BattleEffectParameters(stacks: 2)),
                 new BattleAbilityDefinition("cast-burst", "延迟事务压力", new BattleTargetingDefinition(BattleTargetKind.SingleActor, range: 5),
                     new BattleTimingDefinition(100, 10), new[] { BattleEffectDefinition.DirectDamage(7), new BattleEffectDefinition(handler.EffectId) }, 4)
             };
+            var poisonBuff = new BattleBuffDefinition("poison", BattleBuffDurationKind.FixedAt, durationAt: 30,
+                stackPolicy: BattleBuffStackPolicy.StackAndRefresh, maxLayers: 2,
+                tickIntervalAt: 10, tickCount: 3, tickEffects: new[] { BattleEffectDefinition.DirectDamage(3) });
             var definition = new BattleDefinition(new[]
             {
                 new ActorDefinition(1, "施法者", BattleTeam.Player, 100, 30, 20, 10, 3, 2, 100, 4, 2,
                     abilities: new[] { "quick-poison", "cast-burst" }),
                 new ActorDefinition(3, "敌人", BattleTeam.Enemy, 100, 0, 10, 0, 3, 2, 100, 4, 2)
-            }, abilities: abilities, statuses: new[] { new BattleStatusDefinition("poison", "中毒", 10, 3,
-                new[] { BattleEffectDefinition.DirectDamage(3) }, 2) });
+            }, abilities: abilities, features: new BattleFeatureSet(new BattleBuffCatalog(new[] { poisonBuff })));
             var initial = new BattleInitialSnapshot(definition, new[] { new ActorInitialState(1, P(0, 0), 100, 30, 0),
                 new ActorInitialState(3, P(2, 0), 100, 0, 1000) }, BattleOpening.FixedFixture);
             var registry = new BattleEffectRegistry(new[] { handler });
             var runtime = BattleRuntime.Create(initial, new TestSpace(), registry); runtime.Advance();
             var untouched = BattleRuntime.Create(initial, new TestSpace(), registry); untouched.Advance();
             var untouchedBefore = Fingerprint(untouched.ReadSnapshot());
-            Require(runtime.Submit(FeatureIntent(runtime, "quick-poison", target: 3)).Accepted, "先保留一个真实状态实例");
-            Equal(1L, runtime.Advance().At, "状态首跳前获得下一次行动");
+            Require(runtime.Submit(FeatureIntent(runtime, "quick-poison", target: 3)).Accepted, "先保留一个真实周期实例");
+            Equal(1L, runtime.Advance().At, "首跳前获得下一次行动");
             var cast = runtime.Submit(FeatureIntent(runtime, "cast-burst", target: 3, destination: P(1, 0)));
             Require(cast.Accepted, "延迟提交先接受扣费、移动和吟唱事实");
-            Equal(10L, runtime.Advance().At, "吟唱期间先完成原状态首跳");
+            Equal(10L, runtime.Advance().At, "吟唱期间先完成原周期首跳");
             var before = runtime.ReadSnapshot();
-            Equal(2, before.GetActor(3).Statuses[0].RemainingTicks, "故障前状态已通过另一事务递减");
+            Equal(2, before.GetActor(3).Buffs[0].RemainingTicks, "故障前周期已通过另一事务递减");
             var fault = runtime.Advance();
-            Equal(BattlePhase.Faulted, fault.Phase, "落地新增状态超限终止本场");
+            Equal(BattlePhase.Faulted, fault.Phase, "落地异常结果终止本场");
             Equal(before.At, fault.At, "失败不接纳落地AT");
             Equal(before.GetActor(1).CastingActionId, fault.Snapshot.GetActor(1).CastingActionId, "失败不泄漏已清除的吟唱");
             Equal(before.GetActor(1).CastResolveAt, fault.Snapshot.GetActor(1).CastResolveAt, "保留原吟唱截止AT");
             Equal(before.GetActor(1).Ep, fault.Snapshot.GetActor(1).Ep, "已接受起手扣费仍保留");
             Equal(before.GetActor(1).Position, fault.Snapshot.GetActor(1).Position, "已接受起手移动仍保留");
             Equal(before.GetActor(3).Hp, fault.Snapshot.GetActor(3).Hp, "落地前序直伤整体丢弃");
-            Equal(1, fault.Snapshot.GetActor(3).Statuses.Count, "落地新增实例整体丢弃并保留旧实例");
-            Equal(2, fault.Snapshot.GetActor(3).Statuses[0].RemainingTicks, "保留上次成功事务的状态次数");
-            Equal(20L, fault.Snapshot.GetActor(3).Statuses[0].NextTickAt.Value, "保留上次成功事务的周期AT");
+            Equal(1, fault.Snapshot.GetActor(3).Buffs.Count, "落地新增实例整体丢弃并保留旧实例");
+            Equal(2, fault.Snapshot.GetActor(3).Buffs[0].RemainingTicks, "保留上次成功事务的周期次数");
+            Equal(20L, fault.Snapshot.GetActor(3).Buffs[0].NextTickAt.Value, "保留上次成功事务的周期AT");
             Equal(before.LastActionId, fault.Snapshot.LastActionId, "失败不新增行动号");
             Equal(before.LastCreationSequence, fault.Snapshot.LastCreationSequence, "失败不泄漏新增排程序号");
             Equal(before.LastEventSequence + 1, fault.Snapshot.LastEventSequence, "失败只增加故障事实序号");
             Equal(before.LastBatchId + 1, fault.Snapshot.LastBatchId, "失败只发布一个故障批次");
             Equal(before.Timeline.Count, fault.Snapshot.Timeline.Count, "失败保留原有有效排程");
             Equal(11L, fault.Snapshot.Timeline[0].At, "被候选弹出的吟唱条目仍在权威数据中");
-            Equal(1, fault.Batch.Events.Count, "候选移动/伤害/状态事实都不能交付");
+            Equal(1, fault.Batch.Events.Count, "候选移动/伤害/周期事实都不能交付");
             Require(fault.Batch.Events[0].Payload is BattleFaultedPayload, "只交付故障事实");
             Equal(null, runtime.Advance().Batch, "故障之后不重复交付");
             Equal(untouchedBefore, Fingerprint(untouched.ReadSnapshot()), "失败也不污染使用同一定义和注册表的 World");
@@ -849,12 +929,38 @@ namespace ATFramework.Battle.Tests
 
         private sealed class StatusBurstHandler : IBattleEffectHandler
         {
+            private readonly long _faultAfterAt;
+            public StatusBurstHandler(long faultAfterAt = 0) => _faultAfterAt = faultAfterAt;
             public string EffectId => "status-burst";
             public void Validate(BattleEffectDefinition effect) { }
             public IReadOnlyList<BattleEffectOutcome> Resolve(BattleEffectContext context, BattleEffectDefinition effect)
             {
-                var outcomes = new List<BattleEffectOutcome>();
-                for (var index = 0; index < 33; index++) outcomes.Add(new BattleApplyStatusOutcome(context.Target.ActorId, "poison"));
+                if (context.At < _faultAfterAt)
+                {
+                    return new BattleEffectOutcome[] { new BattleApplyBuffOutcome(context.Target.ActorId, "poison") };
+                }
+
+                return new BattleEffectOutcome[]
+                {
+                    new BattleApplyBuffOutcome(context.Target.ActorId, "poison"),
+                    new BattleApplyBuffOutcome(context.Target.ActorId, "absent-buff-causes-atomic-fault")
+                };
+            }
+        }
+        private sealed class TickFailurePostProcessor : IBattleEffectPostProcessor<BattleDirectDamageSpec>
+        {
+            public void Validate(BattleDirectDamageSpec effect) { }
+            public IReadOnlyList<BattleEffectOutcome> Process(
+                BattleEffectContext context,
+                BattleDirectDamageSpec effect,
+                IReadOnlyList<BattleEffectOutcome> outcomes
+            )
+            {
+                if (context.At >= 10)
+                {
+                    throw new InvalidOperationException("只读扩展周期故障");
+                }
+
                 return outcomes;
             }
         }
@@ -880,21 +986,38 @@ namespace ATFramework.Battle.Tests
                 new BattleAbilityDefinition("mend", "治疗", new BattleTargetingDefinition(BattleTargetKind.SingleActor, BattleTargetRelation.Ally | BattleTargetRelation.Self, 5),
                     new BattleTimingDefinition(5), new[] { BattleEffectDefinition.Heal(35) }, 2),
                 new BattleAbilityDefinition("venom", "毒印", new BattleTargetingDefinition(BattleTargetKind.SingleActor, range: 5),
-                    new BattleTimingDefinition(100), new[] { BattleEffectDefinition.ApplyStatus("poison", 2) }, 2)
+                    new BattleTimingDefinition(100), new[] { BattleEffectDefinition.FromSpec(new BattleApplyBuffSpec("poison")) }, 2,
+                    parameters: new BattleEffectParameters(stacks: 2))
             };
             if (extra != null) { abilities.Add(extra); grants.Add(extra.AbilityId); }
-            var statusEffects = new List<BattleEffectDefinition> { BattleEffectDefinition.DirectDamage(3) };
-            if (faultTick) statusEffects.Add(new BattleEffectDefinition("tick-failure"));
+            var tickEffects = new List<BattleEffectDefinition> { BattleEffectDefinition.DirectDamage(3) };
+            if (faultTick) tickEffects.Add(new BattleEffectDefinition("tick-failure"));
+            var poisonBuff = new BattleBuffDefinition("poison", BattleBuffDurationKind.FixedAt, durationAt: 30,
+                stackPolicy: BattleBuffStackPolicy.StackAndRefresh, maxLayers: 2,
+                tickIntervalAt: 10, tickCount: 3, tickEffects: tickEffects);
             var actors = new[]
             {
                 new ActorDefinition(1, "施法者", BattleTeam.Player, 100, 30, 20, 10, 3, 2, 100, 4, 2, abilities: grants),
                 new ActorDefinition(2, "盟友", BattleTeam.Player, 100, 0, 10, 0, 3, 2, 100, 4, 2),
                 new ActorDefinition(3, "敌人", BattleTeam.Enemy, 100, 0, 10, 0, 3, 2, 100, 4, 2)
             };
-            var definition = new BattleDefinition(actors, abilities: abilities, statuses: new[] { new BattleStatusDefinition("poison", "中毒", 10, 3, statusEffects, 2) });
+            var definition = new BattleDefinition(actors, abilities: abilities, features: new BattleFeatureSet(new BattleBuffCatalog(new[] { poisonBuff })));
             var initial = new BattleInitialSnapshot(definition, new[] { new ActorInitialState(1, P(0, 0), 100, 30, 0),
                 new ActorInitialState(2, P(0, 3), 30, 0, 1000), new ActorInitialState(3, P(2, 0), enemyHp, 0, 1000) }, BattleOpening.FixedFixture);
             var runtime = BattleRuntime.Create(initial, new TestSpace(), registry); runtime.Advance(); return runtime;
+        }
+
+        private static IReadOnlyList<BattleAbilityDefinition> ReplaceAbility(
+            IReadOnlyList<BattleAbilityDefinition> source,
+            BattleAbilityDefinition replacement
+        )
+        {
+            var result = new List<BattleAbilityDefinition>(source.Count);
+            foreach (var item in source)
+            {
+                result.Add(item.AbilityId == replacement.AbilityId ? replacement : item);
+            }
+            return result;
         }
 
         public static string Fingerprint(BattleViewSnapshot snapshot)
@@ -906,10 +1029,10 @@ namespace ATFramework.Battle.Tests
             {
                 s.Append('|').Append(actor.ActorId).Append('/').Append(actor.Position).Append('/').Append(actor.Facing).Append('/').Append(actor.Hp).Append('/').Append(actor.Ep)
                     .Append('/').Append(actor.IsDefending).Append('/').Append(actor.ReadyAt).Append('/').Append(actor.CastingActionId).Append('/').Append(actor.CastResolveAt).Append('/').Append(actor.CastGroundTarget).Append('/').Append(actor.CastAbilityId);
-                foreach (var status in actor.Statuses) s.Append('/').Append(status.InstanceId).Append('/').Append(status.StatusId).Append('/').Append(status.SourceActorId)
-                    .Append('/').Append(status.Stacks).Append('/').Append(status.RemainingTicks).Append('/').Append(status.NextTickAt).Append('/').Append(status.ExpiresAt);
+                foreach (var buff in actor.Buffs) s.Append('/').Append(buff.InstanceId).Append('/').Append(buff.BuffId).Append('/').Append(buff.SourceActorId)
+                    .Append('/').Append(buff.Layers.Count).Append('/').Append(buff.RemainingTicks).Append('/').Append(buff.NextTickAt).Append('/').Append(buff.ExpiresAt);
             }
-            foreach (var entry in snapshot.Timeline) s.Append('|').Append(entry.At).Append('/').Append(entry.Kind).Append('/').Append(entry.ActorId).Append('/').Append(entry.CreationSequence).Append('/').Append(entry.ReadyGeneration).Append('/').Append(entry.ActionId).Append('/').Append(entry.StatusInstanceId);
+            foreach (var entry in snapshot.Timeline) s.Append('|').Append(entry.At).Append('/').Append(entry.Kind).Append('/').Append(entry.ActorId).Append('/').Append(entry.CreationSequence).Append('/').Append(entry.ReadyGeneration).Append('/').Append(entry.ActionId);
             return s.Append('|').Append(snapshot.Result?.Outcome).Append('|').Append(snapshot.Fault).ToString();
         }
         private static BattlePoint P(double x, double z) => new BattlePoint(x, z);

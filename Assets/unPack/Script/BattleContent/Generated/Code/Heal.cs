@@ -16,7 +16,6 @@ public sealed partial class Heal : Effect
 {
     public Heal(ByteBuf _buf)  : base(_buf) 
     {
-        Amount = _buf.ReadInt();
     }
 
     public static Heal DeserializeHeal(ByteBuf _buf)
@@ -24,7 +23,6 @@ public sealed partial class Heal : Effect
         return new Heal(_buf);
     }
 
-    public readonly int Amount;
    
     public const int __ID__ = 2245128;
     public override int GetTypeId() => __ID__;
@@ -37,7 +35,6 @@ public sealed partial class Heal : Effect
     public override string ToString()
     {
         return "{ "
-        + "amount:" + Amount + ","
         + "}";
     }
 }

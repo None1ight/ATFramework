@@ -140,39 +140,37 @@ namespace ATFramework.Battle.Tests
             Equal(admittedFingerprint, Fingerprint(admitted), "末次移除不改写非末次准入快照");
         }
 
-        /// <summary>
-        /// 旧 Status 的零伤害周期同样独立核对进度，末跳移除后仍保留旧事件观察值。
-        /// </summary>
+        /// <summary>有限周期 Independent Buff 的零伤害周期独立核对进度，末跳到期移除后仍保留旧事件观察值。</summary>
         public static void V05_CacheLegacyStatusTracksTickAndRemoval()
         {
             var rig = CacheLegacyRig();
             rig.Use("cache-legacy", 3);
             var before = rig.Actor(3);
             var beforeFingerprint = Fingerprint(before);
-            Equal(2, before.Statuses.Single().RemainingTicks, "旧状态施加后有两跳");
-            Equal<long?>(10, before.Statuses.Single().NextTickAt, "旧状态首次下跳在 AT10");
+            Equal(2, before.Buffs.Single().RemainingTicks, "有限周期 Buff 施加后有两跳");
+            Equal<long?>(10, before.Buffs.Single().NextTickAt, "有限周期 Buff 首次下跳在 AT10");
 
             rig.Until(10);
             var firstTick = rig.Actor(3);
-            Require(!ReferenceEquals(before, firstTick), "旧状态周期进度使角色视图失效");
-            Equal(before.Hp, firstTick.Hp, "旧状态零伤害不改变 HP");
-            Equal(before.AttributeRevision, firstTick.AttributeRevision, "旧状态不使用特性修订驱动失效");
-            Equal(1, firstTick.Statuses.Single().RemainingTicks, "旧状态首跳消费一个周期");
-            Equal<long?>(20, firstTick.Statuses.Single().NextTickAt, "旧状态下跳推进到 AT20");
+            Require(!ReferenceEquals(before, firstTick), "周期进度使角色视图失效");
+            Equal(before.Hp, firstTick.Hp, "零伤害不改变 HP");
+            Equal(before.AttributeRevision, firstTick.AttributeRevision, "周期进度不依赖特性修订驱动失效");
+            Equal(1, firstTick.Buffs.Single().RemainingTicks, "首跳消费一个周期");
+            Equal<long?>(20, firstTick.Buffs.Single().NextTickAt, "下跳推进到 AT20");
             var firstTickFingerprint = Fingerprint(firstTick);
-            Require(ReferenceEquals(firstTick, rig.Actor(3)), "旧状态进度稳定时复用视图");
+            Require(ReferenceEquals(firstTick, rig.Actor(3)), "周期进度稳定时复用视图");
 
             rig.Until(20);
             var removed = rig.Actor(3);
-            Require(!ReferenceEquals(firstTick, removed), "旧状态末跳移除使视图失效");
-            Equal(0, removed.Statuses.Count, "旧状态末跳后移除实例");
+            Require(!ReferenceEquals(firstTick, removed), "末跳到期移除使视图失效");
+            Equal(0, removed.Buffs.Count, "末跳到期后移除实例");
             Equal(before.Hp, removed.Hp, "末跳仍没有 HP 变化");
-            Equal(beforeFingerprint, Fingerprint(before), "旧状态周期没有改写施加时快照");
+            Equal(beforeFingerprint, Fingerprint(before), "周期推进没有改写施加时快照");
             Equal(firstTickFingerprint, Fingerprint(firstTick), "末跳移除没有改写首跳快照");
         }
 
         /// <summary>
-        /// 死亡清理撤销 Buff、旧状态、能力与规则，并重算属性；死亡前快照保持所有旧来源。
+        /// 死亡清理撤销 Buff、能力与规则，并重算属性；死亡前快照保持所有旧来源。
         /// </summary>
         public static void V06_CacheDeathClearsFeaturesAndPreservesLivingSnapshot()
         {
@@ -180,8 +178,7 @@ namespace ATFramework.Battle.Tests
             rig.Use("cache-prepare", 3);
             var before = rig.Actor(3);
             var beforeFingerprint = Fingerprint(before);
-            Equal(1, before.Buffs.Count, "死亡前持有 Buff");
-            Equal(1, before.Statuses.Count, "死亡前持有旧状态");
+            Equal(2, before.Buffs.Count, "死亡前持有全部 Buff");
             Equal(130, before.Attributes.Attack, "死亡前 Buff 提供攻击属性");
             Require(before.Tags.Contains("cache-life") && before.Abilities.Contains("cache-gift"), "死亡前具有标签及授予技能");
             Equal(1, before.ContextRules.Count, "死亡前具有 Buff 上下文规则");
@@ -192,7 +189,6 @@ namespace ATFramework.Battle.Tests
             Require(!dead.IsAlive && dead.Hp == 0 && dead.ReadyAt == null, "死亡视图清空可用排程");
             Require(dead.CastingActionId == null && !dead.IsDefending, "死亡后无吟唱或防御姿态");
             Equal(0, dead.Buffs.Count, "死亡清空 Buff");
-            Equal(0, dead.Statuses.Count, "死亡清空旧状态");
             Equal(0, dead.Tags.Count, "死亡撤销 Buff 标签");
             Require(!dead.Abilities.Contains("cache-gift"), "死亡撤销 Buff 授予的技能");
             Equal(0, dead.ContextRules.Count, "死亡撤销上下文规则");
@@ -226,32 +222,22 @@ namespace ATFramework.Battle.Tests
             Require(!ReferenceEquals(originalView, hpChanged), "Fork 的 HP 改变只替换本分支缓存");
             Equal(999, hpChanged.Hp, "本分支读取改变后的 HP");
             var hpChangedFingerprint = Fingerprint(hpChanged);
-            var status = ((IList)CacheReadField(changedActor, "Statuses"))[0];
-            CacheWriteField(status, "RemainingTicks", 1);
-            var statusCountChanged = CacheView(changedActor);
-            Require(!ReferenceEquals(hpChanged, statusCountChanged), "单独改变旧状态次数也使缓存失效");
-            Equal(1, statusCountChanged.Statuses.Single().RemainingTicks, "Fork 读取新的旧状态次数");
-            CacheWriteField(status, "NextTickAt", (long?)20);
-            var statusAtChanged = CacheView(changedActor);
-            Require(!ReferenceEquals(statusCountChanged, statusAtChanged), "单独改变旧状态下跳也使缓存失效");
-            Equal<long?>(20, statusAtChanged.Statuses.Single().NextTickAt, "Fork 读取新的旧状态下跳");
 
             var features = CacheReadField(changedActor, "Features");
             var buff = ((IList)CacheReadField(features, "Buffs"))[0];
             CacheWriteField(buff, "RemainingTicks", 1);
             var buffCountChanged = CacheView(changedActor);
-            Require(!ReferenceEquals(statusAtChanged, buffCountChanged), "单独改变 Buff 次数也使缓存失效");
-            Equal(1, buffCountChanged.Buffs.Single().RemainingTicks, "Fork 读取新的 Buff 次数");
+            Require(!ReferenceEquals(hpChanged, buffCountChanged), "单独改变 Buff 次数也使缓存失效");
+            Equal(1, buffCountChanged.Buffs[0].RemainingTicks, "Fork 读取新的 Buff 次数");
             CacheWriteField(buff, "NextTickAt", (long?)20);
             var buffAtChanged = CacheView(changedActor);
             Require(!ReferenceEquals(buffCountChanged, buffAtChanged), "单独改变 Buff 下跳也使缓存失效");
-            Equal<long?>(20, buffAtChanged.Buffs.Single().NextTickAt, "Fork 读取新的 Buff 下跳");
+            Equal<long?>(20, buffAtChanged.Buffs[0].NextTickAt, "Fork 读取新的 Buff 下跳");
             Equal(originalView.AttributeRevision, buffAtChanged.AttributeRevision, "进度隔离不依赖属性修订变化");
 
             Require(ReferenceEquals(originalView, CacheView(siblingActor)), "本分支变化不替换兄弟缓存");
             Require(ReferenceEquals(originalView, rig.Actor(3)), "本分支变化不替换权威缓存");
-            Equal(2, CacheView(siblingActor).Statuses.Single().RemainingTicks, "兄弟 Fork 保留旧状态次数");
-            Equal(2, CacheView(siblingActor).Buffs.Single().RemainingTicks, "兄弟 Fork 保留 Buff 次数");
+            Equal(2, CacheView(siblingActor).Buffs[0].RemainingTicks, "兄弟 Fork 保留 Buff 次数");
             Equal(hpChangedFingerprint, Fingerprint(hpChanged), "进度变化没有改写本分支较早发布的视图");
             Equal(originalFingerprint, Fingerprint(rig.Snapshot), "Fork 的全部变化未污染权威状态");
         }
@@ -314,19 +300,21 @@ namespace ATFramework.Battle.Tests
         }
 
         /// <summary>
-        /// 建立兼有旧状态与 Buff 周期的双角色夹具，保持零伤害周期以单独观察进度字段。
+        /// 建立兼有有限独立周期与常驻特性 Buff 的双角色夹具，保持零伤害周期以单独观察进度字段。
         /// </summary>
         private static Rig CacheLegacyRig()
         {
-            var legacy = new BattleStatusDefinition("cache-legacy-state", "缓存旧状态", 10, 2, new[] { Direct(0) });
+            var finitePeriodic = new BattleBuffDefinition("cache-finite-periodic", BattleBuffDurationKind.FixedAt, 20,
+                stackPolicy: BattleBuffStackPolicy.Independent, tickIntervalAt: 10, tickCount: 2,
+                tickEffects: new[] { Direct(0) });
             var buff = new BattleBuffDefinition("cache-life", tickIntervalAt: 10, tickCount: 2,
                 modifiers: new[] { Flat(BattleAttributeId.Attack, 30) }, tags: new[] { "cache-life" },
                 grantedAbilities: new[] { "cache-gift" }, tickEffects: new[] { Direct(0) },
                 contextRules: new[] { new BattleContextRule("cache-life-rule", 15000, abilityId: "cache-gift") });
             var abilities = new[]
             {
-                Ability("cache-legacy", Effect(new BattleApplyStatusSpec(legacy.StatusId))),
-                Ability("cache-prepare", new[] { Apply(buff.BuffId), Effect(new BattleApplyStatusSpec(legacy.StatusId)) }),
+                Ability("cache-legacy", Apply(finitePeriodic.BuffId)),
+                Ability("cache-prepare", new[] { Apply(buff.BuffId), Apply(finitePeriodic.BuffId) }),
                 Ability("cache-kill", Direct(1000)),
                 Ability("cache-gift", Direct(0)),
                 new BattleAbilityDefinition(BattleAbilityIds.Wait, "等待",
@@ -344,8 +332,8 @@ namespace ATFramework.Battle.Tests
                 new ActorInitialState(1, new BattlePoint(2, 0), 1000, 100, readyAt: 0),
                 new ActorInitialState(3, new BattlePoint(6, 0), 1000, 100, readyAt: 10000)
             };
-            var definition = new BattleDefinition(actors, version: "cache-view-tests", rules: new BattleRules(waitRecovery: 1),
-                abilities: abilities, statuses: new[] { legacy }, features: new BattleFeatureSet(new BattleBuffCatalog(new[] { buff })));
+            var definition = new BattleDefinition(actors, version: "cache-view-tests", rules: new BattleRules(),
+                abilities: abilities, features: new BattleFeatureSet(new BattleBuffCatalog(new[] { buff, finitePeriodic })));
             return new Rig(BattleRuntime.Create(new BattleInitialSnapshot(definition, states), new TestSpace()));
         }
 

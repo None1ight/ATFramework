@@ -1,16 +1,15 @@
 {
   "Workbooks": {
-    "Ability技能配置表.xlsx": "c7955bd0b3273b4ff8065ca4afdf3b26587a3ae64218a7d1ada05011a8e95470",
+    "Ability技能配置表.xlsx": "abaefcf0703e7f24ff65dd95bb84a23f1e25cb25249675693e033f9a5d073a7e",
     "ActorProfile角色档案配置表.xlsx": "a09fcef32114d12b94095d31579574c928624fab52cec1d3a2df8ef946071fc5",
     "Actor角色配置表.xlsx": "da725a0ed0c12c46ce8ce076871515524c29bf5f09c4eaef1b13a6f32f1e53de",
-    "BattleRules战斗规则配置表.xlsx": "12a925cf1f6158c39c51ac82f89ca914dffd3a50cef14b993f43398aca8eb475",
-    "Buff配置表.xlsx": "c36ba5e7c9fa90dedcd7b738232587b4c329acffcd1362f533a4670edb8e03f3",
+    "BattleRules战斗规则配置表.xlsx": "b4238f49de8437b02b3cc2f21faadb052d885346bc75452e25ca9d8e31d71972",
+    "Buff配置表.xlsx": "df1b5a1cc7dfe53faaf83126e655eecda2d76d081888dabddfc808a4fb831605",
     "ContextRule上下文规则配置表.xlsx": "fa1da9f65af30bfb07707bccf6501983c2c25df2eae27654deb26929ff9286c7",
     "Encounter战斗遭遇配置表.xlsx": "4ffe5905154f23e22ac4181c498f9db1d7cf6dd4921f1f3461e67079993da08e",
     "Modifier属性修改器配置表.xlsx": "0a091ca3543ccfc32dc0b0d84aed0f003aca76a54a7f45e03824a015dd222661",
-    "ReactionRule反应规则配置表.xlsx": "a2c05c3461f60cd496a8fc0d54fd0dac9f9cca8013e3a23655c2d209d9eacdc0",
-    "Relic遗物配置表.xlsx": "97ee97cffdbc68ff7d74b3d09a88ecf715dd7a570e6aebf90617147b557f6970",
-    "Spawn出场配置表.xlsx": "e6dd94b1d4291db7b50764b706d99055ecd8e9f05c184f506af7c92d4aa28bab",
-    "Status状态配置表.xlsx": "1bfac918b80f090c140db89cb5f42120b06c3d15a77aa0eae59fc4a7c9d4e27c"
+    "ReactionRule反应规则配置表.xlsx": "be6f21187d83e575b52fc2d3ffdcf851528a2c88c00823d3efda3b4d5f2e8a4c",
+    "Relic遗物配置表.xlsx": "4f974efddb99a6f921a5c973b5c54b3c1ce15111b212252693d9e9607fbd23f5",
+    "Spawn出场配置表.xlsx": "e6dd94b1d4291db7b50764b706d99055ecd8e9f05c184f506af7c92d4aa28bab"
   }
 }

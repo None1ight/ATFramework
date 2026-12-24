@@ -28,6 +28,11 @@ public sealed partial class ReactionRuleRecord : Luban.BeanBase
         Priority = _buf.ReadInt();
         OncePerRoot = _buf.ReadBool();
         RadiusMeters = _buf.ReadDouble();
+        BaseValue = _buf.ReadInt();
+        ScaleBp = _buf.ReadInt();
+        Stacks = _buf.ReadInt();
+        CooldownMode = _buf.ReadString();
+        CooldownSignal = _buf.ReadString();
     }
 
     public static ReactionRuleRecord DeserializeReactionRuleRecord(ByteBuf _buf)
@@ -36,53 +41,73 @@ public sealed partial class ReactionRuleRecord : Luban.BeanBase
     }
 
     /// <summary>
-    /// 反应规则 ID
+    /// id
     /// </summary>
     public readonly string Id;
     /// <summary>
-    /// 触发事件类型
+    /// eventKind
     /// </summary>
     public readonly string EventKind;
     /// <summary>
-    /// 触发条件
+    /// condition
     /// </summary>
     public readonly Condition Condition;
     /// <summary>
-    /// 触发概率（BP，10000=100%）
+    /// probabilityBp
     /// </summary>
     public readonly int ProbabilityBp;
     /// <summary>
-    /// 最多触发次数
+    /// maximumCount
     /// </summary>
     public readonly int MaximumCount;
     /// <summary>
-    /// 触发冷却时间（逻辑 AT）
+    /// 逻辑 AT
     /// </summary>
     public readonly long CooldownAt;
     /// <summary>
-    /// 效果目标选择方式
+    /// target
     /// </summary>
     public readonly string Target;
     /// <summary>
-    /// 触发时执行的效果列表
+    /// effects
     /// </summary>
     public readonly System.Collections.Generic.List<Effect> Effects;
     /// <summary>
-    /// 是否允许继续触发反应链
+    /// allowChain
     /// </summary>
     public readonly bool AllowChain;
     /// <summary>
-    /// 规则优先级
+    /// priority
     /// </summary>
     public readonly int Priority;
     /// <summary>
-    /// 每个根事件是否只触发一次
+    /// oncePerRoot
     /// </summary>
     public readonly bool OncePerRoot;
     /// <summary>
-    /// 范围半径（米）
+    /// 米
     /// </summary>
     public readonly double RadiusMeters;
+    /// <summary>
+    /// baseValue
+    /// </summary>
+    public readonly int BaseValue;
+    /// <summary>
+    /// scaleBp
+    /// </summary>
+    public readonly int ScaleBp;
+    /// <summary>
+    /// stacks
+    /// </summary>
+    public readonly int Stacks;
+    /// <summary>
+    /// cooldownMode
+    /// </summary>
+    public readonly string CooldownMode;
+    /// <summary>
+    /// cooldownSignal
+    /// </summary>
+    public readonly string CooldownSignal;
    
     public const int __ID__ = -994880106;
     public override int GetTypeId() => __ID__;
@@ -108,6 +133,11 @@ public sealed partial class ReactionRuleRecord : Luban.BeanBase
         + "priority:" + Priority + ","
         + "oncePerRoot:" + OncePerRoot + ","
         + "radiusMeters:" + RadiusMeters + ","
+        + "baseValue:" + BaseValue + ","
+        + "scaleBp:" + ScaleBp + ","
+        + "stacks:" + Stacks + ","
+        + "cooldownMode:" + CooldownMode + ","
+        + "cooldownSignal:" + CooldownSignal + ","
         + "}";
     }
 }

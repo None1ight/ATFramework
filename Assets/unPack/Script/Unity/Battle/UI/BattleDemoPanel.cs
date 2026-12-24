@@ -113,10 +113,10 @@ namespace ATFramework.Unity.Battle.UI
                 {
                     if (count++ >= 8) break;
                     text.Append(entry.Kind == BattleTimelineKind.CastComplete ? "◇ " :
-                        entry.Kind == BattleTimelineKind.StatusTick || entry.Kind == BattleTimelineKind.BuffTick ? "＊ " : "· ")
+                        entry.Kind == BattleTimelineKind.BuffTick ? "＊ " : "· ")
                         .Append(snapshot.GetActor(entry.ActorId).Definition.DisplayName).Append("\n  ")
                         .Append(entry.At).Append(entry.Kind == BattleTimelineKind.CastComplete ? "  吟唱完成\n" :
-                            entry.Kind == BattleTimelineKind.StatusTick || entry.Kind == BattleTimelineKind.BuffTick ? "  状态生效\n" :
+                            entry.Kind == BattleTimelineKind.BuffTick ? "  Buff 生效\n" :
                             entry.Kind == BattleTimelineKind.BuffExpire ? "  Buff 到期\n" : "  就绪\n");
                 }
                 Timeline.text = text.ToString();
@@ -304,9 +304,6 @@ namespace ATFramework.Unity.Battle.UI
                 }
 
                 stateLabel.text = state +
-                    string.Concat(actor.Statuses.Select(status => " [" +
-                        (controller?.Snapshot?.Definition.GetStatus(status.StatusId).DisplayName ?? status.StatusId) +
-                        (status.Stacks > 1 ? "×" + status.Stacks : "") + "]")) +
                     string.Concat(actor.Buffs.Select(buff => " [" + buff.BuffId +
                         (buff.Layers.Count > 1 ? "×" + buff.Layers.Count : "") + "]"));
                 stateLabel.color = !actor.IsAlive ? EnemyTimelineTint : CurrentTimelineTint;

@@ -70,10 +70,6 @@ namespace ATFramework.Battle
         /// 本场时间轴条目的递增创建序号；同 AT、同种类、同 ActorId 时用作最后排序键。
         /// </summary>
         internal long CreationSequence;
-        /// <summary>
-        /// 本场状态实例 ID 的递增来源；每次施加状态分配新 ID，移除后不复用旧实例身份。
-        /// </summary>
-        internal long StatusSequence;
         /// <summary>本场 Buff 实例单调序号；候选失败时随副本丢弃。</summary>
         internal long BuffSequence;
         /// <summary>本场反应绑定单调序号，与 Buff 身份分开分配。</summary>
@@ -127,7 +123,6 @@ namespace ATFramework.Battle
                 EventSequence = EventSequence,
                 DecisionSequence = DecisionSequence,
                 CreationSequence = CreationSequence,
-                StatusSequence = StatusSequence,
                 BuffSequence = BuffSequence,
                 BindingSequence = BindingSequence,
                 CombatFactSequence = CombatFactSequence,

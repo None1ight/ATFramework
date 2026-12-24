@@ -50,13 +50,13 @@ namespace ATFramework.Tests.BattleDemo
                 asset.FireballRadius = 5;
                 Assert.That(frozen.Actors[1].MovementBudget, Is.EqualTo(4));
                 Assert.That(frozen.Actors[1].Speed, Is.EqualTo(90));
-                Assert.That(frozen.Rules.FireballEp, Is.EqualTo(12));
-                Assert.That(frozen.Rules.FireballRadius, Is.EqualTo(2.5));
+                Assert.That(frozen.GetAbility(BattleAbilityIds.Fireball).EpCost, Is.EqualTo(12));
+                Assert.That(frozen.GetAbility(BattleAbilityIds.Fireball).Targeting.Radius, Is.EqualTo(2.5));
                 var fresh = asset.CaptureDefinition();
                 Assert.That(fresh.Actors[1].MovementBudget, Is.EqualTo(9));
                 Assert.That(fresh.Actors[1].Speed, Is.EqualTo(130));
-                Assert.That(fresh.Rules.FireballEp, Is.EqualTo(3));
-                Assert.That(fresh.Rules.FireballRadius, Is.EqualTo(5));
+                Assert.That(fresh.GetAbility(BattleAbilityIds.Fireball).EpCost, Is.EqualTo(3));
+                Assert.That(fresh.GetAbility(BattleAbilityIds.Fireball).Targeting.Radius, Is.EqualTo(5));
                 Assert.That(fresh.Actors[0].Radius, Is.EqualTo(0.35));
             }
             finally { Object.DestroyImmediate(asset); }

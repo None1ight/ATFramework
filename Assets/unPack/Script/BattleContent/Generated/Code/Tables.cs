@@ -16,7 +16,6 @@ public partial class Tables
     public TbActor TbActor {get; }
     public TbActorProfile TbActorProfile {get; }
     public TbAbility TbAbility {get; }
-    public TbStatus TbStatus {get; }
     public TbSpawn TbSpawn {get; }
     public TbEncounter TbEncounter {get; }
     public TbBattleRules TbBattleRules {get; }
@@ -31,7 +30,6 @@ public partial class Tables
         TbActor = new TbActor(loader("tbactor"));
         TbActorProfile = new TbActorProfile(loader("tbactorprofile"));
         TbAbility = new TbAbility(loader("tbability"));
-        TbStatus = new TbStatus(loader("tbstatus"));
         TbSpawn = new TbSpawn(loader("tbspawn"));
         TbEncounter = new TbEncounter(loader("tbencounter"));
         TbBattleRules = new TbBattleRules(loader("tbbattlerules"));
@@ -48,7 +46,6 @@ public partial class Tables
         TbActor.ResolveRef(this);
         TbActorProfile.ResolveRef(this);
         TbAbility.ResolveRef(this);
-        TbStatus.ResolveRef(this);
         TbSpawn.ResolveRef(this);
         TbEncounter.ResolveRef(this);
         TbBattleRules.ResolveRef(this);

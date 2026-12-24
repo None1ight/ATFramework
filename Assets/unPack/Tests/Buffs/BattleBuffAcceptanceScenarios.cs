@@ -12,18 +12,20 @@ namespace ATFramework.Battle.Tests
     /// </summary>
     public static partial class BattleBuffScenarios
     {
-        /// <summary>旧状态与新 Buff 的单层周期共同消费上下文承伤倍率，包含零伤害与增伤。</summary>
+        /// <summary>独立与叠层周期 Buff 共同消费上下文承伤倍率，包含零伤害与增伤且不暴击。</summary>
         public static void E02_LegacyStatusAndBuffTicksShareContextMultipliers()
         {
-            var status = new BattleStatusDefinition("legacy-poison", "旧中毒", 10, 1, new[] { Direct(10) });
-            var buff = new BattleBuffDefinition("buff-poison", tickIntervalAt: 10, tickCount: 1,
+            var independent = new BattleBuffDefinition("independent-poison", BattleBuffDurationKind.FixedAt, 10,
+                stackPolicy: BattleBuffStackPolicy.Independent, tickIntervalAt: 10, tickCount: 1,
+                tickEffects: new[] { Direct(10) });
+            var stacked = new BattleBuffDefinition("buff-poison", tickIntervalAt: 10, tickCount: 1,
                 tickEffects: new[] { Direct(10) });
             foreach (var multiplier in new[] { 0, 5000, 15000 })
             {
-                foreach (var legacy in new[] { false, true })
+                foreach (var isIndependent in new[] { false, true })
                 {
-                    var effect = legacy ? Effect(new BattleApplyStatusSpec(status.StatusId)) : Apply(buff.BuffId);
-                    var rig = Create(new[] { buff }, new[] { Ability("poison", effect) }, statuses: new[] { status },
+                    var buff = isIndependent ? independent : stacked;
+                    var rig = Create(new[] { buff }, new[] { Ability("poison", Apply(buff.BuffId)) },
                         contributions: new[]
                         {
                             Contribution(3, "incoming", contextRules: new[]
@@ -34,23 +36,25 @@ namespace ATFramework.Battle.Tests
                     rig.Use("poison", 3);
                     rig.Until(10);
                     var damage = rig.Facts.Single(fact => fact.Kind == BattleCombatFactKind.Damage);
-                    Equal(multiplier / 1000, damage.RequestedAmount, "两种周期入口使用同一上下文倍率");
+                    Equal(multiplier / 1000, damage.RequestedAmount, "两种周期 Buff 使用同一上下文倍率");
                     Equal(1000 - multiplier / 1000, rig.Actor(3).Hp, "上下文结果真实落地");
                     Require(!damage.IsCritical, "周期不会因为公共倍率入口引入暴击");
                 }
             }
         }
 
-        /// <summary>保留旧状态的减防和 Stacks 运算顺序，只在最终请求伤害应用一次上下文倍率。</summary>
+        /// <summary>三层周期 Buff 保留减防与逐层聚合顺序，只在最终请求伤害应用一次上下文倍率且不暴击。</summary>
         public static void E02_LegacyStatusKeepsStacksFormulaAndDoesNotCrit()
         {
-            var status = new BattleStatusDefinition("legacy-stacks", "旧叠层", 10, 1,
-                new[] { Direct(10), Physical(), Effect(new BattleMagicDamageSpec()) }, maxStacks: 3);
-            var rig = Create(Array.Empty<BattleBuffDefinition>(), new[]
+            var buff = new BattleBuffDefinition("stacked-periodic", BattleBuffDurationKind.FixedAt, 10,
+                stackPolicy: BattleBuffStackPolicy.StackAndRefresh, maxLayers: 3,
+                tickIntervalAt: 10, tickCount: 1,
+                tickEffects: new[] { Direct(10), Physical(), Effect(new BattleMagicDamageSpec()) });
+            var rig = Create(new[] { buff }, new[]
             {
-                Ability("poison", Effect(new BattleApplyStatusSpec(status.StatusId, 3))),
+                Ability("poison", Apply(buff.BuffId), parameters: new BattleEffectParameters(stacks: 3)),
                 Ability("other", Direct(1))
-            }, defense: 20, statuses: new[] { status }, contributions: new[]
+            }, defense: 20, contributions: new[]
             {
                 Contribution(1, "outgoing", new[] { Flat(BattleAttributeId.CritRate, 10000) }, contextRules: new[]
                 {
@@ -63,13 +67,13 @@ namespace ATFramework.Battle.Tests
                 })
             });
             rig.Use("poison", 3);
-            Equal(3, rig.Actor(3).Statuses.Single().Stacks, "旧状态仍以 Stacks 保存层数");
+            Equal(3, rig.Actor(3).Buffs.Single().Layers.Count, "叠层周期 Buff 保存三层");
             rig.Until(10);
             var damage = rig.Facts.Where(fact => fact.Kind == BattleCombatFactKind.Damage).ToArray();
-            Equal("22,180,225", string.Join(",", damage.Select(fact => fact.RequestedAmount)),
-                "先保留旧直接／物理／魔法公式和三层，再统一乘 1.5×0.5 并向下取整");
-            Require(damage.All(fact => !fact.IsCritical), "即使来源满暴击，旧周期也不新增暴击和随机抽样");
-            Equal(573, rig.Actor(3).Hp, "三项最终请求真实落地");
+            Equal("21,180,225", string.Join(",", damage.Select(fact => fact.RequestedAmount)),
+                "每层分别结算直接／物理／魔法公式并应用 1.5×0.5 向下取整后再聚合三层");
+            Require(damage.All(fact => !fact.IsCritical), "即使来源满暴击，周期也不新增暴击和随机抽样");
+            Equal(574, rig.Actor(3).Hp, "三项最终请求真实落地");
         }
 
         /// <summary>周期事实以结构化字段追踪实例，独立实例不依赖路径字符串区分。</summary>
@@ -155,25 +159,24 @@ namespace ATFramework.Battle.Tests
         /// <summary>控制效果事件也直接传递反应来源，移除和释放事件区分操作来源与目标实例。</summary>
         public static void E04_PublicControlEventsKeepReactionOrigin()
         {
-            var status = new BattleStatusDefinition("tracked-status", "旧状态", 10, 1, new[] { Direct(1) });
             var rule = new BattleReactionRule("controls", BattleReactionTrigger.DamageDealt, BattleReactionTarget.Self,
                 new[]
                 {
-                    Effect(new BattleDefendSpec()), Effect(new BattleApplyStatusSpec(status.StatusId)), Apply("created"),
+                    Effect(new BattleDefendSpec()), Apply("created"),
                     Effect(new BattleRemoveBuffSpec(buffId: "removed")), Effect(new BattleReleaseSourceSpec("control-source"))
                 });
             var rig = Create(new[] { new BattleBuffDefinition("created"), new BattleBuffDefinition("removed") }, new[]
             {
                 Ability("hit", Direct(10)), Ability("prepare", Apply("removed"))
-            }, statuses: new[] { status }, contributions: new[]
+            }, contributions: new[]
             {
                 Contribution(1, "control-source", reactions: new[] { rule })
             });
             rig.Use("prepare", 1);
             var result = rig.Use("hit", 3);
             var changes = result.Step.Batch.Events.Where(item => item.Payload is BattleDefenseChangedPayload
-                || item.Payload is BattleStatusChangedPayload || item.Payload is BattleBuffChangedPayload).ToArray();
-            Equal(5, changes.Length, "反应真实产生防御、旧状态、施加、移除与释放五种事件");
+                || item.Payload is BattleBuffChangedPayload).ToArray();
+            Equal(4, changes.Length, "反应真实产生防御、施加、移除与释放四种事件");
             var buffFact = result.Step.Batch.CombatFacts.Single(fact => fact.Kind == BattleCombatFactKind.BuffApplied);
             foreach (var item in changes)
             {

@@ -118,30 +118,6 @@ namespace ATFramework.Battle
         }
     }
 
-    /// <summary>引用本场有限状态定义的过渡配置（将于 Phase 4 随旧 BattleStatus 收拢移除）。</summary>
-    public sealed class BattleApplyStatusSpec : BattleEffectSpec
-    {
-        /// <summary>本场状态目录中的稳定定义 ID，与一次施加产生的实例编号不同。</summary>
-        public string StatusId
-        {
-            get;
-        }
-
-        /// <summary>本次效果或状态实例的层数；必须为正，状态上限由对应定义约束。</summary>
-        public int Stacks
-        {
-            get;
-        }
-
-        /// <summary>保存状态目录 ID 与请求层数；引用存在性和最大层数由准备校验确认。</summary>
-        public BattleApplyStatusSpec(string statusId, int stacks = 1)
-            : base(BattleEffectIds.ApplyStatus)
-        {
-            StatusId = statusId;
-            Stacks = stacks;
-        }
-    }
-
     /// <summary>旧标量入口与内置纯行为 Spec 的映射助手；只转换行为模板，具体数值走宿主或内联参数包。</summary>
     internal static class BattleBuiltInEffectSpecs
     {
@@ -160,8 +136,6 @@ namespace ATFramework.Battle
                     return new BattleHealSpec();
                 case BattleEffectIds.Defend:
                     return new BattleDefendSpec();
-                case BattleEffectIds.ApplyStatus:
-                    return new BattleApplyStatusSpec(effect.StatusId, effect.Stacks);
                 default:
                     return null;
             }
@@ -202,7 +176,7 @@ namespace ATFramework.Battle
             }
         }
 
-        /// <summary>将状态 Spec 的过渡字段投影到兼容属性；数值类 Spec 已剥离硬编码数值，返回默认值。</summary>
+        /// <summary>内置纯行为 Spec 已剥离硬编码数值，旧兼容投影返回默认值。</summary>
         internal static void Project(
             BattleEffectSpec spec,
             out int amount,
@@ -217,11 +191,6 @@ namespace ATFramework.Battle
             denominator = 1;
             statusId = null;
             stacks = 1;
-            if (spec is BattleApplyStatusSpec status)
-            {
-                statusId = status.StatusId;
-                stacks = status.Stacks;
-            }
         }
 
         /// <summary>确认 Spec 的 ID 与精确内置类型配对；只有这种类型化输入可安全交给旧 handler。</summary>
@@ -245,8 +214,7 @@ namespace ATFramework.Battle
                 BattleEffectIds.MagicDamage,
                 BattleEffectIds.DirectDamage,
                 BattleEffectIds.Heal,
-                BattleEffectIds.Defend,
-                BattleEffectIds.ApplyStatus
+                BattleEffectIds.Defend
             })
             {
                 if (BuiltInType(id) == specType && id != effectId)
@@ -271,8 +239,6 @@ namespace ATFramework.Battle
                     return typeof(BattleHealSpec);
                 case BattleEffectIds.Defend:
                     return typeof(BattleDefendSpec);
-                case BattleEffectIds.ApplyStatus:
-                    return typeof(BattleApplyStatusSpec);
                 default:
                     return null;
             }

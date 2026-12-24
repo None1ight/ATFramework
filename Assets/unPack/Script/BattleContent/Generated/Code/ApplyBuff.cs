@@ -18,7 +18,6 @@ public sealed partial class ApplyBuff : Effect
     {
         BuffId = _buf.ReadString();
         BuffId_Ref = null;
-        Stacks = _buf.ReadInt();
     }
 
     public static ApplyBuff DeserializeApplyBuff(ByteBuf _buf)
@@ -28,7 +27,6 @@ public sealed partial class ApplyBuff : Effect
 
     public readonly string BuffId;
     public BuffRecord BuffId_Ref;
-    public readonly int Stacks;
    
     public const int __ID__ = -72220479;
     public override int GetTypeId() => __ID__;
@@ -43,7 +41,6 @@ public sealed partial class ApplyBuff : Effect
     {
         return "{ "
         + "buffId:" + BuffId + ","
-        + "stacks:" + Stacks + ","
         + "}";
     }
 }

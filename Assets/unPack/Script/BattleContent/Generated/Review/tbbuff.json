@@ -6,9 +6,7 @@
     "maxStacks": 3,
     "mergeScope": "PerSource",
     "sourceRead": "SnapshotOnApply",
-    "mods": [
-      "attack.flat.10"
-    ],
+    "mods": [],
     "tags": [
       "empowered"
     ],
@@ -27,6 +25,21 @@
     "eventUses": 0,
     "blockedByTags": [
       "immune.fury"
+    ],
+    "durationMode": "TimelineTicks",
+    "durationSignal": "None",
+    "onApplyBaseValue": 0,
+    "onApplyScaleBp": 10000,
+    "onApplyStacks": 1,
+    "tickBaseValue": 0,
+    "tickScaleBp": 10000,
+    "inlineMods": [
+      {
+        "attribute": "Attack",
+        "operation": "Flat",
+        "value": 10,
+        "unit": "Integer"
+      }
     ]
   },
   {
@@ -45,8 +58,7 @@
     "onApply": [],
     "tick": [
       {
-        "$type": "DirectDamage",
-        "amount": 6
+        "$type": "DirectDamage"
       }
     ],
     "reactions": [],
@@ -59,7 +71,51 @@
     "eventUses": 0,
     "blockedByTags": [
       "immune.burn"
-    ]
+    ],
+    "durationMode": "TimelineTicks",
+    "durationSignal": "None",
+    "onApplyBaseValue": 0,
+    "onApplyScaleBp": 10000,
+    "onApplyStacks": 1,
+    "tickBaseValue": 6,
+    "tickScaleBp": 10000,
+    "inlineMods": []
+  },
+  {
+    "id": "sample.poison",
+    "durationAt": 90,
+    "intervalAt": 30,
+    "maxStacks": 2,
+    "mergeScope": "PerSource",
+    "sourceRead": "SnapshotOnApply",
+    "mods": [],
+    "tags": [
+      "demo.debuff"
+    ],
+    "grantAbilities": [],
+    "onApply": [],
+    "tick": [
+      {
+        "$type": "DirectDamage"
+      }
+    ],
+    "reactions": [],
+    "contextRules": [],
+    "durationKind": "FixedAt",
+    "stackPolicy": "Independent",
+    "exclusiveGroup": "",
+    "priority": 0,
+    "tickCount": 3,
+    "eventUses": 0,
+    "blockedByTags": [],
+    "durationMode": "TimelineTicks",
+    "durationSignal": "None",
+    "onApplyBaseValue": 0,
+    "onApplyScaleBp": 10000,
+    "onApplyStacks": 1,
+    "tickBaseValue": 6,
+    "tickScaleBp": 10000,
+    "inlineMods": []
   },
   {
     "id": "sample.retaliation",
@@ -87,7 +143,15 @@
     "priority": 0,
     "tickCount": 0,
     "eventUses": 0,
-    "blockedByTags": []
+    "blockedByTags": [],
+    "durationMode": "Infinite",
+    "durationSignal": "None",
+    "onApplyBaseValue": 0,
+    "onApplyScaleBp": 10000,
+    "onApplyStacks": 1,
+    "tickBaseValue": 0,
+    "tickScaleBp": 10000,
+    "inlineMods": []
   },
   {
     "id": "sample.vigor",
@@ -96,9 +160,7 @@
     "maxStacks": 1,
     "mergeScope": "PerSource",
     "sourceRead": "SnapshotOnApply",
-    "mods": [
-      "maxhp.flat.50"
-    ],
+    "mods": [],
     "tags": [
       "vigor"
     ],
@@ -113,7 +175,22 @@
     "priority": 0,
     "tickCount": 0,
     "eventUses": 0,
-    "blockedByTags": []
+    "blockedByTags": [],
+    "durationMode": "Infinite",
+    "durationSignal": "None",
+    "onApplyBaseValue": 0,
+    "onApplyScaleBp": 10000,
+    "onApplyStacks": 1,
+    "tickBaseValue": 0,
+    "tickScaleBp": 10000,
+    "inlineMods": [
+      {
+        "attribute": "MaxHp",
+        "operation": "Flat",
+        "value": 50,
+        "unit": "Integer"
+      }
+    ]
   },
   {
     "id": "demo.battlecry",
@@ -122,9 +199,7 @@
     "maxStacks": 3,
     "mergeScope": "PerSource",
     "sourceRead": "SnapshotOnApply",
-    "mods": [
-      "demo.attack.rate.30pct"
-    ],
+    "mods": [],
     "tags": [
       "demo.buff",
       "battlecry"
@@ -142,7 +217,22 @@
     "priority": 0,
     "tickCount": 0,
     "eventUses": 0,
-    "blockedByTags": []
+    "blockedByTags": [],
+    "durationMode": "TimelineTicks",
+    "durationSignal": "None",
+    "onApplyBaseValue": 0,
+    "onApplyScaleBp": 10000,
+    "onApplyStacks": 1,
+    "tickBaseValue": 0,
+    "tickScaleBp": 10000,
+    "inlineMods": [
+      {
+        "attribute": "Attack",
+        "operation": "AddRateBp",
+        "value": 3000,
+        "unit": "Bp"
+      }
+    ]
   },
   {
     "id": "demo.guard",
@@ -169,7 +259,15 @@
     "priority": 0,
     "tickCount": 0,
     "eventUses": 0,
-    "blockedByTags": []
+    "blockedByTags": [],
+    "durationMode": "TimelineTicks",
+    "durationSignal": "None",
+    "onApplyBaseValue": 0,
+    "onApplyScaleBp": 10000,
+    "onApplyStacks": 1,
+    "tickBaseValue": 0,
+    "tickScaleBp": 10000,
+    "inlineMods": []
   },
   {
     "id": "demo.thorns",
@@ -196,7 +294,15 @@
     "priority": 0,
     "tickCount": 0,
     "eventUses": 0,
-    "blockedByTags": []
+    "blockedByTags": [],
+    "durationMode": "TimelineTicks",
+    "durationSignal": "None",
+    "onApplyBaseValue": 0,
+    "onApplyScaleBp": 10000,
+    "onApplyStacks": 1,
+    "tickBaseValue": 0,
+    "tickScaleBp": 10000,
+    "inlineMods": []
   },
   {
     "id": "demo.regeneration",
@@ -214,8 +320,7 @@
     "onApply": [],
     "tick": [
       {
-        "$type": "Heal",
-        "amount": 8
+        "$type": "Heal"
       }
     ],
     "reactions": [],
@@ -226,7 +331,15 @@
     "priority": 0,
     "tickCount": 4,
     "eventUses": 0,
-    "blockedByTags": []
+    "blockedByTags": [],
+    "durationMode": "TimelineTicks",
+    "durationSignal": "None",
+    "onApplyBaseValue": 0,
+    "onApplyScaleBp": 10000,
+    "onApplyStacks": 1,
+    "tickBaseValue": 8,
+    "tickScaleBp": 10000,
+    "inlineMods": []
   },
   {
     "id": "demo.armorbreak",
@@ -235,9 +348,7 @@
     "maxStacks": 1,
     "mergeScope": "PerSource",
     "sourceRead": "SnapshotOnApply",
-    "mods": [
-      "demo.defense.rate.minus50pct"
-    ],
+    "mods": [],
     "tags": [
       "demo.debuff",
       "armorbroken"
@@ -253,7 +364,22 @@
     "priority": 0,
     "tickCount": 0,
     "eventUses": 0,
-    "blockedByTags": []
+    "blockedByTags": [],
+    "durationMode": "TimelineTicks",
+    "durationSignal": "None",
+    "onApplyBaseValue": 0,
+    "onApplyScaleBp": 10000,
+    "onApplyStacks": 1,
+    "tickBaseValue": 0,
+    "tickScaleBp": 10000,
+    "inlineMods": [
+      {
+        "attribute": "Defense",
+        "operation": "AddRateBp",
+        "value": -5000,
+        "unit": "Bp"
+      }
+    ]
   },
   {
     "id": "demo.weakness",
@@ -262,9 +388,7 @@
     "maxStacks": 1,
     "mergeScope": "PerSource",
     "sourceRead": "SnapshotOnApply",
-    "mods": [
-      "demo.attack.rate.minus30pct"
-    ],
+    "mods": [],
     "tags": [
       "demo.debuff",
       "weakened"
@@ -280,7 +404,22 @@
     "priority": 0,
     "tickCount": 0,
     "eventUses": 0,
-    "blockedByTags": []
+    "blockedByTags": [],
+    "durationMode": "TimelineTicks",
+    "durationSignal": "None",
+    "onApplyBaseValue": 0,
+    "onApplyScaleBp": 10000,
+    "onApplyStacks": 1,
+    "tickBaseValue": 0,
+    "tickScaleBp": 10000,
+    "inlineMods": [
+      {
+        "attribute": "Attack",
+        "operation": "AddRateBp",
+        "value": -3000,
+        "unit": "Bp"
+      }
+    ]
   },
   {
     "id": "demo.slow",
@@ -289,9 +428,7 @@
     "maxStacks": 1,
     "mergeScope": "PerSource",
     "sourceRead": "SnapshotOnApply",
-    "mods": [
-      "demo.speed.rate.minus30pct"
-    ],
+    "mods": [],
     "tags": [
       "demo.debuff",
       "slowed"
@@ -307,6 +444,21 @@
     "priority": 0,
     "tickCount": 0,
     "eventUses": 0,
-    "blockedByTags": []
+    "blockedByTags": [],
+    "durationMode": "TimelineTicks",
+    "durationSignal": "None",
+    "onApplyBaseValue": 0,
+    "onApplyScaleBp": 10000,
+    "onApplyStacks": 1,
+    "tickBaseValue": 0,
+    "tickScaleBp": 10000,
+    "inlineMods": [
+      {
+        "attribute": "Speed",
+        "operation": "AddRateBp",
+        "value": -3000,
+        "unit": "Bp"
+      }
+    ]
   }
 ]

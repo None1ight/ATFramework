@@ -390,14 +390,6 @@ namespace ATFramework.Battle
         {
             return new BattleEffectDefinition(BattleEffectIds.Defend);
         }
-
-        /// <summary>
-        /// 创建状态施加配置；引用的状态 ID 与层数上限在准备阶段统一校验。
-        /// </summary>
-        public static BattleEffectDefinition ApplyStatus(string statusId, int stacks = 1)
-        {
-            return new BattleEffectDefinition(BattleEffectIds.ApplyStatus, statusId: statusId, stacks: stacks);
-        }
     }
 
     /// <summary>一项能力的冻结配置；拥有目标、时间与有序效果列表，进入目录不代表已授予任何角色。</summary>
@@ -469,196 +461,52 @@ namespace ATFramework.Battle
         }
     }
 
-    /// <summary>按逻辑 AT 调度的有限周期状态定义；每次施加创建独立实例，不隐含刷新或合并规则。</summary>
-    public sealed class BattleStatusDefinition
-    {
-        /// <summary>本场状态目录中的稳定定义 ID，与一次施加产生的实例编号不同。</summary>
-        public string StatusId
-        {
-            get;
-        }
-        /// <summary>展示名称；不参与身份识别或规则分支。</summary>
-        public string DisplayName
-        {
-            get;
-        }
-        /// <summary>相邻周期的逻辑 AT 间隔；状态调度使用此值，不再按角色速度折算。</summary>
-        public long IntervalAt
-        {
-            get;
-        }
-        /// <summary>每个新状态实例的总周期次数，必须为有限正数。</summary>
-        public int TickCount
-        {
-            get;
-        }
-        /// <summary>单个状态实例允许的最大层数；多次施加仍创建独立实例。</summary>
-        public int MaxStacks
-        {
-            get;
-        }
-        /// <summary>每次周期按顺序执行的效果只读副本；禁止再次施加状态形成无界工作链。</summary>
-        public IReadOnlyList<BattleEffectDefinition> TickEffects
-        {
-            get;
-        }
-        /// <summary>状态周期效果使用的不可变宿主数值参数包（将于 Phase 4 随旧状态体系一并收拢至 Buff）。</summary>
-        public BattleEffectParameters TickParameters
-        {
-            get;
-        }
-
-        /// <summary>
-        /// 保存有限周期定义并复制效果列表；间隔、次数、层数及引用由开战准备阶段校验。
-        /// </summary>
-        public BattleStatusDefinition(
-            string statusId,
-            string displayName,
-            long intervalAt,
-            int tickCount,
-            IEnumerable<BattleEffectDefinition> tickEffects,
-            int maxStacks = 1,
-            BattleEffectParameters tickParameters = null
-        )
-        {
-            StatusId = statusId;
-            DisplayName = displayName ?? "";
-            IntervalAt = intervalAt;
-            TickCount = tickCount;
-            MaxStacks = maxStacks;
-            TickEffects = Frozen.Copy(tickEffects);
-            TickParameters = tickParameters ?? BattleEffectParameters.Empty;
-        }
-    }
-
-    /// <summary>一次状态实例的只读观察值；记录本场实例编号、目标和剩余周期，不作为可写运行态使用。</summary>
-    public sealed class BattleStatusSnapshot
-    {
-        /// <summary>本场每次施加产生的状态实例编号；不同施加可共享 StatusId，但实例编号不同。</summary>
-        public long InstanceId
-        {
-            get;
-        }
-        /// <summary>本场状态目录中的稳定定义 ID，与一次施加产生的实例编号不同。</summary>
-        public string StatusId
-        {
-            get;
-        }
-        /// <summary>本场效果来源角色 ID；状态周期可在来源死亡后继续引用它。</summary>
-        public int SourceActorId
-        {
-            get;
-        }
-        /// <summary>本场目标角色 ID，不是角色集合下标。</summary>
-        public int TargetActorId
-        {
-            get;
-        }
-        /// <summary>本次效果或状态实例的层数；必须为正，状态上限由对应定义约束。</summary>
-        public int Stacks
-        {
-            get;
-        }
-        /// <summary>本实例被施加的绝对逻辑 AT。</summary>
-        public long AppliedAt
-        {
-            get;
-        }
-        /// <summary>下一跳的绝对逻辑 AT；为空表示没有待执行的下一跳。</summary>
-        public long? NextTickAt
-        {
-            get;
-        }
-        /// <summary>本实例末跳对应的绝对逻辑 AT；末跳结算后才移除仍存在的实例。</summary>
-        public long ExpiresAt
-        {
-            get;
-        }
-        /// <summary>快照时尚未执行的周期次数，不包含已完成的跳数。</summary>
-        public int RemainingTicks
-        {
-            get;
-        }
-
-        /// <summary>
-        /// 捕获单个状态实例的当前调度信息；字段由状态组件提供，不保留可写状态引用。
-        /// </summary>
-        internal BattleStatusSnapshot(
-            long instanceId,
-            string statusId,
-            int sourceActorId,
-            int targetActorId,
-            int stacks,
-            long appliedAt,
-            long? nextTickAt,
-            long expiresAt,
-            int remainingTicks
-        )
-        {
-            InstanceId = instanceId;
-            StatusId = statusId;
-            SourceActorId = sourceActorId;
-            TargetActorId = targetActorId;
-            Stacks = stacks;
-            AppliedAt = appliedAt;
-            NextTickAt = nextTickAt;
-            ExpiresAt = expiresAt;
-            RemainingTicks = remainingTicks;
-        }
-    }
-
-    /// <summary>将旧四指令规则转换为通用能力目录；运行时统一通过效果处理器执行。</summary>
+    /// <summary>提供标准四指令的基础能力目录；运行时统一通过宿主参数化与纯行为效果处理器执行。</summary>
     public static class BattleBuiltInAbilities
     {
         /// <summary>
-        /// 按给定本场规则生成旧四指令的通用能力定义；未传规则时使用默认规则，不授予任何角色。
+        /// 生成标准四指令的通用能力定义（普攻/防御/待机/火球）；数值唯一归属能力自身，不依赖 BattleRules 重复字段。
         /// </summary>
-        public static IReadOnlyList<BattleAbilityDefinition> Create(BattleRules rules = null)
+        public static IReadOnlyList<BattleAbilityDefinition> Create(BattleRules unusedRules = null)
         {
-            rules = rules ?? new BattleRules();
             var self = new BattleTargetingDefinition(BattleTargetKind.Self, BattleTargetRelation.Self);
             return Frozen.Copy(
                 new[]
                 {
                     new BattleAbilityDefinition(
-                    BattleAbilityIds.Attack,
-                    "攻击",
-                    new BattleTargetingDefinition(BattleTargetKind.SingleActor, useActorAttackRange: true),
-                    new BattleTimingDefinition(rules.AttackRecovery),
-                    new[] { BattleEffectDefinition.FromSpec(new BattlePhysicalDamageSpec()) }
-                ),
-                    new BattleAbilityDefinition(
-                    BattleAbilityIds.Defend,
-                    "防御",
-                    self,
-                    new BattleTimingDefinition(rules.DefendRecovery),
-                    new[] { BattleEffectDefinition.FromSpec(new BattleDefendSpec()) }
-                ),
-                    new BattleAbilityDefinition(
-                    BattleAbilityIds.Wait,
-                    "待机",
-                    self,
-                    new BattleTimingDefinition(rules.WaitRecovery),
-                    Array.Empty<BattleEffectDefinition>()
-                ),
-                    new BattleAbilityDefinition(
-                    BattleAbilityIds.Fireball,
-                    "火球",
-                    new BattleTargetingDefinition(
-                        BattleTargetKind.GroundCircle,
-                        range: rules.FireballRange,
-                        radius: rules.FireballRadius
+                        BattleAbilityIds.Attack,
+                        "攻击",
+                        new BattleTargetingDefinition(BattleTargetKind.SingleActor, useActorAttackRange: true),
+                        new BattleTimingDefinition(100),
+                        new[] { BattleEffectDefinition.FromSpec(new BattlePhysicalDamageSpec()) }
                     ),
-                    new BattleTimingDefinition(rules.FireballRecovery, rules.FireballCast, true),
-                    new[] { BattleEffectDefinition.FromSpec(new BattleMagicDamageSpec()) },
-                    rules.FireballEp,
-                    parameters: new BattleEffectParameters(
-                        baseValue: rules.FireballBaseDamage,
-                        scaleBp: rules.FireballMagicDenominator > 0 && rules.FireballMagicNumerator >= 0
-                            ? BattleEffectParameters.ToScaleBp(rules.FireballMagicNumerator, rules.FireballMagicDenominator)
-                            : -1
+                    new BattleAbilityDefinition(
+                        BattleAbilityIds.Defend,
+                        "防御",
+                        self,
+                        new BattleTimingDefinition(60),
+                        new[] { BattleEffectDefinition.FromSpec(new BattleDefendSpec()) }
+                    ),
+                    new BattleAbilityDefinition(
+                        BattleAbilityIds.Wait,
+                        "待机",
+                        self,
+                        new BattleTimingDefinition(40),
+                        Array.Empty<BattleEffectDefinition>()
+                    ),
+                    new BattleAbilityDefinition(
+                        BattleAbilityIds.Fireball,
+                        "火球",
+                        new BattleTargetingDefinition(
+                            BattleTargetKind.GroundCircle,
+                            range: 6,
+                            radius: 2.5
+                        ),
+                        new BattleTimingDefinition(120, 50, true),
+                        new[] { BattleEffectDefinition.FromSpec(new BattleMagicDamageSpec()) },
+                        epCost: 12,
+                        parameters: new BattleEffectParameters(baseValue: 10, scaleBp: 12000)
                     )
-                )
                 }
             );
         }
@@ -677,14 +525,12 @@ namespace ATFramework.Battle
         public const string Heal = "heal";
         /// <summary>防御姿态处理器 ID。</summary>
         public const string Defend = "defend";
-        /// <summary>施加有限状态处理器 ID。</summary>
-        public const string ApplyStatus = "apply-status";
     }
 
-    /// <summary>交给效果处理器的只读本步输入；来源、目标和状态均为快照，状态写入与事件发布属于本场事务。</summary>
+    /// <summary>交给效果处理器的只读本步输入；来源、目标和参数均为不可变快照，状态写入与事件发布属于本场事务。</summary>
     public sealed class BattleEffectContext
     {
-        /// <summary>本次公式计算的来源角色快照；状态周期可能读取已经死亡的来源。</summary>
+        /// <summary>本次公式计算的来源角色快照；周期效果可能读取已经死亡的来源。</summary>
         public ActorViewSnapshot Source
         {
             get;
@@ -699,22 +545,16 @@ namespace ATFramework.Battle
         {
             get;
         }
-        /// <summary>触发效果的能力 ID；状态周期允许没有能力 ID。</summary>
+        /// <summary>触发效果的能力 ID；周期效果允许没有能力 ID。</summary>
         public string AbilityId
         {
             get;
         }
-        /// <summary>当前逻辑时间轴上的绝对 AT，不是帧数或秒。</summary>
+        /// <summary>当前逻辑时间轴上的主刻度，不是帧数或秒。</summary>
         public long At
         {
             get;
         }
-        /// <summary>触发本次周期的状态实例快照；直接能力效果时为空。</summary>
-        public BattleStatusSnapshot Status
-        {
-            get;
-        }
-
         /// <summary>驱动当前反应的已落地只读事实；普通能力及周期调用为空。</summary>
         public BattleCombatFact Trigger { get; }
 
@@ -730,7 +570,6 @@ namespace ATFramework.Battle
             BattleRules rules,
             string abilityId,
             long at,
-            BattleStatusSnapshot status = null,
             BattleCombatFact trigger = null,
             BattleEffectParameters parameters = null
         )
@@ -740,7 +579,6 @@ namespace ATFramework.Battle
             Rules = rules;
             AbilityId = abilityId;
             At = at;
-            Status = status;
             Trigger = trigger;
             Parameters = parameters ?? BattleEffectParameters.Empty;
         }
@@ -817,30 +655,6 @@ namespace ATFramework.Battle
         public BattleDefenseOutcome(int targetActorId, bool defending = true) : base(targetActorId)
         {
             Defending = defending;
-        }
-    }
-
-    /// <summary>对指定目标施加有限状态的请求；引用本场状态目录，并由运行时创建独立实例。</summary>
-    public sealed class BattleApplyStatusOutcome : BattleEffectOutcome
-    {
-        /// <summary>本场状态目录中的稳定定义 ID，与一次施加产生的实例编号不同。</summary>
-        public string StatusId
-        {
-            get;
-        }
-        /// <summary>本次效果或状态实例的层数；必须为正，状态上限由对应定义约束。</summary>
-        public int Stacks
-        {
-            get;
-        }
-
-        /// <summary>
-        /// 记录对目录状态的一次施加请求；运行时按层数创建独立状态实例。
-        /// </summary>
-        public BattleApplyStatusOutcome(int targetActorId, string statusId, int stacks = 1) : base(targetActorId)
-        {
-            StatusId = statusId;
-            Stacks = stacks;
         }
     }
 
@@ -1138,55 +952,6 @@ namespace ATFramework.Battle
                 ValidateEffects(ability.Effects, ability.Parameters, definition, registry, "Abilities[" + ability.AbilityId + "]");
             }
 
-            var statusIds = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var status in definition.Statuses)
-            {
-                Check(
-                    status != null && ValidId(status.StatusId) && statusIds.Add(status.StatusId),
-                    "Statuses: ID 非法或重复"
-                );
-                Check(
-                    status.IntervalAt > 0 && status.TickCount > 0 && status.TickCount <= MaxStatusTicks && status.MaxStacks > 0,
-                    "Statuses[" + status.StatusId + "]: 周期、次数或层数非法"
-                );
-                try
-                {
-                    _ = checked(status.IntervalAt * status.TickCount);
-                }
-                catch (OverflowException)
-                {
-                    throw new BattlePreparationException("Statuses[" + status.StatusId + "]: 到期 AT 溢出");
-                }
-
-                ValidateEffects(status.TickEffects, status.TickParameters, definition, registry, "Statuses[" + status.StatusId + "]");
-                for (var actorIndex = 0; actorIndex < definition.Actors.Count; actorIndex++)
-                {
-                    foreach (var effect in status.TickEffects)
-                    {
-                        ValidateMaximumAmount(
-                            effect,
-                            status.TickParameters,
-                            definition.Actors[actorIndex],
-                            status.MaxStacks,
-                            "Statuses[" + status.StatusId + "].TickEffects[" + effect.EffectId + "]",
-                            "Actors[" + actorIndex + "]"
-                        );
-                    }
-                }
-            }
-
-            // 仅支持有限周期工作，不允许状态再次施加状态而形成无界工作链。
-            foreach (var status in definition.Statuses)
-            {
-                foreach (var effect in status.TickEffects)
-                {
-                    Check(
-                        effect.EffectId != BattleEffectIds.ApplyStatus,
-                        "Statuses[" + status.StatusId + "]: 周期效果不能再次施加状态"
-                    );
-                }
-            }
-
             for (var actorIndex = 0; actorIndex < definition.Actors.Count; actorIndex++)
             {
                 var actor = definition.Actors[actorIndex];
@@ -1261,20 +1026,6 @@ namespace ATFramework.Battle
                     throw new BattlePreparationException(
                         path + ".Effects[" + effect.EffectId + "]: schema 校验失败: " + exception.Message
                     );
-                }
-
-                if (effect.EffectId == BattleEffectIds.ApplyStatus)
-                {
-                    BattleStatusDefinition found = null;
-                    foreach (var status in definition.Statuses)
-                    {
-                        if (status != null && status.StatusId == effect.StatusId)
-                        {
-                            found = status;
-                        }
-                    }
-
-                    Check(found != null && effect.Stacks <= found.MaxStacks, path + ".Effects: 状态缺失或层数超限");
                 }
             }
         }

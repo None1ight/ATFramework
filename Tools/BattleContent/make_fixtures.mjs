@@ -18,25 +18,22 @@ const workbookNames = {
   ReactionRule: 'ReactionRule反应规则配置表.xlsx',
   Relic: 'Relic遗物配置表.xlsx',
   Spawn: 'Spawn出场配置表.xlsx',
-  Status: 'Status状态配置表.xlsx',
 };
 const schema = await fs.readFile(path.join(projectRoot, 'Content/Battle/Schemas/battle.xml'), 'utf8');
 const fieldMap = new Map([...schema.matchAll(/<bean name="([^"]+)"[^>]*>([\s\S]*?)<\/bean>/g)]
   .map(match => [match[1], [...match[2].matchAll(/<var name="([^"]+)" type="([^"]+)"/g)].map(field => field[1])]));
 const cases = [
   bad('missing-ability', 'Structure', 'MissingReference', 'Actor', 'hero.mage', 'abilities[1]', 'abilities', 'attack,missing.ability'),
-  bad('missing-status', 'Structure', 'MissingReference', 'Ability', 'poison', 'effects[0].statusId', 'effects', 'ApplyStatus,missing.status,1'),
-  bad('missing-buff', 'Structure', 'MissingReference', 'Ability', 'burn', 'effects[0].buffId', 'effects', 'ApplyBuff,missing.buff,1'),
+  bad('missing-buff', 'Structure', 'MissingReference', 'Ability', 'burn', 'effects[0].buffId', 'effects', 'ApplyBuff,missing.buff'),
   bad('missing-remove-buff', 'Structure', 'MissingReference', 'Ability', 'remove.fury', 'effects[0].buffId', 'effects', 'RemoveBuff,missing.buff,"",""'),
   bad('empty-remove-selector', 'Adapter', 'InvalidBuffSelector', 'Ability', 'remove.fury', 'effects[0]', 'effects', 'RemoveBuff,"","",""'),
   bad('remove-buff-shape', 'Structure', 'InvalidBeanShape', 'Ability', 'remove.fury', 'effects[0]', 'effects', 'RemoveBuff,sample.fury'),
   bad('empty-template', 'Structure', 'MissingReference', 'Spawn', 'demo.h02', 'templateId', 'templateId', ''),
-  bad('unknown-effect', 'Structure', 'UnknownBean', 'Ability', 'bolt', 'effects[0].$type', 'effects', 'ScriptEffect,10'),
+  bad('unknown-effect', 'Structure', 'UnknownBean', 'Ability', 'bolt', 'effects[0].$type', 'effects', 'ScriptEffect'),
   bad('effect-shape', 'Structure', 'InvalidBeanShape', 'Ability', 'bolt', 'effects[0]', 'effects', 'DirectDamage,10,20'),
-  bad('effect-scalar', 'Structure', 'InvalidScalar', 'Ability', 'bolt', 'effects[0].amount', 'effects', 'DirectDamage,not-an-int'),
+  bad('effect-scalar', 'Structure', 'InvalidScalar', 'Ability', 'bolt', 'baseValue', 'baseValue', 'not-an-int'),
   bad('integer-overflow', 'Structure', 'InvalidScalar', 'Actor', 'hero.front', 'attack', 'attack', 2147483648),
   bad('invalid-enum', 'Structure', 'InvalidEnum', 'Ability', 'bolt', 'targetKind', 'targetKind', 'NoSuchTarget'),
-  bad('negative-status-interval', 'Adapter', 'InvalidAt', 'Status', 'sample.poison', 'intervalAt', 'intervalAt', -1),
   bad('negative-buff-interval', 'Adapter', 'InvalidAt', 'Buff', 'sample.burn', 'intervalAt', 'intervalAt', -1),
   bad('invalid-probability', 'Adapter', 'InvalidBasisPoints', 'ReactionRule', 'sample.crit.burn', 'probabilityBp', 'probabilityBp', 10001),
   bad('invalid-condition-bp', 'Adapter', 'InvalidBasisPoints', 'ReactionRule', 'sample.heal.on.hit', 'condition.thresholdBp', 'condition', 'ResourceThreshold,Hp,-1,Owner,After'),
@@ -49,7 +46,7 @@ const cases = [
   bad('unsupported-condition', 'Adapter', 'UnsupportedCondition', 'ContextRule', 'sample.burn.multiplier', 'condition.$type', 'condition', 'EventAmount,1'),
   bad('unsupported-any', 'Adapter', 'UnsupportedCondition', 'ContextRule', 'sample.burn.multiplier', 'condition.$type', 'condition', 'Any,Always,HasTag,burning,Target,Before,}'),
   bad('unsupported-not', 'Adapter', 'UnsupportedCondition', 'ContextRule', 'sample.burn.multiplier', 'condition.$type', 'condition', 'Not,Always'),
-  bad('unsupported-relic-entry', 'Adapter', 'UnsupportedRelicOnEnter', 'Relic', 'ember.charm.1', 'onEnter', 'onEnter', 'DirectDamage,1'),
+  bad('unsupported-relic-entry', 'Adapter', 'UnsupportedRelicOnEnter', 'Relic', 'ember.charm.1', 'onEnter', 'onEnter', 'DirectDamage'),
   bad('unsupported-heal-context', 'Adapter', 'UnsupportedContextRule', 'ContextRule', 'sample.burn.multiplier', 'healBp', 'healBp', 15000),
   bad('invalid-unit', 'Adapter', 'InvalidUnit', 'Modifier', 'movement.flat.1m', 'unit', 'unit', 'Integer'),
   {
@@ -69,7 +66,7 @@ const cases = [
   {
     id: 'designer-copy', success: true,
     copy: ['Ability', 'bolt', 'bolt.designer'],
-    edits: [['Ability', 'bolt.designer', 'name', '设计师复制直伤弹'], ['Ability', 'bolt.designer', 'effects', 'DirectDamage,13'],
+    edits: [['Ability', 'bolt.designer', 'name', '设计师复制直伤弹'], ['Ability', 'bolt.designer', 'baseValue', 13],
       ['Actor', 'hero.mage', 'abilities', 'attack,defend,wait,fireball,bolt,heal,poison,fury,burn,vigor,bolt.designer']],
   },
 ];

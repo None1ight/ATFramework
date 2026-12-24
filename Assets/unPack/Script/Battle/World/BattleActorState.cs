@@ -44,10 +44,6 @@ namespace ATFramework.Battle
         /// 当前待落地的吟唱；行动开始时建立，完成或死亡取消时清空，Fork 独立复制。
         /// </summary>
         internal BattlePendingCast Cast;
-        /// <summary>
-        /// 当前状态实例列表；状态组件增删和推进，死亡时移除全部实例，Fork 深复制每个元素。
-        /// </summary>
-        internal readonly List<BattleStatusState> Statuses = new List<BattleStatusState>();
         /// <summary>仅本 World 数据版本拥有的贡献、Buff 和反应状态，Fork 时深复制。</summary>
         internal BattleActorFeatureState Features = new BattleActorFeatureState();
         /// <summary>按贡献修订失效的属性缓存，不与候选副本共享可变数据。</summary>
@@ -83,11 +79,6 @@ namespace ATFramework.Battle
                 AttributeEvaluator = AttributeEvaluator,
                 CachedView = CachedView
             };
-            foreach (var status in Statuses)
-            {
-                copy.Statuses.Add(status.Copy());
-            }
-
             return copy;
         }
     }

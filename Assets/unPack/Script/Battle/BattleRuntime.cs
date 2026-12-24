@@ -26,10 +26,7 @@ namespace ATFramework.Battle
             ValidateAt(rules.InitialReadyBase, "Rules.InitialReadyBase");
             Check(FiniteNonnegative(rules.MovementAtPerMetre), "Rules.MovementAtPerMetre", "必须为有限非负数");
             Check(rules.DefenseDamageDivisor > 0, "Rules.DefenseDamageDivisor", "必须大于零");
-            if (definition.UsesLegacyAbilityCatalog)
-            {
-                BattleLegacyCompatibility.ValidateRules(rules);
-            }
+            Check(!string.IsNullOrWhiteSpace(rules.TimelineMode), "Rules.TimelineMode", "不能为空");
 
             var ids = new HashSet<int>();
             var teams = new HashSet<BattleTeam>();
@@ -58,10 +55,6 @@ namespace ATFramework.Battle
                     path + ".MovementBudget",
                     "与 Rules.MovementAtPerMetre 组合后的移动 AT 超出可折算区间"
                 );
-                if (definition.UsesLegacyAbilityCatalog)
-                {
-                    BattleLegacyCompatibility.ValidateActor(actor, rules, movementAt, path);
-                }
 
                 teams.Add(actor.Team);
             }

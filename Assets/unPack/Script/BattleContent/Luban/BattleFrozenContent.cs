@@ -38,8 +38,6 @@ namespace ATFramework.Battle.Content
         public string ContentHash { get; }
         /// <summary>冻结的能力定义，供所有遭遇按稳定 ID 引用。</summary>
         public IReadOnlyList<BattleAbilityDefinition> Abilities { get; }
-        /// <summary>冻结的旧 Status 定义，继续服务现有周期状态入口。</summary>
-        public IReadOnlyList<BattleStatusDefinition> Statuses { get; }
         /// <summary>按序号字符串比较排序的可用遭遇 ID。</summary>
         public IReadOnlyList<string> EncounterIds { get; }
         /// <summary>本次导出的完整来源坐标，包含多态效果与条件子字段。</summary>
@@ -55,7 +53,6 @@ namespace ATFramework.Battle.Content
         internal BattleFrozenContent(
             string contentHash,
             IEnumerable<BattleAbilityDefinition> abilities,
-            IEnumerable<BattleStatusDefinition> statuses,
             IDictionary<string, BattleInitialSnapshot> encounters,
             IEnumerable<BattleContentSource> sources,
             IDictionary<string, IReadOnlyDictionary<int, BattleContentActorIdentity>> identities,
@@ -72,7 +69,6 @@ namespace ATFramework.Battle.Content
             Buffs = buffs;
             Relics = new ReadOnlyCollection<BattleContentRelicLevel>(new List<BattleContentRelicLevel>(relics));
             Abilities = new ReadOnlyCollection<BattleAbilityDefinition>(new List<BattleAbilityDefinition>(abilities));
-            Statuses = new ReadOnlyCollection<BattleStatusDefinition>(new List<BattleStatusDefinition>(statuses));
             _encounters = new ReadOnlyDictionary<string, BattleInitialSnapshot>(
                 new Dictionary<string, BattleInitialSnapshot>(encounters));
             var encounterIds = new List<string>(encounters.Keys);

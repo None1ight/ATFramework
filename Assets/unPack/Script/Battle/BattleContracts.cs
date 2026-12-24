@@ -77,10 +77,8 @@ namespace ATFramework.Battle
     {
         /// <summary>吟唱完成工作；同 AT 时先于状态周期和角色就绪结算。</summary>
         CastComplete,
-        /// <summary>角色就绪工作；同 AT 时等待吟唱完成和状态周期先处理。</summary>
+        /// <summary>角色就绪工作；同 AT 时等待吟唱完成和 Buff 周期先处理。</summary>
         ActorReady,
-        /// <summary>有限状态周期工作；同 AT 时晚于吟唱完成、早于角色就绪。</summary>
-        StatusTick,
         BuffTick,
         BuffExpire
     }
@@ -160,12 +158,6 @@ namespace ATFramework.Battle
         Faulted,
         /// <summary>存活角色 HP 已按实际恢复量增加。</summary>
         Healed,
-        /// <summary>一次有限状态实例已施加。</summary>
-        StatusApplied,
-        /// <summary>有限状态的一次周期已执行。</summary>
-        StatusTicked,
-        /// <summary>有限状态实例已从目标移除。</summary>
-        StatusExpired,
         BuffChanged
     }
 
@@ -197,47 +189,13 @@ namespace ATFramework.Battle
     public sealed class BattleRules
     {
         /// <summary>普通开局生成角色首次就绪时间的基础 AT，按角色速度折算。</summary>
+        /// <summary>默认调度时间线模式标识（如 "AT"、"Round"）。</summary>
+        public string TimelineMode
+        {
+            get;
+        }
+        /// <summary>未显式指定 ReadyAt 时，AT 制开局基础就绪代价。</summary>
         public long InitialReadyBase
-        {
-            get;
-        }
-        /// <summary>旧普通攻击的基础恢复 AT。</summary>
-        public long AttackRecovery
-        {
-            get;
-        }
-        /// <summary>旧防御的基础恢复 AT。</summary>
-        public long DefendRecovery
-        {
-            get;
-        }
-        /// <summary>旧待机的基础恢复 AT。</summary>
-        public long WaitRecovery
-        {
-            get;
-        }
-        /// <summary>旧火球的基础吟唱 AT，与恢复阶段分别折算速度。</summary>
-        public long FireballCast
-        {
-            get;
-        }
-        /// <summary>旧火球的基础恢复 AT，与移动消耗相加后折算速度。</summary>
-        public long FireballRecovery
-        {
-            get;
-        }
-        /// <summary>旧火球接纳时扣除的 EP。</summary>
-        public int FireballEp
-        {
-            get;
-        }
-        /// <summary>旧火球圆心到行动位置的最大距离，单位米。</summary>
-        public double FireballRange
-        {
-            get;
-        }
-        /// <summary>旧火球的地面圆形范围半径，单位米。</summary>
-        public double FireballRadius
         {
             get;
         }
@@ -246,61 +204,26 @@ namespace ATFramework.Battle
         {
             get;
         }
-        /// <summary>旧火球公式中不乘魔攻倍率的固定伤害部分。</summary>
-        public int FireballBaseDamage
-        {
-            get;
-        }
-        /// <summary>旧火球魔攻倍率的非负分子。</summary>
-        public int FireballMagicNumerator
-        {
-            get;
-        }
-        /// <summary>旧火球魔攻倍率的正分母，整数除法按截断计算。</summary>
-        public int FireballMagicDenominator
-        {
-            get;
-        }
-        /// <summary>服从防御姿态的伤害除数；乘状态层数后再向上取整除法，伤害至少为 1。</summary>
+        /// <summary>服从防御姿态的伤害除数；向上取整除法，伤害至少为 1。</summary>
         public int DefenseDamageDivisor
         {
             get;
         }
 
         /// <summary>
-        /// 保存本场规则值；构造本身不校验，运行时准备阶段按使用的能力目录检查合法性。
+        /// 保存本场全局战斗规则；技能参数统一由 Ability 定义承载，不再在此重复配置。
         /// </summary>
         public BattleRules(
             long initialReadyBase = 100,
-            long attackRecovery = 100,
-            long defendRecovery = 60,
-            long waitRecovery = 40,
-            long fireballCast = 50,
-            long fireballRecovery = 120,
-            int fireballEp = 12,
-            double fireballRange = 6,
-            double fireballRadius = 2.5,
             double movementAtPerMetre = 10d,
-            int fireballBaseDamage = 10,
-            int fireballMagicNumerator = 12,
-            int fireballMagicDenominator = 10,
-            int defenseDamageDivisor = 2
+            int defenseDamageDivisor = 2,
+            string timelineMode = "AT"
         )
         {
             InitialReadyBase = initialReadyBase;
-            AttackRecovery = attackRecovery;
-            DefendRecovery = defendRecovery;
-            WaitRecovery = waitRecovery;
-            FireballCast = fireballCast;
-            FireballRecovery = fireballRecovery;
-            FireballEp = fireballEp;
-            FireballRange = fireballRange;
-            FireballRadius = fireballRadius;
             MovementAtPerMetre = movementAtPerMetre;
-            FireballBaseDamage = fireballBaseDamage;
-            FireballMagicNumerator = fireballMagicNumerator;
-            FireballMagicDenominator = fireballMagicDenominator;
             DefenseDamageDivisor = defenseDamageDivisor;
+            TimelineMode = string.IsNullOrWhiteSpace(timelineMode) ? "AT" : timelineMode;
         }
     }
 
@@ -470,35 +393,21 @@ namespace ATFramework.Battle
         {
             get;
         }
-        /// <summary>本场可引用的有限状态目录。</summary>
-        public IReadOnlyList<BattleStatusDefinition> Statuses
-        {
-            get;
-        }
-        /// <summary>构造时未传显式能力目录的标记，用于保留旧四指令准备诊断。</summary>
-        internal bool UsesLegacyAbilityCatalog
-        {
-            get;
-        }
-
         /// <summary>
-        /// 复制角色、能力和状态目录；缺省能力目录从本场规则生成，合法性由运行时创建前统一检查。
+        /// 复制角色、能力与特性目录；缺省能力目录使用标准四指令基础能力，合法性由运行时创建前统一检查。
         /// </summary>
         public BattleDefinition(
             IEnumerable<ActorDefinition> actors,
             string version = "demo-v0.1",
             BattleRules rules = null,
             IEnumerable<BattleAbilityDefinition> abilities = null,
-            IEnumerable<BattleStatusDefinition> statuses = null,
             BattleFeatureSet features = null
         )
         {
             Actors = Frozen.Copy(actors);
             Version = version ?? "";
             Rules = rules ?? new BattleRules();
-            UsesLegacyAbilityCatalog = abilities == null;
-            Abilities = Frozen.Copy(abilities ?? BattleBuiltInAbilities.Create(Rules));
-            Statuses = Frozen.Copy(statuses);
+            Abilities = Frozen.Copy(abilities ?? BattleBuiltInAbilities.Create());
             Features = features ?? BattleFeatureSet.Empty;
         }
 
@@ -520,23 +429,6 @@ namespace ATFramework.Battle
             }
 
             throw new KeyNotFoundException("Ability " + abilityId);
-        }
-
-        /// <summary>
-        /// 按稳定 ID 查找有限状态定义；返回定义而非某个施加实例。
-        /// </summary>
-        /// <exception cref="KeyNotFoundException">本场目录中不存在该 ID。</exception>
-        public BattleStatusDefinition GetStatus(string statusId)
-        {
-            foreach (var status in Statuses)
-            {
-                if (status != null && status.StatusId == statusId)
-                {
-                    return status;
-                }
-            }
-
-            throw new KeyNotFoundException("Status " + statusId);
         }
     }
 
@@ -1019,11 +911,6 @@ namespace ATFramework.Battle
         {
             get;
         }
-        /// <summary>角色当前有限状态实例的只读快照列表。</summary>
-        public IReadOnlyList<BattleStatusSnapshot> Statuses
-        {
-            get;
-        }
 
         /// <summary>本视图修订的有效属性；伤害、移动、射程和资源上限使用同一结果。</summary>
         public BattleAttributeValues Attributes { get; }
@@ -1039,7 +926,7 @@ namespace ATFramework.Battle
         public IReadOnlyList<BattleContextRule> ContextRules { get; }
 
         /// <summary>
-        /// 捕获角色当前事实并复制状态列表；不向消费者暴露运行态的写接口。
+        /// 捕获角色当前事实并复制不可变集合；不向消费者暴露运行态的写接口。
         /// </summary>
         internal ActorViewSnapshot(
             ActorDefinition definition,
@@ -1053,7 +940,6 @@ namespace ATFramework.Battle
             long? castResolveAt,
             BattlePoint? castGroundTarget,
             string castAbilityId = null,
-            IEnumerable<BattleStatusSnapshot> statuses = null,
             BattleAttributeValues attributes = null,
             IEnumerable<BattleBuffSnapshot> buffs = null,
             IEnumerable<string> tags = null,
@@ -1073,7 +959,6 @@ namespace ATFramework.Battle
             CastResolveAt = castResolveAt;
             CastGroundTarget = castGroundTarget;
             CastAbilityId = castAbilityId;
-            Statuses = Frozen.Copy(statuses);
             Attributes = attributes ?? BattleAttributeValues.FromDefinition(definition);
             Buffs = Frozen.Copy(buffs);
             Tags = Frozen.Copy(tags);

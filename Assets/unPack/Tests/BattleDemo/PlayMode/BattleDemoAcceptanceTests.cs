@@ -204,11 +204,11 @@ namespace ATFramework.Tests.BattleDemo
             Assert.That(demo.RetryBattle(), Is.True);
             Assert.That(demo.InvestigationRead, Is.True);
             Assert.That(demo.Session.InitialSnapshot, Is.SameAs(initial));
-            Assert.That(demo.Snapshot.Definition.Rules.FireballEp, Is.EqualTo(12));
+            Assert.That(demo.Snapshot.Definition.GetAbility(BattleAbilityIds.Fireball).EpCost, Is.EqualTo(12));
             Assert.That(demo.Snapshot.GetActor(2).Definition.MovementBudget, Is.EqualTo(4));
             demo.DebugResetDemo(); Assert.That(demo.InvestigationRead, Is.False);
             Assert.That(demo.DebugStartBattle(true), Is.True);
-            Assert.That(demo.Snapshot.Definition.Rules.FireballEp, Is.EqualTo(3));
+            Assert.That(demo.Snapshot.Definition.GetAbility(BattleAbilityIds.Fireball).EpCost, Is.EqualTo(3));
             Assert.That(demo.Snapshot.GetActor(2).Definition.MovementBudget, Is.EqualTo(9));
         }
 
@@ -260,7 +260,7 @@ namespace ATFramework.Tests.BattleDemo
         {
             var state = demo.Snapshot; var actor = state.GetActor(state.DecisionActorId.Value); var token = state.DecisionToken.Value;
             var targets = state.Actors.Where(a => a.IsAlive && a.Team != actor.Team).OrderBy(a => a.Hp).ThenBy(a => a.ActorId).ToArray();
-            if (actor.Definition.CanUseFireball && actor.Ep >= state.Definition.Rules.FireballEp)
+            if (actor.Definition.CanUseFireball && actor.Ep >= state.Definition.GetAbility(BattleAbilityIds.Fireball).EpCost)
                 foreach (var target in targets)
                 {
                     var cast = new BattleActionIntent(actor.ActorId, token, BattleCommandKind.Fireball, groundTarget: target.Position);

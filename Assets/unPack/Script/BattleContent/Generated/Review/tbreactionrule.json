@@ -15,14 +15,18 @@
     "target": "Self",
     "effects": [
       {
-        "$type": "Heal",
-        "amount": 2
+        "$type": "Heal"
       }
     ],
     "allowChain": false,
     "priority": 0,
     "oncePerRoot": true,
-    "radiusMeters": 0
+    "radiusMeters": 0,
+    "baseValue": 2,
+    "scaleBp": 10000,
+    "stacks": 1,
+    "cooldownMode": "TimelineTicks",
+    "cooldownSignal": "None"
   },
   {
     "id": "sample.crit.burn",
@@ -37,14 +41,18 @@
     "effects": [
       {
         "$type": "ApplyBuff",
-        "buffId": "sample.burn",
-        "stacks": 1
+        "buffId": "sample.burn"
       }
     ],
     "allowChain": false,
     "priority": 0,
     "oncePerRoot": true,
-    "radiusMeters": 0
+    "radiusMeters": 0,
+    "baseValue": 0,
+    "scaleBp": 10000,
+    "stacks": 1,
+    "cooldownMode": "TimelineTicks",
+    "cooldownSignal": "None"
   },
   {
     "id": "demo.thorns.on.hit",
@@ -58,13 +66,17 @@
     "target": "EventSource",
     "effects": [
       {
-        "$type": "DirectDamage",
-        "amount": 6
+        "$type": "DirectDamage"
       }
     ],
     "allowChain": false,
     "priority": 0,
     "oncePerRoot": true,
-    "radiusMeters": 0
+    "radiusMeters": 0,
+    "baseValue": 6,
+    "scaleBp": 10000,
+    "stacks": 1,
+    "cooldownMode": "TimelineTicks",
+    "cooldownSignal": "None"
   }
 ]

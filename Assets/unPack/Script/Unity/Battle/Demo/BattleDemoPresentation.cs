@@ -312,12 +312,6 @@ namespace ATFramework.Unity.Battle.Demo
                     if (actor != null) { actor.Apply(payload.After, false); actor.Play(CharacterMotion.Down, true); }
                 }) };
             });
-            registry.Register<BattleStatusChangedPayload>((context, payload) =>
-            {
-                context.RequireAfter(payload);
-                return new[] { new BattleDemoPlaybackStep(BattleDemoPlaybackPolicy.OtherActionPresentationSeconds,
-                    playback => playback.Feedback?.StatusChanged(payload)) };
-            });
             registry.Register<BattleEndedPayload>((context, payload) => new[]
             {
                 new BattleDemoPlaybackStep(BattleDemoPlaybackPolicy.BattleEndPresentationSeconds, playback =>

@@ -13,9 +13,6 @@ namespace ATFramework.Battle
         /// <summary>延迟技能吟唱落地。</summary>
         CastComplete,
 
-        /// <summary>旧有限状态周期触发（待 Phase 4 收拢）。</summary>
-        StatusTick,
-
         /// <summary>正式 Buff 周期触发。</summary>
         BuffTick,
 
@@ -67,7 +64,6 @@ namespace ATFramework.Battle
                     return Immediate;
                 case BattleTimelineEntryKind.CastComplete:
                     return CastComplete;
-                case BattleTimelineEntryKind.StatusTick:
                 case BattleTimelineEntryKind.BuffTick:
                     return PeriodicTick;
                 case BattleTimelineEntryKind.BuffExpire:
@@ -245,9 +241,6 @@ namespace ATFramework.Battle
                     break;
                 case BattleTimelineEntryKind.ActorReady:
                     legacyKind = BattleTimelineKind.ActorReady;
-                    break;
-                case BattleTimelineEntryKind.StatusTick:
-                    legacyKind = BattleTimelineKind.StatusTick;
                     break;
                 case BattleTimelineEntryKind.BuffTick:
                     legacyKind = BattleTimelineKind.BuffTick;

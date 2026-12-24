@@ -1168,7 +1168,7 @@ internal static class Program
         var bindings = actors.Sum(actor => actor.Features.Bindings.Count);
         var contributions = actors.Sum(actor => actor.Features.Contributions.Count);
         var cached = actors.Count(actor => actor.Features.CachedAttributes != null);
-        var statuses = actors.Sum(actor => actor.Statuses.Count);
+        var statuses = 0;
         var casts = actors.Count(actor => actor.Cast != null);
         var valid = data.Entries.Count(item => fixture.World.Get<BattleTimelineComponent>().IsValid(
             fixture.World.Read(), item));

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using ATFramework.Battle.Content.Generated;
@@ -16,7 +17,7 @@ namespace ATFramework.Battle.Content
         /// <summary>
         /// 标识适配器支持的配置语义，参与内容身份计算。
         /// </summary>
-        public const string ContractVersion = "battle-content-c01-buff-actor-v1";
+        public const string ContractVersion = "battle-content-c02-timeline-param-v2";
 
         /// <summary>
         /// 按无扩展名资源键读取身份和所有表，检查逐表摘要后一次性冻结；任何错误均拒绝整个目录。
@@ -105,7 +106,12 @@ namespace ATFramework.Battle.Content
             var abilities = new List<BattleAbilityDefinition>();
             foreach (var ability in tables.TbAbility.DataList)
             {
-                var abilityEffects = ConvertEffects(ability.Effects, out var abilityParameters);
+                var parameters = new BattleEffectParameters(
+                    ability.BaseValue,
+                    ability.ScaleBp,
+                    ability.Stacks,
+                    ParseExtraParams(ability.ExtraParams)
+                );
                 abilities.Add(new BattleAbilityDefinition(
                     ability.Id, ability.Name,
                     new BattleTargetingDefinition(
@@ -114,17 +120,7 @@ namespace ATFramework.Battle.Content
                         ability.RequiresLineOfSight, ability.RequireWalkableGround
                     ),
                     new BattleTimingDefinition(ability.RecoveryAt, ability.CastAt, ability.Delayed),
-                    abilityEffects, ability.EpCost, ability.PresentationKey, abilityParameters
-                ));
-            }
-
-            var statuses = new List<BattleStatusDefinition>();
-            foreach (var status in tables.TbStatus.DataList)
-            {
-                var statusEffects = ConvertEffects(status.Effects, out var statusParameters);
-                statuses.Add(new BattleStatusDefinition(
-                    status.Id, status.Name, status.IntervalAt, status.TickCount, statusEffects, status.MaxStacks,
-                    statusParameters
+                    ConvertEffects(ability.Effects), ability.EpCost, ability.PresentationKey, parameters
                 ));
             }
 
@@ -134,10 +130,10 @@ namespace ATFramework.Battle.Content
             {
                 var rule = tables.TbBattleRules.Get(encounter.RulesId);
                 var rules = new BattleRules(
-                    rule.InitialReadyBase, rule.AttackRecovery, rule.DefendRecovery, rule.WaitRecovery,
-                    rule.FireballCast, rule.FireballRecovery, rule.FireballEp, rule.FireballRangeMeters,
-                    rule.FireballRadiusMeters, rule.MovementAtPerMeter, rule.FireballBaseDamage,
-                    rule.FireballMagicNumerator, rule.FireballMagicDenominator, rule.DefenseDamageDivisor
+                    rule.InitialReadyBase,
+                    rule.MovementAtPerMeter,
+                    rule.DefenseDamageDivisor,
+                    rule.TimelineMode
                 );
                 var actors = new List<ActorDefinition>();
                 var states = new List<ActorInitialState>();
@@ -161,7 +157,7 @@ namespace ATFramework.Battle.Content
 
                 var featureSet = new BattleFeatureSet(features.Buffs, runSeed: (ulong)encounter.RunSeed,
                     encounterOrdinal: (uint)encounter.EncounterOrdinal, encounterId: encounter.Id);
-                var definition = new BattleDefinition(actors, contentHash, rules, abilities, statuses, featureSet);
+                var definition = new BattleDefinition(actors, contentHash, rules, abilities, featureSet);
                 try
                 {
                     BattleDefinitionValidator.Validate(definition);
@@ -179,142 +175,40 @@ namespace ATFramework.Battle.Content
             }
 
             return new BattleFrozenContent(
-                contentHash, abilities, statuses, encounters, sources, identities, features.Buffs, features.Relics,
+                contentHash, abilities, encounters, sources, identities, features.Buffs, features.Relics,
                 actorProfiles, ActorContentProfiles.FreezeCombatTemplates(tables)
             );
         }
 
         /// <summary>
-        /// 保持 Bean 定义顺序创建纯行为领域效果，并将旧表中的具体数值上移提取到宿主参数包；
-        /// Phase 4 升级配表后将直接读取宿主参数列。
+        /// 保持 Bean 定义顺序创建纯行为领域效果；具体数值统一来自宿主 BattleEffectParameters。
         /// </summary>
-        internal static IReadOnlyList<BattleEffectDefinition> ConvertEffects(
-            IReadOnlyList<Effect> effects,
-            out BattleEffectParameters parameters
-        )
+        internal static IReadOnlyList<BattleEffectDefinition> ConvertEffects(IReadOnlyList<Effect> effects)
         {
-            var result = new List<BattleEffectDefinition>();
-            var baseValue = 0;
-            var scaleBp = BattleEffectParameters.DefaultScaleBp;
-            var stacks = 1;
-            var usedBase = false;
-            var usedScale = false;
-            var usedStacks = false;
-            Dictionary<string, long> extra = null;
-
-            string AllocateExtra(string key, long value)
+            var result = new List<BattleEffectDefinition>(effects.Count);
+            foreach (var effect in effects)
             {
-                if (extra == null)
-                {
-                    extra = new Dictionary<string, long>(StringComparer.Ordinal);
-                }
-
-                extra[key] = value;
-                return key;
-            }
-
-            for (var index = 0; index < effects.Count; index++)
-            {
-                var effect = effects[index];
                 BattleEffectSpec spec;
                 switch (effect)
                 {
-                    case PhysicalDamage physical:
-                    {
-                        var vKey = !usedBase
-                            ? null
-                            : AllocateExtra("e" + index + ".value", physical.Amount);
-                        if (!usedBase)
-                        {
-                            baseValue = physical.Amount;
-                            usedBase = true;
-                        }
-
-                        var bp = BattleEffectParameters.ToScaleBp(physical.Numerator, physical.Denominator);
-                        var sKey = !usedScale
-                            ? null
-                            : AllocateExtra("e" + index + ".scale", bp);
-                        if (!usedScale)
-                        {
-                            scaleBp = bp;
-                            usedScale = true;
-                        }
-
-                        spec = new BattlePhysicalDamageSpec(vKey, sKey);
+                    case PhysicalDamage unused:
+                        spec = new BattlePhysicalDamageSpec();
                         break;
-                    }
-                    case MagicDamage magic:
-                    {
-                        var vKey = !usedBase
-                            ? null
-                            : AllocateExtra("e" + index + ".value", magic.Amount);
-                        if (!usedBase)
-                        {
-                            baseValue = magic.Amount;
-                            usedBase = true;
-                        }
-
-                        var bp = BattleEffectParameters.ToScaleBp(magic.Numerator, magic.Denominator);
-                        var sKey = !usedScale
-                            ? null
-                            : AllocateExtra("e" + index + ".scale", bp);
-                        if (!usedScale)
-                        {
-                            scaleBp = bp;
-                            usedScale = true;
-                        }
-
-                        spec = new BattleMagicDamageSpec(vKey, sKey);
+                    case MagicDamage unused:
+                        spec = new BattleMagicDamageSpec();
                         break;
-                    }
-                    case DirectDamage direct:
-                    {
-                        var vKey = !usedBase
-                            ? null
-                            : AllocateExtra("e" + index + ".value", direct.Amount);
-                        if (!usedBase)
-                        {
-                            baseValue = direct.Amount;
-                            usedBase = true;
-                        }
-
-                        spec = new BattleDirectDamageSpec(vKey);
+                    case DirectDamage unused:
+                        spec = new BattleDirectDamageSpec();
                         break;
-                    }
-                    case Heal heal:
-                    {
-                        var vKey = !usedBase
-                            ? null
-                            : AllocateExtra("e" + index + ".value", heal.Amount);
-                        if (!usedBase)
-                        {
-                            baseValue = heal.Amount;
-                            usedBase = true;
-                        }
-
-                        spec = new BattleHealSpec(vKey);
+                    case Heal unused:
+                        spec = new BattleHealSpec();
                         break;
-                    }
                     case Defend unused:
                         spec = new BattleDefendSpec();
                         break;
-                    case ApplyStatus status:
-                        spec = new BattleApplyStatusSpec(status.StatusId, status.Stacks);
-                        break;
                     case ApplyBuff buff:
-                    {
-                        var stKey = !usedStacks
-                            ? null
-                            : AllocateExtra("e" + index + ".stacks", buff.Stacks);
-                        if (!usedStacks)
-                        {
-                            stacks = buff.Stacks;
-                            usedStacks = true;
-                        }
-
-                        spec = new BattleApplyBuffSpec(buff.BuffId, stKey);
+                        spec = new BattleApplyBuffSpec(buff.BuffId);
                         break;
-                    }
                     case RemoveBuff remove:
                         spec = new BattleRemoveBuffSpec(remove.BuffId, remove.RequiredTag, remove.SourceKey);
                         break;
@@ -325,8 +219,38 @@ namespace ATFramework.Battle.Content
                 result.Add(BattleEffectDefinition.FromSpec(spec));
             }
 
-            parameters = new BattleEffectParameters(baseValue, scaleBp, stacks, extra);
             return new ReadOnlyCollection<BattleEffectDefinition>(result);
+        }
+
+        /// <summary>解析形如 "key1=10;key2=20" 的可选命名扩展参数串。</summary>
+        internal static Dictionary<string, long> ParseExtraParams(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return null;
+            }
+
+            var result = new Dictionary<string, long>(StringComparer.Ordinal);
+            foreach (var entry in text.Split(';'))
+            {
+                var trimmed = entry.Trim();
+                if (trimmed.Length == 0)
+                {
+                    continue;
+                }
+
+                var separator = trimmed.IndexOf('=');
+                if (separator <= 0 || separator >= trimmed.Length - 1)
+                {
+                    throw new FormatException("extraParams 项必须为 key=int64 格式: " + trimmed);
+                }
+
+                var key = trimmed.Substring(0, separator).Trim();
+                var rawValue = trimmed.Substring(separator + 1).Trim();
+                result[key] = long.Parse(rawValue, NumberStyles.Integer, CultureInfo.InvariantCulture);
+            }
+
+            return result;
         }
 
         /// <summary>
@@ -361,11 +285,18 @@ namespace ATFramework.Battle.Content
         /// <summary>
         /// 计算规范小写 SHA256，以便检查二进制与生成代码是否来自同一次导出。
         /// </summary>
-        private static string Hash(byte[] input)
+        private static string Hash(byte[] bytes)
         {
-            using (var algorithm = SHA256.Create())
+            using (var sha = SHA256.Create())
             {
-                return BitConverter.ToString(algorithm.ComputeHash(input)).Replace("-", "").ToLowerInvariant();
+                var digest = sha.ComputeHash(bytes);
+                var text = new StringBuilder(64);
+                foreach (var value in digest)
+                {
+                    text.Append(value.ToString("x2"));
+                }
+
+                return text.ToString();
             }
         }
     }

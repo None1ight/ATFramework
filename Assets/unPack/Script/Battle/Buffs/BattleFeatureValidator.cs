@@ -147,10 +147,6 @@ namespace ATFramework.Battle
                     {
                         definition.Features.Buffs.Get(remove.BuffId);
                     }
-                    else if (effect.Spec is BattleApplyStatusSpec status)
-                    {
-                        definition.GetStatus(status.StatusId);
-                    }
                 }
                 catch (Exception exception) when (!(exception is BattlePreparationException))
                 {

@@ -154,11 +154,6 @@ namespace ATFramework.Battle
             {
                 actors.SetDefense(context, outcome.TargetActorId, defense.Defending, abilityId, events, origin);
             }
-            else if (outcome is BattleApplyStatusOutcome status)
-            {
-                context.Get<BattleStatusComponent>().Apply(
-                    context, origin.SourceActorId ?? sourceId, outcome.TargetActorId, status, abilityId, events, origin);
-            }
             else if (outcome is BattleApplyBuffOutcome buff)
             {
                 appliedBuff = BattleFeatureRuntime.Apply(context, outcome.TargetActorId, buff, origin, events);
@@ -241,7 +236,6 @@ namespace ATFramework.Battle
             var listeners = BattleReactionRuntime.CaptureBefore(context);
             var ledger = BattleReactionRuntime.CaptureDeath(context.Data.ActorsById[targetId]);
             context.Get<BattleActorComponent>().ClearOnDeath(context, targetId, events);
-            context.Get<BattleStatusComponent>().RemoveAll(context, targetId, events);
             BattleFeatureRuntime.RemoveAll(context, targetId, events);
             context.SchedulePolicy.OnActorDied(new BattleScheduleExecutionContextAdapter(context, events), targetId);
             var after = context.Actor(targetId);

@@ -181,7 +181,6 @@ namespace ATFramework.Tests.BattleExtensions
                 target => new BattleEffectOutcome[] { new BattleHealOutcome(target, -1) },
                 target => new BattleEffectOutcome[] { new UnsupportedOutcome(target) },
                 target => new BattleEffectOutcome[] { new BattleApplyBuffOutcome(target, "absent") },
-                target => new BattleEffectOutcome[] { new BattleApplyStatusOutcome(target, "absent", 1) },
                 target => new BattleEffectOutcome[] { new BattleRemoveBuffOutcome(target, "") },
                 target => new BattleEffectOutcome[] { new BattleReleaseSourceOutcome(target, "") },
                 target => Enumerable.Range(0, 257).Select(index => (BattleEffectOutcome)new BattleDamageOutcome(target, 1)).ToArray()
@@ -247,12 +246,25 @@ namespace ATFramework.Tests.BattleExtensions
             Equal(992, tick.Snapshot.GetActor(3).Hp, "Tick 先 (7+3) 再乘 50%");
             Require(tick.Batch.CombatFacts.Single().BuffInstanceId.HasValue, "后处理保留 Tick 实例身份");
 
-            var status = new BattleStatusDefinition("old-poison", "旧中毒", 10, 1, new[] { Damage(7) }, maxStacks: 3);
-            var old = Ready(registry, new[] { Ability(BattleEffectDefinition.ApplyStatus("old-poison", 2)) },
-                features, new[] { status });
-            Require(old.Submit(Intent(old)).Accepted, "旧 Status 可施加");
-            var oldTick = old.Advance();
-            Equal(992, oldTick.Snapshot.GetActor(3).Hp, "旧 Stacks 先 7*2 后加3 再乘 50%");
+            var stackedFeatures = new BattleFeatureSet(new BattleBuffCatalog(new[]
+            {
+                new BattleBuffDefinition("stacked-poison", stackPolicy: BattleBuffStackPolicy.StackAndRefresh, maxLayers: 3,
+                    tickIntervalAt: 10, tickCount: 1, tickEffects: new[] { Damage(7) })
+            }), contributions: new[]
+            {
+                Contribution(3, contextRules: new[] { new BattleContextRule("half", 5000, incoming: true) })
+            });
+            var stacked = Ready(registry, new[]
+            {
+                new BattleAbilityDefinition("post.test", "后处理验证",
+                    new BattleTargetingDefinition(BattleTargetKind.SingleActor, BattleTargetRelation.Enemy, 6),
+                    new BattleTimingDefinition(recoveryAt: 100),
+                    new[] { BattleEffectDefinition.FromSpec(new BattleApplyBuffSpec("stacked-poison")) },
+                    parameters: new BattleEffectParameters(stacks: 2))
+            }, stackedFeatures);
+            Require(stacked.Submit(Intent(stacked)).Accepted, "多层周期 Buff 可施加");
+            var stackedTick = stacked.Advance();
+            Equal(990, stackedTick.Snapshot.GetActor(3).Hp, "两层周期 Buff 分别经后处理 (7+3)*2=20 再乘 50% 落地 10 伤害");
         }
 
         public static void EventAmountReactionSharesPipelineAndAttribution()
@@ -367,16 +379,16 @@ namespace ATFramework.Tests.BattleExtensions
         }
 
         private static BattleRuntime Ready(BattleEffectRegistry registry, IEnumerable<BattleAbilityDefinition> abilities,
-            BattleFeatureSet features = null, IEnumerable<BattleStatusDefinition> statuses = null, bool includeBuiltIns = true)
+            BattleFeatureSet features = null, bool includeBuiltIns = true)
         {
-            var runtime = Create(registry, abilities, features, new OpenSpace(), statuses, includeBuiltIns);
+            var runtime = Create(registry, abilities, features, new OpenSpace(), includeBuiltIns);
             runtime.Advance();
             Require(runtime.ReadSnapshot().DecisionToken.HasValue, "首个决策可用");
             return runtime;
         }
 
         private static BattleRuntime Create(BattleEffectRegistry registry, IEnumerable<BattleAbilityDefinition> abilities,
-            BattleFeatureSet features, OpenSpace space, IEnumerable<BattleStatusDefinition> statuses = null, bool includeBuiltIns = true)
+            BattleFeatureSet features, OpenSpace space, bool includeBuiltIns = true)
         {
             var catalog = includeBuiltIns ? BattleBuiltInAbilities.Create().ToList() : new List<BattleAbilityDefinition>();
             catalog.AddRange(abilities);
@@ -386,7 +398,7 @@ namespace ATFramework.Tests.BattleExtensions
                     abilities: catalog.Select(item => item.AbilityId)),
                 new ActorDefinition(3, "Enemy", BattleTeam.Enemy, 1000, 0, 20, 0, 5, 4, 100, 5, 5,
                     abilities: includeBuiltIns ? null : new[] { "post.test" })
-            }, abilities: catalog, statuses: statuses, features: features);
+            }, abilities: catalog, features: features);
             return BattleRuntime.Create(new BattleInitialSnapshot(definition, new[]
             {
                 new ActorInitialState(1, new BattlePoint(0, 0), 40, 60),

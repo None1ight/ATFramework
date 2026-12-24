@@ -99,13 +99,40 @@ namespace ATFramework.Application
 
                 hasChange = true;
                 var attributeScore = CompareAttributes(before.Attributes, after.Attributes, out var attributesChanged);
-                if (!attributesChanged && HasGrowth(before.Buffs, after.Buffs))
+                if (!attributesChanged && HasGrowth(before.Buffs, after.Buffs, candidate.Snapshot.Definition.Features.Buffs, out var harmfulGrowth))
                 {
-                    attributeScore = 1;
+                    attributeScore = harmfulGrowth ? -1 : 1;
                 }
                 score += before.Team == candidate.Actor.Team ? attributeScore : -attributeScore;
             }
             return score;
+        }
+
+        /// <summary>识别纯周期伤害类减益 Buff（如中毒、灼烧），使其对敌方获得正估值而非被误判为有益增益。</summary>
+        private static bool IsHarmfulPeriodicBuff(BattleBuffDefinition definition)
+        {
+            if (definition == null || definition.TickEffects.Count == 0)
+            {
+                return false;
+            }
+
+            var hasDamage = false;
+            var hasHeal = false;
+            foreach (var effect in definition.TickEffects)
+            {
+                if (effect.EffectId == BattleEffectIds.PhysicalDamage
+                    || effect.EffectId == BattleEffectIds.MagicDamage
+                    || effect.EffectId == BattleEffectIds.DirectDamage)
+                {
+                    hasDamage = true;
+                }
+                else if (effect.EffectId == BattleEffectIds.Heal)
+                {
+                    hasHeal = true;
+                }
+            }
+
+            return hasDamage && !hasHeal;
         }
 
         /// <summary>比较实际有效值的方向，避免整数溢出以及把 BP、米与资源上限直接相加。</summary>
@@ -194,13 +221,15 @@ namespace ATFramework.Application
         }
 
         /// <summary>识别实际新增实例、追加层或恢复次数；纯时长刷新不获得默认分，避免满层 Buff 反复抢占行动。</summary>
-        private static bool HasGrowth(IReadOnlyList<BattleBuffSnapshot> before, IReadOnlyList<BattleBuffSnapshot> after)
+        private static bool HasGrowth(
+            IReadOnlyList<BattleBuffSnapshot> before,
+            IReadOnlyList<BattleBuffSnapshot> after,
+            BattleBuffCatalog catalog,
+            out bool harmfulOnly)
         {
-            if (after.Count > before.Count)
-            {
-                return true;
-            }
-
+            var grew = false;
+            var anyBeneficial = false;
+            var anyHarmful = false;
             foreach (var current in after)
             {
                 BattleBuffSnapshot previous = null;
@@ -221,10 +250,19 @@ namespace ATFramework.Application
                     || (previous.RemainingUses >= 0
                         && (current.RemainingUses < 0 || current.RemainingUses > previous.RemainingUses)))
                 {
-                    return true;
+                    grew = true;
+                    if (IsHarmfulPeriodicBuff(catalog.Get(current.BuffId)))
+                    {
+                        anyHarmful = true;
+                    }
+                    else
+                    {
+                        anyBeneficial = true;
+                    }
                 }
             }
-            return false;
+            harmfulOnly = grew && anyHarmful && !anyBeneficial;
+            return grew;
         }
 
         /// <summary>使用定义与结构化来源的稳定键识别同类贡献，不依赖 Replace 分配的新实例号。</summary>
@@ -258,33 +296,6 @@ namespace ATFramework.Application
                     score += (friendly ? 1 : -1) * (double)Math.Min(target.Attributes.MaxHp - target.Hp, heal.Amount);
                 else if (outcome is BattleDefenseOutcome defense)
                     score += friendly && defense.Defending && !target.IsDefending ? 1 : 0;
-                else if (outcome is BattleApplyStatusOutcome status)
-                    score += ScoreStatus(candidate, target, status);
-            }
-            return score;
-        }
-
-        private static double ScoreStatus(BattleAbilityCandidate candidate, ActorViewSnapshot target, BattleApplyStatusOutcome applied)
-        {
-            foreach (var active in target.Statuses)
-                if (active.StatusId == applied.StatusId) return 0;
-            var status = candidate.Snapshot.Definition.GetStatus(applied.StatusId);
-            var friendly = target.Team == candidate.Actor.Team;
-            double score = 0;
-            // 结合宿主参数包估计声明了直接数值的周期伤害/治疗；不复制核心物理和魔法公式。
-            foreach (var tick in status.TickEffects)
-            {
-                var valueKey = tick.Spec is BattleDirectDamageSpec directSpec
-                    ? directSpec.ValueKey
-                    : tick.Spec is BattleHealSpec healSpec
-                        ? healSpec.ValueKey
-                        : null;
-                var amount = status.TickParameters != null && (status.TickParameters.BaseValue > 0 || !string.IsNullOrEmpty(valueKey))
-                    ? status.TickParameters.ResolveBaseValue(valueKey)
-                    : tick.Amount;
-                var total = (double)amount * status.TickCount * applied.Stacks;
-                if (tick.EffectId == BattleEffectIds.DirectDamage) score += (friendly ? -1 : 1) * Math.Min(target.Hp, total);
-                else if (tick.EffectId == BattleEffectIds.Heal) score += (friendly ? 1 : -1) * Math.Min(target.Attributes.MaxHp - target.Hp, total);
             }
             return score;
         }
@@ -380,12 +391,6 @@ namespace ATFramework.Application
                 var target = candidate.Snapshot.GetActor(outcome.TargetActorId);
                 if (outcome is BattleDamageOutcome damage && damage.Amount > 0 && target.Hp > 0 && target.Team != candidate.Actor.Team) return true;
                 if (outcome is BattleHealOutcome heal && heal.Amount > 0 && target.Hp < target.Attributes.MaxHp && target.Team == candidate.Actor.Team) return true;
-                if (outcome is BattleApplyStatusOutcome status)
-                {
-                    var present = false;
-                    foreach (var active in target.Statuses) if (active.StatusId == status.StatusId) { present = true; break; }
-                    if (!present) return true;
-                }
             }
             return false;
         }

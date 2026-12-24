@@ -1,6 +1,14 @@
 {
-  "ContractVersion": "battle-content-c01-buff-actor-v1",
+  "ContractVersion": "battle-content-c02-timeline-param-v2",
   "Entries": [
+    {
+      "Cell": "Q4",
+      "FieldPath": "baseValue",
+      "RecordId": "attack",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
     {
       "Cell": "L4",
       "FieldPath": "castAt",
@@ -42,32 +50,16 @@
       "Worksheet": "Ability"
     },
     {
-      "Cell": "O4",
-      "FieldPath": "effects[0].amount",
-      "RecordId": "attack",
-      "Table": "Ability",
-      "Workbook": "Data/Ability技能配置表.xlsx",
-      "Worksheet": "Ability"
-    },
-    {
-      "Cell": "O4",
-      "FieldPath": "effects[0].denominator",
-      "RecordId": "attack",
-      "Table": "Ability",
-      "Workbook": "Data/Ability技能配置表.xlsx",
-      "Worksheet": "Ability"
-    },
-    {
-      "Cell": "O4",
-      "FieldPath": "effects[0].numerator",
-      "RecordId": "attack",
-      "Table": "Ability",
-      "Workbook": "Data/Ability技能配置表.xlsx",
-      "Worksheet": "Ability"
-    },
-    {
       "Cell": "N4",
       "FieldPath": "epCost",
+      "RecordId": "attack",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "T4",
+      "FieldPath": "extraParams",
       "RecordId": "attack",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
@@ -146,6 +138,22 @@
       "Worksheet": "Ability"
     },
     {
+      "Cell": "R4",
+      "FieldPath": "scaleBp",
+      "RecordId": "attack",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "S4",
+      "FieldPath": "stacks",
+      "RecordId": "attack",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
       "Cell": "D4",
       "FieldPath": "targetKind",
       "RecordId": "attack",
@@ -157,6 +165,14 @@
       "Cell": "H4",
       "FieldPath": "useActorAttackRange",
       "RecordId": "attack",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "Q8",
+      "FieldPath": "baseValue",
+      "RecordId": "bolt",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
@@ -202,16 +218,16 @@
       "Worksheet": "Ability"
     },
     {
-      "Cell": "O8",
-      "FieldPath": "effects[0].amount",
+      "Cell": "N8",
+      "FieldPath": "epCost",
       "RecordId": "bolt",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
     },
     {
-      "Cell": "N8",
-      "FieldPath": "epCost",
+      "Cell": "T8",
+      "FieldPath": "extraParams",
       "RecordId": "bolt",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
@@ -290,6 +306,22 @@
       "Worksheet": "Ability"
     },
     {
+      "Cell": "R8",
+      "FieldPath": "scaleBp",
+      "RecordId": "bolt",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "S8",
+      "FieldPath": "stacks",
+      "RecordId": "bolt",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
       "Cell": "D8",
       "FieldPath": "targetKind",
       "RecordId": "bolt",
@@ -301,6 +333,14 @@
       "Cell": "H8",
       "FieldPath": "useActorAttackRange",
       "RecordId": "bolt",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "Q12",
+      "FieldPath": "baseValue",
+      "RecordId": "burn",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
@@ -354,16 +394,16 @@
       "Worksheet": "Ability"
     },
     {
-      "Cell": "O12",
-      "FieldPath": "effects[0].stacks",
+      "Cell": "N12",
+      "FieldPath": "epCost",
       "RecordId": "burn",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
     },
     {
-      "Cell": "N12",
-      "FieldPath": "epCost",
+      "Cell": "T12",
+      "FieldPath": "extraParams",
       "RecordId": "burn",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
@@ -442,6 +482,22 @@
       "Worksheet": "Ability"
     },
     {
+      "Cell": "R12",
+      "FieldPath": "scaleBp",
+      "RecordId": "burn",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "S12",
+      "FieldPath": "stacks",
+      "RecordId": "burn",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
       "Cell": "D12",
       "FieldPath": "targetKind",
       "RecordId": "burn",
@@ -453,6 +509,14 @@
       "Cell": "H12",
       "FieldPath": "useActorAttackRange",
       "RecordId": "burn",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "Q5",
+      "FieldPath": "baseValue",
+      "RecordId": "defend",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
@@ -500,6 +564,14 @@
     {
       "Cell": "N5",
       "FieldPath": "epCost",
+      "RecordId": "defend",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "T5",
+      "FieldPath": "extraParams",
       "RecordId": "defend",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
@@ -578,6 +650,22 @@
       "Worksheet": "Ability"
     },
     {
+      "Cell": "R5",
+      "FieldPath": "scaleBp",
+      "RecordId": "defend",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "S5",
+      "FieldPath": "stacks",
+      "RecordId": "defend",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
       "Cell": "D5",
       "FieldPath": "targetKind",
       "RecordId": "defend",
@@ -589,6 +677,14 @@
       "Cell": "H5",
       "FieldPath": "useActorAttackRange",
       "RecordId": "defend",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "Q20",
+      "FieldPath": "baseValue",
+      "RecordId": "demo.armorbreak",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
@@ -642,16 +738,16 @@
       "Worksheet": "Ability"
     },
     {
-      "Cell": "O20",
-      "FieldPath": "effects[0].stacks",
+      "Cell": "N20",
+      "FieldPath": "epCost",
       "RecordId": "demo.armorbreak",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
     },
     {
-      "Cell": "N20",
-      "FieldPath": "epCost",
+      "Cell": "T20",
+      "FieldPath": "extraParams",
       "RecordId": "demo.armorbreak",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
@@ -730,6 +826,22 @@
       "Worksheet": "Ability"
     },
     {
+      "Cell": "R20",
+      "FieldPath": "scaleBp",
+      "RecordId": "demo.armorbreak",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "S20",
+      "FieldPath": "stacks",
+      "RecordId": "demo.armorbreak",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
       "Cell": "D20",
       "FieldPath": "targetKind",
       "RecordId": "demo.armorbreak",
@@ -741,6 +853,14 @@
       "Cell": "H20",
       "FieldPath": "useActorAttackRange",
       "RecordId": "demo.armorbreak",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "Q17",
+      "FieldPath": "baseValue",
+      "RecordId": "demo.battlecry",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
@@ -794,16 +914,16 @@
       "Worksheet": "Ability"
     },
     {
-      "Cell": "O17",
-      "FieldPath": "effects[0].stacks",
+      "Cell": "N17",
+      "FieldPath": "epCost",
       "RecordId": "demo.battlecry",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
     },
     {
-      "Cell": "N17",
-      "FieldPath": "epCost",
+      "Cell": "T17",
+      "FieldPath": "extraParams",
       "RecordId": "demo.battlecry",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
@@ -882,6 +1002,22 @@
       "Worksheet": "Ability"
     },
     {
+      "Cell": "R17",
+      "FieldPath": "scaleBp",
+      "RecordId": "demo.battlecry",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "S17",
+      "FieldPath": "stacks",
+      "RecordId": "demo.battlecry",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
       "Cell": "D17",
       "FieldPath": "targetKind",
       "RecordId": "demo.battlecry",
@@ -893,6 +1029,14 @@
       "Cell": "H17",
       "FieldPath": "useActorAttackRange",
       "RecordId": "demo.battlecry",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "Q26",
+      "FieldPath": "baseValue",
+      "RecordId": "demo.berserk",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
@@ -947,14 +1091,6 @@
     },
     {
       "Cell": "O26",
-      "FieldPath": "effects[0].stacks",
-      "RecordId": "demo.berserk",
-      "Table": "Ability",
-      "Workbook": "Data/Ability技能配置表.xlsx",
-      "Worksheet": "Ability"
-    },
-    {
-      "Cell": "O26",
       "FieldPath": "effects[1]",
       "RecordId": "demo.berserk",
       "Table": "Ability",
@@ -978,16 +1114,16 @@
       "Worksheet": "Ability"
     },
     {
-      "Cell": "O26",
-      "FieldPath": "effects[1].stacks",
+      "Cell": "N26",
+      "FieldPath": "epCost",
       "RecordId": "demo.berserk",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
     },
     {
-      "Cell": "N26",
-      "FieldPath": "epCost",
+      "Cell": "T26",
+      "FieldPath": "extraParams",
       "RecordId": "demo.berserk",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
@@ -1066,6 +1202,22 @@
       "Worksheet": "Ability"
     },
     {
+      "Cell": "R26",
+      "FieldPath": "scaleBp",
+      "RecordId": "demo.berserk",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "S26",
+      "FieldPath": "stacks",
+      "RecordId": "demo.berserk",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
       "Cell": "D26",
       "FieldPath": "targetKind",
       "RecordId": "demo.berserk",
@@ -1077,6 +1229,14 @@
       "Cell": "H26",
       "FieldPath": "useActorAttackRange",
       "RecordId": "demo.berserk",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "Q25",
+      "FieldPath": "baseValue",
+      "RecordId": "demo.cleanse",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
@@ -1148,6 +1308,14 @@
     {
       "Cell": "N25",
       "FieldPath": "epCost",
+      "RecordId": "demo.cleanse",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "T25",
+      "FieldPath": "extraParams",
       "RecordId": "demo.cleanse",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
@@ -1226,6 +1394,22 @@
       "Worksheet": "Ability"
     },
     {
+      "Cell": "R25",
+      "FieldPath": "scaleBp",
+      "RecordId": "demo.cleanse",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "S25",
+      "FieldPath": "stacks",
+      "RecordId": "demo.cleanse",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
       "Cell": "D25",
       "FieldPath": "targetKind",
       "RecordId": "demo.cleanse",
@@ -1237,6 +1421,14 @@
       "Cell": "H25",
       "FieldPath": "useActorAttackRange",
       "RecordId": "demo.cleanse",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "Q21",
+      "FieldPath": "baseValue",
+      "RecordId": "demo.empowered.strike",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
@@ -1282,32 +1474,16 @@
       "Worksheet": "Ability"
     },
     {
-      "Cell": "O21",
-      "FieldPath": "effects[0].amount",
-      "RecordId": "demo.empowered.strike",
-      "Table": "Ability",
-      "Workbook": "Data/Ability技能配置表.xlsx",
-      "Worksheet": "Ability"
-    },
-    {
-      "Cell": "O21",
-      "FieldPath": "effects[0].denominator",
-      "RecordId": "demo.empowered.strike",
-      "Table": "Ability",
-      "Workbook": "Data/Ability技能配置表.xlsx",
-      "Worksheet": "Ability"
-    },
-    {
-      "Cell": "O21",
-      "FieldPath": "effects[0].numerator",
-      "RecordId": "demo.empowered.strike",
-      "Table": "Ability",
-      "Workbook": "Data/Ability技能配置表.xlsx",
-      "Worksheet": "Ability"
-    },
-    {
       "Cell": "N21",
       "FieldPath": "epCost",
+      "RecordId": "demo.empowered.strike",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "T21",
+      "FieldPath": "extraParams",
       "RecordId": "demo.empowered.strike",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
@@ -1386,6 +1562,22 @@
       "Worksheet": "Ability"
     },
     {
+      "Cell": "R21",
+      "FieldPath": "scaleBp",
+      "RecordId": "demo.empowered.strike",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "S21",
+      "FieldPath": "stacks",
+      "RecordId": "demo.empowered.strike",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
       "Cell": "D21",
       "FieldPath": "targetKind",
       "RecordId": "demo.empowered.strike",
@@ -1397,6 +1589,14 @@
       "Cell": "H21",
       "FieldPath": "useActorAttackRange",
       "RecordId": "demo.empowered.strike",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "Q18",
+      "FieldPath": "baseValue",
+      "RecordId": "demo.guard",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
@@ -1450,16 +1650,16 @@
       "Worksheet": "Ability"
     },
     {
-      "Cell": "O18",
-      "FieldPath": "effects[0].stacks",
+      "Cell": "N18",
+      "FieldPath": "epCost",
       "RecordId": "demo.guard",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
     },
     {
-      "Cell": "N18",
-      "FieldPath": "epCost",
+      "Cell": "T18",
+      "FieldPath": "extraParams",
       "RecordId": "demo.guard",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
@@ -1538,6 +1738,22 @@
       "Worksheet": "Ability"
     },
     {
+      "Cell": "R18",
+      "FieldPath": "scaleBp",
+      "RecordId": "demo.guard",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "S18",
+      "FieldPath": "stacks",
+      "RecordId": "demo.guard",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
       "Cell": "D18",
       "FieldPath": "targetKind",
       "RecordId": "demo.guard",
@@ -1549,6 +1765,14 @@
       "Cell": "H18",
       "FieldPath": "useActorAttackRange",
       "RecordId": "demo.guard",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "Q22",
+      "FieldPath": "baseValue",
+      "RecordId": "demo.regeneration",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
@@ -1602,16 +1826,16 @@
       "Worksheet": "Ability"
     },
     {
-      "Cell": "O22",
-      "FieldPath": "effects[0].stacks",
+      "Cell": "N22",
+      "FieldPath": "epCost",
       "RecordId": "demo.regeneration",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
     },
     {
-      "Cell": "N22",
-      "FieldPath": "epCost",
+      "Cell": "T22",
+      "FieldPath": "extraParams",
       "RecordId": "demo.regeneration",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
@@ -1690,6 +1914,22 @@
       "Worksheet": "Ability"
     },
     {
+      "Cell": "R22",
+      "FieldPath": "scaleBp",
+      "RecordId": "demo.regeneration",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "S22",
+      "FieldPath": "stacks",
+      "RecordId": "demo.regeneration",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
       "Cell": "D22",
       "FieldPath": "targetKind",
       "RecordId": "demo.regeneration",
@@ -1701,6 +1941,14 @@
       "Cell": "H22",
       "FieldPath": "useActorAttackRange",
       "RecordId": "demo.regeneration",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "Q24",
+      "FieldPath": "baseValue",
+      "RecordId": "demo.slow",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
@@ -1754,16 +2002,16 @@
       "Worksheet": "Ability"
     },
     {
-      "Cell": "O24",
-      "FieldPath": "effects[0].stacks",
+      "Cell": "N24",
+      "FieldPath": "epCost",
       "RecordId": "demo.slow",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
     },
     {
-      "Cell": "N24",
-      "FieldPath": "epCost",
+      "Cell": "T24",
+      "FieldPath": "extraParams",
       "RecordId": "demo.slow",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
@@ -1842,6 +2090,22 @@
       "Worksheet": "Ability"
     },
     {
+      "Cell": "R24",
+      "FieldPath": "scaleBp",
+      "RecordId": "demo.slow",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "S24",
+      "FieldPath": "stacks",
+      "RecordId": "demo.slow",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
       "Cell": "D24",
       "FieldPath": "targetKind",
       "RecordId": "demo.slow",
@@ -1853,6 +2117,14 @@
       "Cell": "H24",
       "FieldPath": "useActorAttackRange",
       "RecordId": "demo.slow",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "Q19",
+      "FieldPath": "baseValue",
+      "RecordId": "demo.thorns",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
@@ -1906,16 +2178,16 @@
       "Worksheet": "Ability"
     },
     {
-      "Cell": "O19",
-      "FieldPath": "effects[0].stacks",
+      "Cell": "N19",
+      "FieldPath": "epCost",
       "RecordId": "demo.thorns",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
     },
     {
-      "Cell": "N19",
-      "FieldPath": "epCost",
+      "Cell": "T19",
+      "FieldPath": "extraParams",
       "RecordId": "demo.thorns",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
@@ -1994,6 +2266,22 @@
       "Worksheet": "Ability"
     },
     {
+      "Cell": "R19",
+      "FieldPath": "scaleBp",
+      "RecordId": "demo.thorns",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "S19",
+      "FieldPath": "stacks",
+      "RecordId": "demo.thorns",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
       "Cell": "D19",
       "FieldPath": "targetKind",
       "RecordId": "demo.thorns",
@@ -2005,6 +2293,14 @@
       "Cell": "H19",
       "FieldPath": "useActorAttackRange",
       "RecordId": "demo.thorns",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "Q23",
+      "FieldPath": "baseValue",
+      "RecordId": "demo.weakness",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
@@ -2058,16 +2354,16 @@
       "Worksheet": "Ability"
     },
     {
-      "Cell": "O23",
-      "FieldPath": "effects[0].stacks",
+      "Cell": "N23",
+      "FieldPath": "epCost",
       "RecordId": "demo.weakness",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
     },
     {
-      "Cell": "N23",
-      "FieldPath": "epCost",
+      "Cell": "T23",
+      "FieldPath": "extraParams",
       "RecordId": "demo.weakness",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
@@ -2146,6 +2442,22 @@
       "Worksheet": "Ability"
     },
     {
+      "Cell": "R23",
+      "FieldPath": "scaleBp",
+      "RecordId": "demo.weakness",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "S23",
+      "FieldPath": "stacks",
+      "RecordId": "demo.weakness",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
       "Cell": "D23",
       "FieldPath": "targetKind",
       "RecordId": "demo.weakness",
@@ -2157,6 +2469,14 @@
       "Cell": "H23",
       "FieldPath": "useActorAttackRange",
       "RecordId": "demo.weakness",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "Q7",
+      "FieldPath": "baseValue",
+      "RecordId": "fireball",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
@@ -2202,32 +2522,16 @@
       "Worksheet": "Ability"
     },
     {
-      "Cell": "O7",
-      "FieldPath": "effects[0].amount",
-      "RecordId": "fireball",
-      "Table": "Ability",
-      "Workbook": "Data/Ability技能配置表.xlsx",
-      "Worksheet": "Ability"
-    },
-    {
-      "Cell": "O7",
-      "FieldPath": "effects[0].denominator",
-      "RecordId": "fireball",
-      "Table": "Ability",
-      "Workbook": "Data/Ability技能配置表.xlsx",
-      "Worksheet": "Ability"
-    },
-    {
-      "Cell": "O7",
-      "FieldPath": "effects[0].numerator",
-      "RecordId": "fireball",
-      "Table": "Ability",
-      "Workbook": "Data/Ability技能配置表.xlsx",
-      "Worksheet": "Ability"
-    },
-    {
       "Cell": "N7",
       "FieldPath": "epCost",
+      "RecordId": "fireball",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "T7",
+      "FieldPath": "extraParams",
       "RecordId": "fireball",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
@@ -2306,6 +2610,22 @@
       "Worksheet": "Ability"
     },
     {
+      "Cell": "R7",
+      "FieldPath": "scaleBp",
+      "RecordId": "fireball",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "S7",
+      "FieldPath": "stacks",
+      "RecordId": "fireball",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
       "Cell": "D7",
       "FieldPath": "targetKind",
       "RecordId": "fireball",
@@ -2317,6 +2637,14 @@
       "Cell": "H7",
       "FieldPath": "useActorAttackRange",
       "RecordId": "fireball",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "Q11",
+      "FieldPath": "baseValue",
+      "RecordId": "fury",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
@@ -2370,16 +2698,16 @@
       "Worksheet": "Ability"
     },
     {
-      "Cell": "O11",
-      "FieldPath": "effects[0].stacks",
+      "Cell": "N11",
+      "FieldPath": "epCost",
       "RecordId": "fury",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
     },
     {
-      "Cell": "N11",
-      "FieldPath": "epCost",
+      "Cell": "T11",
+      "FieldPath": "extraParams",
       "RecordId": "fury",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
@@ -2458,6 +2786,22 @@
       "Worksheet": "Ability"
     },
     {
+      "Cell": "R11",
+      "FieldPath": "scaleBp",
+      "RecordId": "fury",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "S11",
+      "FieldPath": "stacks",
+      "RecordId": "fury",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
       "Cell": "D11",
       "FieldPath": "targetKind",
       "RecordId": "fury",
@@ -2469,6 +2813,14 @@
       "Cell": "H11",
       "FieldPath": "useActorAttackRange",
       "RecordId": "fury",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "Q9",
+      "FieldPath": "baseValue",
+      "RecordId": "heal",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
@@ -2514,16 +2866,16 @@
       "Worksheet": "Ability"
     },
     {
-      "Cell": "O9",
-      "FieldPath": "effects[0].amount",
+      "Cell": "N9",
+      "FieldPath": "epCost",
       "RecordId": "heal",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
     },
     {
-      "Cell": "N9",
-      "FieldPath": "epCost",
+      "Cell": "T9",
+      "FieldPath": "extraParams",
       "RecordId": "heal",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
@@ -2602,6 +2954,22 @@
       "Worksheet": "Ability"
     },
     {
+      "Cell": "R9",
+      "FieldPath": "scaleBp",
+      "RecordId": "heal",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "S9",
+      "FieldPath": "stacks",
+      "RecordId": "heal",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
       "Cell": "D9",
       "FieldPath": "targetKind",
       "RecordId": "heal",
@@ -2613,6 +2981,14 @@
       "Cell": "H9",
       "FieldPath": "useActorAttackRange",
       "RecordId": "heal",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "Q10",
+      "FieldPath": "baseValue",
+      "RecordId": "poison",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
@@ -2659,15 +3035,7 @@
     },
     {
       "Cell": "O10",
-      "FieldPath": "effects[0].stacks",
-      "RecordId": "poison",
-      "Table": "Ability",
-      "Workbook": "Data/Ability技能配置表.xlsx",
-      "Worksheet": "Ability"
-    },
-    {
-      "Cell": "O10",
-      "FieldPath": "effects[0].statusId",
+      "FieldPath": "effects[0].buffId",
       "RecordId": "poison",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
@@ -2676,6 +3044,14 @@
     {
       "Cell": "N10",
       "FieldPath": "epCost",
+      "RecordId": "poison",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "T10",
+      "FieldPath": "extraParams",
       "RecordId": "poison",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
@@ -2754,6 +3130,22 @@
       "Worksheet": "Ability"
     },
     {
+      "Cell": "R10",
+      "FieldPath": "scaleBp",
+      "RecordId": "poison",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "S10",
+      "FieldPath": "stacks",
+      "RecordId": "poison",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
       "Cell": "D10",
       "FieldPath": "targetKind",
       "RecordId": "poison",
@@ -2765,6 +3157,14 @@
       "Cell": "H10",
       "FieldPath": "useActorAttackRange",
       "RecordId": "poison",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "Q15",
+      "FieldPath": "baseValue",
+      "RecordId": "remove.empowered",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
@@ -2836,6 +3236,14 @@
     {
       "Cell": "N15",
       "FieldPath": "epCost",
+      "RecordId": "remove.empowered",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "T15",
+      "FieldPath": "extraParams",
       "RecordId": "remove.empowered",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
@@ -2914,6 +3322,22 @@
       "Worksheet": "Ability"
     },
     {
+      "Cell": "R15",
+      "FieldPath": "scaleBp",
+      "RecordId": "remove.empowered",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "S15",
+      "FieldPath": "stacks",
+      "RecordId": "remove.empowered",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
       "Cell": "D15",
       "FieldPath": "targetKind",
       "RecordId": "remove.empowered",
@@ -2925,6 +3349,14 @@
       "Cell": "H15",
       "FieldPath": "useActorAttackRange",
       "RecordId": "remove.empowered",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "Q14",
+      "FieldPath": "baseValue",
+      "RecordId": "remove.fury",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
@@ -2996,6 +3428,14 @@
     {
       "Cell": "N14",
       "FieldPath": "epCost",
+      "RecordId": "remove.fury",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "T14",
+      "FieldPath": "extraParams",
       "RecordId": "remove.fury",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
@@ -3074,6 +3514,22 @@
       "Worksheet": "Ability"
     },
     {
+      "Cell": "R14",
+      "FieldPath": "scaleBp",
+      "RecordId": "remove.fury",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "S14",
+      "FieldPath": "stacks",
+      "RecordId": "remove.fury",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
       "Cell": "D14",
       "FieldPath": "targetKind",
       "RecordId": "remove.fury",
@@ -3085,6 +3541,14 @@
       "Cell": "H14",
       "FieldPath": "useActorAttackRange",
       "RecordId": "remove.fury",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "Q16",
+      "FieldPath": "baseValue",
+      "RecordId": "remove.fury.source",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
@@ -3156,6 +3620,14 @@
     {
       "Cell": "N16",
       "FieldPath": "epCost",
+      "RecordId": "remove.fury.source",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "T16",
+      "FieldPath": "extraParams",
       "RecordId": "remove.fury.source",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
@@ -3234,6 +3706,22 @@
       "Worksheet": "Ability"
     },
     {
+      "Cell": "R16",
+      "FieldPath": "scaleBp",
+      "RecordId": "remove.fury.source",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "S16",
+      "FieldPath": "stacks",
+      "RecordId": "remove.fury.source",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
       "Cell": "D16",
       "FieldPath": "targetKind",
       "RecordId": "remove.fury.source",
@@ -3245,6 +3733,14 @@
       "Cell": "H16",
       "FieldPath": "useActorAttackRange",
       "RecordId": "remove.fury.source",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "Q13",
+      "FieldPath": "baseValue",
+      "RecordId": "vigor",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
@@ -3298,16 +3794,16 @@
       "Worksheet": "Ability"
     },
     {
-      "Cell": "O13",
-      "FieldPath": "effects[0].stacks",
+      "Cell": "N13",
+      "FieldPath": "epCost",
       "RecordId": "vigor",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
     },
     {
-      "Cell": "N13",
-      "FieldPath": "epCost",
+      "Cell": "T13",
+      "FieldPath": "extraParams",
       "RecordId": "vigor",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
@@ -3386,6 +3882,22 @@
       "Worksheet": "Ability"
     },
     {
+      "Cell": "R13",
+      "FieldPath": "scaleBp",
+      "RecordId": "vigor",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "S13",
+      "FieldPath": "stacks",
+      "RecordId": "vigor",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
       "Cell": "D13",
       "FieldPath": "targetKind",
       "RecordId": "vigor",
@@ -3397,6 +3909,14 @@
       "Cell": "H13",
       "FieldPath": "useActorAttackRange",
       "RecordId": "vigor",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "Q6",
+      "FieldPath": "baseValue",
+      "RecordId": "wait",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
       "Worksheet": "Ability"
@@ -3428,6 +3948,14 @@
     {
       "Cell": "N6",
       "FieldPath": "epCost",
+      "RecordId": "wait",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "T6",
+      "FieldPath": "extraParams",
       "RecordId": "wait",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
@@ -3500,6 +4028,22 @@
     {
       "Cell": "I6",
       "FieldPath": "requiresLineOfSight",
+      "RecordId": "wait",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "R6",
+      "FieldPath": "scaleBp",
+      "RecordId": "wait",
+      "Table": "Ability",
+      "Workbook": "Data/Ability技能配置表.xlsx",
+      "Worksheet": "Ability"
+    },
+    {
+      "Cell": "S6",
+      "FieldPath": "stacks",
       "RecordId": "wait",
       "Table": "Ability",
       "Workbook": "Data/Ability技能配置表.xlsx",
@@ -4842,23 +5386,7 @@
       "Worksheet": "ActorProfile"
     },
     {
-      "Cell": "D4",
-      "FieldPath": "attackRecovery",
-      "RecordId": "demo.rules",
-      "Table": "BattleRules",
-      "Workbook": "Data/BattleRules战斗规则配置表.xlsx",
-      "Worksheet": "BattleRules"
-    },
-    {
-      "Cell": "E4",
-      "FieldPath": "defendRecovery",
-      "RecordId": "demo.rules",
-      "Table": "BattleRules",
-      "Workbook": "Data/BattleRules战斗规则配置表.xlsx",
-      "Worksheet": "BattleRules"
-    },
-    {
-      "Cell": "P4",
+      "Cell": "F4",
       "FieldPath": "defenseDamageDivisor",
       "RecordId": "demo.rules",
       "Table": "BattleRules",
@@ -4866,72 +5394,8 @@
       "Worksheet": "BattleRules"
     },
     {
-      "Cell": "Q4",
-      "FieldPath": "featureProfile",
-      "RecordId": "demo.rules",
-      "Table": "BattleRules",
-      "Workbook": "Data/BattleRules战斗规则配置表.xlsx",
-      "Worksheet": "BattleRules"
-    },
-    {
-      "Cell": "M4",
-      "FieldPath": "fireballBaseDamage",
-      "RecordId": "demo.rules",
-      "Table": "BattleRules",
-      "Workbook": "Data/BattleRules战斗规则配置表.xlsx",
-      "Worksheet": "BattleRules"
-    },
-    {
       "Cell": "G4",
-      "FieldPath": "fireballCast",
-      "RecordId": "demo.rules",
-      "Table": "BattleRules",
-      "Workbook": "Data/BattleRules战斗规则配置表.xlsx",
-      "Worksheet": "BattleRules"
-    },
-    {
-      "Cell": "I4",
-      "FieldPath": "fireballEp",
-      "RecordId": "demo.rules",
-      "Table": "BattleRules",
-      "Workbook": "Data/BattleRules战斗规则配置表.xlsx",
-      "Worksheet": "BattleRules"
-    },
-    {
-      "Cell": "O4",
-      "FieldPath": "fireballMagicDenominator",
-      "RecordId": "demo.rules",
-      "Table": "BattleRules",
-      "Workbook": "Data/BattleRules战斗规则配置表.xlsx",
-      "Worksheet": "BattleRules"
-    },
-    {
-      "Cell": "N4",
-      "FieldPath": "fireballMagicNumerator",
-      "RecordId": "demo.rules",
-      "Table": "BattleRules",
-      "Workbook": "Data/BattleRules战斗规则配置表.xlsx",
-      "Worksheet": "BattleRules"
-    },
-    {
-      "Cell": "K4",
-      "FieldPath": "fireballRadiusMeters",
-      "RecordId": "demo.rules",
-      "Table": "BattleRules",
-      "Workbook": "Data/BattleRules战斗规则配置表.xlsx",
-      "Worksheet": "BattleRules"
-    },
-    {
-      "Cell": "J4",
-      "FieldPath": "fireballRangeMeters",
-      "RecordId": "demo.rules",
-      "Table": "BattleRules",
-      "Workbook": "Data/BattleRules战斗规则配置表.xlsx",
-      "Worksheet": "BattleRules"
-    },
-    {
-      "Cell": "H4",
-      "FieldPath": "fireballRecovery",
+      "FieldPath": "featureProfile",
       "RecordId": "demo.rules",
       "Table": "BattleRules",
       "Workbook": "Data/BattleRules战斗规则配置表.xlsx",
@@ -4946,7 +5410,7 @@
       "Worksheet": "BattleRules"
     },
     {
-      "Cell": "C4",
+      "Cell": "D4",
       "FieldPath": "initialReadyBase",
       "RecordId": "demo.rules",
       "Table": "BattleRules",
@@ -4954,7 +5418,7 @@
       "Worksheet": "BattleRules"
     },
     {
-      "Cell": "T4",
+      "Cell": "J4",
       "FieldPath": "maxReactionDepth",
       "RecordId": "demo.rules",
       "Table": "BattleRules",
@@ -4962,7 +5426,7 @@
       "Worksheet": "BattleRules"
     },
     {
-      "Cell": "R4",
+      "Cell": "H4",
       "FieldPath": "maxWaves",
       "RecordId": "demo.rules",
       "Table": "BattleRules",
@@ -4970,7 +5434,7 @@
       "Worksheet": "BattleRules"
     },
     {
-      "Cell": "S4",
+      "Cell": "I4",
       "FieldPath": "maxWorkItems",
       "RecordId": "demo.rules",
       "Table": "BattleRules",
@@ -4978,7 +5442,7 @@
       "Worksheet": "BattleRules"
     },
     {
-      "Cell": "L4",
+      "Cell": "E4",
       "FieldPath": "movementAtPerMeter",
       "RecordId": "demo.rules",
       "Table": "BattleRules",
@@ -4986,1145 +5450,17 @@
       "Worksheet": "BattleRules"
     },
     {
-      "Cell": "F4",
-      "FieldPath": "waitRecovery",
+      "Cell": "C4",
+      "FieldPath": "timelineMode",
       "RecordId": "demo.rules",
       "Table": "BattleRules",
       "Workbook": "Data/BattleRules战斗规则配置表.xlsx",
       "Worksheet": "BattleRules"
     },
     {
-      "Cell": "U12",
-      "FieldPath": "blockedByTags",
-      "RecordId": "demo.armorbreak",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "N12",
-      "FieldPath": "contextRules",
-      "RecordId": "demo.armorbreak",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "C12",
-      "FieldPath": "durationAt",
-      "RecordId": "demo.armorbreak",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "O12",
-      "FieldPath": "durationKind",
-      "RecordId": "demo.armorbreak",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "T12",
-      "FieldPath": "eventUses",
-      "RecordId": "demo.armorbreak",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "Q12",
-      "FieldPath": "exclusiveGroup",
-      "RecordId": "demo.armorbreak",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "J12",
-      "FieldPath": "grantAbilities",
-      "RecordId": "demo.armorbreak",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "B12",
-      "FieldPath": "id",
-      "RecordId": "demo.armorbreak",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "D12",
-      "FieldPath": "intervalAt",
-      "RecordId": "demo.armorbreak",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "E12",
-      "FieldPath": "maxStacks",
-      "RecordId": "demo.armorbreak",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "F12",
-      "FieldPath": "mergeScope",
-      "RecordId": "demo.armorbreak",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "H12",
-      "FieldPath": "mods",
-      "RecordId": "demo.armorbreak",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "H12",
-      "FieldPath": "mods[0]",
-      "RecordId": "demo.armorbreak",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "K12",
-      "FieldPath": "onApply",
-      "RecordId": "demo.armorbreak",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "R12",
-      "FieldPath": "priority",
-      "RecordId": "demo.armorbreak",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "M12",
-      "FieldPath": "reactions",
-      "RecordId": "demo.armorbreak",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "G12",
-      "FieldPath": "sourceRead",
-      "RecordId": "demo.armorbreak",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "P12",
-      "FieldPath": "stackPolicy",
-      "RecordId": "demo.armorbreak",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "I12",
-      "FieldPath": "tags",
-      "RecordId": "demo.armorbreak",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "I12",
-      "FieldPath": "tags[0]",
-      "RecordId": "demo.armorbreak",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "I12",
-      "FieldPath": "tags[1]",
-      "RecordId": "demo.armorbreak",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "L12",
-      "FieldPath": "tick",
-      "RecordId": "demo.armorbreak",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "S12",
-      "FieldPath": "tickCount",
-      "RecordId": "demo.armorbreak",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "U8",
-      "FieldPath": "blockedByTags",
-      "RecordId": "demo.battlecry",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "N8",
-      "FieldPath": "contextRules",
-      "RecordId": "demo.battlecry",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "C8",
-      "FieldPath": "durationAt",
-      "RecordId": "demo.battlecry",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "O8",
-      "FieldPath": "durationKind",
-      "RecordId": "demo.battlecry",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "T8",
-      "FieldPath": "eventUses",
-      "RecordId": "demo.battlecry",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "Q8",
-      "FieldPath": "exclusiveGroup",
-      "RecordId": "demo.battlecry",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "J8",
-      "FieldPath": "grantAbilities",
-      "RecordId": "demo.battlecry",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "J8",
-      "FieldPath": "grantAbilities[0]",
-      "RecordId": "demo.battlecry",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "B8",
-      "FieldPath": "id",
-      "RecordId": "demo.battlecry",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "D8",
-      "FieldPath": "intervalAt",
-      "RecordId": "demo.battlecry",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "E8",
-      "FieldPath": "maxStacks",
-      "RecordId": "demo.battlecry",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "F8",
-      "FieldPath": "mergeScope",
-      "RecordId": "demo.battlecry",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "H8",
-      "FieldPath": "mods",
-      "RecordId": "demo.battlecry",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "H8",
-      "FieldPath": "mods[0]",
-      "RecordId": "demo.battlecry",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "K8",
-      "FieldPath": "onApply",
-      "RecordId": "demo.battlecry",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "R8",
-      "FieldPath": "priority",
-      "RecordId": "demo.battlecry",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "M8",
-      "FieldPath": "reactions",
-      "RecordId": "demo.battlecry",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "G8",
-      "FieldPath": "sourceRead",
-      "RecordId": "demo.battlecry",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "P8",
-      "FieldPath": "stackPolicy",
-      "RecordId": "demo.battlecry",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "I8",
-      "FieldPath": "tags",
-      "RecordId": "demo.battlecry",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "I8",
-      "FieldPath": "tags[0]",
-      "RecordId": "demo.battlecry",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "I8",
-      "FieldPath": "tags[1]",
-      "RecordId": "demo.battlecry",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "L8",
-      "FieldPath": "tick",
-      "RecordId": "demo.battlecry",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "S8",
-      "FieldPath": "tickCount",
-      "RecordId": "demo.battlecry",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "U9",
-      "FieldPath": "blockedByTags",
-      "RecordId": "demo.guard",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "N9",
-      "FieldPath": "contextRules",
-      "RecordId": "demo.guard",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "N9",
-      "FieldPath": "contextRules[0]",
-      "RecordId": "demo.guard",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "C9",
-      "FieldPath": "durationAt",
-      "RecordId": "demo.guard",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "O9",
-      "FieldPath": "durationKind",
-      "RecordId": "demo.guard",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "T9",
-      "FieldPath": "eventUses",
-      "RecordId": "demo.guard",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "Q9",
-      "FieldPath": "exclusiveGroup",
-      "RecordId": "demo.guard",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "J9",
-      "FieldPath": "grantAbilities",
-      "RecordId": "demo.guard",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "B9",
-      "FieldPath": "id",
-      "RecordId": "demo.guard",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "D9",
-      "FieldPath": "intervalAt",
-      "RecordId": "demo.guard",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "E9",
-      "FieldPath": "maxStacks",
-      "RecordId": "demo.guard",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "F9",
-      "FieldPath": "mergeScope",
-      "RecordId": "demo.guard",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "H9",
-      "FieldPath": "mods",
-      "RecordId": "demo.guard",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "K9",
-      "FieldPath": "onApply",
-      "RecordId": "demo.guard",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "R9",
-      "FieldPath": "priority",
-      "RecordId": "demo.guard",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "M9",
-      "FieldPath": "reactions",
-      "RecordId": "demo.guard",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "G9",
-      "FieldPath": "sourceRead",
-      "RecordId": "demo.guard",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "P9",
-      "FieldPath": "stackPolicy",
-      "RecordId": "demo.guard",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "I9",
-      "FieldPath": "tags",
-      "RecordId": "demo.guard",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "I9",
-      "FieldPath": "tags[0]",
-      "RecordId": "demo.guard",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "I9",
-      "FieldPath": "tags[1]",
-      "RecordId": "demo.guard",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "L9",
-      "FieldPath": "tick",
-      "RecordId": "demo.guard",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "S9",
-      "FieldPath": "tickCount",
-      "RecordId": "demo.guard",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "U11",
-      "FieldPath": "blockedByTags",
-      "RecordId": "demo.regeneration",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "N11",
-      "FieldPath": "contextRules",
-      "RecordId": "demo.regeneration",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "C11",
-      "FieldPath": "durationAt",
-      "RecordId": "demo.regeneration",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "O11",
-      "FieldPath": "durationKind",
-      "RecordId": "demo.regeneration",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "T11",
-      "FieldPath": "eventUses",
-      "RecordId": "demo.regeneration",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "Q11",
-      "FieldPath": "exclusiveGroup",
-      "RecordId": "demo.regeneration",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "J11",
-      "FieldPath": "grantAbilities",
-      "RecordId": "demo.regeneration",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "B11",
-      "FieldPath": "id",
-      "RecordId": "demo.regeneration",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "D11",
-      "FieldPath": "intervalAt",
-      "RecordId": "demo.regeneration",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "E11",
-      "FieldPath": "maxStacks",
-      "RecordId": "demo.regeneration",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "F11",
-      "FieldPath": "mergeScope",
-      "RecordId": "demo.regeneration",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "H11",
-      "FieldPath": "mods",
-      "RecordId": "demo.regeneration",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "K11",
-      "FieldPath": "onApply",
-      "RecordId": "demo.regeneration",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "R11",
-      "FieldPath": "priority",
-      "RecordId": "demo.regeneration",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "M11",
-      "FieldPath": "reactions",
-      "RecordId": "demo.regeneration",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "G11",
-      "FieldPath": "sourceRead",
-      "RecordId": "demo.regeneration",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "P11",
-      "FieldPath": "stackPolicy",
-      "RecordId": "demo.regeneration",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "I11",
-      "FieldPath": "tags",
-      "RecordId": "demo.regeneration",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "I11",
-      "FieldPath": "tags[0]",
-      "RecordId": "demo.regeneration",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "I11",
-      "FieldPath": "tags[1]",
-      "RecordId": "demo.regeneration",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "L11",
-      "FieldPath": "tick",
-      "RecordId": "demo.regeneration",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "S11",
-      "FieldPath": "tickCount",
-      "RecordId": "demo.regeneration",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "L11",
-      "FieldPath": "tick[0]",
-      "RecordId": "demo.regeneration",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "L11",
-      "FieldPath": "tick[0].$type",
-      "RecordId": "demo.regeneration",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "L11",
-      "FieldPath": "tick[0].amount",
-      "RecordId": "demo.regeneration",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "U14",
-      "FieldPath": "blockedByTags",
-      "RecordId": "demo.slow",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "N14",
-      "FieldPath": "contextRules",
-      "RecordId": "demo.slow",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "C14",
-      "FieldPath": "durationAt",
-      "RecordId": "demo.slow",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "O14",
-      "FieldPath": "durationKind",
-      "RecordId": "demo.slow",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "T14",
-      "FieldPath": "eventUses",
-      "RecordId": "demo.slow",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "Q14",
-      "FieldPath": "exclusiveGroup",
-      "RecordId": "demo.slow",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "J14",
-      "FieldPath": "grantAbilities",
-      "RecordId": "demo.slow",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "B14",
-      "FieldPath": "id",
-      "RecordId": "demo.slow",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "D14",
-      "FieldPath": "intervalAt",
-      "RecordId": "demo.slow",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "E14",
-      "FieldPath": "maxStacks",
-      "RecordId": "demo.slow",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "F14",
-      "FieldPath": "mergeScope",
-      "RecordId": "demo.slow",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "H14",
-      "FieldPath": "mods",
-      "RecordId": "demo.slow",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "H14",
-      "FieldPath": "mods[0]",
-      "RecordId": "demo.slow",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "K14",
-      "FieldPath": "onApply",
-      "RecordId": "demo.slow",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "R14",
-      "FieldPath": "priority",
-      "RecordId": "demo.slow",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "M14",
-      "FieldPath": "reactions",
-      "RecordId": "demo.slow",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "G14",
-      "FieldPath": "sourceRead",
-      "RecordId": "demo.slow",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "P14",
-      "FieldPath": "stackPolicy",
-      "RecordId": "demo.slow",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "I14",
-      "FieldPath": "tags",
-      "RecordId": "demo.slow",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "I14",
-      "FieldPath": "tags[0]",
-      "RecordId": "demo.slow",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "I14",
-      "FieldPath": "tags[1]",
-      "RecordId": "demo.slow",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "L14",
-      "FieldPath": "tick",
-      "RecordId": "demo.slow",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "S14",
-      "FieldPath": "tickCount",
-      "RecordId": "demo.slow",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "U10",
-      "FieldPath": "blockedByTags",
-      "RecordId": "demo.thorns",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "N10",
-      "FieldPath": "contextRules",
-      "RecordId": "demo.thorns",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "C10",
-      "FieldPath": "durationAt",
-      "RecordId": "demo.thorns",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "O10",
-      "FieldPath": "durationKind",
-      "RecordId": "demo.thorns",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "T10",
-      "FieldPath": "eventUses",
-      "RecordId": "demo.thorns",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "Q10",
-      "FieldPath": "exclusiveGroup",
-      "RecordId": "demo.thorns",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "J10",
-      "FieldPath": "grantAbilities",
-      "RecordId": "demo.thorns",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "B10",
-      "FieldPath": "id",
-      "RecordId": "demo.thorns",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "D10",
-      "FieldPath": "intervalAt",
-      "RecordId": "demo.thorns",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "E10",
-      "FieldPath": "maxStacks",
-      "RecordId": "demo.thorns",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "F10",
-      "FieldPath": "mergeScope",
-      "RecordId": "demo.thorns",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "H10",
-      "FieldPath": "mods",
-      "RecordId": "demo.thorns",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "K10",
-      "FieldPath": "onApply",
-      "RecordId": "demo.thorns",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "R10",
-      "FieldPath": "priority",
-      "RecordId": "demo.thorns",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "M10",
-      "FieldPath": "reactions",
-      "RecordId": "demo.thorns",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "M10",
-      "FieldPath": "reactions[0]",
-      "RecordId": "demo.thorns",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "G10",
-      "FieldPath": "sourceRead",
-      "RecordId": "demo.thorns",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "P10",
-      "FieldPath": "stackPolicy",
-      "RecordId": "demo.thorns",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "I10",
-      "FieldPath": "tags",
-      "RecordId": "demo.thorns",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "I10",
-      "FieldPath": "tags[0]",
-      "RecordId": "demo.thorns",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "I10",
-      "FieldPath": "tags[1]",
-      "RecordId": "demo.thorns",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "L10",
-      "FieldPath": "tick",
-      "RecordId": "demo.thorns",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "S10",
-      "FieldPath": "tickCount",
-      "RecordId": "demo.thorns",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
       "Cell": "U13",
       "FieldPath": "blockedByTags",
-      "RecordId": "demo.weakness",
+      "RecordId": "demo.armorbreak",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6132,7 +5468,7 @@
     {
       "Cell": "N13",
       "FieldPath": "contextRules",
-      "RecordId": "demo.weakness",
+      "RecordId": "demo.armorbreak",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6140,7 +5476,7 @@
     {
       "Cell": "C13",
       "FieldPath": "durationAt",
-      "RecordId": "demo.weakness",
+      "RecordId": "demo.armorbreak",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6148,7 +5484,23 @@
     {
       "Cell": "O13",
       "FieldPath": "durationKind",
-      "RecordId": "demo.weakness",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "V13",
+      "FieldPath": "durationMode",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "W13",
+      "FieldPath": "durationSignal",
+      "RecordId": "demo.armorbreak",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6156,7 +5508,7 @@
     {
       "Cell": "T13",
       "FieldPath": "eventUses",
-      "RecordId": "demo.weakness",
+      "RecordId": "demo.armorbreak",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6164,7 +5516,7 @@
     {
       "Cell": "Q13",
       "FieldPath": "exclusiveGroup",
-      "RecordId": "demo.weakness",
+      "RecordId": "demo.armorbreak",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6172,7 +5524,7 @@
     {
       "Cell": "J13",
       "FieldPath": "grantAbilities",
-      "RecordId": "demo.weakness",
+      "RecordId": "demo.armorbreak",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6180,7 +5532,55 @@
     {
       "Cell": "B13",
       "FieldPath": "id",
-      "RecordId": "demo.weakness",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC13",
+      "FieldPath": "inlineMods",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC13",
+      "FieldPath": "inlineMods[0]",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC13",
+      "FieldPath": "inlineMods[0].attribute",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC13",
+      "FieldPath": "inlineMods[0].operation",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC13",
+      "FieldPath": "inlineMods[0].unit",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC13",
+      "FieldPath": "inlineMods[0].value",
+      "RecordId": "demo.armorbreak",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6188,7 +5588,7 @@
     {
       "Cell": "D13",
       "FieldPath": "intervalAt",
-      "RecordId": "demo.weakness",
+      "RecordId": "demo.armorbreak",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6196,7 +5596,7 @@
     {
       "Cell": "E13",
       "FieldPath": "maxStacks",
-      "RecordId": "demo.weakness",
+      "RecordId": "demo.armorbreak",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6204,7 +5604,7 @@
     {
       "Cell": "F13",
       "FieldPath": "mergeScope",
-      "RecordId": "demo.weakness",
+      "RecordId": "demo.armorbreak",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6212,15 +5612,7 @@
     {
       "Cell": "H13",
       "FieldPath": "mods",
-      "RecordId": "demo.weakness",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "H13",
-      "FieldPath": "mods[0]",
-      "RecordId": "demo.weakness",
+      "RecordId": "demo.armorbreak",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6228,7 +5620,31 @@
     {
       "Cell": "K13",
       "FieldPath": "onApply",
-      "RecordId": "demo.weakness",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "X13",
+      "FieldPath": "onApplyBaseValue",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Y13",
+      "FieldPath": "onApplyScaleBp",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Z13",
+      "FieldPath": "onApplyStacks",
+      "RecordId": "demo.armorbreak",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6236,7 +5652,7 @@
     {
       "Cell": "R13",
       "FieldPath": "priority",
-      "RecordId": "demo.weakness",
+      "RecordId": "demo.armorbreak",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6244,7 +5660,7 @@
     {
       "Cell": "M13",
       "FieldPath": "reactions",
-      "RecordId": "demo.weakness",
+      "RecordId": "demo.armorbreak",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6252,7 +5668,7 @@
     {
       "Cell": "G13",
       "FieldPath": "sourceRead",
-      "RecordId": "demo.weakness",
+      "RecordId": "demo.armorbreak",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6260,7 +5676,7 @@
     {
       "Cell": "P13",
       "FieldPath": "stackPolicy",
-      "RecordId": "demo.weakness",
+      "RecordId": "demo.armorbreak",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6268,7 +5684,7 @@
     {
       "Cell": "I13",
       "FieldPath": "tags",
-      "RecordId": "demo.weakness",
+      "RecordId": "demo.armorbreak",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6276,7 +5692,7 @@
     {
       "Cell": "I13",
       "FieldPath": "tags[0]",
-      "RecordId": "demo.weakness",
+      "RecordId": "demo.armorbreak",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6284,7 +5700,7 @@
     {
       "Cell": "I13",
       "FieldPath": "tags[1]",
-      "RecordId": "demo.weakness",
+      "RecordId": "demo.armorbreak",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6292,7 +5708,15 @@
     {
       "Cell": "L13",
       "FieldPath": "tick",
-      "RecordId": "demo.weakness",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AA13",
+      "FieldPath": "tickBaseValue",
+      "RecordId": "demo.armorbreak",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6300,6 +5724,1614 @@
     {
       "Cell": "S13",
       "FieldPath": "tickCount",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AB13",
+      "FieldPath": "tickScaleBp",
+      "RecordId": "demo.armorbreak",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "U9",
+      "FieldPath": "blockedByTags",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "N9",
+      "FieldPath": "contextRules",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "C9",
+      "FieldPath": "durationAt",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "O9",
+      "FieldPath": "durationKind",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "V9",
+      "FieldPath": "durationMode",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "W9",
+      "FieldPath": "durationSignal",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "T9",
+      "FieldPath": "eventUses",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Q9",
+      "FieldPath": "exclusiveGroup",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "J9",
+      "FieldPath": "grantAbilities",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "J9",
+      "FieldPath": "grantAbilities[0]",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "B9",
+      "FieldPath": "id",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC9",
+      "FieldPath": "inlineMods",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC9",
+      "FieldPath": "inlineMods[0]",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC9",
+      "FieldPath": "inlineMods[0].attribute",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC9",
+      "FieldPath": "inlineMods[0].operation",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC9",
+      "FieldPath": "inlineMods[0].unit",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC9",
+      "FieldPath": "inlineMods[0].value",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "D9",
+      "FieldPath": "intervalAt",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "E9",
+      "FieldPath": "maxStacks",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "F9",
+      "FieldPath": "mergeScope",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "H9",
+      "FieldPath": "mods",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "K9",
+      "FieldPath": "onApply",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "X9",
+      "FieldPath": "onApplyBaseValue",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Y9",
+      "FieldPath": "onApplyScaleBp",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Z9",
+      "FieldPath": "onApplyStacks",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "R9",
+      "FieldPath": "priority",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "M9",
+      "FieldPath": "reactions",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "G9",
+      "FieldPath": "sourceRead",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "P9",
+      "FieldPath": "stackPolicy",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I9",
+      "FieldPath": "tags",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I9",
+      "FieldPath": "tags[0]",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I9",
+      "FieldPath": "tags[1]",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "L9",
+      "FieldPath": "tick",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AA9",
+      "FieldPath": "tickBaseValue",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "S9",
+      "FieldPath": "tickCount",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AB9",
+      "FieldPath": "tickScaleBp",
+      "RecordId": "demo.battlecry",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "U10",
+      "FieldPath": "blockedByTags",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "N10",
+      "FieldPath": "contextRules",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "N10",
+      "FieldPath": "contextRules[0]",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "C10",
+      "FieldPath": "durationAt",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "O10",
+      "FieldPath": "durationKind",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "V10",
+      "FieldPath": "durationMode",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "W10",
+      "FieldPath": "durationSignal",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "T10",
+      "FieldPath": "eventUses",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Q10",
+      "FieldPath": "exclusiveGroup",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "J10",
+      "FieldPath": "grantAbilities",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "B10",
+      "FieldPath": "id",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC10",
+      "FieldPath": "inlineMods",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "D10",
+      "FieldPath": "intervalAt",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "E10",
+      "FieldPath": "maxStacks",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "F10",
+      "FieldPath": "mergeScope",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "H10",
+      "FieldPath": "mods",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "K10",
+      "FieldPath": "onApply",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "X10",
+      "FieldPath": "onApplyBaseValue",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Y10",
+      "FieldPath": "onApplyScaleBp",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Z10",
+      "FieldPath": "onApplyStacks",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "R10",
+      "FieldPath": "priority",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "M10",
+      "FieldPath": "reactions",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "G10",
+      "FieldPath": "sourceRead",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "P10",
+      "FieldPath": "stackPolicy",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I10",
+      "FieldPath": "tags",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I10",
+      "FieldPath": "tags[0]",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I10",
+      "FieldPath": "tags[1]",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "L10",
+      "FieldPath": "tick",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AA10",
+      "FieldPath": "tickBaseValue",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "S10",
+      "FieldPath": "tickCount",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AB10",
+      "FieldPath": "tickScaleBp",
+      "RecordId": "demo.guard",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "U12",
+      "FieldPath": "blockedByTags",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "N12",
+      "FieldPath": "contextRules",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "C12",
+      "FieldPath": "durationAt",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "O12",
+      "FieldPath": "durationKind",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "V12",
+      "FieldPath": "durationMode",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "W12",
+      "FieldPath": "durationSignal",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "T12",
+      "FieldPath": "eventUses",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Q12",
+      "FieldPath": "exclusiveGroup",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "J12",
+      "FieldPath": "grantAbilities",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "B12",
+      "FieldPath": "id",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC12",
+      "FieldPath": "inlineMods",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "D12",
+      "FieldPath": "intervalAt",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "E12",
+      "FieldPath": "maxStacks",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "F12",
+      "FieldPath": "mergeScope",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "H12",
+      "FieldPath": "mods",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "K12",
+      "FieldPath": "onApply",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "X12",
+      "FieldPath": "onApplyBaseValue",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Y12",
+      "FieldPath": "onApplyScaleBp",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Z12",
+      "FieldPath": "onApplyStacks",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "R12",
+      "FieldPath": "priority",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "M12",
+      "FieldPath": "reactions",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "G12",
+      "FieldPath": "sourceRead",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "P12",
+      "FieldPath": "stackPolicy",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I12",
+      "FieldPath": "tags",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I12",
+      "FieldPath": "tags[0]",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I12",
+      "FieldPath": "tags[1]",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "L12",
+      "FieldPath": "tick",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AA12",
+      "FieldPath": "tickBaseValue",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "S12",
+      "FieldPath": "tickCount",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AB12",
+      "FieldPath": "tickScaleBp",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "L12",
+      "FieldPath": "tick[0]",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "L12",
+      "FieldPath": "tick[0].$type",
+      "RecordId": "demo.regeneration",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "U15",
+      "FieldPath": "blockedByTags",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "N15",
+      "FieldPath": "contextRules",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "C15",
+      "FieldPath": "durationAt",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "O15",
+      "FieldPath": "durationKind",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "V15",
+      "FieldPath": "durationMode",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "W15",
+      "FieldPath": "durationSignal",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "T15",
+      "FieldPath": "eventUses",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Q15",
+      "FieldPath": "exclusiveGroup",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "J15",
+      "FieldPath": "grantAbilities",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "B15",
+      "FieldPath": "id",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC15",
+      "FieldPath": "inlineMods",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC15",
+      "FieldPath": "inlineMods[0]",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC15",
+      "FieldPath": "inlineMods[0].attribute",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC15",
+      "FieldPath": "inlineMods[0].operation",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC15",
+      "FieldPath": "inlineMods[0].unit",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC15",
+      "FieldPath": "inlineMods[0].value",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "D15",
+      "FieldPath": "intervalAt",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "E15",
+      "FieldPath": "maxStacks",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "F15",
+      "FieldPath": "mergeScope",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "H15",
+      "FieldPath": "mods",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "K15",
+      "FieldPath": "onApply",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "X15",
+      "FieldPath": "onApplyBaseValue",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Y15",
+      "FieldPath": "onApplyScaleBp",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Z15",
+      "FieldPath": "onApplyStacks",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "R15",
+      "FieldPath": "priority",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "M15",
+      "FieldPath": "reactions",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "G15",
+      "FieldPath": "sourceRead",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "P15",
+      "FieldPath": "stackPolicy",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I15",
+      "FieldPath": "tags",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I15",
+      "FieldPath": "tags[0]",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I15",
+      "FieldPath": "tags[1]",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "L15",
+      "FieldPath": "tick",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AA15",
+      "FieldPath": "tickBaseValue",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "S15",
+      "FieldPath": "tickCount",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AB15",
+      "FieldPath": "tickScaleBp",
+      "RecordId": "demo.slow",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "U11",
+      "FieldPath": "blockedByTags",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "N11",
+      "FieldPath": "contextRules",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "C11",
+      "FieldPath": "durationAt",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "O11",
+      "FieldPath": "durationKind",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "V11",
+      "FieldPath": "durationMode",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "W11",
+      "FieldPath": "durationSignal",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "T11",
+      "FieldPath": "eventUses",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Q11",
+      "FieldPath": "exclusiveGroup",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "J11",
+      "FieldPath": "grantAbilities",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "B11",
+      "FieldPath": "id",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC11",
+      "FieldPath": "inlineMods",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "D11",
+      "FieldPath": "intervalAt",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "E11",
+      "FieldPath": "maxStacks",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "F11",
+      "FieldPath": "mergeScope",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "H11",
+      "FieldPath": "mods",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "K11",
+      "FieldPath": "onApply",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "X11",
+      "FieldPath": "onApplyBaseValue",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Y11",
+      "FieldPath": "onApplyScaleBp",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Z11",
+      "FieldPath": "onApplyStacks",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "R11",
+      "FieldPath": "priority",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "M11",
+      "FieldPath": "reactions",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "M11",
+      "FieldPath": "reactions[0]",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "G11",
+      "FieldPath": "sourceRead",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "P11",
+      "FieldPath": "stackPolicy",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I11",
+      "FieldPath": "tags",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I11",
+      "FieldPath": "tags[0]",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I11",
+      "FieldPath": "tags[1]",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "L11",
+      "FieldPath": "tick",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AA11",
+      "FieldPath": "tickBaseValue",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "S11",
+      "FieldPath": "tickCount",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AB11",
+      "FieldPath": "tickScaleBp",
+      "RecordId": "demo.thorns",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "U14",
+      "FieldPath": "blockedByTags",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "N14",
+      "FieldPath": "contextRules",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "C14",
+      "FieldPath": "durationAt",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "O14",
+      "FieldPath": "durationKind",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "V14",
+      "FieldPath": "durationMode",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "W14",
+      "FieldPath": "durationSignal",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "T14",
+      "FieldPath": "eventUses",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Q14",
+      "FieldPath": "exclusiveGroup",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "J14",
+      "FieldPath": "grantAbilities",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "B14",
+      "FieldPath": "id",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC14",
+      "FieldPath": "inlineMods",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC14",
+      "FieldPath": "inlineMods[0]",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC14",
+      "FieldPath": "inlineMods[0].attribute",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC14",
+      "FieldPath": "inlineMods[0].operation",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC14",
+      "FieldPath": "inlineMods[0].unit",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC14",
+      "FieldPath": "inlineMods[0].value",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "D14",
+      "FieldPath": "intervalAt",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "E14",
+      "FieldPath": "maxStacks",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "F14",
+      "FieldPath": "mergeScope",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "H14",
+      "FieldPath": "mods",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "K14",
+      "FieldPath": "onApply",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "X14",
+      "FieldPath": "onApplyBaseValue",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Y14",
+      "FieldPath": "onApplyScaleBp",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Z14",
+      "FieldPath": "onApplyStacks",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "R14",
+      "FieldPath": "priority",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "M14",
+      "FieldPath": "reactions",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "G14",
+      "FieldPath": "sourceRead",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "P14",
+      "FieldPath": "stackPolicy",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I14",
+      "FieldPath": "tags",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I14",
+      "FieldPath": "tags[0]",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I14",
+      "FieldPath": "tags[1]",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "L14",
+      "FieldPath": "tick",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AA14",
+      "FieldPath": "tickBaseValue",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "S14",
+      "FieldPath": "tickCount",
+      "RecordId": "demo.weakness",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AB14",
+      "FieldPath": "tickScaleBp",
       "RecordId": "demo.weakness",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
@@ -6346,6 +7378,22 @@
       "Worksheet": "Buff"
     },
     {
+      "Cell": "V5",
+      "FieldPath": "durationMode",
+      "RecordId": "sample.burn",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "W5",
+      "FieldPath": "durationSignal",
+      "RecordId": "sample.burn",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
       "Cell": "T5",
       "FieldPath": "eventUses",
       "RecordId": "sample.burn",
@@ -6372,6 +7420,14 @@
     {
       "Cell": "B5",
       "FieldPath": "id",
+      "RecordId": "sample.burn",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC5",
+      "FieldPath": "inlineMods",
       "RecordId": "sample.burn",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
@@ -6412,6 +7468,30 @@
     {
       "Cell": "K5",
       "FieldPath": "onApply",
+      "RecordId": "sample.burn",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "X5",
+      "FieldPath": "onApplyBaseValue",
+      "RecordId": "sample.burn",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Y5",
+      "FieldPath": "onApplyScaleBp",
+      "RecordId": "sample.burn",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Z5",
+      "FieldPath": "onApplyStacks",
       "RecordId": "sample.burn",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
@@ -6482,8 +7562,24 @@
       "Worksheet": "Buff"
     },
     {
+      "Cell": "AA5",
+      "FieldPath": "tickBaseValue",
+      "RecordId": "sample.burn",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
       "Cell": "S5",
       "FieldPath": "tickCount",
+      "RecordId": "sample.burn",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AB5",
+      "FieldPath": "tickScaleBp",
       "RecordId": "sample.burn",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
@@ -6500,14 +7596,6 @@
     {
       "Cell": "L5",
       "FieldPath": "tick[0].$type",
-      "RecordId": "sample.burn",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "L5",
-      "FieldPath": "tick[0].amount",
       "RecordId": "sample.burn",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
@@ -6554,6 +7642,22 @@
       "Worksheet": "Buff"
     },
     {
+      "Cell": "V4",
+      "FieldPath": "durationMode",
+      "RecordId": "sample.fury",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "W4",
+      "FieldPath": "durationSignal",
+      "RecordId": "sample.fury",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
       "Cell": "T4",
       "FieldPath": "eventUses",
       "RecordId": "sample.fury",
@@ -6594,6 +7698,54 @@
       "Worksheet": "Buff"
     },
     {
+      "Cell": "AC4",
+      "FieldPath": "inlineMods",
+      "RecordId": "sample.fury",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC4",
+      "FieldPath": "inlineMods[0]",
+      "RecordId": "sample.fury",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC4",
+      "FieldPath": "inlineMods[0].attribute",
+      "RecordId": "sample.fury",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC4",
+      "FieldPath": "inlineMods[0].operation",
+      "RecordId": "sample.fury",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC4",
+      "FieldPath": "inlineMods[0].unit",
+      "RecordId": "sample.fury",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC4",
+      "FieldPath": "inlineMods[0].value",
+      "RecordId": "sample.fury",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
       "Cell": "D4",
       "FieldPath": "intervalAt",
       "RecordId": "sample.fury",
@@ -6626,16 +7778,32 @@
       "Worksheet": "Buff"
     },
     {
-      "Cell": "H4",
-      "FieldPath": "mods[0]",
+      "Cell": "K4",
+      "FieldPath": "onApply",
       "RecordId": "sample.fury",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
     },
     {
-      "Cell": "K4",
-      "FieldPath": "onApply",
+      "Cell": "X4",
+      "FieldPath": "onApplyBaseValue",
+      "RecordId": "sample.fury",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Y4",
+      "FieldPath": "onApplyScaleBp",
+      "RecordId": "sample.fury",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Z4",
+      "FieldPath": "onApplyStacks",
       "RecordId": "sample.fury",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
@@ -6698,6 +7866,14 @@
       "Worksheet": "Buff"
     },
     {
+      "Cell": "AA4",
+      "FieldPath": "tickBaseValue",
+      "RecordId": "sample.fury",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
       "Cell": "S4",
       "FieldPath": "tickCount",
       "RecordId": "sample.fury",
@@ -6706,9 +7882,17 @@
       "Worksheet": "Buff"
     },
     {
+      "Cell": "AB4",
+      "FieldPath": "tickScaleBp",
+      "RecordId": "sample.fury",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
       "Cell": "U6",
       "FieldPath": "blockedByTags",
-      "RecordId": "sample.retaliation",
+      "RecordId": "sample.poison",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6716,15 +7900,7 @@
     {
       "Cell": "N6",
       "FieldPath": "contextRules",
-      "RecordId": "sample.retaliation",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "N6",
-      "FieldPath": "contextRules[0]",
-      "RecordId": "sample.retaliation",
+      "RecordId": "sample.poison",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6732,7 +7908,7 @@
     {
       "Cell": "C6",
       "FieldPath": "durationAt",
-      "RecordId": "sample.retaliation",
+      "RecordId": "sample.poison",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6740,7 +7916,23 @@
     {
       "Cell": "O6",
       "FieldPath": "durationKind",
-      "RecordId": "sample.retaliation",
+      "RecordId": "sample.poison",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "V6",
+      "FieldPath": "durationMode",
+      "RecordId": "sample.poison",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "W6",
+      "FieldPath": "durationSignal",
+      "RecordId": "sample.poison",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6748,7 +7940,7 @@
     {
       "Cell": "T6",
       "FieldPath": "eventUses",
-      "RecordId": "sample.retaliation",
+      "RecordId": "sample.poison",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6756,7 +7948,7 @@
     {
       "Cell": "Q6",
       "FieldPath": "exclusiveGroup",
-      "RecordId": "sample.retaliation",
+      "RecordId": "sample.poison",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6764,7 +7956,7 @@
     {
       "Cell": "J6",
       "FieldPath": "grantAbilities",
-      "RecordId": "sample.retaliation",
+      "RecordId": "sample.poison",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6772,7 +7964,15 @@
     {
       "Cell": "B6",
       "FieldPath": "id",
-      "RecordId": "sample.retaliation",
+      "RecordId": "sample.poison",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC6",
+      "FieldPath": "inlineMods",
+      "RecordId": "sample.poison",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6780,7 +7980,7 @@
     {
       "Cell": "D6",
       "FieldPath": "intervalAt",
-      "RecordId": "sample.retaliation",
+      "RecordId": "sample.poison",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6788,7 +7988,7 @@
     {
       "Cell": "E6",
       "FieldPath": "maxStacks",
-      "RecordId": "sample.retaliation",
+      "RecordId": "sample.poison",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6796,7 +7996,7 @@
     {
       "Cell": "F6",
       "FieldPath": "mergeScope",
-      "RecordId": "sample.retaliation",
+      "RecordId": "sample.poison",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6804,7 +8004,7 @@
     {
       "Cell": "H6",
       "FieldPath": "mods",
-      "RecordId": "sample.retaliation",
+      "RecordId": "sample.poison",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6812,7 +8012,31 @@
     {
       "Cell": "K6",
       "FieldPath": "onApply",
-      "RecordId": "sample.retaliation",
+      "RecordId": "sample.poison",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "X6",
+      "FieldPath": "onApplyBaseValue",
+      "RecordId": "sample.poison",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Y6",
+      "FieldPath": "onApplyScaleBp",
+      "RecordId": "sample.poison",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Z6",
+      "FieldPath": "onApplyStacks",
+      "RecordId": "sample.poison",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6820,7 +8044,7 @@
     {
       "Cell": "R6",
       "FieldPath": "priority",
-      "RecordId": "sample.retaliation",
+      "RecordId": "sample.poison",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6828,15 +8052,7 @@
     {
       "Cell": "M6",
       "FieldPath": "reactions",
-      "RecordId": "sample.retaliation",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "M6",
-      "FieldPath": "reactions[0]",
-      "RecordId": "sample.retaliation",
+      "RecordId": "sample.poison",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6844,7 +8060,7 @@
     {
       "Cell": "G6",
       "FieldPath": "sourceRead",
-      "RecordId": "sample.retaliation",
+      "RecordId": "sample.poison",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6852,7 +8068,7 @@
     {
       "Cell": "P6",
       "FieldPath": "stackPolicy",
-      "RecordId": "sample.retaliation",
+      "RecordId": "sample.poison",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6860,7 +8076,7 @@
     {
       "Cell": "I6",
       "FieldPath": "tags",
-      "RecordId": "sample.retaliation",
+      "RecordId": "sample.poison",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6868,7 +8084,7 @@
     {
       "Cell": "I6",
       "FieldPath": "tags[0]",
-      "RecordId": "sample.retaliation",
+      "RecordId": "sample.poison",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6876,7 +8092,15 @@
     {
       "Cell": "L6",
       "FieldPath": "tick",
-      "RecordId": "sample.retaliation",
+      "RecordId": "sample.poison",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AA6",
+      "FieldPath": "tickBaseValue",
+      "RecordId": "sample.poison",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6884,7 +8108,31 @@
     {
       "Cell": "S6",
       "FieldPath": "tickCount",
-      "RecordId": "sample.retaliation",
+      "RecordId": "sample.poison",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AB6",
+      "FieldPath": "tickScaleBp",
+      "RecordId": "sample.poison",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "L6",
+      "FieldPath": "tick[0]",
+      "RecordId": "sample.poison",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "L6",
+      "FieldPath": "tick[0].$type",
+      "RecordId": "sample.poison",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6892,7 +8140,7 @@
     {
       "Cell": "U7",
       "FieldPath": "blockedByTags",
-      "RecordId": "sample.vigor",
+      "RecordId": "sample.retaliation",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6900,7 +8148,15 @@
     {
       "Cell": "N7",
       "FieldPath": "contextRules",
-      "RecordId": "sample.vigor",
+      "RecordId": "sample.retaliation",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "N7",
+      "FieldPath": "contextRules[0]",
+      "RecordId": "sample.retaliation",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6908,7 +8164,7 @@
     {
       "Cell": "C7",
       "FieldPath": "durationAt",
-      "RecordId": "sample.vigor",
+      "RecordId": "sample.retaliation",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6916,7 +8172,23 @@
     {
       "Cell": "O7",
       "FieldPath": "durationKind",
-      "RecordId": "sample.vigor",
+      "RecordId": "sample.retaliation",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "V7",
+      "FieldPath": "durationMode",
+      "RecordId": "sample.retaliation",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "W7",
+      "FieldPath": "durationSignal",
+      "RecordId": "sample.retaliation",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6924,7 +8196,7 @@
     {
       "Cell": "T7",
       "FieldPath": "eventUses",
-      "RecordId": "sample.vigor",
+      "RecordId": "sample.retaliation",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6932,7 +8204,7 @@
     {
       "Cell": "Q7",
       "FieldPath": "exclusiveGroup",
-      "RecordId": "sample.vigor",
+      "RecordId": "sample.retaliation",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6940,7 +8212,7 @@
     {
       "Cell": "J7",
       "FieldPath": "grantAbilities",
-      "RecordId": "sample.vigor",
+      "RecordId": "sample.retaliation",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6948,7 +8220,15 @@
     {
       "Cell": "B7",
       "FieldPath": "id",
-      "RecordId": "sample.vigor",
+      "RecordId": "sample.retaliation",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC7",
+      "FieldPath": "inlineMods",
+      "RecordId": "sample.retaliation",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6956,7 +8236,7 @@
     {
       "Cell": "D7",
       "FieldPath": "intervalAt",
-      "RecordId": "sample.vigor",
+      "RecordId": "sample.retaliation",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6964,7 +8244,7 @@
     {
       "Cell": "E7",
       "FieldPath": "maxStacks",
-      "RecordId": "sample.vigor",
+      "RecordId": "sample.retaliation",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6972,7 +8252,7 @@
     {
       "Cell": "F7",
       "FieldPath": "mergeScope",
-      "RecordId": "sample.vigor",
+      "RecordId": "sample.retaliation",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6980,15 +8260,7 @@
     {
       "Cell": "H7",
       "FieldPath": "mods",
-      "RecordId": "sample.vigor",
-      "Table": "Buff",
-      "Workbook": "Data/Buff配置表.xlsx",
-      "Worksheet": "Buff"
-    },
-    {
-      "Cell": "H7",
-      "FieldPath": "mods[0]",
-      "RecordId": "sample.vigor",
+      "RecordId": "sample.retaliation",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -6996,7 +8268,31 @@
     {
       "Cell": "K7",
       "FieldPath": "onApply",
-      "RecordId": "sample.vigor",
+      "RecordId": "sample.retaliation",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "X7",
+      "FieldPath": "onApplyBaseValue",
+      "RecordId": "sample.retaliation",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Y7",
+      "FieldPath": "onApplyScaleBp",
+      "RecordId": "sample.retaliation",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Z7",
+      "FieldPath": "onApplyStacks",
+      "RecordId": "sample.retaliation",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -7004,7 +8300,7 @@
     {
       "Cell": "R7",
       "FieldPath": "priority",
-      "RecordId": "sample.vigor",
+      "RecordId": "sample.retaliation",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -7012,7 +8308,15 @@
     {
       "Cell": "M7",
       "FieldPath": "reactions",
-      "RecordId": "sample.vigor",
+      "RecordId": "sample.retaliation",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "M7",
+      "FieldPath": "reactions[0]",
+      "RecordId": "sample.retaliation",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -7020,7 +8324,7 @@
     {
       "Cell": "G7",
       "FieldPath": "sourceRead",
-      "RecordId": "sample.vigor",
+      "RecordId": "sample.retaliation",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -7028,7 +8332,7 @@
     {
       "Cell": "P7",
       "FieldPath": "stackPolicy",
-      "RecordId": "sample.vigor",
+      "RecordId": "sample.retaliation",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -7036,7 +8340,7 @@
     {
       "Cell": "I7",
       "FieldPath": "tags",
-      "RecordId": "sample.vigor",
+      "RecordId": "sample.retaliation",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -7044,7 +8348,7 @@
     {
       "Cell": "I7",
       "FieldPath": "tags[0]",
-      "RecordId": "sample.vigor",
+      "RecordId": "sample.retaliation",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -7052,7 +8356,15 @@
     {
       "Cell": "L7",
       "FieldPath": "tick",
-      "RecordId": "sample.vigor",
+      "RecordId": "sample.retaliation",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AA7",
+      "FieldPath": "tickBaseValue",
+      "RecordId": "sample.retaliation",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
       "Worksheet": "Buff"
@@ -7060,6 +8372,286 @@
     {
       "Cell": "S7",
       "FieldPath": "tickCount",
+      "RecordId": "sample.retaliation",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AB7",
+      "FieldPath": "tickScaleBp",
+      "RecordId": "sample.retaliation",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "U8",
+      "FieldPath": "blockedByTags",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "N8",
+      "FieldPath": "contextRules",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "C8",
+      "FieldPath": "durationAt",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "O8",
+      "FieldPath": "durationKind",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "V8",
+      "FieldPath": "durationMode",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "W8",
+      "FieldPath": "durationSignal",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "T8",
+      "FieldPath": "eventUses",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Q8",
+      "FieldPath": "exclusiveGroup",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "J8",
+      "FieldPath": "grantAbilities",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "B8",
+      "FieldPath": "id",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC8",
+      "FieldPath": "inlineMods",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC8",
+      "FieldPath": "inlineMods[0]",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC8",
+      "FieldPath": "inlineMods[0].attribute",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC8",
+      "FieldPath": "inlineMods[0].operation",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC8",
+      "FieldPath": "inlineMods[0].unit",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AC8",
+      "FieldPath": "inlineMods[0].value",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "D8",
+      "FieldPath": "intervalAt",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "E8",
+      "FieldPath": "maxStacks",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "F8",
+      "FieldPath": "mergeScope",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "H8",
+      "FieldPath": "mods",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "K8",
+      "FieldPath": "onApply",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "X8",
+      "FieldPath": "onApplyBaseValue",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Y8",
+      "FieldPath": "onApplyScaleBp",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "Z8",
+      "FieldPath": "onApplyStacks",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "R8",
+      "FieldPath": "priority",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "M8",
+      "FieldPath": "reactions",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "G8",
+      "FieldPath": "sourceRead",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "P8",
+      "FieldPath": "stackPolicy",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I8",
+      "FieldPath": "tags",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "I8",
+      "FieldPath": "tags[0]",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "L8",
+      "FieldPath": "tick",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AA8",
+      "FieldPath": "tickBaseValue",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "S8",
+      "FieldPath": "tickCount",
+      "RecordId": "sample.vigor",
+      "Table": "Buff",
+      "Workbook": "Data/Buff配置表.xlsx",
+      "Worksheet": "Buff"
+    },
+    {
+      "Cell": "AB8",
+      "FieldPath": "tickScaleBp",
       "RecordId": "sample.vigor",
       "Table": "Buff",
       "Workbook": "Data/Buff配置表.xlsx",
@@ -8122,6 +9714,14 @@
       "Worksheet": "ReactionRule"
     },
     {
+      "Cell": "N6",
+      "FieldPath": "baseValue",
+      "RecordId": "demo.thorns.on.hit",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule反应规则配置表.xlsx",
+      "Worksheet": "ReactionRule"
+    },
+    {
       "Cell": "D6",
       "FieldPath": "condition",
       "RecordId": "demo.thorns.on.hit",
@@ -8146,6 +9746,22 @@
       "Worksheet": "ReactionRule"
     },
     {
+      "Cell": "Q6",
+      "FieldPath": "cooldownMode",
+      "RecordId": "demo.thorns.on.hit",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule反应规则配置表.xlsx",
+      "Worksheet": "ReactionRule"
+    },
+    {
+      "Cell": "R6",
+      "FieldPath": "cooldownSignal",
+      "RecordId": "demo.thorns.on.hit",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule反应规则配置表.xlsx",
+      "Worksheet": "ReactionRule"
+    },
+    {
       "Cell": "I6",
       "FieldPath": "effects",
       "RecordId": "demo.thorns.on.hit",
@@ -8164,14 +9780,6 @@
     {
       "Cell": "I6",
       "FieldPath": "effects[0].$type",
-      "RecordId": "demo.thorns.on.hit",
-      "Table": "ReactionRule",
-      "Workbook": "Data/ReactionRule反应规则配置表.xlsx",
-      "Worksheet": "ReactionRule"
-    },
-    {
-      "Cell": "I6",
-      "FieldPath": "effects[0].amount",
       "RecordId": "demo.thorns.on.hit",
       "Table": "ReactionRule",
       "Workbook": "Data/ReactionRule反应规则配置表.xlsx",
@@ -8234,6 +9842,22 @@
       "Worksheet": "ReactionRule"
     },
     {
+      "Cell": "O6",
+      "FieldPath": "scaleBp",
+      "RecordId": "demo.thorns.on.hit",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule反应规则配置表.xlsx",
+      "Worksheet": "ReactionRule"
+    },
+    {
+      "Cell": "P6",
+      "FieldPath": "stacks",
+      "RecordId": "demo.thorns.on.hit",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule反应规则配置表.xlsx",
+      "Worksheet": "ReactionRule"
+    },
+    {
       "Cell": "H6",
       "FieldPath": "target",
       "RecordId": "demo.thorns.on.hit",
@@ -8244,6 +9868,14 @@
     {
       "Cell": "J5",
       "FieldPath": "allowChain",
+      "RecordId": "sample.crit.burn",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule反应规则配置表.xlsx",
+      "Worksheet": "ReactionRule"
+    },
+    {
+      "Cell": "N5",
+      "FieldPath": "baseValue",
       "RecordId": "sample.crit.burn",
       "Table": "ReactionRule",
       "Workbook": "Data/ReactionRule反应规则配置表.xlsx",
@@ -8268,6 +9900,22 @@
     {
       "Cell": "G5",
       "FieldPath": "cooldownAt",
+      "RecordId": "sample.crit.burn",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule反应规则配置表.xlsx",
+      "Worksheet": "ReactionRule"
+    },
+    {
+      "Cell": "Q5",
+      "FieldPath": "cooldownMode",
+      "RecordId": "sample.crit.burn",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule反应规则配置表.xlsx",
+      "Worksheet": "ReactionRule"
+    },
+    {
+      "Cell": "R5",
+      "FieldPath": "cooldownSignal",
       "RecordId": "sample.crit.burn",
       "Table": "ReactionRule",
       "Workbook": "Data/ReactionRule反应规则配置表.xlsx",
@@ -8300,14 +9948,6 @@
     {
       "Cell": "I5",
       "FieldPath": "effects[0].buffId",
-      "RecordId": "sample.crit.burn",
-      "Table": "ReactionRule",
-      "Workbook": "Data/ReactionRule反应规则配置表.xlsx",
-      "Worksheet": "ReactionRule"
-    },
-    {
-      "Cell": "I5",
-      "FieldPath": "effects[0].stacks",
       "RecordId": "sample.crit.burn",
       "Table": "ReactionRule",
       "Workbook": "Data/ReactionRule反应规则配置表.xlsx",
@@ -8370,6 +10010,22 @@
       "Worksheet": "ReactionRule"
     },
     {
+      "Cell": "O5",
+      "FieldPath": "scaleBp",
+      "RecordId": "sample.crit.burn",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule反应规则配置表.xlsx",
+      "Worksheet": "ReactionRule"
+    },
+    {
+      "Cell": "P5",
+      "FieldPath": "stacks",
+      "RecordId": "sample.crit.burn",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule反应规则配置表.xlsx",
+      "Worksheet": "ReactionRule"
+    },
+    {
       "Cell": "H5",
       "FieldPath": "target",
       "RecordId": "sample.crit.burn",
@@ -8380,6 +10036,14 @@
     {
       "Cell": "J4",
       "FieldPath": "allowChain",
+      "RecordId": "sample.heal.on.hit",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule反应规则配置表.xlsx",
+      "Worksheet": "ReactionRule"
+    },
+    {
+      "Cell": "N4",
+      "FieldPath": "baseValue",
       "RecordId": "sample.heal.on.hit",
       "Table": "ReactionRule",
       "Workbook": "Data/ReactionRule反应规则配置表.xlsx",
@@ -8442,6 +10106,22 @@
       "Worksheet": "ReactionRule"
     },
     {
+      "Cell": "Q4",
+      "FieldPath": "cooldownMode",
+      "RecordId": "sample.heal.on.hit",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule反应规则配置表.xlsx",
+      "Worksheet": "ReactionRule"
+    },
+    {
+      "Cell": "R4",
+      "FieldPath": "cooldownSignal",
+      "RecordId": "sample.heal.on.hit",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule反应规则配置表.xlsx",
+      "Worksheet": "ReactionRule"
+    },
+    {
       "Cell": "I4",
       "FieldPath": "effects",
       "RecordId": "sample.heal.on.hit",
@@ -8460,14 +10140,6 @@
     {
       "Cell": "I4",
       "FieldPath": "effects[0].$type",
-      "RecordId": "sample.heal.on.hit",
-      "Table": "ReactionRule",
-      "Workbook": "Data/ReactionRule反应规则配置表.xlsx",
-      "Worksheet": "ReactionRule"
-    },
-    {
-      "Cell": "I4",
-      "FieldPath": "effects[0].amount",
       "RecordId": "sample.heal.on.hit",
       "Table": "ReactionRule",
       "Workbook": "Data/ReactionRule反应规则配置表.xlsx",
@@ -8530,6 +10202,22 @@
       "Worksheet": "ReactionRule"
     },
     {
+      "Cell": "O4",
+      "FieldPath": "scaleBp",
+      "RecordId": "sample.heal.on.hit",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule反应规则配置表.xlsx",
+      "Worksheet": "ReactionRule"
+    },
+    {
+      "Cell": "P4",
+      "FieldPath": "stacks",
+      "RecordId": "sample.heal.on.hit",
+      "Table": "ReactionRule",
+      "Workbook": "Data/ReactionRule反应规则配置表.xlsx",
+      "Worksheet": "ReactionRule"
+    },
+    {
       "Cell": "H4",
       "FieldPath": "target",
       "RecordId": "sample.heal.on.hit",
@@ -8562,6 +10250,54 @@
       "Worksheet": "Relic"
     },
     {
+      "Cell": "K4",
+      "FieldPath": "inlineMods",
+      "RecordId": "attack.charm.1",
+      "Table": "Relic",
+      "Workbook": "Data/Relic遗物配置表.xlsx",
+      "Worksheet": "Relic"
+    },
+    {
+      "Cell": "K4",
+      "FieldPath": "inlineMods[0]",
+      "RecordId": "attack.charm.1",
+      "Table": "Relic",
+      "Workbook": "Data/Relic遗物配置表.xlsx",
+      "Worksheet": "Relic"
+    },
+    {
+      "Cell": "K4",
+      "FieldPath": "inlineMods[0].attribute",
+      "RecordId": "attack.charm.1",
+      "Table": "Relic",
+      "Workbook": "Data/Relic遗物配置表.xlsx",
+      "Worksheet": "Relic"
+    },
+    {
+      "Cell": "K4",
+      "FieldPath": "inlineMods[0].operation",
+      "RecordId": "attack.charm.1",
+      "Table": "Relic",
+      "Workbook": "Data/Relic遗物配置表.xlsx",
+      "Worksheet": "Relic"
+    },
+    {
+      "Cell": "K4",
+      "FieldPath": "inlineMods[0].unit",
+      "RecordId": "attack.charm.1",
+      "Table": "Relic",
+      "Workbook": "Data/Relic遗物配置表.xlsx",
+      "Worksheet": "Relic"
+    },
+    {
+      "Cell": "K4",
+      "FieldPath": "inlineMods[0].value",
+      "RecordId": "attack.charm.1",
+      "Table": "Relic",
+      "Workbook": "Data/Relic遗物配置表.xlsx",
+      "Worksheet": "Relic"
+    },
+    {
       "Cell": "C4",
       "FieldPath": "level",
       "RecordId": "attack.charm.1",
@@ -8572,14 +10308,6 @@
     {
       "Cell": "D4",
       "FieldPath": "mods",
-      "RecordId": "attack.charm.1",
-      "Table": "Relic",
-      "Workbook": "Data/Relic遗物配置表.xlsx",
-      "Worksheet": "Relic"
-    },
-    {
-      "Cell": "D4",
-      "FieldPath": "mods[0]",
       "RecordId": "attack.charm.1",
       "Table": "Relic",
       "Workbook": "Data/Relic遗物配置表.xlsx",
@@ -8650,6 +10378,54 @@
       "Worksheet": "Relic"
     },
     {
+      "Cell": "K5",
+      "FieldPath": "inlineMods",
+      "RecordId": "attack.charm.2",
+      "Table": "Relic",
+      "Workbook": "Data/Relic遗物配置表.xlsx",
+      "Worksheet": "Relic"
+    },
+    {
+      "Cell": "K5",
+      "FieldPath": "inlineMods[0]",
+      "RecordId": "attack.charm.2",
+      "Table": "Relic",
+      "Workbook": "Data/Relic遗物配置表.xlsx",
+      "Worksheet": "Relic"
+    },
+    {
+      "Cell": "K5",
+      "FieldPath": "inlineMods[0].attribute",
+      "RecordId": "attack.charm.2",
+      "Table": "Relic",
+      "Workbook": "Data/Relic遗物配置表.xlsx",
+      "Worksheet": "Relic"
+    },
+    {
+      "Cell": "K5",
+      "FieldPath": "inlineMods[0].operation",
+      "RecordId": "attack.charm.2",
+      "Table": "Relic",
+      "Workbook": "Data/Relic遗物配置表.xlsx",
+      "Worksheet": "Relic"
+    },
+    {
+      "Cell": "K5",
+      "FieldPath": "inlineMods[0].unit",
+      "RecordId": "attack.charm.2",
+      "Table": "Relic",
+      "Workbook": "Data/Relic遗物配置表.xlsx",
+      "Worksheet": "Relic"
+    },
+    {
+      "Cell": "K5",
+      "FieldPath": "inlineMods[0].value",
+      "RecordId": "attack.charm.2",
+      "Table": "Relic",
+      "Workbook": "Data/Relic遗物配置表.xlsx",
+      "Worksheet": "Relic"
+    },
+    {
       "Cell": "C5",
       "FieldPath": "level",
       "RecordId": "attack.charm.2",
@@ -8660,14 +10436,6 @@
     {
       "Cell": "D5",
       "FieldPath": "mods",
-      "RecordId": "attack.charm.2",
-      "Table": "Relic",
-      "Workbook": "Data/Relic遗物配置表.xlsx",
-      "Worksheet": "Relic"
-    },
-    {
-      "Cell": "D5",
-      "FieldPath": "mods[0]",
       "RecordId": "attack.charm.2",
       "Table": "Relic",
       "Workbook": "Data/Relic遗物配置表.xlsx",
@@ -8740,6 +10508,14 @@
     {
       "Cell": "B6",
       "FieldPath": "id",
+      "RecordId": "ember.charm.1",
+      "Table": "Relic",
+      "Workbook": "Data/Relic遗物配置表.xlsx",
+      "Worksheet": "Relic"
+    },
+    {
+      "Cell": "K6",
+      "FieldPath": "inlineMods",
       "RecordId": "ember.charm.1",
       "Table": "Relic",
       "Workbook": "Data/Relic遗物配置表.xlsx",
@@ -9192,78 +10968,6 @@
       "Table": "Spawn",
       "Workbook": "Data/Spawn出场配置表.xlsx",
       "Worksheet": "Spawn"
-    },
-    {
-      "Cell": "G4",
-      "FieldPath": "effects",
-      "RecordId": "sample.poison",
-      "Table": "Status",
-      "Workbook": "Data/Status状态配置表.xlsx",
-      "Worksheet": "Status"
-    },
-    {
-      "Cell": "G4",
-      "FieldPath": "effects[0]",
-      "RecordId": "sample.poison",
-      "Table": "Status",
-      "Workbook": "Data/Status状态配置表.xlsx",
-      "Worksheet": "Status"
-    },
-    {
-      "Cell": "G4",
-      "FieldPath": "effects[0].$type",
-      "RecordId": "sample.poison",
-      "Table": "Status",
-      "Workbook": "Data/Status状态配置表.xlsx",
-      "Worksheet": "Status"
-    },
-    {
-      "Cell": "G4",
-      "FieldPath": "effects[0].amount",
-      "RecordId": "sample.poison",
-      "Table": "Status",
-      "Workbook": "Data/Status状态配置表.xlsx",
-      "Worksheet": "Status"
-    },
-    {
-      "Cell": "B4",
-      "FieldPath": "id",
-      "RecordId": "sample.poison",
-      "Table": "Status",
-      "Workbook": "Data/Status状态配置表.xlsx",
-      "Worksheet": "Status"
-    },
-    {
-      "Cell": "D4",
-      "FieldPath": "intervalAt",
-      "RecordId": "sample.poison",
-      "Table": "Status",
-      "Workbook": "Data/Status状态配置表.xlsx",
-      "Worksheet": "Status"
-    },
-    {
-      "Cell": "F4",
-      "FieldPath": "maxStacks",
-      "RecordId": "sample.poison",
-      "Table": "Status",
-      "Workbook": "Data/Status状态配置表.xlsx",
-      "Worksheet": "Status"
-    },
-    {
-      "Cell": "C4",
-      "FieldPath": "name",
-      "RecordId": "sample.poison",
-      "Table": "Status",
-      "Workbook": "Data/Status状态配置表.xlsx",
-      "Worksheet": "Status"
-    },
-    {
-      "Cell": "E4",
-      "FieldPath": "tickCount",
-      "RecordId": "sample.poison",
-      "Table": "Status",
-      "Workbook": "Data/Status状态配置表.xlsx",
-      "Worksheet": "Status"
     }
   ]
 }

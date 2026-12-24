@@ -132,7 +132,7 @@ namespace ATFramework.Tests.BattleDemo
             var targets = state.Actors.Where(target => target.IsAlive && target.Team != actor.Team).OrderBy(target => target.Hp);
             foreach (var target in targets)
             {
-                if (actor.Definition.CanUseFireball && actor.Ep >= state.Definition.Rules.FireballEp)
+                if (actor.Definition.CanUseFireball && actor.Ep >= state.Definition.GetAbility(BattleAbilityIds.Fireball).EpCost)
                 {
                     var cast = new BattleActionIntent(actor.ActorId, token, BattleCommandKind.Fireball, groundTarget: target.Position);
                     var preview = demo.Session.Evaluate(demo.Session.SessionId, cast).Preview;

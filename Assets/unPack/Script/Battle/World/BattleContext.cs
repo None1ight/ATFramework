@@ -174,19 +174,6 @@ namespace ATFramework.Battle
                 return false;
             }
 
-            if (entry.Kind == BattleTimelineEntryKind.StatusTick)
-            {
-                foreach (var status in actor.Statuses)
-                {
-                    if (status.InstanceId == entry.InstanceId.Value)
-                    {
-                        return status.RemainingTicks > 0 && status.NextTickAt == entry.Tick;
-                    }
-                }
-
-                return false;
-            }
-
             foreach (var instance in actor.Features.Buffs)
             {
                 if (instance.InstanceId != entry.InstanceId.Value)

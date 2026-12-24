@@ -14,7 +14,7 @@ namespace ATFramework.Battle.Content
         public string RelicId { get; }
         /// <summary>从一开始的遗物等级。</summary>
         public int Level { get; }
-        /// <summary>按表内顺序冻结的属性贡献，入场时绑定到具体遗物实例。</summary>
+        /// <summary>按表内顺序冻结的属性贡献（合并外部引用 Modifier 与内联 InlineMods），入场时绑定到具体遗物实例。</summary>
         public IReadOnlyList<BattleAttributeModifier> Modifiers { get; }
         /// <summary>遗物持有期间提供的标签快照。</summary>
         public IReadOnlyList<string> Tags { get; }
@@ -26,12 +26,14 @@ namespace ATFramework.Battle.Content
         public IReadOnlyList<BattleContextRule> ContextRules { get; }
 
         /// <summary>复制生成记录中的集合，只保留不可变领域定义。</summary>
-        internal BattleContentRelicLevel(RelicRecord record, BattleContentFeatures features)
+        internal BattleContentRelicLevel(RelicRecord record, BattleContentFeatures features, BattleContentValidation validation)
         {
             RecordId = record.Id;
             RelicId = record.RelicId;
             Level = record.Level;
-            Modifiers = features.Select(record.Mods, features.Modifiers);
+            var combined = new List<BattleAttributeModifier>(features.Select(record.Mods, features.Modifiers));
+            combined.AddRange(BattleContentFeatures.ConvertInlineModifiers(record.InlineMods, "Relic", record.Id, validation));
+            Modifiers = new ReadOnlyCollection<BattleAttributeModifier>(combined);
             Tags = new ReadOnlyCollection<string>(new List<string>(record.Tags));
             GrantedAbilities = new ReadOnlyCollection<string>(new List<string>(record.GrantAbilities));
             Reactions = features.Select(record.Reactions, features.Reactions);
@@ -104,13 +106,16 @@ namespace ATFramework.Battle.Content
 
             foreach (var record in tables.TbReactionRule.DataList)
             {
-                var reactionEffects = BattleContentLoader.ConvertEffects(record.Effects, out var reactionParameters);
+                var reactionEffects = BattleContentLoader.ConvertEffects(record.Effects);
+                var reactionParameters = new BattleEffectParameters(record.BaseValue, record.ScaleBp, record.Stacks);
+                var cooldown = ResolveDuration(record.CooldownMode, record.CooldownSignal, record.CooldownAt, 0, BattleBuffDurationKind.FixedAt);
                 Reactions.Add(record.Id, new BattleReactionRule(
                     record.Id, (BattleReactionTrigger)Enum.Parse(typeof(BattleReactionTrigger), record.EventKind),
                     (BattleReactionTarget)Enum.Parse(typeof(BattleReactionTarget), record.Target),
                     reactionEffects, Conditions(record.Condition), record.Priority,
                     record.ProbabilityBp, record.MaximumCount, record.CooldownAt, record.OncePerRoot,
                     record.AllowChain, record.RadiusMeters, Origin(validation.Source("ReactionRule", record.Id, "effects")),
+                    cooldown: cooldown,
                     parameters: reactionParameters));
             }
 
@@ -124,17 +129,24 @@ namespace ATFramework.Battle.Content
             var buffs = new List<BattleBuffDefinition>();
             foreach (var record in tables.TbBuff.DataList)
             {
-                var onApplyEffects = BattleContentLoader.ConvertEffects(record.OnApply, out var onApplyParameters);
-                var tickEffects = BattleContentLoader.ConvertEffects(record.Tick, out var tickParameters);
+                var durationKind = (BattleBuffDurationKind)Enum.Parse(typeof(BattleBuffDurationKind), record.DurationKind);
+                var duration = ResolveDuration(record.DurationMode, record.DurationSignal, record.DurationAt, record.EventUses, durationKind);
+                var onApplyEffects = BattleContentLoader.ConvertEffects(record.OnApply);
+                var tickEffects = BattleContentLoader.ConvertEffects(record.Tick);
+                var onApplyParameters = new BattleEffectParameters(record.OnApplyBaseValue, record.OnApplyScaleBp, record.OnApplyStacks);
+                var tickParameters = new BattleEffectParameters(record.TickBaseValue, record.TickScaleBp, 1);
+                var combinedMods = new List<BattleAttributeModifier>(Select(record.Mods, Modifiers));
+                combinedMods.AddRange(ConvertInlineModifiers(record.InlineMods, "Buff", record.Id, validation));
                 buffs.Add(new BattleBuffDefinition(
-                    record.Id, (BattleBuffDurationKind)Enum.Parse(typeof(BattleBuffDurationKind), record.DurationKind),
+                    record.Id, durationKind,
                     record.DurationAt, (BattleBuffStackPolicy)Enum.Parse(typeof(BattleBuffStackPolicy), record.StackPolicy),
                     record.MaxStacks, record.ExclusiveGroup, record.Priority,
                     (BattleBuffSourceRead)Enum.Parse(typeof(BattleBuffSourceRead), record.SourceRead), record.IntervalAt,
-                    record.TickCount, record.EventUses, Select(record.Mods, Modifiers), record.Tags, record.GrantAbilities,
+                    record.TickCount, record.EventUses, combinedMods, record.Tags, record.GrantAbilities,
                     record.BlockedByTags, onApplyEffects, tickEffects,
                     Select(record.Reactions, Reactions), Select(record.ContextRules, ContextRules),
                     Origin(validation.Source("Buff", record.Id, "id")),
+                    duration: duration,
                     onApplyParameters: onApplyParameters,
                     tickParameters: tickParameters));
             }
@@ -143,10 +155,76 @@ namespace ATFramework.Battle.Content
             var relics = new List<BattleContentRelicLevel>();
             foreach (var record in tables.TbRelic.DataList)
             {
-                relics.Add(new BattleContentRelicLevel(record, this));
+                relics.Add(new BattleContentRelicLevel(record, this, validation));
             }
 
             Relics = new ReadOnlyCollection<BattleContentRelicLevel>(relics);
+        }
+
+        /// <summary>将内联简单属性修饰列表转换为领域修饰器，并保留 Excel 来源坐标。</summary>
+        internal static List<BattleAttributeModifier> ConvertInlineModifiers(
+            IReadOnlyList<InlineModifier> inlineMods,
+            string table,
+            string recordId,
+            BattleContentValidation validation
+        )
+        {
+            var result = new List<BattleAttributeModifier>(inlineMods.Count);
+            for (var index = 0; index < inlineMods.Count; index++)
+            {
+                var item = inlineMods[index];
+                var attribute = (BattleAttributeId)Enum.Parse(typeof(BattleAttributeId), item.Attribute);
+                var operation = (BattleModifierOperation)Enum.Parse(typeof(BattleModifierOperation), item.Operation);
+                var source = validation.Source(table, recordId, "inlineMods[" + index + "]");
+                var coordinate = new BattleAttributeCoordinate(
+                    source.Table, source.RecordId, source.FieldPath, source.Workbook, source.Worksheet, source.Cell
+                );
+                var id = recordId + ".inline." + index;
+                result.Add(new BattleAttributeModifier(attribute, operation, item.Value, id, "content:" + id, coordinate: coordinate));
+            }
+
+            return result;
+        }
+
+        /// <summary>根据表内双轨寿命列构建 BattleDuration；未填或为默认模式时沿用传统 durationKind。</summary>
+        private static BattleDuration ResolveDuration(
+            string modeText,
+            string signalText,
+            long tickAmount,
+            int eventUses,
+            BattleBuffDurationKind fallbackKind
+        )
+        {
+            if (string.IsNullOrWhiteSpace(modeText))
+            {
+                switch (fallbackKind)
+                {
+                    case BattleBuffDurationKind.FixedAt:
+                        return BattleDuration.FromTicks(tickAmount);
+                    case BattleBuffDurationKind.EventUses:
+                        return BattleDuration.FromEventUses(eventUses);
+                    case BattleBuffDurationKind.SourceHeld:
+                        return BattleDuration.SourceHeld();
+                    default:
+                        return BattleDuration.Infinite();
+                }
+            }
+
+            var mode = (BattleDurationMode)Enum.Parse(typeof(BattleDurationMode), modeText);
+            switch (mode)
+            {
+                case BattleDurationMode.TimelineTicks:
+                    return BattleDuration.FromTicks(tickAmount);
+                case BattleDurationMode.LifecycleSignal:
+                    var signal = (BattleLifecycleSignalKind)Enum.Parse(typeof(BattleLifecycleSignalKind), signalText);
+                    return BattleDuration.FromSignal(signal, tickAmount);
+                case BattleDurationMode.EventUses:
+                    return BattleDuration.FromEventUses(eventUses);
+                case BattleDurationMode.SourceHeld:
+                    return BattleDuration.SourceHeld();
+                default:
+                    return BattleDuration.Infinite();
+            }
         }
 
         /// <summary>按引用声明顺序复制已经校验存在的定义，避免共享生成列表。</summary>

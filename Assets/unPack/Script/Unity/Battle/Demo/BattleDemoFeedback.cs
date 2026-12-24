@@ -81,13 +81,6 @@ namespace ATFramework.Unity.Battle.Demo
             else panel()?.ShowDamage(world, amount);
         }
 
-        public void StatusChanged(BattleStatusChangedPayload payload)
-        {
-            if (!actors.TryGetValue(payload.Status.TargetActorId, out var target)) return;
-            var color = payload.Kind == BattleEventKind.StatusExpired ? new Color(0.5f, 0.5f, 0.5f) : new Color(0.7f, 0.45f, 1);
-            Ring("StatusStatePlaceholder", target.Root.transform.position, color, 0.6f, 0.3f);
-        }
-
         public void BattleEnded(BattleOutcome outcome) =>
             Sound(outcome == BattleOutcome.Victory ? BattleDemoSound.Victory : BattleDemoSound.Defeat);
 

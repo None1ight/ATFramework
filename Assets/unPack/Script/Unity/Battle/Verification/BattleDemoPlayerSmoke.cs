@@ -308,7 +308,7 @@ namespace ATFramework.Unity.Battle.Verification
         {
             var state = demo.Snapshot; var actor = state.GetActor(state.DecisionActorId.Value); var token = state.DecisionToken.Value;
             var enemies = state.Actors.Where(a => a.IsAlive && a.Team != actor.Team).OrderBy(a => a.Hp).ThenBy(a => a.ActorId).ToArray();
-            if (actor.Definition.CanUseFireball && actor.Ep >= state.Definition.Rules.FireballEp)
+            if (actor.Definition.CanUseFireball && actor.Ep >= state.Definition.GetAbility(BattleAbilityIds.Fireball).EpCost)
                 foreach (var enemy in enemies)
                 {
                     var cast = new BattleActionIntent(actor.ActorId, token, BattleCommandKind.Fireball, groundTarget: enemy.Position);

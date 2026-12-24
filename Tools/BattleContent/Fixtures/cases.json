@@ -17,23 +17,6 @@
     "cell": "N5"
   },
   {
-    "id": "missing-status",
-    "stage": "Structure",
-    "code": "MissingReference",
-    "table": "Ability",
-    "record": "poison",
-    "field": "effects[0].statusId",
-    "edits": [
-      [
-        "Ability",
-        "poison",
-        "effects",
-        "ApplyStatus,missing.status,1"
-      ]
-    ],
-    "cell": "O10"
-  },
-  {
     "id": "missing-buff",
     "stage": "Structure",
     "code": "MissingReference",
@@ -45,7 +28,7 @@
         "Ability",
         "burn",
         "effects",
-        "ApplyBuff,missing.buff,1"
+        "ApplyBuff,missing.buff"
       ]
     ],
     "cell": "O12"
@@ -79,7 +62,7 @@
         "Ability",
         "bolt",
         "effects",
-        "ScriptEffect,10"
+        "ScriptEffect"
       ]
     ],
     "cell": "O8"
@@ -107,16 +90,16 @@
     "code": "InvalidScalar",
     "table": "Ability",
     "record": "bolt",
-    "field": "effects[0].amount",
+    "field": "baseValue",
     "edits": [
       [
         "Ability",
         "bolt",
-        "effects",
-        "DirectDamage,not-an-int"
+        "baseValue",
+        "not-an-int"
       ]
     ],
-    "cell": "O8"
+    "cell": "Q8"
   },
   {
     "id": "integer-overflow",
@@ -151,23 +134,6 @@
       ]
     ],
     "cell": "D8"
-  },
-  {
-    "id": "negative-status-interval",
-    "stage": "Adapter",
-    "code": "InvalidAt",
-    "table": "Status",
-    "record": "sample.poison",
-    "field": "intervalAt",
-    "edits": [
-      [
-        "Status",
-        "sample.poison",
-        "intervalAt",
-        -1
-      ]
-    ],
-    "cell": "D4"
   },
   {
     "id": "negative-buff-interval",
@@ -368,7 +334,7 @@
         "Relic",
         "ember.charm.1",
         "onEnter",
-        "DirectDamage,1"
+        "DirectDamage"
       ]
     ],
     "cell": "G6"
@@ -472,8 +438,8 @@
       [
         "Ability",
         "bolt.designer",
-        "effects",
-        "DirectDamage,13"
+        "baseValue",
+        13
       ],
       [
         "Actor",

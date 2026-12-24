@@ -36,6 +36,14 @@ public sealed partial class BuffRecord : Luban.BeanBase
         TickCount = _buf.ReadInt();
         EventUses = _buf.ReadInt();
         {int n0 = _buf.ReadSize(); BlockedByTags = new System.Collections.Generic.List<string>(n0);for(var i0 = 0 ; i0 < n0 ; i0++) { string _e0;  _e0 = _buf.ReadString(); BlockedByTags.Add(_e0);}}
+        DurationMode = _buf.ReadString();
+        DurationSignal = _buf.ReadString();
+        OnApplyBaseValue = _buf.ReadInt();
+        OnApplyScaleBp = _buf.ReadInt();
+        OnApplyStacks = _buf.ReadInt();
+        TickBaseValue = _buf.ReadInt();
+        TickScaleBp = _buf.ReadInt();
+        {int n0 = _buf.ReadSize(); InlineMods = new System.Collections.Generic.List<InlineModifier>(n0);for(var i0 = 0 ; i0 < n0 ; i0++) { InlineModifier _e0;  _e0 = global::ATFramework.Battle.Content.Generated.InlineModifier.DeserializeInlineModifier(_buf); InlineMods.Add(_e0);}}
     }
 
     public static BuffRecord DeserializeBuffRecord(ByteBuf _buf)
@@ -44,89 +52,121 @@ public sealed partial class BuffRecord : Luban.BeanBase
     }
 
     /// <summary>
-    /// Buff ID
+    /// id
     /// </summary>
     public readonly string Id;
     /// <summary>
-    /// 持续时间（逻辑 AT）
+    /// 逻辑 AT
     /// </summary>
     public readonly long DurationAt;
     /// <summary>
-    /// 周期触发间隔（逻辑 AT）
+    /// 逻辑 AT
     /// </summary>
     public readonly long IntervalAt;
     /// <summary>
-    /// 最大层数
+    /// maxStacks
     /// </summary>
     public readonly int MaxStacks;
     /// <summary>
-    /// 同类 Buff 的合并范围
+    /// mergeScope
     /// </summary>
     public readonly string MergeScope;
     /// <summary>
-    /// 来源属性读取方式
+    /// sourceRead
     /// </summary>
     public readonly string SourceRead;
     /// <summary>
-    /// 属性修改器 ID 列表
+    /// mods
     /// </summary>
     public readonly System.Collections.Generic.List<string> Mods;
     public System.Collections.Generic.List<ModifierRecord> Mods_Ref;
     /// <summary>
-    /// Buff 标签列表
+    /// tags
     /// </summary>
     public readonly System.Collections.Generic.List<string> Tags;
     /// <summary>
-    /// 临时授予的能力 ID 列表
+    /// grantAbilities
     /// </summary>
     public readonly System.Collections.Generic.List<string> GrantAbilities;
     public System.Collections.Generic.List<AbilityRecord> GrantAbilities_Ref;
     /// <summary>
-    /// 施加时执行的效果列表
+    /// onApply
     /// </summary>
     public readonly System.Collections.Generic.List<Effect> OnApply;
     /// <summary>
-    /// 周期触发时执行的效果列表
+    /// tick
     /// </summary>
     public readonly System.Collections.Generic.List<Effect> Tick;
     /// <summary>
-    /// 事件反应规则 ID 列表
+    /// reactions
     /// </summary>
     public readonly System.Collections.Generic.List<string> Reactions;
     public System.Collections.Generic.List<ReactionRuleRecord> Reactions_Ref;
     /// <summary>
-    /// 上下文修正规则 ID 列表
+    /// contextRules
     /// </summary>
     public readonly System.Collections.Generic.List<string> ContextRules;
     public System.Collections.Generic.List<ContextRuleRecord> ContextRules_Ref;
     /// <summary>
-    /// 持续时间计算方式
+    /// durationKind
     /// </summary>
     public readonly string DurationKind;
     /// <summary>
-    /// 层数处理方式
+    /// stackPolicy
     /// </summary>
     public readonly string StackPolicy;
     /// <summary>
-    /// 互斥组
+    /// exclusiveGroup
     /// </summary>
     public readonly string ExclusiveGroup;
     /// <summary>
-    /// 处理优先级
+    /// priority
     /// </summary>
     public readonly int Priority;
     /// <summary>
-    /// 周期触发次数
+    /// tickCount
     /// </summary>
     public readonly int TickCount;
     /// <summary>
-    /// 事件触发次数
+    /// eventUses
     /// </summary>
     public readonly int EventUses;
     /// <summary>
-    /// 禁止施加时检查的标签列表
+    /// blockedByTags
     /// </summary>
     public readonly System.Collections.Generic.List<string> BlockedByTags;
+    /// <summary>
+    /// durationMode
+    /// </summary>
+    public readonly string DurationMode;
+    /// <summary>
+    /// durationSignal
+    /// </summary>
+    public readonly string DurationSignal;
+    /// <summary>
+    /// onApplyBaseValue
+    /// </summary>
+    public readonly int OnApplyBaseValue;
+    /// <summary>
+    /// onApplyScaleBp
+    /// </summary>
+    public readonly int OnApplyScaleBp;
+    /// <summary>
+    /// onApplyStacks
+    /// </summary>
+    public readonly int OnApplyStacks;
+    /// <summary>
+    /// tickBaseValue
+    /// </summary>
+    public readonly int TickBaseValue;
+    /// <summary>
+    /// tickScaleBp
+    /// </summary>
+    public readonly int TickScaleBp;
+    /// <summary>
+    /// inlineMods
+    /// </summary>
+    public readonly System.Collections.Generic.List<InlineModifier> InlineMods;
    
     public const int __ID__ = -950748508;
     public override int GetTypeId() => __ID__;
@@ -147,6 +187,7 @@ public sealed partial class BuffRecord : Luban.BeanBase
         ContextRules_Ref = new System.Collections.Generic.List<ContextRuleRecord>();
         foreach (var _v in ContextRules) { ContextRules_Ref.Add(tables.TbContextRule.GetOrDefault(_v)); }
 
+        foreach (var _e in InlineMods) { _e?.ResolveRef(tables); }
     }
 
     public override string ToString()
@@ -172,6 +213,14 @@ public sealed partial class BuffRecord : Luban.BeanBase
         + "tickCount:" + TickCount + ","
         + "eventUses:" + EventUses + ","
         + "blockedByTags:" + Luban.StringUtil.CollectionToString(BlockedByTags) + ","
+        + "durationMode:" + DurationMode + ","
+        + "durationSignal:" + DurationSignal + ","
+        + "onApplyBaseValue:" + OnApplyBaseValue + ","
+        + "onApplyScaleBp:" + OnApplyScaleBp + ","
+        + "onApplyStacks:" + OnApplyStacks + ","
+        + "tickBaseValue:" + TickBaseValue + ","
+        + "tickScaleBp:" + TickScaleBp + ","
+        + "inlineMods:" + Luban.StringUtil.CollectionToString(InlineMods) + ","
         + "}";
     }
 }

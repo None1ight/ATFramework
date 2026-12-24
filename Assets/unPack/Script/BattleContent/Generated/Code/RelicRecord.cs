@@ -25,6 +25,7 @@ public sealed partial class RelicRecord : Luban.BeanBase
         {int n0 = _buf.ReadSize(); GrantAbilities = new System.Collections.Generic.List<string>(n0);for(var i0 = 0 ; i0 < n0 ; i0++) { string _e0;  _e0 = _buf.ReadString(); GrantAbilities.Add(_e0);}}
         RelicId = _buf.ReadString();
         {int n0 = _buf.ReadSize(); Tags = new System.Collections.Generic.List<string>(n0);for(var i0 = 0 ; i0 < n0 ; i0++) { string _e0;  _e0 = _buf.ReadString(); Tags.Add(_e0);}}
+        {int n0 = _buf.ReadSize(); InlineMods = new System.Collections.Generic.List<InlineModifier>(n0);for(var i0 = 0 ; i0 < n0 ; i0++) { InlineModifier _e0;  _e0 = global::ATFramework.Battle.Content.Generated.InlineModifier.DeserializeInlineModifier(_buf); InlineMods.Add(_e0);}}
     }
 
     public static RelicRecord DeserializeRelicRecord(ByteBuf _buf)
@@ -33,45 +34,49 @@ public sealed partial class RelicRecord : Luban.BeanBase
     }
 
     /// <summary>
-    /// 遗物等级配置 ID
+    /// id
     /// </summary>
     public readonly string Id;
     /// <summary>
-    /// 遗物等级
+    /// level
     /// </summary>
     public readonly int Level;
     /// <summary>
-    /// 属性修改器 ID 列表
+    /// mods
     /// </summary>
     public readonly System.Collections.Generic.List<string> Mods;
     public System.Collections.Generic.List<ModifierRecord> Mods_Ref;
     /// <summary>
-    /// 上下文修正规则 ID 列表
+    /// contextRules
     /// </summary>
     public readonly System.Collections.Generic.List<string> ContextRules;
     public System.Collections.Generic.List<ContextRuleRecord> ContextRules_Ref;
     /// <summary>
-    /// 事件反应规则 ID 列表
+    /// reactions
     /// </summary>
     public readonly System.Collections.Generic.List<string> Reactions;
     public System.Collections.Generic.List<ReactionRuleRecord> Reactions_Ref;
     /// <summary>
-    /// 获得遗物时执行的效果列表
+    /// onEnter
     /// </summary>
     public readonly System.Collections.Generic.List<Effect> OnEnter;
     /// <summary>
-    /// 授予的能力 ID 列表
+    /// grantAbilities
     /// </summary>
     public readonly System.Collections.Generic.List<string> GrantAbilities;
     public System.Collections.Generic.List<AbilityRecord> GrantAbilities_Ref;
     /// <summary>
-    /// 遗物本体 ID
+    /// relicId
     /// </summary>
     public readonly string RelicId;
     /// <summary>
-    /// 遗物标签列表
+    /// tags
     /// </summary>
     public readonly System.Collections.Generic.List<string> Tags;
+    /// <summary>
+    /// inlineMods
+    /// </summary>
+    public readonly System.Collections.Generic.List<InlineModifier> InlineMods;
    
     public const int __ID__ = 1093230980;
     public override int GetTypeId() => __ID__;
@@ -91,6 +96,7 @@ public sealed partial class RelicRecord : Luban.BeanBase
         GrantAbilities_Ref = new System.Collections.Generic.List<AbilityRecord>();
         foreach (var _v in GrantAbilities) { GrantAbilities_Ref.Add(tables.TbAbility.GetOrDefault(_v)); }
 
+        foreach (var _e in InlineMods) { _e?.ResolveRef(tables); }
     }
 
     public override string ToString()
@@ -105,6 +111,7 @@ public sealed partial class RelicRecord : Luban.BeanBase
         + "grantAbilities:" + Luban.StringUtil.CollectionToString(GrantAbilities) + ","
         + "relicId:" + RelicId + ","
         + "tags:" + Luban.StringUtil.CollectionToString(Tags) + ","
+        + "inlineMods:" + Luban.StringUtil.CollectionToString(InlineMods) + ","
         + "}";
     }
 }

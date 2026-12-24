@@ -150,7 +150,7 @@ def main():
             require(completed.returncode == 0, completed.stdout[-3000:])
             generated = ROOT / "Assets/unPack/Script/BattleContent/Generated"
             require(files_digest(generated / "Bin", "*.bytes") == files_digest(generated / "Resources/BattleContent", "*.bytes"), "Resources 与二进制版本不匹配")
-            require(len(list((generated / "Resources/BattleContent").glob("*.bytes"))) == 13, "Resources 缺少表或身份")
+            require(len(list((generated / "Resources/BattleContent").glob("*.bytes"))) == 12, "Resources 缺少表或身份")
             return value
 
         check("CONTENT/ProductionResources", resources)

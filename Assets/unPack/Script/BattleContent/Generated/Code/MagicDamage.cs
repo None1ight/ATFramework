@@ -16,9 +16,6 @@ public sealed partial class MagicDamage : Effect
 {
     public MagicDamage(ByteBuf _buf)  : base(_buf) 
     {
-        Amount = _buf.ReadInt();
-        Numerator = _buf.ReadInt();
-        Denominator = _buf.ReadInt();
     }
 
     public static MagicDamage DeserializeMagicDamage(ByteBuf _buf)
@@ -26,9 +23,6 @@ public sealed partial class MagicDamage : Effect
         return new MagicDamage(_buf);
     }
 
-    public readonly int Amount;
-    public readonly int Numerator;
-    public readonly int Denominator;
    
     public const int __ID__ = -1977740452;
     public override int GetTypeId() => __ID__;
@@ -41,9 +35,6 @@ public sealed partial class MagicDamage : Effect
     public override string ToString()
     {
         return "{ "
-        + "amount:" + Amount + ","
-        + "numerator:" + Numerator + ","
-        + "denominator:" + Denominator + ","
         + "}";
     }
 }

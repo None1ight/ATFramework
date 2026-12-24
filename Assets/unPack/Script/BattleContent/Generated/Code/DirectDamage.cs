@@ -16,7 +16,6 @@ public sealed partial class DirectDamage : Effect
 {
     public DirectDamage(ByteBuf _buf)  : base(_buf) 
     {
-        Amount = _buf.ReadInt();
     }
 
     public static DirectDamage DeserializeDirectDamage(ByteBuf _buf)
@@ -24,7 +23,6 @@ public sealed partial class DirectDamage : Effect
         return new DirectDamage(_buf);
     }
 
-    public readonly int Amount;
    
     public const int __ID__ = 44831960;
     public override int GetTypeId() => __ID__;
@@ -37,7 +35,6 @@ public sealed partial class DirectDamage : Effect
     public override string ToString()
     {
         return "{ "
-        + "amount:" + Amount + ","
         + "}";
     }
 }

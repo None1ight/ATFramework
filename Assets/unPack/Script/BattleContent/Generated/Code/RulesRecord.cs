@@ -17,19 +17,9 @@ public sealed partial class RulesRecord : Luban.BeanBase
     public RulesRecord(ByteBuf _buf) 
     {
         Id = _buf.ReadString();
+        TimelineMode = _buf.ReadString();
         InitialReadyBase = _buf.ReadLong();
-        AttackRecovery = _buf.ReadLong();
-        DefendRecovery = _buf.ReadLong();
-        WaitRecovery = _buf.ReadLong();
-        FireballCast = _buf.ReadLong();
-        FireballRecovery = _buf.ReadLong();
-        FireballEp = _buf.ReadInt();
-        FireballRangeMeters = _buf.ReadDouble();
-        FireballRadiusMeters = _buf.ReadDouble();
         MovementAtPerMeter = _buf.ReadDouble();
-        FireballBaseDamage = _buf.ReadInt();
-        FireballMagicNumerator = _buf.ReadInt();
-        FireballMagicDenominator = _buf.ReadInt();
         DefenseDamageDivisor = _buf.ReadInt();
         FeatureProfile = _buf.ReadString();
         MaxWaves = _buf.ReadInt();
@@ -43,79 +33,39 @@ public sealed partial class RulesRecord : Luban.BeanBase
     }
 
     /// <summary>
-    /// 战斗规则配置 ID
+    /// id
     /// </summary>
     public readonly string Id;
     /// <summary>
-    /// 初始行动准备时间（逻辑 AT）
+    /// timelineMode
+    /// </summary>
+    public readonly string TimelineMode;
+    /// <summary>
+    /// initialReadyBase
     /// </summary>
     public readonly long InitialReadyBase;
     /// <summary>
-    /// 普通攻击恢复时间（逻辑 AT）
-    /// </summary>
-    public readonly long AttackRecovery;
-    /// <summary>
-    /// 防御恢复时间（逻辑 AT）
-    /// </summary>
-    public readonly long DefendRecovery;
-    /// <summary>
-    /// 等待恢复时间（逻辑 AT）
-    /// </summary>
-    public readonly long WaitRecovery;
-    /// <summary>
-    /// 火球施法时间（逻辑 AT）
-    /// </summary>
-    public readonly long FireballCast;
-    /// <summary>
-    /// 火球施法后的恢复时间（逻辑 AT）
-    /// </summary>
-    public readonly long FireballRecovery;
-    /// <summary>
-    /// 火球 EP 消耗
-    /// </summary>
-    public readonly int FireballEp;
-    /// <summary>
-    /// 火球最大距离（米）
-    /// </summary>
-    public readonly double FireballRangeMeters;
-    /// <summary>
-    /// 火球范围半径（米）
-    /// </summary>
-    public readonly double FireballRadiusMeters;
-    /// <summary>
-    /// 每移动一米消耗的行动时间（逻辑 AT）
+    /// movementAtPerMeter
     /// </summary>
     public readonly double MovementAtPerMeter;
     /// <summary>
-    /// 火球基础伤害
-    /// </summary>
-    public readonly int FireballBaseDamage;
-    /// <summary>
-    /// 火球魔攻倍率分子
-    /// </summary>
-    public readonly int FireballMagicNumerator;
-    /// <summary>
-    /// 火球魔攻倍率分母
-    /// </summary>
-    public readonly int FireballMagicDenominator;
-    /// <summary>
-    /// 防御减伤除数
+    /// defenseDamageDivisor
     /// </summary>
     public readonly int DefenseDamageDivisor;
     /// <summary>
-    /// 启用的功能配置档案
+    /// featureProfile
     /// </summary>
     public readonly string FeatureProfile;
     /// <summary>
-    /// 最大波次数量
+    /// maxWaves
     /// </summary>
     public readonly int MaxWaves;
     /// <summary>
-    /// 最大工作项数量
+    /// maxWorkItems
     /// </summary>
     public readonly int MaxWorkItems;
     /// <summary>
-    /// 最大反应链深度
+    /// maxReactionDepth
     /// </summary>
     public readonly int MaxReactionDepth;
    
@@ -130,19 +80,9 @@ public sealed partial class RulesRecord : Luban.BeanBase
     {
         return "{ "
         + "id:" + Id + ","
+        + "timelineMode:" + TimelineMode + ","
         + "initialReadyBase:" + InitialReadyBase + ","
-        + "attackRecovery:" + AttackRecovery + ","
-        + "defendRecovery:" + DefendRecovery + ","
-        + "waitRecovery:" + WaitRecovery + ","
-        + "fireballCast:" + FireballCast + ","
-        + "fireballRecovery:" + FireballRecovery + ","
-        + "fireballEp:" + FireballEp + ","
-        + "fireballRangeMeters:" + FireballRangeMeters + ","
-        + "fireballRadiusMeters:" + FireballRadiusMeters + ","
         + "movementAtPerMeter:" + MovementAtPerMeter + ","
-        + "fireballBaseDamage:" + FireballBaseDamage + ","
-        + "fireballMagicNumerator:" + FireballMagicNumerator + ","
-        + "fireballMagicDenominator:" + FireballMagicDenominator + ","
         + "defenseDamageDivisor:" + DefenseDamageDivisor + ","
         + "featureProfile:" + FeatureProfile + ","
         + "maxWaves:" + MaxWaves + ","

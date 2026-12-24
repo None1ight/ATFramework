@@ -49,7 +49,7 @@ namespace ATFramework.Tests.BattleExtensions
                 new ActorDefinition(1, "Caster", BattleTeam.Player, 100, 60, 20, 30, 5, 4, 100, 5, 5, true, abilities: granted),
                 new ActorDefinition(2, "Ally", BattleTeam.Player, 100, 0, 20, 0, 5, 4, 100, 5, 5),
                 new ActorDefinition(3, "Enemy", BattleTeam.Enemy, 1000, 0, 20, 0, 5, 4, 100, 5, 5)
-            }, abilities: catalog, statuses: BattleSampleContent.CreateStatuses());
+            }, abilities: catalog, features: new BattleFeatureSet(new BattleBuffCatalog(BattleSampleContent.CreateBuffs())));
         }
         private static BattleInitialSnapshot Initial(BattleDefinition definition) => new BattleInitialSnapshot(definition, new[]
         {
@@ -88,17 +88,20 @@ namespace ATFramework.Tests.BattleExtensions
         public static void PeriodicStatusHasFiniteLifetime()
         {
             var runtime = Ready();
-            Require(runtime.Submit(Intent(runtime, BattleSampleContent.PoisonAbilityId, target: 3)).Accepted, "注册状态可施加");
-            var status = runtime.ReadSnapshot().GetActor(3).Statuses.Single();
-            Equal(30L, status.NextTickAt.Value, "周期 AT 来自状态定义"); Equal(90L, status.ExpiresAt, "到期固定");
+            Require(runtime.Submit(Intent(runtime, BattleSampleContent.PoisonAbilityId, target: 3)).Accepted, "注册周期 Buff 可施加");
+            var buff = runtime.ReadSnapshot().GetActor(3).Buffs.Single();
+            Equal(30L, buff.NextTickAt.Value, "周期 AT 来自 Buff 定义"); Equal(90L, buff.ExpiresAt.Value, "到期固定");
             for (var index = 1; index <= 3; index++)
             {
                 var step = runtime.Advance(); Equal(30L * index, step.Snapshot.At, "每次只结算一个周期");
                 Equal(1000 - 6 * index, step.Snapshot.GetActor(3).Hp, "周期伤害走统一效果入口");
-                Require(step.Batch.Events.Any(e => e.Payload is BattleStatusChangedPayload), "状态事实有实例信息");
+                Require(step.Batch.Events.Any(e => e.Payload is BattleDamageAppliedPayload && e.EffectOrigin?.BuffInstanceId == buff.InstanceId), "周期伤害事实携带实例信息");
             }
-            Equal(0, runtime.ReadSnapshot().GetActor(3).Statuses.Count, "最后一跳后移除实例");
-            runtime.Advance(); Equal(100L, runtime.ReadSnapshot().At, "状态不残留无穷任务");
+            var expiryStep = runtime.Advance();
+            Equal(90L, expiryStep.Snapshot.At, "同 AT 到期移除");
+            Require(expiryStep.Batch.Events.Any(e => e.Payload is BattleBuffChangedPayload changed && changed.Reason == "Expired"), "到期发布 Buff 过期事实");
+            Equal(0, runtime.ReadSnapshot().GetActor(3).Buffs.Count, "最后一跳到期后移除实例");
+            runtime.Advance(); Equal(100L, runtime.ReadSnapshot().At, "周期 Buff 不残留无穷任务");
         }
 
         public static void ExternalHandlerUsesControlledMutation()
@@ -250,7 +253,7 @@ namespace ATFramework.Tests.BattleExtensions
                 {
                     BattleEffectDefinition.FromSpec(new BattleDirectDamageSpec()),
                     BattleEffectDefinition.FromSpec(new BattleHealSpec(valueKey: "heal")),
-                    BattleEffectDefinition.FromSpec(new BattleApplyStatusSpec(BattleSampleContent.PoisonStatusId))
+                    BattleEffectDefinition.FromSpec(new BattleApplyBuffSpec(BattleSampleContent.PoisonBuffId))
                 },
                 parameters: new BattleEffectParameters(
                     baseValue: 100,
@@ -261,9 +264,9 @@ namespace ATFramework.Tests.BattleExtensions
             preview = runtime.Evaluate(intent); Equal(0, preview.PredictedHits.Single().HpAfter, "预览先伤害致死后不复活");
             reply = runtime.Submit(intent); Require(reply.Accepted, "致死组合事务成功");
             var target = reply.Step.Snapshot.GetActor(2);
-            Equal(0, target.Hp, "同批后续治疗跳过死者"); Equal(0, target.Statuses.Count, "死者不再施加状态");
+            Equal(0, target.Hp, "同批后续治疗跳过死者"); Equal(0, target.Buffs.Count, "死者不再施加 Buff");
             Require(!target.ReadyAt.HasValue, "整批后死亡清理就绪权");
-            Require(!reply.Step.Batch.Events.Any(e => e.Payload is BattleHealedPayload || e.Payload is BattleStatusChangedPayload), "跳过效果不发布伪事实");
+            Require(!reply.Step.Batch.Events.Any(e => e.Payload is BattleHealedPayload || e.Payload is BattleBuffChangedPayload), "跳过效果不发布伪事实");
             Equal(1, reply.Step.Batch.Events.Count(e => e.Payload is BattleActorDiedPayload), "死亡只清理并发布一次");
         }
 
@@ -345,8 +348,7 @@ namespace ATFramework.Tests.BattleExtensions
                     new ActorDefinition(3, "Enemy", BattleTeam.Enemy, 1000, 0, 20, 0, 5, 4, 100, 5, 5)
                 },
                 abilities: catalog,
-                statuses: BattleSampleContent.CreateStatuses(),
-                features: new BattleFeatureSet(new BattleBuffCatalog(new[] { inlineBuff }))
+                features: new BattleFeatureSet(new BattleBuffCatalog(BattleSampleContent.CreateBuffs().Concat(new[] { inlineBuff })))
             );
 
             // Weak: 5 + 30*10000/10000 - 4 = 31; Strong: 20 + 30*15000/10000 - 4 = 61。
@@ -456,7 +458,7 @@ namespace ATFramework.Tests.BattleExtensions
             public IReadOnlyList<BattleEffectOutcome> Resolve(BattleEffectContext context, BattleEffectDefinition effect) => new BattleEffectOutcome[]
             {
                 new BattleDamageOutcome(context.Target.ActorId, 7),
-                new BattleApplyStatusOutcome(context.Target.ActorId, "extension.undefined-status")
+                new BattleApplyBuffOutcome(context.Target.ActorId, "extension.undefined-buff")
             };
         }
         private sealed class DelayedFailureHandler : IBattleEffectHandler
@@ -465,7 +467,7 @@ namespace ATFramework.Tests.BattleExtensions
             public void Validate(BattleEffectDefinition effect) { }
             public IReadOnlyList<BattleEffectOutcome> Resolve(BattleEffectContext context, BattleEffectDefinition effect) => context.At == 0 ?
                 new BattleEffectOutcome[] { new BattleDamageOutcome(context.Target.ActorId, 7) } :
-                new BattleEffectOutcome[] { new BattleDamageOutcome(context.Target.ActorId, 7), new BattleApplyStatusOutcome(context.Target.ActorId, "missing") };
+                new BattleEffectOutcome[] { new BattleDamageOutcome(context.Target.ActorId, 7), new BattleApplyBuffOutcome(context.Target.ActorId, "missing") };
         }
         private sealed class OpenSpace : IBattleSpace
         {

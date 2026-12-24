@@ -159,9 +159,14 @@ namespace ATFramework.Unity.Battle.Verification
                     {
                         BattleEffectDefinition.FromSpec(new BattleApplyBuffSpec(HasteId))
                     }, presentationKey: "heal");
-                var rules = new BattleRules(waitRecovery: 100);
+                var rules = new BattleRules();
+                var waitAbility = new BattleAbilityDefinition(BattleAbilityIds.Wait, "待机",
+                    new BattleTargetingDefinition(BattleTargetKind.Self, BattleTargetRelation.Self),
+                    new BattleTimingDefinition(100), Array.Empty<BattleEffectDefinition>());
+                var builtIns = BattleBuiltInAbilities.Create().Where(item => item.AbilityId != BattleAbilityIds.Wait)
+                    .Concat(new[] { waitAbility });
                 var definition = new BattleDefinition(actors, "buff-scheduling-player-verification", rules,
-                    BattleBuiltInAbilities.Create(rules).Concat(new[] { ability }),
+                    builtIns.Concat(new[] { ability }),
                     features: new BattleFeatureSet(new BattleBuffCatalog(new[] { haste })));
                 var initial = new BattleInitialSnapshot(definition, original.Actors.Select(actor =>
                     new ActorInitialState(actor.ActorId, actor.Position, actor.Hp, actor.Ep,

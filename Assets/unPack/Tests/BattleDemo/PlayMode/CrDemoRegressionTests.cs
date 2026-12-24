@@ -67,13 +67,13 @@ namespace ATFramework.Tests.BattleDemo
             demo.Configure(next, demo.ViewCamera);
             Assert.That(demo.Mode, Is.EqualTo(BattleDemoMode.Battle));
             Assert.That(demo.Snapshot.Definition, Is.SameAs(definition));
-            Assert.That(demo.Snapshot.Definition.Rules.FireballEp, Is.EqualTo(12));
+            Assert.That(demo.Snapshot.Definition.GetAbility(BattleAbilityIds.Fireball).EpCost, Is.EqualTo(12));
             demo.DebugResetDemo(); demo.AutomaticExploration = false;
             var before = demo.GetActor(1).Point;
             demo.DebugMoveExploration(Vector2.right, false, 0.05f);
             Assert.That(Vector2.Distance(before, demo.GetActor(1).Point), Is.EqualTo(0.05f).Within(0.02f));
             Assert.That(demo.DebugStartBattle(true), Is.True);
-            Assert.That(demo.Snapshot.Definition.Rules.FireballEp, Is.EqualTo(3));
+            Assert.That(demo.Snapshot.Definition.GetAbility(BattleAbilityIds.Fireball).EpCost, Is.EqualTo(3));
             Assert.That(demo.Snapshot.Definition.Rules.MovementAtPerMetre, Is.EqualTo(7));
         }
 

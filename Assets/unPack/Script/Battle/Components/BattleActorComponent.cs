@@ -99,12 +99,6 @@ namespace ATFramework.Battle
                 return actor.CachedView;
             }
 
-            var statuses = new List<BattleStatusSnapshot>();
-            foreach (var status in actor.Statuses)
-            {
-                statuses.Add(status.View());
-            }
-
             actor.CachedView = new ActorViewSnapshot(
                 actor.Definition,
                 actor.Position,
@@ -117,7 +111,6 @@ namespace ATFramework.Battle
                 actor.Cast?.ResolveAt,
                 actor.Cast?.GroundTarget,
                 actor.Cast?.Ability.AbilityId,
-                statuses,
                 BattleFeatureAttributes.Calculate(actor),
                 actor.Features.Buffs.ConvertAll(instance => new BattleBuffSnapshot(instance)),
                 actor.Features.Tags(),
@@ -143,23 +136,9 @@ namespace ATFramework.Battle
                 || actor.Cast?.GroundTarget != snapshot.CastGroundTarget
                 || actor.Cast?.Ability.AbilityId != snapshot.CastAbilityId
                 || actor.Features.AttributeRevision != snapshot.AttributeRevision
-                || actor.Statuses.Count != snapshot.Statuses.Count || actor.Features.Buffs.Count != snapshot.Buffs.Count)
+                || actor.Features.Buffs.Count != snapshot.Buffs.Count)
             {
                 return false;
-            }
-
-            for (var statusIndex = 0; statusIndex < actor.Statuses.Count; statusIndex++)
-            {
-                var state = actor.Statuses[statusIndex];
-                var previous = snapshot.Statuses[statusIndex];
-                if (state.InstanceId != previous.InstanceId || state.Definition.StatusId != previous.StatusId
-                    || state.SourceActorId != previous.SourceActorId || state.TargetActorId != previous.TargetActorId
-                    || state.Stacks != previous.Stacks || state.AppliedAt != previous.AppliedAt
-                    || state.ExpiresAt != previous.ExpiresAt || state.NextTickAt != previous.NextTickAt
-                    || state.RemainingTicks != previous.RemainingTicks)
-                {
-                    return false;
-                }
             }
 
             for (var buffIndex = 0; buffIndex < actor.Features.Buffs.Count; buffIndex++)
@@ -201,7 +180,6 @@ namespace ATFramework.Battle
                 actor.CastResolveAt,
                 actor.CastGroundTarget,
                 actor.CastAbilityId,
-                actor.Statuses,
                 actor.Attributes,
                 actor.Buffs,
                 actor.Tags,
