@@ -26,9 +26,10 @@ namespace ATFramework.Battle.Content
                     "冰弹",
                     new BattleTargetingDefinition(BattleTargetKind.GroundCircle, range: 6, radius: 1.8),
                     new BattleTimingDefinition(100, 20),
-                    new[] { BattleEffectDefinition.FromSpec(new BattleMagicDamageSpec(6)) },
+                    new[] { BattleEffectDefinition.FromSpec(new BattleMagicDamageSpec()) },
                     8,
-                    "frost"
+                    "frost",
+                    new BattleEffectParameters(baseValue: 6)
                 ),
                 new BattleAbilityDefinition(
                     HealAbilityId,
@@ -39,9 +40,10 @@ namespace ATFramework.Battle.Content
                         range: 6
                     ),
                     new BattleTimingDefinition(80),
-                    new[] { BattleEffectDefinition.FromSpec(new BattleHealSpec(35)) },
+                    new[] { BattleEffectDefinition.FromSpec(new BattleHealSpec()) },
                     6,
-                    "heal"
+                    "heal",
+                    new BattleEffectParameters(baseValue: 35)
                 ),
                 new BattleAbilityDefinition(
                     PoisonAbilityId,
@@ -67,8 +69,9 @@ namespace ATFramework.Battle.Content
                     "中毒",
                     30,
                     3,
-                    new[] { BattleEffectDefinition.FromSpec(new BattleDirectDamageSpec(6)) },
-                    maxStacks: 2
+                    new[] { BattleEffectDefinition.FromSpec(new BattleDirectDamageSpec()) },
+                    maxStacks: 2,
+                    tickParameters: new BattleEffectParameters(baseValue: 6)
                 )
             };
         }

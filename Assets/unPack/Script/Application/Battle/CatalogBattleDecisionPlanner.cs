@@ -169,6 +169,7 @@ namespace ATFramework.Application
         {
             if (!SameSource(before, after) || before.SourceActorId != after.SourceActorId
                 || before.ExpiresAt != after.ExpiresAt || before.NextTickAt != after.NextTickAt
+                || before.RemainingSignalDuration != after.RemainingSignalDuration
                 || before.RemainingTicks != after.RemainingTicks || before.RemainingUses != after.RemainingUses
                 || before.Layers.Count != after.Layers.Count)
             {
@@ -270,10 +271,18 @@ namespace ATFramework.Application
             var status = candidate.Snapshot.Definition.GetStatus(applied.StatusId);
             var friendly = target.Team == candidate.Actor.Team;
             double score = 0;
-            // 第一版只估计声明了直接数值的周期伤害/治疗；不复制核心物理和魔法公式。
+            // 结合宿主参数包估计声明了直接数值的周期伤害/治疗；不复制核心物理和魔法公式。
             foreach (var tick in status.TickEffects)
             {
-                var total = (double)tick.Amount * status.TickCount * applied.Stacks;
+                var valueKey = tick.Spec is BattleDirectDamageSpec directSpec
+                    ? directSpec.ValueKey
+                    : tick.Spec is BattleHealSpec healSpec
+                        ? healSpec.ValueKey
+                        : null;
+                var amount = status.TickParameters != null && (status.TickParameters.BaseValue > 0 || !string.IsNullOrEmpty(valueKey))
+                    ? status.TickParameters.ResolveBaseValue(valueKey)
+                    : tick.Amount;
+                var total = (double)amount * status.TickCount * applied.Stacks;
                 if (tick.EffectId == BattleEffectIds.DirectDamage) score += (friendly ? -1 : 1) * Math.Min(target.Hp, total);
                 else if (tick.EffectId == BattleEffectIds.Heal) score += (friendly ? 1 : -1) * Math.Min(target.Attributes.MaxHp - target.Hp, total);
             }
@@ -335,10 +344,10 @@ namespace ATFramework.Application
                     var candidate = new BattleAbilityCandidate(snapshot, actor, ability, intent, preview);
                     var score = scorer.Score(candidate);
                     if (!Finite(score)) throw new InvalidOperationException("策略评分须为有限值");
-                    if (score > bestScore || (best != null && score == bestScore && preview.MovementAtCost < best.Preview.MovementAtCost))
+                    if (score > bestScore || (best != null && score == bestScore && preview.ScheduleCost < best.Preview.ScheduleCost))
                     { best = candidate; bestScore = score; }
                     if (score > 0 && HasActiveBenefit(candidate) && (score > activeScore ||
-                        (activeBest != null && score == activeScore && preview.MovementAtCost < activeBest.Preview.MovementAtCost)))
+                        (activeBest != null && score == activeScore && preview.ScheduleCost < activeBest.Preview.ScheduleCost)))
                     { activeBest = candidate; activeScore = score; }
                     if (exhausted) break;
                 }

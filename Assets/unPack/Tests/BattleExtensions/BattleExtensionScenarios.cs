@@ -23,6 +23,7 @@ namespace ATFramework.Tests.BattleExtensions
             Run(nameof(TypedSpecMismatchFailsBeforeSpace), TypedSpecMismatchFailsBeforeSpace);
             Run(nameof(TypedBatchKeepsSnapshotAndDeathOrder), TypedBatchKeepsSnapshotAndDeathOrder);
             Run(nameof(LegacyHandlerCanOverrideProjectedBuiltIn), LegacyHandlerCanOverrideProjectedBuiltIn);
+            Run(nameof(HostParameterizedEffectsAndValidation), HostParameterizedEffectsAndValidation);
         }
         private static void Run(string name, Action action) { action(); Console.WriteLine("PASS " + name); }
         private static void Require(bool value, string reason) { if (!value) throw new Exception(reason); }
@@ -240,8 +241,22 @@ namespace ATFramework.Tests.BattleExtensions
                 "事实保留防御后伤害的落地顺序");
 
             catalog = Catalog();
-            catalog.Add(TypedAbility("typed.lethal-heal-status", BattleTargetRelation.Ally,
-                new BattleDirectDamageSpec(100), new BattleHealSpec(35), new BattleApplyStatusSpec(BattleSampleContent.PoisonStatusId)));
+            catalog.Add(new BattleAbilityDefinition(
+                "typed.lethal-heal-status",
+                "typed.lethal-heal-status",
+                new BattleTargetingDefinition(BattleTargetKind.SingleActor, BattleTargetRelation.Ally, range: 6),
+                new BattleTimingDefinition(40),
+                new[]
+                {
+                    BattleEffectDefinition.FromSpec(new BattleDirectDamageSpec()),
+                    BattleEffectDefinition.FromSpec(new BattleHealSpec(valueKey: "heal")),
+                    BattleEffectDefinition.FromSpec(new BattleApplyStatusSpec(BattleSampleContent.PoisonStatusId))
+                },
+                parameters: new BattleEffectParameters(
+                    baseValue: 100,
+                    extra: new Dictionary<string, long> { { "heal", 35 } }
+                )
+            ));
             runtime = Ready(Definition(catalog)); intent = Intent(runtime, "typed.lethal-heal-status", target: 2);
             preview = runtime.Evaluate(intent); Equal(0, preview.PredictedHits.Single().HpAfter, "预览先伤害致死后不复活");
             reply = runtime.Submit(intent); Require(reply.Accepted, "致死组合事务成功");
@@ -254,21 +269,128 @@ namespace ATFramework.Tests.BattleExtensions
 
         public static void LegacyHandlerCanOverrideProjectedBuiltIn()
         {
-            foreach (var effect in new[] { BattleEffectDefinition.Heal(9), BattleEffectDefinition.FromSpec(new BattleHealSpec(9)) })
+            var effect = BattleEffectDefinition.Heal(9);
+            var ability = new BattleAbilityDefinition("compat.heal", "旧替换公式",
+                new BattleTargetingDefinition(BattleTargetKind.SingleActor, BattleTargetRelation.Ally, range: 6),
+                new BattleTimingDefinition(40), new[] { effect });
+            var definition = new BattleDefinition(new[]
             {
-                var ability = new BattleAbilityDefinition("compat.heal", "旧替换公式",
-                    new BattleTargetingDefinition(BattleTargetKind.SingleActor, BattleTargetRelation.Ally, range: 6),
-                    new BattleTimingDefinition(40), new[] { effect });
-                var definition = new BattleDefinition(new[]
+                new ActorDefinition(1, "Caster", BattleTeam.Player, 100, 60, 20, 30, 5, 4, 100, 5, 5, abilities: new[] { ability.AbilityId }),
+                new ActorDefinition(2, "Ally", BattleTeam.Player, 100, 0, 20, 0, 5, 4, 100, 5, 5, abilities: Array.Empty<string>()),
+                new ActorDefinition(3, "Enemy", BattleTeam.Enemy, 1000, 0, 20, 0, 5, 4, 100, 5, 5, abilities: Array.Empty<string>())
+            }, abilities: new[] { ability });
+            var runtime = Ready(definition, new BattleEffectRegistry(new[] { new LegacyBuiltInHealHandler() }, includeBuiltIns: false));
+            var reply = runtime.Submit(Intent(runtime, ability.AbilityId, target: 2)); Require(reply.Accepted, "旧 handler 仍可显式替换内置公式");
+            Equal(30, reply.Step.Snapshot.GetActor(2).Hp, "旧标量入口仍可经自定义 handler 替换");
+        }
+
+        public static void HostParameterizedEffectsAndValidation()
+        {
+            // 同一纯行为 Spec 实例跨不同数值技能零重复复用；数值完全由宿主 BattleEffectParameters 控制。
+            var sharedMagic = BattleEffectDefinition.FromSpec(new BattleMagicDamageSpec());
+            var sharedKeyedHeal = BattleEffectDefinition.FromSpec(new BattleHealSpec(valueKey: "bonusHeal"));
+            var inlineBuff = new BattleBuffDefinition(
+                "p3.inline-might",
+                BattleBuffDurationKind.FixedAt,
+                100,
+                BattleBuffStackPolicy.StackAndRefresh,
+                maxLayers: 3,
+                modifiers: new[]
                 {
-                    new ActorDefinition(1, "Caster", BattleTeam.Player, 100, 60, 20, 30, 5, 4, 100, 5, 5, abilities: new[] { ability.AbilityId }),
-                    new ActorDefinition(2, "Ally", BattleTeam.Player, 100, 0, 20, 0, 5, 4, 100, 5, 5, abilities: Array.Empty<string>()),
-                    new ActorDefinition(3, "Enemy", BattleTeam.Enemy, 1000, 0, 20, 0, 5, 4, 100, 5, 5, abilities: Array.Empty<string>())
-                }, abilities: new[] { ability });
-                var runtime = Ready(definition, new BattleEffectRegistry(new[] { new LegacyBuiltInHealHandler() }, includeBuiltIns: false));
-                var reply = runtime.Submit(Intent(runtime, ability.AbilityId, target: 2)); Require(reply.Accepted, "旧 handler 仍可显式替换内置公式");
-                Equal(30, reply.Step.Snapshot.GetActor(2).Hp, "旧与类型化内置配置均精确投影原 Amount");
-            }
+                    BattleEffectParameters.InlineModifier(BattleAttributeId.MagicAttack, BattleModifierOperation.Flat, 10, "p3.inline-might")
+                }
+            );
+            var sharedBuffApply = BattleEffectDefinition.FromSpec(new BattleApplyBuffSpec("p3.inline-might", stacksKey: "mightStacks"));
+            var weakBolt = new BattleAbilityDefinition(
+                "p3.weak-bolt",
+                "微弱魔弹",
+                new BattleTargetingDefinition(BattleTargetKind.SingleActor, BattleTargetRelation.Enemy, range: 6),
+                new BattleTimingDefinition(40),
+                new[] { sharedMagic },
+                parameters: new BattleEffectParameters(baseValue: 5, scaleBp: 10000)
+            );
+            var strongBolt = new BattleAbilityDefinition(
+                "p3.strong-bolt",
+                "强力魔弹",
+                new BattleTargetingDefinition(BattleTargetKind.SingleActor, BattleTargetRelation.Enemy, range: 6),
+                new BattleTimingDefinition(40),
+                new[] { sharedMagic },
+                parameters: new BattleEffectParameters(baseValue: 20, scaleBp: 15000)
+            );
+            var supportBless = new BattleAbilityDefinition(
+                "p3.bless",
+                "祝福",
+                new BattleTargetingDefinition(BattleTargetKind.SingleActor, BattleTargetRelation.Self | BattleTargetRelation.Ally, range: 6),
+                new BattleTimingDefinition(40),
+                new[] { sharedKeyedHeal, sharedBuffApply },
+                parameters: new BattleEffectParameters(
+                    extra: new Dictionary<string, long>
+                    {
+                        { "bonusHeal", 18 },
+                        { "mightStacks", 2 }
+                    }
+                )
+            );
+
+            var catalog = Catalog();
+            catalog.Add(weakBolt);
+            catalog.Add(strongBolt);
+            catalog.Add(supportBless);
+            var granted = catalog.Select(a => a.AbilityId).ToArray();
+            var def = new BattleDefinition(
+                new[]
+                {
+                    new ActorDefinition(1, "Caster", BattleTeam.Player, 100, 60, 20, 30, 5, 4, 100, 5, 5, true, abilities: granted),
+                    new ActorDefinition(2, "Ally", BattleTeam.Player, 100, 0, 20, 0, 5, 4, 100, 5, 5),
+                    new ActorDefinition(3, "Enemy", BattleTeam.Enemy, 1000, 0, 20, 0, 5, 4, 100, 5, 5)
+                },
+                abilities: catalog,
+                statuses: BattleSampleContent.CreateStatuses(),
+                features: new BattleFeatureSet(new BattleBuffCatalog(new[] { inlineBuff }))
+            );
+
+            // Weak: 5 + 30*10000/10000 - 4 = 31; Strong: 20 + 30*15000/10000 - 4 = 61。
+            var rtWeak = Ready(def);
+            var weakRes = rtWeak.Submit(Intent(rtWeak, "p3.weak-bolt", target: 3));
+            Require(weakRes.Accepted, "微弱魔弹提交成功");
+            Equal(969, weakRes.Step.Snapshot.GetActor(3).Hp, "同模板按宿主低参数结算 31 伤害");
+
+            var rtStrong = Ready(def);
+            var strongRes = rtStrong.Submit(Intent(rtStrong, "p3.strong-bolt", target: 3));
+            Require(strongRes.Accepted, "强力魔弹提交成功");
+            Equal(939, strongRes.Step.Snapshot.GetActor(3).Hp, "同模板按宿主高参数结算 61 伤害");
+
+            // 多效果宿主使用命名参数槽 + 内联属性修饰器 Buff：恢复 18 HP 并叠加 2 层 (+20 魔攻)。
+            var rtSupport = Ready(def);
+            var blessRes = rtSupport.Submit(Intent(rtSupport, "p3.bless", target: 2));
+            Require(blessRes.Accepted, "多效果命名参数槽提交成功");
+            Equal(38, blessRes.Step.Snapshot.GetActor(2).Hp, "命名槽 bonusHeal 恢复 18 HP（20 -> 38）");
+            Equal(2, blessRes.Step.Snapshot.GetActor(2).Buffs.Single().Layers.Count, "命名槽 mightStacks 施加 2 层 Buff");
+            Equal(20, blessRes.Step.Snapshot.GetActor(2).Attributes.MagicAttack, "内联修饰器 2 层提供 +20 魔攻");
+
+            // 准备阶段参数校验：缺键与负数必须在任何空间查询前拒绝。
+            var missingKeyCatalog = Catalog();
+            missingKeyCatalog.Add(new BattleAbilityDefinition(
+                "p3.missing-key",
+                "缺键技能",
+                new BattleTargetingDefinition(BattleTargetKind.SingleActor, BattleTargetRelation.Ally, range: 6),
+                new BattleTimingDefinition(40),
+                new[] { BattleEffectDefinition.FromSpec(new BattleHealSpec(valueKey: "missingHeal")) }
+            ));
+            var space = new OpenSpace();
+            ExpectPreparation(() => BattleRuntime.Create(Initial(Definition(missingKeyCatalog)), space));
+            Equal(0, space.QueryCount, "缺少宿主命名参数键应在空间查询前拒绝");
+
+            var negativeCatalog = Catalog();
+            negativeCatalog.Add(new BattleAbilityDefinition(
+                "p3.negative",
+                "负参数技能",
+                new BattleTargetingDefinition(BattleTargetKind.SingleActor, BattleTargetRelation.Enemy, range: 6),
+                new BattleTimingDefinition(40),
+                new[] { BattleEffectDefinition.FromSpec(new BattleDirectDamageSpec()) },
+                parameters: new BattleEffectParameters(baseValue: -5)
+            ));
+            ExpectPreparation(() => BattleRuntime.Create(Initial(Definition(negativeCatalog)), new OpenSpace()));
         }
 
         private static BattleAbilityDefinition TypedAbility(string id, BattleTargetRelation relation, params BattleEffectSpec[] effects) =>

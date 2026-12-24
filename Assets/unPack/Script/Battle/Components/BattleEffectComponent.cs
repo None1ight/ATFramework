@@ -65,7 +65,16 @@ namespace ATFramework.Battle
                 targetViews.Add(targetView);
             }
 
-            return ResolveWave(context, sourceView, targetViews, ability.Effects, ability.AbilityId, null, true);
+            return ResolveWave(
+                context,
+                sourceView,
+                targetViews,
+                ability.Effects,
+                ability.AbilityId,
+                null,
+                true,
+                parameters: ability.Parameters
+            );
         }
 
         /// <summary>按效果优先、目标次序计算整波结果；默认公式及后处理完成后应用上下文倍率与暴击。</summary>
@@ -77,19 +86,29 @@ namespace ATFramework.Battle
             string abilityId,
             BattleCombatFact trigger,
             bool allowCritical,
-            string effectPath = null
+            string effectPath = null,
+            BattleEffectParameters parameters = null
         )
         {
             var results = new List<BattleEffectOutcome>();
             for (var effectIndex = 0; effectIndex < effects.Count; effectIndex++)
             {
                 var effect = effects[effectIndex];
+                var effectiveParameters = BattleEffectAmounts.ResolveEffectiveParameters(effect, parameters);
                 foreach (var target in targets)
                 {
                     var produced = new List<BattleEffectOutcome>();
                     ResolveEffects(
                         context,
-                        new BattleEffectContext(source, target, context.Rules, abilityId, context.At, trigger: trigger),
+                        new BattleEffectContext(
+                            source,
+                            target,
+                            context.Rules,
+                            abilityId,
+                            context.At,
+                            trigger: trigger,
+                            parameters: effectiveParameters
+                        ),
                         new[] { effect },
                         produced,
                         results.Count
@@ -152,19 +171,24 @@ namespace ATFramework.Battle
             var outcomes = new List<BattleEffectOutcome>();
             var source = context.Actor(status.SourceActorId);
             var target = context.Actor(status.TargetActorId);
-            ResolveEffects(
-                context,
-                new BattleEffectContext(
-                    source,
-                    target,
-                    context.Rules,
-                    abilityId,
-                    context.At,
-                    status
-                ),
-                definition.TickEffects,
-                outcomes
-            );
+            foreach (var effect in definition.TickEffects)
+            {
+                var effectiveParameters = BattleEffectAmounts.ResolveEffectiveParameters(effect, definition.TickParameters);
+                ResolveEffects(
+                    context,
+                    new BattleEffectContext(
+                        source,
+                        target,
+                        context.Rules,
+                        abilityId,
+                        context.At,
+                        status,
+                        parameters: effectiveParameters
+                    ),
+                    new[] { effect },
+                    outcomes
+                );
+            }
             for (var index = 0; index < outcomes.Count; index++)
             {
                 if (outcomes[index] is BattleDamageOutcome damage)

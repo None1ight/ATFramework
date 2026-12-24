@@ -171,6 +171,18 @@ namespace ATFramework.Battle
             get;
         }
 
+        /// <summary>施加效果使用的不可变宿主数值参数包。</summary>
+        public BattleEffectParameters OnApplyParameters
+        {
+            get;
+        }
+
+        /// <summary>周期效果使用的不可变宿主数值参数包。</summary>
+        public BattleEffectParameters TickParameters
+        {
+            get;
+        }
+
         /// <summary>每个新实例安装一次的反应规则，绑定次数不按层数倍增。</summary>
         public IReadOnlyList<BattleReactionRule> Reactions
         {
@@ -209,7 +221,9 @@ namespace ATFramework.Battle
             IEnumerable<BattleContextRule> contextRules = null,
             string origin = "",
             BattleDuration? duration = null,
-            BattleDuration? tickSchedule = null
+            BattleDuration? tickSchedule = null,
+            BattleEffectParameters onApplyParameters = null,
+            BattleEffectParameters tickParameters = null
         )
         {
             if (string.IsNullOrWhiteSpace(buffId))
@@ -266,6 +280,8 @@ namespace ATFramework.Battle
             BlockedByTags = Frozen.Copy(blockedByTags ?? Array.Empty<string>());
             OnApplyEffects = Frozen.Copy(onApplyEffects ?? Array.Empty<BattleEffectDefinition>());
             TickEffects = Frozen.Copy(tickEffects ?? Array.Empty<BattleEffectDefinition>());
+            OnApplyParameters = onApplyParameters ?? BattleEffectParameters.Empty;
+            TickParameters = tickParameters ?? BattleEffectParameters.Empty;
             Reactions = Frozen.Copy(reactions ?? Array.Empty<BattleReactionRule>());
             ContextRules = Frozen.Copy(contextRules ?? Array.Empty<BattleContextRule>());
             RequireElements(Modifiers, "Modifiers");

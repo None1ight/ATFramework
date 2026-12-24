@@ -220,6 +220,12 @@ namespace ATFramework.Battle
             get;
         }
 
+        /// <summary>本反应规则持有的不可变效果数值参数包。</summary>
+        public BattleEffectParameters Parameters
+        {
+            get;
+        }
+
         /// <summary>
         /// 校验规则身份、枚举、概率、次数、冷却及米制半径，并复制条件和效果列表。
         /// 构造不安装绑定、消费随机数或启动冷却；这些进度属于各候选运行态。
@@ -238,7 +244,8 @@ namespace ATFramework.Battle
             bool allowChain = false,
             double radiusMetres = 0,
             string origin = "",
-            BattleDuration? cooldown = null
+            BattleDuration? cooldown = null,
+            BattleEffectParameters parameters = null
         )
         {
             var resolvedCooldown = cooldown ?? BattleDuration.FromTicks(cooldownAt);
@@ -291,6 +298,7 @@ namespace ATFramework.Battle
             OncePerRoot = oncePerRoot;
             AllowChain = allowChain;
             RadiusMetres = radiusMetres;
+            Parameters = parameters ?? BattleEffectParameters.Empty;
         }
     }
 

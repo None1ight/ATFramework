@@ -1510,7 +1510,8 @@ internal static class Program
                 {
                     reactions.Add(new BattleReactionRule("perf.rule." + index + "." + binding,
                         BattleReactionTrigger.DamageDealt, BattleReactionTarget.Self,
-                        new[] { BattleEffectDefinition.FromSpec(new BattleHealSpec(1)) }));
+                        new[] { BattleEffectDefinition.FromSpec(new BattleHealSpec()) },
+                        parameters: new BattleEffectParameters(baseValue: 1)));
                 }
 
                 buffs.Add(new BattleBuffDefinition("perf.buff." + index,
@@ -1519,21 +1520,23 @@ internal static class Program
                     load.LayersPerBuff, tickIntervalAt: BuffDurationAt / 2, tickCount: 2,
                     modifiers: new[] { Modifier(index, "perf.buff." + index) },
                     tags: new[] { "perf.active" },
-                    tickEffects: new[] { BattleEffectDefinition.FromSpec(new BattleHealSpec(1)) }, reactions: reactions));
+                    tickEffects: new[] { BattleEffectDefinition.FromSpec(new BattleHealSpec()) }, reactions: reactions,
+                    tickParameters: new BattleEffectParameters(baseValue: 1)));
             }
 
             var abilities = new List<BattleAbilityDefinition>(BattleBuiltInAbilities.Create());
             var waitIndex = abilities.FindIndex(ability => ability.AbilityId == BattleAbilityIds.Wait);
             var wait = abilities[waitIndex];
             abilities[waitIndex] = new BattleAbilityDefinition(wait.AbilityId, wait.DisplayName,
-                wait.Targeting, wait.Timing, new[] { BattleEffectDefinition.FromSpec(new BattleHealSpec(0)) }, wait.EpCost);
+                wait.Targeting, wait.Timing, new[] { BattleEffectDefinition.FromSpec(new BattleHealSpec()) }, wait.EpCost,
+                parameters: new BattleEffectParameters(baseValue: 0));
             if (load.Buffs > 0)
             {
-                abilities.Add(Maintenance(RefreshAbility, new BattleApplyBuffSpec("perf.buff.1", load.LayersPerBuff)));
+                abilities.Add(Maintenance(RefreshAbility, new BattleApplyBuffSpec("perf.buff.1"), load.LayersPerBuff));
                 abilities.Add(Maintenance(ReplaceAbility,
-                    new BattleApplyBuffSpec("perf.buff." + (load.Buffs - 1), load.LayersPerBuff)));
+                    new BattleApplyBuffSpec("perf.buff." + (load.Buffs - 1)), load.LayersPerBuff));
                 abilities.Add(Maintenance(RemoveAbility, new BattleRemoveBuffSpec("perf.buff.0")));
-                abilities.Add(Maintenance(RestoreAbility, new BattleApplyBuffSpec("perf.buff.0", load.LayersPerBuff)));
+                abilities.Add(Maintenance(RestoreAbility, new BattleApplyBuffSpec("perf.buff.0"), load.LayersPerBuff));
                 abilities.Add(Maintenance(CleanupAbility, new BattleRemoveBuffSpec(requiredTag: "perf.active")));
             }
 
@@ -1577,11 +1580,12 @@ internal static class Program
         }
 
         /// <summary>创建使用生产类型化效果的自身维护能力，保留正常决策及恢复排程。</summary>
-        private static BattleAbilityDefinition Maintenance(string id, BattleEffectSpec effect)
+        private static BattleAbilityDefinition Maintenance(string id, BattleEffectSpec effect, int stacks = 1)
         {
             return new BattleAbilityDefinition(id, id,
                 new BattleTargetingDefinition(BattleTargetKind.Self, BattleTargetRelation.Self),
-                new BattleTimingDefinition(100), new[] { BattleEffectDefinition.FromSpec(effect) });
+                new BattleTimingDefinition(100), new[] { BattleEffectDefinition.FromSpec(effect) },
+                parameters: new BattleEffectParameters(stacks: stacks));
         }
 
         /// <summary>覆盖平加、加算率、独立倍率和显式派生边；不自行计算或舍入任何数学结果。</summary>

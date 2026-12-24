@@ -101,7 +101,7 @@ namespace ATFramework.Battle.Tests
             foreach (var fromBuff in new[] { false, true })
             {
                 var steal = Rule("steal", BattleReactionTrigger.DamageDealt, BattleReactionTarget.Self,
-                    Effect(new BattleEventAmountSpec(1, 2, heal: true)));
+                    Effect(new BattleEventAmountSpec(heal: true)), parameters: new BattleEffectParameters(scaleBp: 5000));
                 var thorns = Rule("thorns", BattleReactionTrigger.DamageTaken, BattleReactionTarget.EventSource, Direct(20));
                 var buffs = new[]
                 {

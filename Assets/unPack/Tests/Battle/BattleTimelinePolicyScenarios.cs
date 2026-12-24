@@ -60,9 +60,10 @@ namespace ATFramework.Battle.Tests
                 stackPolicy: BattleBuffStackPolicy.Refresh,
                 maxLayers: 1,
                 tickCount: 2,
-                tickEffects: new[] { BattleEffectDefinition.FromSpec(new BattleHealSpec(10)) },
+                tickEffects: new[] { BattleEffectDefinition.FromSpec(new BattleHealSpec()) },
                 duration: BattleDuration.FromSignal(BattleLifecycleSignalKind.RoundEnd, 2),
-                tickSchedule: BattleDuration.FromSignal(BattleLifecycleSignalKind.RoundEnd, 1)
+                tickSchedule: BattleDuration.FromSignal(BattleLifecycleSignalKind.RoundEnd, 1),
+                tickParameters: new BattleEffectParameters(baseValue: 10)
             );
 
             var attack = new BattleAbilityDefinition(
@@ -112,7 +113,8 @@ namespace ATFramework.Battle.Tests
                     BattleDuration.FromTicks(0),
                     BattleDuration.FromSignal(BattleLifecycleSignalKind.RoundStart, 1)
                 ),
-                new[] { BattleEffectDefinition.FromSpec(new BattleDirectDamageSpec(25)) }
+                new[] { BattleEffectDefinition.FromSpec(new BattleDirectDamageSpec()) },
+                parameters: new BattleEffectParameters(baseValue: 25)
             );
 
             var actors = new[]
@@ -373,16 +375,18 @@ namespace ATFramework.Battle.Tests
                 stackPolicy: BattleBuffStackPolicy.Refresh,
                 maxLayers: 1,
                 tickCount: 2,
-                tickEffects: new[] { BattleEffectDefinition.FromSpec(new BattleDirectDamageSpec(8)) },
+                tickEffects: new[] { BattleEffectDefinition.FromSpec(new BattleDirectDamageSpec()) },
                 duration: BattleDuration.FromSignal(BattleLifecycleSignalKind.PhaseEnd, 2),
-                tickSchedule: BattleDuration.FromSignal(BattleLifecycleSignalKind.PhaseEnd, 1)
+                tickSchedule: BattleDuration.FromSignal(BattleLifecycleSignalKind.PhaseEnd, 1),
+                tickParameters: new BattleEffectParameters(baseValue: 8)
             );
             var attack = new BattleAbilityDefinition(
                 BattleAbilityIds.Attack,
                 "普攻",
                 new BattleTargetingDefinition(BattleTargetKind.SingleActor, BattleTargetRelation.Enemy, range: 5),
                 new BattleTimingDefinition(0),
-                new[] { BattleEffectDefinition.FromSpec(new BattleDirectDamageSpec(12)) }
+                new[] { BattleEffectDefinition.FromSpec(new BattleDirectDamageSpec()) },
+                parameters: new BattleEffectParameters(baseValue: 12)
             );
             var ignite = new BattleAbilityDefinition(
                 "phase.ignite",
@@ -497,14 +501,16 @@ namespace ATFramework.Battle.Tests
                 "普通打击",
                 new BattleTargetingDefinition(BattleTargetKind.SingleActor, BattleTargetRelation.Enemy, range: 10),
                 new BattleTimingDefinition(0),
-                new[] { BattleEffectDefinition.FromSpec(new BattleDirectDamageSpec(40)) }
+                new[] { BattleEffectDefinition.FromSpec(new BattleDirectDamageSpec()) },
+                parameters: new BattleEffectParameters(baseValue: 40)
             );
             var quickStrike = new BattleAbilityDefinition(
                 "batch.quick",
                 "先制电光",
                 new BattleTargetingDefinition(BattleTargetKind.SingleActor, BattleTargetRelation.Enemy, range: 10),
                 new BattleTimingDefinition(0),
-                new[] { BattleEffectDefinition.FromSpec(new BattleDirectDamageSpec(60)) }
+                new[] { BattleEffectDefinition.FromSpec(new BattleDirectDamageSpec()) },
+                parameters: new BattleEffectParameters(baseValue: 60)
             );
             var trickRoomAbility = new BattleAbilityDefinition(
                 "batch.trick-room",

@@ -20,7 +20,7 @@ namespace ATFramework.Battle
             foreach (var ability in definition.Abilities)
             {
                 abilityIds.Add(ability.AbilityId);
-                ValidateEffects(ability.Effects, definition, registry, "Abilities[" + ability.AbilityId + "]", false);
+                ValidateEffects(ability.Effects, ability.Parameters, definition, registry, "Abilities[" + ability.AbilityId + "]", false);
             }
 
             foreach (var actor in definition.Actors)
@@ -32,8 +32,8 @@ namespace ATFramework.Battle
             {
                 var path = buff.Origin.Length > 0 ? buff.Origin : "Buffs[" + buff.BuffId + "]";
                 ValidateNames(buff.GrantedAbilities, abilityIds, path + ".GrantedAbilities");
-                ValidateEffects(buff.OnApplyEffects, definition, registry, path + ".OnApplyEffects", false);
-                ValidateEffects(buff.TickEffects, definition, registry, path + ".TickEffects", false, true);
+                ValidateEffects(buff.OnApplyEffects, buff.OnApplyParameters, definition, registry, path + ".OnApplyEffects", false);
+                ValidateEffects(buff.TickEffects, buff.TickParameters, definition, registry, path + ".TickEffects", false, true);
                 ValidateRules(buff.Reactions, buff.ContextRules, definition, registry, path);
                 try
                 {
@@ -81,7 +81,7 @@ namespace ATFramework.Battle
             foreach (var rule in reactions)
             {
                 Require(rule != null && ids.Add(rule.RuleId), path + ".Reactions: 空记录或重复 RuleId");
-                ValidateEffects(rule.Effects, definition, registry, path + ".Reactions[" + rule.RuleId + "]", true);
+                ValidateEffects(rule.Effects, rule.Parameters, definition, registry, path + ".Reactions[" + rule.RuleId + "]", true);
             }
 
             ids.Clear();
@@ -109,6 +109,7 @@ namespace ATFramework.Battle
         /// <param name="tick">是否额外应用 Buff 周期效果的规格限制。</param>
         private static void ValidateEffects(
             IReadOnlyList<BattleEffectDefinition> effects,
+            BattleEffectParameters hostParameters,
             BattleDefinition definition,
             BattleEffectRegistry registry,
             string path,
@@ -124,19 +125,23 @@ namespace ATFramework.Battle
                 Require(effect != null, field + ": 空效果");
                 if (effect.Spec is BattleEventAmountSpec eventAmount)
                 {
+                    var effective = BattleEffectAmounts.ResolveEffectiveParameters(effect, hostParameters);
+                    var scaleBp = effective.ResolveScaleBp(eventAmount.ScaleKey);
                     Require(
-                        reaction && effect.EffectId == BattleBuffEffectIds.EventAmount
-                            && eventAmount.Numerator >= 0 && eventAmount.Denominator > 0,
-                        field + ": 实际损血比例效果仅供反应使用，比例必须合法");
+                        reaction && effect.EffectId == BattleBuffEffectIds.EventAmount && scaleBp >= 0,
+                        field + ": 实际损血比例效果仅供反应使用，万分比必须非负");
                 }
 
                 try
                 {
                     registry.Validate(effect);
+                    BattleEffectAmounts.ValidateHostParameters(effect, hostParameters, field);
                     if (effect.Spec is BattleApplyBuffSpec apply)
                     {
                         var buff = definition.Features.Buffs.Get(apply.BuffId);
-                        Require(apply.Layers > 0 && apply.Layers <= buff.MaxLayers, field + ".Layers: 超出 Buff 层数");
+                        var effective = BattleEffectAmounts.ResolveEffectiveParameters(effect, hostParameters);
+                        var layers = effective.ResolveStacks(apply.StacksKey);
+                        Require(layers > 0 && layers <= buff.MaxLayers, field + ".Layers: 超出 Buff 层数");
                     }
                     else if (effect.Spec is BattleRemoveBuffSpec remove && remove.BuffId.Length > 0)
                     {

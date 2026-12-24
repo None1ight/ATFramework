@@ -243,7 +243,8 @@ namespace ATFramework.Battle
                         new[] { effect },
                         instance.AbilityId,
                         null,
-                        false);
+                        false,
+                        parameters: instance.Definition.TickParameters);
                     foreach (var result in layerResults)
                     {
                         if (result is BattleDamageOutcome damage)

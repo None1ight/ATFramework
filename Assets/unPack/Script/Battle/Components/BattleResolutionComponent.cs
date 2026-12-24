@@ -215,6 +215,7 @@ namespace ATFramework.Battle
                     CreditedSourceActorId = origin.SourceActorId,
                     RuleOwnerActorId = origin.RuleOwnerActorId,
                     Effects = appliedBuff.Instance.Definition.OnApplyEffects,
+                    Parameters = appliedBuff.Instance.Definition.OnApplyParameters,
                     Targets = new[] { outcome.TargetActorId },
                     Source = origin.Source,
                     SourceHandle = origin.SourceHandle,
@@ -297,7 +298,7 @@ namespace ATFramework.Battle
                 }
 
                 var produced = context.Get<BattleEffectComponent>().ResolveWave(context, source, targets, task.Effects,
-                    task.AbilityId, task.Trigger, false, task.Path);
+                    task.AbilityId, task.Trigger, false, task.Path, task.Parameters);
                 foreach (var outcome in produced)
                 {
                     outcome.Origin.SourceActorId = task.CreditedSourceActorId;

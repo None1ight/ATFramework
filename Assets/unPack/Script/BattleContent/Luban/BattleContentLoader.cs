@@ -105,6 +105,7 @@ namespace ATFramework.Battle.Content
             var abilities = new List<BattleAbilityDefinition>();
             foreach (var ability in tables.TbAbility.DataList)
             {
+                var abilityEffects = ConvertEffects(ability.Effects, out var abilityParameters);
                 abilities.Add(new BattleAbilityDefinition(
                     ability.Id, ability.Name,
                     new BattleTargetingDefinition(
@@ -113,15 +114,17 @@ namespace ATFramework.Battle.Content
                         ability.RequiresLineOfSight, ability.RequireWalkableGround
                     ),
                     new BattleTimingDefinition(ability.RecoveryAt, ability.CastAt, ability.Delayed),
-                    ConvertEffects(ability.Effects), ability.EpCost, ability.PresentationKey
+                    abilityEffects, ability.EpCost, ability.PresentationKey, abilityParameters
                 ));
             }
 
             var statuses = new List<BattleStatusDefinition>();
             foreach (var status in tables.TbStatus.DataList)
             {
+                var statusEffects = ConvertEffects(status.Effects, out var statusParameters);
                 statuses.Add(new BattleStatusDefinition(
-                    status.Id, status.Name, status.IntervalAt, status.TickCount, ConvertEffects(status.Effects), status.MaxStacks
+                    status.Id, status.Name, status.IntervalAt, status.TickCount, statusEffects, status.MaxStacks,
+                    statusParameters
                 ));
             }
 
@@ -182,28 +185,116 @@ namespace ATFramework.Battle.Content
         }
 
         /// <summary>
-        /// 保持 Bean 定义顺序创建领域效果；只允许已经通过准备校验的类型。
+        /// 保持 Bean 定义顺序创建纯行为领域效果，并将旧表中的具体数值上移提取到宿主参数包；
+        /// Phase 4 升级配表后将直接读取宿主参数列。
         /// </summary>
-        internal static IReadOnlyList<BattleEffectDefinition> ConvertEffects(IReadOnlyList<Effect> effects)
+        internal static IReadOnlyList<BattleEffectDefinition> ConvertEffects(
+            IReadOnlyList<Effect> effects,
+            out BattleEffectParameters parameters
+        )
         {
             var result = new List<BattleEffectDefinition>();
-            foreach (var effect in effects)
+            var baseValue = 0;
+            var scaleBp = BattleEffectParameters.DefaultScaleBp;
+            var stacks = 1;
+            var usedBase = false;
+            var usedScale = false;
+            var usedStacks = false;
+            Dictionary<string, long> extra = null;
+
+            string AllocateExtra(string key, long value)
             {
+                if (extra == null)
+                {
+                    extra = new Dictionary<string, long>(StringComparer.Ordinal);
+                }
+
+                extra[key] = value;
+                return key;
+            }
+
+            for (var index = 0; index < effects.Count; index++)
+            {
+                var effect = effects[index];
                 BattleEffectSpec spec;
                 switch (effect)
                 {
                     case PhysicalDamage physical:
-                        spec = new BattlePhysicalDamageSpec(physical.Amount, physical.Numerator, physical.Denominator);
+                    {
+                        var vKey = !usedBase
+                            ? null
+                            : AllocateExtra("e" + index + ".value", physical.Amount);
+                        if (!usedBase)
+                        {
+                            baseValue = physical.Amount;
+                            usedBase = true;
+                        }
+
+                        var bp = BattleEffectParameters.ToScaleBp(physical.Numerator, physical.Denominator);
+                        var sKey = !usedScale
+                            ? null
+                            : AllocateExtra("e" + index + ".scale", bp);
+                        if (!usedScale)
+                        {
+                            scaleBp = bp;
+                            usedScale = true;
+                        }
+
+                        spec = new BattlePhysicalDamageSpec(vKey, sKey);
                         break;
+                    }
                     case MagicDamage magic:
-                        spec = new BattleMagicDamageSpec(magic.Amount, magic.Numerator, magic.Denominator);
+                    {
+                        var vKey = !usedBase
+                            ? null
+                            : AllocateExtra("e" + index + ".value", magic.Amount);
+                        if (!usedBase)
+                        {
+                            baseValue = magic.Amount;
+                            usedBase = true;
+                        }
+
+                        var bp = BattleEffectParameters.ToScaleBp(magic.Numerator, magic.Denominator);
+                        var sKey = !usedScale
+                            ? null
+                            : AllocateExtra("e" + index + ".scale", bp);
+                        if (!usedScale)
+                        {
+                            scaleBp = bp;
+                            usedScale = true;
+                        }
+
+                        spec = new BattleMagicDamageSpec(vKey, sKey);
                         break;
+                    }
                     case DirectDamage direct:
-                        spec = new BattleDirectDamageSpec(direct.Amount);
+                    {
+                        var vKey = !usedBase
+                            ? null
+                            : AllocateExtra("e" + index + ".value", direct.Amount);
+                        if (!usedBase)
+                        {
+                            baseValue = direct.Amount;
+                            usedBase = true;
+                        }
+
+                        spec = new BattleDirectDamageSpec(vKey);
                         break;
+                    }
                     case Heal heal:
-                        spec = new BattleHealSpec(heal.Amount);
+                    {
+                        var vKey = !usedBase
+                            ? null
+                            : AllocateExtra("e" + index + ".value", heal.Amount);
+                        if (!usedBase)
+                        {
+                            baseValue = heal.Amount;
+                            usedBase = true;
+                        }
+
+                        spec = new BattleHealSpec(vKey);
                         break;
+                    }
                     case Defend unused:
                         spec = new BattleDefendSpec();
                         break;
@@ -211,8 +302,19 @@ namespace ATFramework.Battle.Content
                         spec = new BattleApplyStatusSpec(status.StatusId, status.Stacks);
                         break;
                     case ApplyBuff buff:
-                        spec = new BattleApplyBuffSpec(buff.BuffId, buff.Stacks);
+                    {
+                        var stKey = !usedStacks
+                            ? null
+                            : AllocateExtra("e" + index + ".stacks", buff.Stacks);
+                        if (!usedStacks)
+                        {
+                            stacks = buff.Stacks;
+                            usedStacks = true;
+                        }
+
+                        spec = new BattleApplyBuffSpec(buff.BuffId, stKey);
                         break;
+                    }
                     case RemoveBuff remove:
                         spec = new BattleRemoveBuffSpec(remove.BuffId, remove.RequiredTag, remove.SourceKey);
                         break;
@@ -223,6 +325,7 @@ namespace ATFramework.Battle.Content
                 result.Add(BattleEffectDefinition.FromSpec(spec));
             }
 
+            parameters = new BattleEffectParameters(baseValue, scaleBp, stacks, extra);
             return new ReadOnlyCollection<BattleEffectDefinition>(result);
         }
 

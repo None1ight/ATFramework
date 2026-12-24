@@ -167,7 +167,7 @@ namespace ATFramework.Tests.BattleExtensions
             ExpectPreparation(() => Create(new BattleEffectRegistry(postProcessors: new[] { nullKey }),
                 new[] { Ability(Damage(10)) }, null, new OpenSpace()));
             ExpectPreparation(() => Create(new BattleEffectRegistry(),
-                new[] { Ability(BattleEffectDefinition.FromSpec(new BattleEventAmountSpec(1, 1, true))) }, null, new OpenSpace()));
+                new[] { Ability(BattleEffectDefinition.FromSpec(new BattleEventAmountSpec(heal: true))) }, null, new OpenSpace()));
         }
 
         public static void EveryStageRejectsInvalidResultsAtomically()
@@ -258,7 +258,8 @@ namespace ATFramework.Tests.BattleExtensions
         public static void EventAmountReactionSharesPipelineAndAttribution()
         {
             var reaction = new BattleReactionRule("steal", BattleReactionTrigger.DamageDealt, BattleReactionTarget.Self,
-                new[] { BattleEffectDefinition.FromSpec(new BattleEventAmountSpec(1, 2, true)) });
+                new[] { BattleEffectDefinition.FromSpec(new BattleEventAmountSpec(heal: true)) },
+                parameters: new BattleEffectParameters(scaleBp: 5000));
             var features = new BattleFeatureSet(contributions: new[] { Contribution(1, reactions: new[] { reaction }) });
             var registration = BattleEffectPostProcessorRegistration.Create("steal-bonus", BattleBuffEffectIds.EventAmount,
                 new Transform<BattleEventAmountSpec>((context, spec, outcomes) =>
@@ -343,7 +344,7 @@ namespace ATFramework.Tests.BattleExtensions
 
         private static BattleEffectDefinition Damage(int amount)
         {
-            return BattleEffectDefinition.FromSpec(new BattleDirectDamageSpec(amount));
+            return BattleEffectDefinition.DirectDamage(amount);
         }
 
         private static BattleAbilityDefinition Ability(BattleEffectDefinition effect)

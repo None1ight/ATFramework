@@ -941,7 +941,7 @@ namespace ATFramework.Battle.Tests
             var rig = CapacityRig(new[]
             {
                 old, new BattleBuffDefinition("filler", maxLayers: 32), new BattleBuffDefinition("overflow")
-            }, new[] { Ability("fill-layers", Enumerable.Repeat(Apply("filler", 32), 3)) }, initialLayers: 32);
+            }, new[] { Ability("fill-layers", Enumerable.Repeat(Apply("filler"), 3), parameters: new BattleEffectParameters(stacks: 32)) }, initialLayers: 32);
             rig.Use("apply-old", 3);
             rig.Use("fill-layers", 3);
             Equal(4, rig.Actor(3).Buffs.Count, "四个合法实例未触及实例容量");
@@ -984,7 +984,7 @@ namespace ATFramework.Battle.Tests
             var capped = new BattleBuffDefinition("capped", BattleBuffDurationKind.FixedAt, 20,
                 stackPolicy: BattleBuffStackPolicy.StackAndRefresh, maxLayers: 32,
                 tickIntervalAt: 10, tickCount: 2, tickEffects: new[] { Direct(1) });
-            var rig = Create(new[] { capped }, new[] { Ability("apply", Apply("capped", 32)) });
+            var rig = Create(new[] { capped }, new[] { Ability("apply", Apply("capped"), parameters: new BattleEffectParameters(stacks: 32)) });
             rig.Use("apply", 3);
             var original = rig.Actor(3).Buffs.Single();
             Equal(BattleFeatureLimits.MaxLayersPerBuff, original.Layers.Count, "单实例真实接纳32层");
@@ -1006,7 +1006,7 @@ namespace ATFramework.Battle.Tests
             Equal(0, rig.Actor(3).Buffs.Count, "刷新后的公共到期真实清理32层");
             Equal(32, original.Layers.Count, "后续刷新和清理不改写旧层快照");
             Throws<BattlePreparationException>(() => Create(new[] { capped },
-                new[] { Ability("invalid-layers", Apply("capped", 33)) }), "33层单次请求在真实Runtime准备时拒绝");
+                new[] { Ability("invalid-layers", Apply("capped"), parameters: new BattleEffectParameters(stacks: 33)) }), "33层单次请求在真实Runtime准备时拒绝");
         }
 
         public static void F02_DepthBudgetRollsBackEvaluateAndSubmit()
@@ -1561,7 +1561,8 @@ namespace ATFramework.Battle.Tests
                 playerHp: 500, contributions: new[] { Contribution(1, "preview", reactions: new[]
                 {
                     Rule("steal", BattleReactionTrigger.DamageDealt, BattleReactionTarget.Self,
-                        Effect(new BattleEventAmountSpec(1, 2, heal: true)), probabilityBp: 5000)
+                        Effect(new BattleEventAmountSpec(heal: true)), probabilityBp: 5000,
+                        parameters: new BattleEffectParameters(scaleBp: 5000))
                 }) });
             var initial = rig.Snapshot;
             var before = Fingerprint(initial);
@@ -1688,7 +1689,8 @@ namespace ATFramework.Battle.Tests
             }, enemyHp: 7, playerHp: 500, contributions: new[] { Contribution(1, "lifesteal", reactions: new[]
             {
                 Rule("steal", BattleReactionTrigger.DamageDealt, BattleReactionTarget.Self,
-                    Effect(new BattleEventAmountSpec(1, 2, heal: true)))
+                    Effect(new BattleEventAmountSpec(heal: true)),
+                    parameters: new BattleEffectParameters(scaleBp: 5000))
             }) });
             rig.Use("zero", 3);
             Equal(500, rig.Actor(1).Hp, "零损血不触发 DamageDealt");
@@ -1729,7 +1731,7 @@ namespace ATFramework.Battle.Tests
                     BattleReactionTarget.EventTarget, Apply("overflow")) });
             var abilities = new[]
             {
-                Ability("apply-old", Apply("old", initialLayers)),
+                Ability("apply-old", Apply("old"), parameters: new BattleEffectParameters(stacks: initialLayers)),
                 Ability("overflow", Apply("overflow")),
                 Ability("arm", Apply("capacity-spend")),
                 Ability("hit", new[] { Direct(1) }, epCost: 7)
@@ -1877,48 +1879,49 @@ namespace ATFramework.Battle.Tests
             return BattleEffectDefinition.FromSpec(spec);
         }
 
-        private static BattleEffectDefinition Apply(string id, int layers = 1)
+        private static BattleEffectDefinition Apply(string id)
         {
-            return Effect(new BattleApplyBuffSpec(id, layers));
+            return Effect(new BattleApplyBuffSpec(id));
         }
 
         private static BattleEffectDefinition Direct(int damage)
         {
-            return Effect(new BattleDirectDamageSpec(damage));
+            return BattleEffectDefinition.DirectDamage(damage);
         }
 
         private static BattleEffectDefinition Heal(int amount)
         {
-            return Effect(new BattleHealSpec(amount));
+            return BattleEffectDefinition.Heal(amount);
         }
 
         private static BattleEffectDefinition Physical(int numerator = 1, int denominator = 1)
         {
-            return Effect(new BattlePhysicalDamageSpec(numerator: numerator, denominator: denominator));
+            return BattleEffectDefinition.PhysicalDamage(numerator: numerator, denominator: denominator);
         }
 
-        private static BattleAbilityDefinition Ability(string id, BattleEffectDefinition effect)
+        private static BattleAbilityDefinition Ability(string id, BattleEffectDefinition effect,
+            BattleEffectParameters parameters = null)
         {
-            return Ability(id, new[] { effect });
+            return Ability(id, new[] { effect }, parameters: parameters);
         }
 
         private static BattleAbilityDefinition Ability(string id, IEnumerable<BattleEffectDefinition> effects,
-            long castAt = 0, long recoveryAt = 1, int epCost = 0)
+            long castAt = 0, long recoveryAt = 1, int epCost = 0, BattleEffectParameters parameters = null)
         {
             return new BattleAbilityDefinition(id, id,
                 new BattleTargetingDefinition(BattleTargetKind.SingleActor,
                     BattleTargetRelation.Self | BattleTargetRelation.Ally | BattleTargetRelation.Enemy, range: 100),
-                new BattleTimingDefinition(recoveryAt, castAt, delayed: castAt > 0), effects, epCost);
+                new BattleTimingDefinition(recoveryAt, castAt, delayed: castAt > 0), effects, epCost, parameters: parameters);
         }
 
         private static BattleReactionRule Rule(string id, BattleReactionTrigger trigger, BattleReactionTarget target,
             BattleEffectDefinition effect, IEnumerable<BattleFactCondition> conditions = null, int priority = 0,
             int probabilityBp = 10000, int charges = -1, long cooldownAt = 0, bool allowChain = false,
-            double radiusMetres = 0, bool oncePerRoot = true)
+            double radiusMetres = 0, bool oncePerRoot = true, BattleEffectParameters parameters = null)
         {
             return new BattleReactionRule(id, trigger, target, new[] { effect }, conditions, priority,
                 probabilityBp, charges, cooldownAt, oncePerRoot, allowChain, radiusMetres,
-                "BuffTests/ReactionRule[" + id + "]/effects[0]");
+                "BuffTests/ReactionRule[" + id + "]/effects[0]", parameters: parameters);
         }
 
         private static BattleActorContribution Contribution(int actorId, string handle,

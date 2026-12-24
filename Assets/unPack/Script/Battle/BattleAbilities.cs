@@ -278,9 +278,19 @@ namespace ATFramework.Battle
         {
             get;
         }
+        /// <summary>旧标量构造器提取的过渡参数包；新宿主参数化路径下为空，数值统一来自宿主 BattleEffectParameters。</summary>
+        internal BattleEffectParameters InlineParameters
+        {
+            get;
+        }
+        /// <summary>标记旧标量构造时是否检测到非法负数量或非正分母，供准备阶段按既有路径拒绝。</summary>
+        internal bool HasInvalidLegacyScale
+        {
+            get;
+        }
 
         /// <summary>
-        /// 保存旧标量配置，并为内置 ID 创建对应 Spec；此处不校验 schema，准备阶段负责拒绝非法内容。
+        /// 保存旧标量配置，并为内置 ID 创建对应纯行为 Spec 与过渡参数包；此处不校验 schema，准备阶段负责拒绝非法内容。
         /// </summary>
         public BattleEffectDefinition(
             string effectId,
@@ -299,6 +309,15 @@ namespace ATFramework.Battle
             Stacks = stacks;
             IsLegacyDefinition = true;
             Spec = BattleBuiltInEffectSpecs.FromLegacy(this);
+            InlineParameters = BattleBuiltInEffectSpecs.LegacyParameters(
+                effectId,
+                amount,
+                numerator,
+                denominator,
+                stacks,
+                out var invalidScale
+            );
+            HasInvalidLegacyScale = invalidScale;
         }
 
         /// <summary>
@@ -419,6 +438,11 @@ namespace ATFramework.Battle
         {
             get;
         }
+        /// <summary>本技能持有的不可变效果数值参数包；纯行为 Effect Spec 从此读取基础值、万分比倍率与层数。</summary>
+        public BattleEffectParameters Parameters
+        {
+            get;
+        }
 
         /// <summary>
         /// 保存能力配置并复制效果列表；构造不授予角色技能，跨目录引用和数值由准备校验确认。
@@ -430,7 +454,8 @@ namespace ATFramework.Battle
             BattleTimingDefinition timing,
             IEnumerable<BattleEffectDefinition> effects,
             int epCost = 0,
-            string presentationKey = null
+            string presentationKey = null,
+            BattleEffectParameters parameters = null
         )
         {
             AbilityId = abilityId;
@@ -440,6 +465,7 @@ namespace ATFramework.Battle
             Effects = Frozen.Copy(effects);
             EpCost = epCost;
             PresentationKey = presentationKey ?? abilityId;
+            Parameters = parameters ?? BattleEffectParameters.Empty;
         }
     }
 
@@ -476,6 +502,11 @@ namespace ATFramework.Battle
         {
             get;
         }
+        /// <summary>状态周期效果使用的不可变宿主数值参数包（将于 Phase 4 随旧状态体系一并收拢至 Buff）。</summary>
+        public BattleEffectParameters TickParameters
+        {
+            get;
+        }
 
         /// <summary>
         /// 保存有限周期定义并复制效果列表；间隔、次数、层数及引用由开战准备阶段校验。
@@ -486,7 +517,8 @@ namespace ATFramework.Battle
             long intervalAt,
             int tickCount,
             IEnumerable<BattleEffectDefinition> tickEffects,
-            int maxStacks = 1
+            int maxStacks = 1,
+            BattleEffectParameters tickParameters = null
         )
         {
             StatusId = statusId;
@@ -495,6 +527,7 @@ namespace ATFramework.Battle
             TickCount = tickCount;
             MaxStacks = maxStacks;
             TickEffects = Frozen.Copy(tickEffects);
+            TickParameters = tickParameters ?? BattleEffectParameters.Empty;
         }
     }
 
@@ -617,14 +650,14 @@ namespace ATFramework.Battle
                         radius: rules.FireballRadius
                     ),
                     new BattleTimingDefinition(rules.FireballRecovery, rules.FireballCast, true),
-                    new[] { BattleEffectDefinition.FromSpec(
-                        new BattleMagicDamageSpec(
-                            rules.FireballBaseDamage,
-                            rules.FireballMagicNumerator,
-                            rules.FireballMagicDenominator
-                        )
-                    ) },
-                    rules.FireballEp
+                    new[] { BattleEffectDefinition.FromSpec(new BattleMagicDamageSpec()) },
+                    rules.FireballEp,
+                    parameters: new BattleEffectParameters(
+                        baseValue: rules.FireballBaseDamage,
+                        scaleBp: rules.FireballMagicDenominator > 0 && rules.FireballMagicNumerator >= 0
+                            ? BattleEffectParameters.ToScaleBp(rules.FireballMagicNumerator, rules.FireballMagicDenominator)
+                            : -1
+                    )
                 )
                 }
             );
@@ -685,6 +718,9 @@ namespace ATFramework.Battle
         /// <summary>驱动当前反应的已落地只读事实；普通能力及周期调用为空。</summary>
         public BattleCombatFact Trigger { get; }
 
+        /// <summary>当前宿主（技能、Buff 施加/周期、反应规则）注入的不可变数值参数包。</summary>
+        public BattleEffectParameters Parameters { get; }
+
         /// <summary>
         /// 由效果组件组装一次公式调用的只读输入；处理器不得缓存这些快照或上下文。
         /// </summary>
@@ -695,7 +731,8 @@ namespace ATFramework.Battle
             string abilityId,
             long at,
             BattleStatusSnapshot status = null,
-            BattleCombatFact trigger = null
+            BattleCombatFact trigger = null,
+            BattleEffectParameters parameters = null
         )
         {
             Source = source;
@@ -705,6 +742,7 @@ namespace ATFramework.Battle
             At = at;
             Status = status;
             Trigger = trigger;
+            Parameters = parameters ?? BattleEffectParameters.Empty;
         }
     }
 
@@ -1097,7 +1135,7 @@ namespace ATFramework.Battle
                         && ability.EpCost >= 0,
                     "Abilities[" + ability.AbilityId + "].Timing/EpCost: 非法代价"
                 );
-                ValidateEffects(ability.Effects, definition, registry, "Abilities[" + ability.AbilityId + "]");
+                ValidateEffects(ability.Effects, ability.Parameters, definition, registry, "Abilities[" + ability.AbilityId + "]");
             }
 
             var statusIds = new HashSet<string>(StringComparer.Ordinal);
@@ -1120,13 +1158,14 @@ namespace ATFramework.Battle
                     throw new BattlePreparationException("Statuses[" + status.StatusId + "]: 到期 AT 溢出");
                 }
 
-                ValidateEffects(status.TickEffects, definition, registry, "Statuses[" + status.StatusId + "]");
+                ValidateEffects(status.TickEffects, status.TickParameters, definition, registry, "Statuses[" + status.StatusId + "]");
                 for (var actorIndex = 0; actorIndex < definition.Actors.Count; actorIndex++)
                 {
                     foreach (var effect in status.TickEffects)
                     {
                         ValidateMaximumAmount(
                             effect,
+                            status.TickParameters,
                             definition.Actors[actorIndex],
                             status.MaxStacks,
                             "Statuses[" + status.StatusId + "].TickEffects[" + effect.EffectId + "]",
@@ -1174,6 +1213,7 @@ namespace ATFramework.Battle
                         {
                             ValidateMaximumAmount(
                                 effect,
+                                ability.Parameters,
                                 actor,
                                 1,
                                 "Abilities[" + ability.AbilityId + "].Effects[" + effect.EffectId + "]",
@@ -1196,6 +1236,7 @@ namespace ATFramework.Battle
         /// </summary>
         private static void ValidateEffects(
             IReadOnlyList<BattleEffectDefinition> effects,
+            BattleEffectParameters hostParameters,
             BattleDefinition definition,
             BattleEffectRegistry registry,
             string path
@@ -1209,6 +1250,7 @@ namespace ATFramework.Battle
                 {
                     Check(!(effect.Spec is BattleEventAmountSpec), path + ".Effects: 实际损血比例效果仅供反应使用");
                     registry.Validate(effect);
+                    BattleEffectAmounts.ValidateHostParameters(effect, hostParameters, path + ".Effects[" + effect.EffectId + "]");
                 }
                 catch (BattlePreparationException)
                 {
@@ -1242,6 +1284,7 @@ namespace ATFramework.Battle
         /// </summary>
         private static void ValidateMaximumAmount(
             BattleEffectDefinition effect,
+            BattleEffectParameters hostParameters,
             ActorDefinition source,
             int stacks,
             string effectPath,
@@ -1263,7 +1306,7 @@ namespace ATFramework.Battle
             }
             try
             {
-                if (!BattleEffectAmounts.TryMaximum(effect.Spec, source, out var maximum))
+                if (!BattleEffectAmounts.TryMaximum(effect, hostParameters, source, out var maximum))
                 {
                     return;
                 }

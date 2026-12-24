@@ -104,12 +104,14 @@ namespace ATFramework.Battle.Content
 
             foreach (var record in tables.TbReactionRule.DataList)
             {
+                var reactionEffects = BattleContentLoader.ConvertEffects(record.Effects, out var reactionParameters);
                 Reactions.Add(record.Id, new BattleReactionRule(
                     record.Id, (BattleReactionTrigger)Enum.Parse(typeof(BattleReactionTrigger), record.EventKind),
                     (BattleReactionTarget)Enum.Parse(typeof(BattleReactionTarget), record.Target),
-                    BattleContentLoader.ConvertEffects(record.Effects), Conditions(record.Condition), record.Priority,
+                    reactionEffects, Conditions(record.Condition), record.Priority,
                     record.ProbabilityBp, record.MaximumCount, record.CooldownAt, record.OncePerRoot,
-                    record.AllowChain, record.RadiusMeters, Origin(validation.Source("ReactionRule", record.Id, "effects"))));
+                    record.AllowChain, record.RadiusMeters, Origin(validation.Source("ReactionRule", record.Id, "effects")),
+                    parameters: reactionParameters));
             }
 
             foreach (var record in tables.TbContextRule.DataList)
@@ -122,16 +124,19 @@ namespace ATFramework.Battle.Content
             var buffs = new List<BattleBuffDefinition>();
             foreach (var record in tables.TbBuff.DataList)
             {
+                var onApplyEffects = BattleContentLoader.ConvertEffects(record.OnApply, out var onApplyParameters);
+                var tickEffects = BattleContentLoader.ConvertEffects(record.Tick, out var tickParameters);
                 buffs.Add(new BattleBuffDefinition(
                     record.Id, (BattleBuffDurationKind)Enum.Parse(typeof(BattleBuffDurationKind), record.DurationKind),
                     record.DurationAt, (BattleBuffStackPolicy)Enum.Parse(typeof(BattleBuffStackPolicy), record.StackPolicy),
                     record.MaxStacks, record.ExclusiveGroup, record.Priority,
                     (BattleBuffSourceRead)Enum.Parse(typeof(BattleBuffSourceRead), record.SourceRead), record.IntervalAt,
                     record.TickCount, record.EventUses, Select(record.Mods, Modifiers), record.Tags, record.GrantAbilities,
-                    record.BlockedByTags, BattleContentLoader.ConvertEffects(record.OnApply),
-                    BattleContentLoader.ConvertEffects(record.Tick),
+                    record.BlockedByTags, onApplyEffects, tickEffects,
                     Select(record.Reactions, Reactions), Select(record.ContextRules, ContextRules),
-                    Origin(validation.Source("Buff", record.Id, "id"))));
+                    Origin(validation.Source("Buff", record.Id, "id")),
+                    onApplyParameters: onApplyParameters,
+                    tickParameters: tickParameters));
             }
 
             Buffs = new BattleBuffCatalog(buffs);

@@ -16,6 +16,7 @@ namespace ATFramework.Tests.BattleExtensions
         [Test] public void TypedSpecMismatchFailsBeforeSpace() => BattleExtensionScenarios.TypedSpecMismatchFailsBeforeSpace();
         [Test] public void TypedBatchKeepsSnapshotAndDeathOrder() => BattleExtensionScenarios.TypedBatchKeepsSnapshotAndDeathOrder();
         [Test] public void LegacyHandlerCanOverrideProjectedBuiltIn() => BattleExtensionScenarios.LegacyHandlerCanOverrideProjectedBuiltIn();
+        [Test] public void HostParameterizedEffectsAndValidation() => BattleExtensionScenarios.HostParameterizedEffectsAndValidation();
         [Test] public void OrderedPostPipeline() => BattlePostProcessorScenarios.OrderedPipelineKeepsReadOnlyInputsAndPreviewParity();
         [Test] public void PostContextCriticalOrder() => BattlePostProcessorScenarios.PostProcessingPrecedesContextAndCriticalWithoutChangingRandomStream();
         [Test] public void BuffKeyPostDispatch() => BattlePostProcessorScenarios.ExistingBuffKeySelectsOnlyMatchingConfiguration();

@@ -19,7 +19,10 @@ namespace ATFramework.Battle
         public const string EventAmount = "reaction.event-amount";
     }
 
-    /// <summary>冻结的 Buff 施加请求配置，具体实例合并及容量由落地阶段处理。</summary>
+    /// <summary>
+    /// 冻结的 Buff 施加纯行为配置，只声明目标 BuffId 与可选层数参数键；
+    /// 实际施加层数由宿主 BattleEffectParameters 提供（默认 1 层）。
+    /// </summary>
     public sealed class BattleApplyBuffSpec : BattleEffectSpec
     {
         /// <summary>待施加的稳定 Buff 目录标识，引用在准备阶段校验。</summary>
@@ -28,17 +31,18 @@ namespace ATFramework.Battle
             get;
         }
 
-        /// <summary>请求追加的正层数，实际接纳量仍受叠层策略和容量约束。</summary>
-        public int Layers
+        /// <summary>可选层数参数键；为空时读取宿主 BattleEffectParameters.Stacks（默认 1）。</summary>
+        public string StacksKey
         {
             get;
         }
 
-        /// <summary>保存 Buff 标识和请求层数，不在配置构造时创建运行实例。</summary>
-        public BattleApplyBuffSpec(string buffId, int layers = 1) : base(BattleBuffEffectIds.Apply)
+        /// <summary>保存 Buff 标识和可选层数参数键，不在配置构造时创建运行实例。</summary>
+        public BattleApplyBuffSpec(string buffId, string stacksKey = null)
+            : base(BattleBuffEffectIds.Apply)
         {
             BuffId = buffId ?? "";
-            Layers = layers;
+            StacksKey = string.IsNullOrEmpty(stacksKey) ? null : stacksKey;
         }
     }
 
@@ -83,26 +87,21 @@ namespace ATFramework.Battle
         }
 
         /// <summary>保存待释放句柄，具体贡献、绑定和来源持有型 Buff 由落地阶段清理。</summary>
-        public BattleReleaseSourceSpec(string sourceHandle) : base(BattleBuffEffectIds.ReleaseSource)
+        public BattleReleaseSourceSpec(string sourceHandle)
+            : base(BattleBuffEffectIds.ReleaseSource)
         {
             SourceHandle = sourceHandle ?? "";
         }
     }
 
     /// <summary>
-    /// 按触发事实的实际损血生成吸血或反伤请求，不读取包含过量的旧 Amount。
-    /// 比例在执行波次中向下取整一次；构造只保存参数，合法区间由准备阶段校验。
+    /// 按触发事实的实际损血生成吸血或反伤请求的纯行为配置，不读取包含过量的旧 Amount。
+    /// 缩放万分比由宿主 BattleReactionRule.Parameters 提供（或由 ScaleKey 指向扩展槽）。
     /// </summary>
     public sealed class BattleEventAmountSpec : BattleEffectSpec
     {
-        /// <summary>实际损血缩放比例的非负分子。</summary>
-        public int Numerator
-        {
-            get;
-        }
-
-        /// <summary>实际损血缩放比例的正分母。</summary>
-        public int Denominator
+        /// <summary>可选缩放万分比参数键；为空时读取宿主主 ScaleBp（10000 = 100%）。</summary>
+        public string ScaleKey
         {
             get;
         }
@@ -113,12 +112,11 @@ namespace ATFramework.Battle
             get;
         }
 
-        /// <summary>保存实际损血比例和结果种类，不捕获事件或直接修改生命值。</summary>
-        public BattleEventAmountSpec(int numerator, int denominator, bool heal = false)
+        /// <summary>保存结果种类和可选倍率参数键，具体比例由宿主 BattleEffectParameters 提供。</summary>
+        public BattleEventAmountSpec(string scaleKey = null, bool heal = false)
             : base(BattleBuffEffectIds.EventAmount)
         {
-            Numerator = numerator;
-            Denominator = denominator;
+            ScaleKey = string.IsNullOrEmpty(scaleKey) ? null : scaleKey;
             Heal = heal;
         }
     }
@@ -139,7 +137,8 @@ namespace ATFramework.Battle
         }
 
         /// <summary>保存目标、Buff 标识和申请层数，等待后续落地。</summary>
-        public BattleApplyBuffOutcome(int targetActorId, string buffId, int layers = 1) : base(targetActorId)
+        public BattleApplyBuffOutcome(int targetActorId, string buffId, int layers = 1)
+            : base(targetActorId)
         {
             BuffId = buffId ?? "";
             Layers = layers;
@@ -172,7 +171,8 @@ namespace ATFramework.Battle
             int targetActorId,
             string buffId,
             string requiredTag = "",
-            string sourceKey = "")
+            string sourceKey = ""
+        )
             : base(targetActorId)
         {
             BuffId = buffId ?? "";
@@ -191,7 +191,8 @@ namespace ATFramework.Battle
         }
 
         /// <summary>保存释放目标与句柄，由落地阶段更新贡献、绑定和来源持有型实例。</summary>
-        public BattleReleaseSourceOutcome(int targetActorId, string sourceHandle) : base(targetActorId)
+        public BattleReleaseSourceOutcome(int targetActorId, string sourceHandle)
+            : base(targetActorId)
         {
             SourceHandle = sourceHandle ?? "";
         }
@@ -209,19 +210,16 @@ namespace ATFramework.Battle
             yield return BattleEffectProcessorRegistration.Create(BattleBuffEffectIds.EventAmount, new EventAmountProcessor());
         }
 
-        /// <summary>从已落地的触发事实读取实际损血量，生成下一波候选请求。</summary>
+        /// <summary>从已落地的触发事实读取实际损血量，结合宿主万分比生成下一波候选请求。</summary>
         private sealed class EventAmountProcessor : IBattleEffectProcessor<BattleEventAmountSpec>
         {
-            /// <summary>准备时拒绝负分子和非正分母，反应入口另行校验使用位置。</summary>
+            /// <summary>校验可选参数键名称；实际万分比与反应宿主位置由准备阶段统一校验。</summary>
             public void Validate(BattleEventAmountSpec effect)
             {
-                if (effect.Numerator < 0 || effect.Denominator <= 0)
-                {
-                    throw new BattlePreparationException("实际损血比例效果的比例非法");
-                }
+                BattleEffectAmounts.ValidateKeyName(effect.ScaleKey, "ScaleKey");
             }
 
-            /// <summary>按真实损血量计算比例请求，尚不写入 HP 或消费反应次数。</summary>
+            /// <summary>按真实损血量与宿主万分比计算比例请求，尚不写入 HP 或消费反应次数。</summary>
             public IReadOnlyList<BattleEffectOutcome> Resolve(BattleEffectContext context, BattleEventAmountSpec effect)
             {
                 if (context.Trigger == null)
@@ -229,7 +227,8 @@ namespace ATFramework.Battle
                     throw new InvalidOperationException("实际损血比例效果只能由反应事实驱动");
                 }
 
-                var amount = checked((int)((long)context.Trigger.ActualHpLoss * effect.Numerator / effect.Denominator));
+                var scaleBp = context.Parameters.ResolveScaleBp(effect.ScaleKey);
+                var amount = checked((int)((long)context.Trigger.ActualHpLoss * scaleBp / BattleEffectParameters.DefaultScaleBp));
                 return new BattleEffectOutcome[]
                 {
                     effect.Heal ? (BattleEffectOutcome)new BattleHealOutcome(context.Target.ActorId, amount)
@@ -238,26 +237,27 @@ namespace ATFramework.Battle
             }
         }
 
-        /// <summary>校验 Buff 施加配置并生成申请，不直接安装贡献或反应绑定。</summary>
+        /// <summary>校验 Buff 施加配置并结合宿主层数生成申请，不直接安装贡献或反应绑定。</summary>
         private sealed class ApplyProcessor : IBattleEffectProcessor<BattleApplyBuffSpec>
         {
-            /// <summary>在准备阶段拒绝空 Buff 引用和超出单实例上限的申请层数。</summary>
+            /// <summary>在准备阶段拒绝空 Buff 引用与空白层数键；层数区间结合宿主参数包校验。</summary>
             public void Validate(BattleApplyBuffSpec effect)
             {
-                if (string.IsNullOrWhiteSpace(effect.BuffId)
-                    || effect.Layers < 1
-                    || effect.Layers > BattleFeatureLimits.MaxLayersPerBuff)
+                if (string.IsNullOrWhiteSpace(effect.BuffId))
                 {
-                    throw new BattlePreparationException("Buff 施加效果的引用或层数非法");
+                    throw new BattlePreparationException("Buff 施加效果缺少 BuffId");
                 }
+
+                BattleEffectAmounts.ValidateKeyName(effect.StacksKey, "StacksKey");
             }
 
             /// <summary>针对当前效果目标生成一条施加请求，是否成功由落地阶段判定。</summary>
             public IReadOnlyList<BattleEffectOutcome> Resolve(BattleEffectContext context, BattleApplyBuffSpec effect)
             {
+                var layers = context.Parameters.ResolveStacks(effect.StacksKey);
                 return new BattleEffectOutcome[]
                 {
-                    new BattleApplyBuffOutcome(context.Target.ActorId, effect.BuffId, effect.Layers)
+                    new BattleApplyBuffOutcome(context.Target.ActorId, effect.BuffId, layers)
                 };
             }
         }

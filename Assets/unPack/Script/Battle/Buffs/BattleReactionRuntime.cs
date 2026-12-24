@@ -53,6 +53,9 @@ namespace ATFramework.Battle
         /// <summary>下一波按定义顺序计算的效果列表。</summary>
         internal IReadOnlyList<BattleEffectDefinition> Effects;
 
+        /// <summary>当前任务宿主提供的效果数值参数包。</summary>
+        internal BattleEffectParameters Parameters;
+
         /// <summary>准入时选定的目标角色 ID 列表，计算时再过滤已死亡目标。</summary>
         internal IReadOnlyList<int> Targets;
 
@@ -376,6 +379,7 @@ namespace ATFramework.Battle
                     OwnerActorId = owner.ActorId,
                     CapturedSource = death ? owner : null,
                     Effects = rule.Effects,
+                    Parameters = rule.Parameters,
                     Targets = targets,
                     Source = BattleSourceIdentity.Reaction(owner.ActorId, binding.SourceHandle, rule.RuleId),
                     SourceHandle = binding.SourceHandle,
