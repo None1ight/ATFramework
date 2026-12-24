@@ -242,6 +242,7 @@ namespace ATFramework.Battle
             context.Get<BattleActorComponent>().ClearOnDeath(context, targetId, events);
             context.Get<BattleStatusComponent>().RemoveAll(context, targetId, events);
             BattleFeatureRuntime.RemoveAll(context, targetId, events);
+            context.SchedulePolicy.OnActorDied(new BattleScheduleExecutionContextAdapter(context, events), targetId);
             var after = context.Actor(targetId);
             events.Add(context.Event(new BattleActorDiedPayload(targetId, before, after)));
             var origin = new BattleOutcomeOrigin

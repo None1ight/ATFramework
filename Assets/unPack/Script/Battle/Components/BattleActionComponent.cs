@@ -41,11 +41,16 @@ namespace ATFramework.Battle
             }
             else if (intent == null
                 || !Enum.IsDefined(typeof(BattleCommandKind), intent.Command)
+                || intent.Command == BattleCommandKind.EndWindow
                 || !BattleContentValidator.ValidId(intent.AbilityId))
             {
                 rejection = BattleRejectCode.InvalidCommand;
             }
-            else if (intent.ActorId != context.DecisionActorId)
+            else if (context.DecisionWindow != null
+                ? !context.DecisionWindow.AllowsActor(intent.ActorId)
+                    || (context.DecisionWindow.CommitMode == BattleWindowCommitMode.CollectBatch
+                        && context.DecisionWindow.HasSubmitted(intent.ActorId))
+                : intent.ActorId != context.DecisionActorId)
             {
                 rejection = BattleRejectCode.WrongActor;
             }
@@ -181,27 +186,24 @@ namespace ATFramework.Battle
                 return Rejected(context, plan, rejection);
             }
 
-            // 移动米数先按每米基础 AT 向上取整，再与恢复基础 AT 合并后按角色速度折算。
-            // 延迟行动的恢复从落地 AT 开始计算，立即行动则从当前 AT 开始。
-            var movementBaseAt = BattleMath.CheckedCeiling(pathLengthMetres * context.Rules.MovementAtPerMetre);
-            long? resolveAt = ability.Timing.IsDelayed ? checked(context.At + BattleMath.SpeedAdjusted(
-                ability.Timing.CastAt,
-                actor.Attributes.Speed
-            )) : (long?)null;
-            var nextReadyAt = checked((resolveAt ?? context.At) + BattleMath.SpeedAdjusted(
-                checked(ability.Timing.RecoveryAt + movementBaseAt),
-                actor.Attributes.Speed
-            ));
+            var schedulePreview = context.SchedulePolicy.PreviewAction(
+                new BattleScheduleReadContextAdapter(context),
+                actor,
+                ability,
+                pathLengthMetres
+            );
+            plan.SchedulePreview = schedulePreview;
             plan.Preview = new BattlePreview(
                 BattleRejectCode.None,
                 context.Revision,
                 destination,
                 path,
                 pathLengthMetres,
-                movementBaseAt,
+                schedulePreview.MovementCost,
                 ability.EpCost,
-                resolveAt,
-                nextReadyAt
+                schedulePreview.ResolveTick,
+                schedulePreview.NextReadyTick,
+                scheduleCost: schedulePreview.ScheduleCost
             );
             return plan;
         }
@@ -260,7 +262,8 @@ namespace ATFramework.Battle
             var ability = plan.Ability;
             var events = new List<BattleEvent>();
 
-            // 消耗当前令牌后才写角色事实，行动中的事件顺序与 Before／After 捕获点不能交换。
+            // 消耗当前窗口令牌后才写角色事实，行动中的事件顺序与 Before／After 捕获点不能交换。
+            context.Data.DecisionWindow = null;
             context.Data.DecisionActorId = null;
             context.Data.DecisionToken = null;
             context.Data.Phase = BattlePhase.CanAdvance;
@@ -281,20 +284,30 @@ namespace ATFramework.Battle
                     )
                 )
             );
-            var timeline = context.Get<BattleTimelineComponent>();
+            var scheduleContext = new BattleScheduleExecutionContextAdapter(context, events);
 
-            // 延迟能力只保存输入并排程；立即能力才消费本次计划计算好的效果。
+            // 延迟能力只保存输入并按双轨（刻度或信号）排程；立即能力消费本次计划计算好的效果。
             if (ability.Timing.IsDelayed)
             {
-                actors.StartCast(context, actorId, actionId, ability, intent, plan.Preview.ResolveAt.Value, events);
-                timeline.AddEntry(
-                    context,
-                    plan.Preview.ResolveAt.Value,
-                    BattleTimelineKind.CastComplete,
-                    actorId,
-                    actionId,
-                    0
-                );
+                if (ability.Timing.Cast.Mode == BattleDurationMode.LifecycleSignal)
+                {
+                    actors.StartSignalCast(
+                        context,
+                        actorId,
+                        actionId,
+                        ability,
+                        intent,
+                        ability.Timing.Cast.SignalKind,
+                        ability.Timing.Cast.Amount,
+                        events
+                    );
+                }
+                else
+                {
+                    var resolveTick = plan.Preview.ResolveAt ?? context.At;
+                    actors.StartCast(context, actorId, actionId, ability, intent, resolveTick, events);
+                    scheduleContext.ScheduleCastComplete(actorId, actionId, resolveTick, sortKey: 0);
+                }
             }
             else
             {
@@ -307,9 +320,16 @@ namespace ATFramework.Battle
                 );
             }
 
-            if (!context.Get<BattleResolutionComponent>().CheckVictory(context, events) && context.Actor(actorId).IsAlive)
+            if (!context.Get<BattleResolutionComponent>().CheckVictory(context, events))
             {
-                timeline.ScheduleReady(context, actorId, plan.Preview.NextReadyAt.Value, actionId);
+                context.SchedulePolicy.OnActionCommitted(
+                    scheduleContext,
+                    actorId,
+                    ability,
+                    actionId,
+                    plan.Preview.PathLength,
+                    plan.SchedulePreview
+                );
             }
 
             // 返回最终快照和事实也属于事务的一部分；构造成功之后 World 才接纳候选。
@@ -321,6 +341,207 @@ namespace ATFramework.Battle
                 context.Step(context.Publish(actionId, events)),
                 actionId
             );
+        }
+
+        /// <summary>
+        /// 校验并执行模式 B 持续窗口下的显式 EndWindow 控制意图；
+        /// 关闭当前窗口并委托策略广播 TurnEnd / PhaseEnd 等边界信号。
+        /// </summary>
+        internal SubmitResult CommitEndWindow(BattleExecutionContext context, BattleActionIntent intent)
+        {
+            BattleRejectCode rejection;
+            if (context.Phase == BattlePhase.Ended)
+            {
+                rejection = BattleRejectCode.BattleEnded;
+            }
+            else if (context.Phase == BattlePhase.Faulted)
+            {
+                rejection = BattleRejectCode.BattleFaulted;
+            }
+            else if (context.Phase != BattlePhase.AwaitDecision || context.DecisionWindow == null)
+            {
+                rejection = BattleRejectCode.NotAwaitingDecision;
+            }
+            else if (!context.DecisionWindow.AllowEndWindow)
+            {
+                rejection = BattleRejectCode.InvalidCommand;
+            }
+            else if (!context.DecisionWindow.AllowsActor(intent.ActorId))
+            {
+                rejection = BattleRejectCode.WrongActor;
+            }
+            else if (intent.DecisionToken != context.DecisionToken)
+            {
+                rejection = BattleRejectCode.StaleDecisionToken;
+            }
+            else
+            {
+                rejection = BattleRejectCode.None;
+            }
+
+            if (rejection != BattleRejectCode.None)
+            {
+                var rejected = new BattlePreview(rejection, context.Revision);
+                return new SubmitResult(false, rejection, rejected, context.Step());
+            }
+
+            var events = new List<BattleEvent>();
+            context.Data.DecisionWindow = null;
+            context.Data.DecisionActorId = null;
+            context.Data.DecisionToken = null;
+            context.Data.Phase = BattlePhase.CanAdvance;
+            context.SchedulePolicy.OnWindowEnded(
+                new BattleScheduleExecutionContextAdapter(context, events),
+                intent.ActorId
+            );
+            context.Get<BattleResolutionComponent>().CheckVictory(context, events);
+            context.Data.Revision = checked(context.Data.Revision + 1);
+            var preview = new BattlePreview(BattleRejectCode.None, context.Revision);
+            return new SubmitResult(true, BattleRejectCode.None, preview, context.Step(context.Publish(null, events)));
+        }
+
+        /// <summary>
+        /// 模式 C（CollectBatch）收集阶段：仅把校验合法的意图交给策略暂存，不产生位移、扣费或伤害；
+        /// 全员交齐后由策略关闭窗口并将排序后的 BatchAction 条目排入时间轴。
+        /// </summary>
+        internal SubmitResult CommitBatchCollection(BattleExecutionContext context, BattleActionPlan plan)
+        {
+            if (plan.Preview.StateRevision != context.Revision || plan.Intent.DecisionToken != context.DecisionToken)
+            {
+                throw new InvalidOperationException("行动计划已离开所属事务修订");
+            }
+
+            var events = new List<BattleEvent>();
+            context.SchedulePolicy.OnBatchIntentCollected(
+                new BattleScheduleExecutionContextAdapter(context, events),
+                plan.Intent,
+                plan.Ability
+            );
+            context.Data.Revision = checked(context.Data.Revision + 1);
+            return new SubmitResult(true, BattleRejectCode.None, plan.Preview, context.Step(context.Publish(null, events)));
+        }
+
+        /// <summary>
+        /// 执行模式 C（CollectBatch）排入有序轴的单条行动：
+        /// 弹出时按当前实时战场重新校验存活、EP、路径与目标；先手击杀或目标失效时优雅跳过，不触发故障。
+        /// </summary>
+        internal long? ExecuteBatchAction(
+            BattleExecutionContext context,
+            long batchIntentId,
+            List<BattleEvent> events
+        )
+        {
+            if (!context.Data.PendingBatchIntents.TryGetValue(batchIntentId, out var pending))
+            {
+                return null;
+            }
+
+            context.Data.PendingBatchIntents.Remove(batchIntentId);
+            if (!context.Data.ActorsById.TryGetValue(pending.ActorId, out var actorState) || !actorState.Alive)
+            {
+                return null;
+            }
+
+            var actor = context.Actor(pending.ActorId);
+            var ability = pending.Ability;
+            var intent = pending.Intent;
+            if (actor.Ep < ability.EpCost)
+            {
+                return null;
+            }
+
+            var destination = intent.Destination ?? actor.Position;
+            var targeting = context.Get<BattleTargetingComponent>();
+            if (!destination.IsFinite
+                || !context.Space.IsPointWalkable(destination, actor.Definition.Radius))
+            {
+                return null;
+            }
+
+            IReadOnlyList<BattlePoint> path;
+            if (destination == actor.Position)
+            {
+                path = Frozen.Copy(new[] { actor.Position });
+            }
+            else
+            {
+                var pathResult = context.Space.FindPath(actor.Position, destination, actor.Definition.Radius);
+                if (pathResult == null || pathResult.Status != BattlePathStatus.Complete
+                    || !context.Space.IsPathWalkable(pathResult.Points, actor.Definition.Radius))
+                {
+                    return null;
+                }
+
+                path = pathResult.Points;
+            }
+
+            var pathLength = BattleMath.PathLength(path);
+            if (pathLength > actor.Attributes.MovementBudget
+                || targeting.DestinationOccupied(context, actor.ActorId, destination, actor.Definition.Radius)
+                || targeting.ValidateAim(context, actor, ability.Targeting, intent, destination) != BattleRejectCode.None)
+            {
+                return null;
+            }
+
+            context.Random = context.Data.Random.ReserveContext();
+            context.Data.ActionId = checked(context.Data.ActionId + 1);
+            var actionId = context.Data.ActionId;
+            context.Work = new BattleWorkBudget("batch-action:" + actionId, context.Initial.Definition.Version);
+
+            var movePreview = new BattlePreview(
+                BattleRejectCode.None,
+                context.Revision,
+                destination,
+                path,
+                pathLength,
+                0,
+                ability.EpCost
+            );
+            var actors = context.Get<BattleActorComponent>();
+            actors.Move(context, pending.ActorId, movePreview, ability.AbilityId, events);
+            actors.SpendEp(context, pending.ActorId, ability.EpCost, ability.AbilityId, events);
+            actors.FaceInput(context, pending.ActorId, intent.TargetActorId, intent.GroundTarget);
+            events.Add(
+                context.Event(
+                    new BattleActionPayload(
+                        BattleEventKind.ActionStarted,
+                        pending.ActorId,
+                        ability.AbilityId,
+                        null,
+                        context.Actor(pending.ActorId),
+                        intent.TargetActorId,
+                        intent.GroundTarget
+                    )
+                )
+            );
+
+            var outcomes = context.Get<BattleEffectComponent>().ResolveAbility(
+                context,
+                pending.ActorId,
+                ability,
+                destination,
+                intent.TargetActorId,
+                intent.GroundTarget,
+                context.Actor(pending.ActorId).Ep
+            );
+            context.Get<BattleResolutionComponent>().ApplyOutcomes(
+                context,
+                pending.ActorId,
+                ability.AbilityId,
+                outcomes,
+                events
+            );
+
+            if (!context.Get<BattleResolutionComponent>().CheckVictory(context, events))
+            {
+                context.Get<BattleTimelineComponent>().EmitSignal(
+                    context,
+                    new BattleLifecycleSignal(BattleLifecycleSignalKind.TurnEnd, actorId: pending.ActorId),
+                    events
+                );
+            }
+
+            return actionId;
         }
 
         /// <summary>
@@ -360,7 +581,11 @@ namespace ATFramework.Battle
         internal BattleStep EstimateCast(BattleExecutionContext context, BattleActionPlan plan)
         {
             var pendingCast = context.Get<BattleActorComponent>().PendingCast(context, plan.ActorId);
-            context.Data.At = plan.Preview.ResolveAt.Value;
+            if (plan.Preview.ResolveAt.HasValue)
+            {
+                context.Data.At = plan.Preview.ResolveAt.Value;
+            }
+
             var events = new List<BattleEvent>();
             FinishCast(context, plan.ActorId, pendingCast.Ability.AbilityId, plan.Effects, events);
             context.Get<BattleResolutionComponent>().CheckVictory(context, events);

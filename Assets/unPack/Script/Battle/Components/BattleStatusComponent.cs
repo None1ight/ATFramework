@@ -58,11 +58,12 @@ namespace ATFramework.Battle
             context.Get<BattleTimelineComponent>().AddEntry(
                 context,
                 status.NextTickAt.Value,
-                BattleTimelineKind.StatusTick,
-                targetId,
-                null,
+                BattleTimelinePriority.PeriodicTick,
                 0,
-                status.InstanceId
+                BattleTimelineEntryKind.StatusTick,
+                targetId,
+                0,
+                instanceId: status.InstanceId
             );
             events.Add(
                 context.Event(
@@ -141,11 +142,12 @@ namespace ATFramework.Battle
                 context.Get<BattleTimelineComponent>().AddEntry(
                     context,
                     status.NextTickAt.Value,
-                    BattleTimelineKind.StatusTick,
-                    targetId,
-                    null,
+                    BattleTimelinePriority.PeriodicTick,
                     0,
-                    instanceId
+                    BattleTimelineEntryKind.StatusTick,
+                    targetId,
+                    0,
+                    instanceId: instanceId
                 );
             }
         }

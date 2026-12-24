@@ -47,22 +47,36 @@ namespace ATFramework.Battle
         {
             get;
         }
+        /// <summary>
+        /// 本场绑定的无状态排程策略；构造时固定，默认使用 AtSchedulePolicy。
+        /// </summary>
+        internal IBattleSchedulePolicy SchedulePolicy
+        {
+            get;
+        }
 
         /// <summary>
         /// 绑定已校验的冻结依赖，建立空的可推进数据和固定组件集合。
         /// 角色事实及初始排程随后由 Create 通过同一执行上下文完成。
         /// </summary>
-        private BattleWorld(BattleInitialSnapshot initial, IBattleSpace space, BattleEffectRegistry effects)
+        private BattleWorld(
+            BattleInitialSnapshot initial,
+            IBattleSpace space,
+            BattleEffectRegistry effects,
+            IBattleSchedulePolicy schedulePolicy
+        )
         {
             Initial = initial;
             Space = space;
             Effects = effects;
+            SchedulePolicy = schedulePolicy ?? AtSchedulePolicy.Instance;
             _data = new BattleWorldData
             {
                 At = initial.At,
                 Phase = BattlePhase.CanAdvance,
                 Random = BattleRandomStream.FromEncounter(initial.Definition.Features.RunSeed,
-                    initial.Definition.Features.EncounterOrdinal, initial.Definition.Features.EncounterId)
+                    initial.Definition.Features.EncounterOrdinal, initial.Definition.Features.EncounterId),
+                ScheduleState = SchedulePolicy.CreateInitialState(initial)
             };
             // 仅在组装阶段注册；构造完成后没有增删组件的入口，也不在 fork 时重建组件。
             Register(new BattleActorComponent());
@@ -112,13 +126,14 @@ namespace ATFramework.Battle
         internal static BattleWorld Create(
             BattleInitialSnapshot initial,
             IBattleSpace space,
-            BattleEffectRegistry effects
+            BattleEffectRegistry effects,
+            IBattleSchedulePolicy schedulePolicy = null
         )
         {
             effects = (effects ?? new BattleEffectRegistry()).Freeze();
             ValidateInitial(initial, space, effects);
 
-            var world = new BattleWorld(initial, space, effects);
+            var world = new BattleWorld(initial, space, effects, schedulePolicy);
             try
             {
                 var context = new BattleExecutionContext(world, world._data, space);
@@ -133,34 +148,11 @@ namespace ATFramework.Battle
                     return world;
                 }
 
-                foreach (var source in initial.Actors)
+                world.SchedulePolicy.Initialize(new BattleScheduleExecutionContextAdapter(context, events));
+                if (events.Count > 0)
                 {
-                    var actor = context.Actor(source.ActorId);
-                    if (!actor.IsAlive)
-                    {
-                        continue;
-                    }
-
-                    // 先制领队优先；其余角色先采用显式绝对 AT，再按冻结规则折算基础就绪代价。
-                    long readyAt;
-                    if (initial.Opening == BattleOpening.Preemptive && source.ActorId == initial.LeaderActorId)
-                    {
-                        readyAt = initial.At;
-                    }
-                    else if (source.ReadyAt.HasValue)
-                    {
-                        readyAt = source.ReadyAt.Value;
-                    }
-                    else
-                    {
-                        var initialReadyCostAt = BattleMath.SpeedAdjusted(
-                            context.Rules.InitialReadyBase,
-                            actor.Attributes.Speed
-                        );
-                        readyAt = checked(initial.At + initialReadyCostAt);
-                    }
-
-                    world.Get<BattleTimelineComponent>().ScheduleReady(context, actor.ActorId, readyAt, null);
+                    context.Data.Revision = 1;
+                    context.Data.InitialBatch = context.Publish(null, events);
                 }
 
                 return world;
@@ -344,10 +336,78 @@ namespace ATFramework.Battle
                 staged.LastCombatFacts = Array.Empty<BattleCombatFact>();
                 var context = new BattleExecutionContext(this, staged, queries);
                 var actions = Get<BattleActionComponent>();
+
+                // 模式 B 持续窗口下的显式 EndWindow 控制意图：不走能力/路径计算，直接交由策略关窗。
+                if (intent != null && intent.Command == BattleCommandKind.EndWindow)
+                {
+                    var endResult = actions.CommitEndWindow(context, intent);
+                    if (!endResult.Accepted)
+                    {
+                        return new BattleCandidateExecution(endResult.Preview, BattleCandidateExecutionStatus.CommandRejected);
+                    }
+
+                    if (!ReferenceEquals(_data, origin) || _data.Revision != observedRevision)
+                    {
+                        return new BattleCandidateExecution(
+                            new BattlePreview(BattleRejectCode.StaleDecisionToken, _data.Revision),
+                            BattleCandidateExecutionStatus.CommandRejected
+                        );
+                    }
+
+                    var endExact = new BattleCandidatePreview(
+                        BattleCandidateAccuracy.Exact,
+                        observedRevision,
+                        null,
+                        endResult.Step,
+                        combatFacts: staged.LastCombatFacts
+                    );
+                    var endPreview = new BattlePreview(
+                        endResult.Preview,
+                        endResult.Preview.PredictedHits,
+                        endResult.Preview.PredictedEffects,
+                        endExact
+                    );
+                    return new BattleCandidateExecution(
+                        staged,
+                        new SubmitResult(true, BattleRejectCode.None, endPreview, endResult.Step, endResult.ActionId)
+                    );
+                }
+
                 var plan = actions.BuildPlan(context, intent);
                 if (!plan.Preview.IsValid)
                 {
                     return new BattleCandidateExecution(plan.Preview, BattleCandidateExecutionStatus.CommandRejected);
+                }
+
+                // 模式 C（CollectBatch）窗口：校验通过后仅暂存意图，不扣费也不执行效果，交由策略集齐后统一入轴。
+                if (staged.DecisionWindow != null && staged.DecisionWindow.CommitMode == BattleWindowCommitMode.CollectBatch)
+                {
+                    var collectResult = actions.CommitBatchCollection(context, plan);
+                    if (!ReferenceEquals(_data, origin) || _data.Revision != observedRevision)
+                    {
+                        return new BattleCandidateExecution(
+                            new BattlePreview(BattleRejectCode.StaleDecisionToken, _data.Revision),
+                            BattleCandidateExecutionStatus.CommandRejected
+                        );
+                    }
+
+                    var collectExact = new BattleCandidatePreview(
+                        BattleCandidateAccuracy.Exact,
+                        observedRevision,
+                        null,
+                        collectResult.Step,
+                        combatFacts: staged.LastCombatFacts
+                    );
+                    var collectPreview = new BattlePreview(
+                        plan.Preview,
+                        plan.Preview.PredictedHits,
+                        plan.Preview.PredictedEffects,
+                        collectExact
+                    );
+                    return new BattleCandidateExecution(
+                        staged,
+                        new SubmitResult(true, BattleRejectCode.None, collectPreview, collectResult.Step, collectResult.ActionId)
+                    );
                 }
 
                 context.Random = staged.Random.ReserveContext();
@@ -495,6 +555,61 @@ namespace ATFramework.Battle
         }
 
         /// <summary>
+        /// 在独立事务中请求排程策略插入紧急行动（如大招插队、1 More 或追击），成功则整体接纳。
+        /// </summary>
+        internal bool TryInsertImmediate(int actorId, long? actionId = null, string tag = "")
+        {
+            if (_data.Phase == BattlePhase.Ended || _data.Phase == BattlePhase.Faulted)
+            {
+                return false;
+            }
+
+            var staged = _data.Fork();
+            var context = new BattleExecutionContext(this, staged, Space);
+            var events = new List<BattleEvent>();
+            if (!SchedulePolicy.TryInsertImmediate(
+                new BattleScheduleExecutionContextAdapter(context, events),
+                actorId,
+                actionId,
+                tag
+            ))
+            {
+                return false;
+            }
+
+            staged.Revision = checked(staged.Revision + 1);
+            _data = staged;
+            return true;
+        }
+
+        /// <summary>
+        /// 在独立事务中请求排程策略调整角色进度（拉条/推条/加速），成功则整体接纳。
+        /// </summary>
+        internal bool TryAdjustProgress(int actorId, long deltaOrBp)
+        {
+            if (_data.Phase == BattlePhase.Ended || _data.Phase == BattlePhase.Faulted)
+            {
+                return false;
+            }
+
+            var staged = _data.Fork();
+            var context = new BattleExecutionContext(this, staged, Space);
+            var events = new List<BattleEvent>();
+            if (!SchedulePolicy.TryAdjustProgress(
+                new BattleScheduleExecutionContextAdapter(context, events),
+                actorId,
+                deltaOrBp
+            ))
+            {
+                return false;
+            }
+
+            staged.Revision = checked(staged.Revision + 1);
+            _data = staged;
+            return true;
+        }
+
+        /// <summary>
         /// 在当前已接纳数据上记录第一次故障，撤销当前决策并尽可能递增修订号。
         /// 事件与批次序号尚有空间时构造故障事实；序号耗尽仍保留故障状态，重复报告不再生成批次。
         /// 沿异常的 InnerException 链保留预算失败已冻结的结构化诊断，不解析文本或接纳失败候选。
@@ -513,6 +628,7 @@ namespace ATFramework.Battle
             _data.Fault = context + (exception == null ? "" : ": " + exception.GetType().Name + ": " + exception.Message);
             _data.Phase = BattlePhase.Faulted;
             _data.LastCombatFacts = Array.Empty<BattleCombatFact>();
+            _data.DecisionWindow = null;
             _data.DecisionActorId = null;
             _data.DecisionToken = null;
             if (_data.Revision < long.MaxValue)

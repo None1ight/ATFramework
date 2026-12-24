@@ -368,11 +368,11 @@ internal static partial class Program
         copy.Random.ReserveContext();
         copy.StatusSequence++;
         copy.CreationSequence++;
-        copy.Timeline.Clear();
+        copy.Entries.Clear();
         Equal(before, Fingerprint(fixture.World), "资源、吟唱、周期、缓存修订和主 RNG 独立");
         Equal(originalCastWords, origin.ActorsById[1].Cast.Random.WordsConsumed, "延迟 RNG 与原世界独立");
         Equal(originalCastWords, sibling.ActorsById[1].Cast.Random.WordsConsumed, "延迟 RNG 与兄弟 Fork 独立");
-        Equal(origin.Timeline.Count, sibling.Timeline.Count, "兄弟排程独立");
+        Equal(origin.Entries.Count, sibling.Entries.Count, "兄弟排程独立");
         Equal(origin.ActorsById[3].Statuses[0].RemainingTicks,
             sibling.ActorsById[3].Statuses[0].RemainingTicks, "兄弟状态进度独立");
         Require(ReferenceEquals(origin.Actors[0].Definition, copy.Actors[0].Definition), "仅共享冻结定义");

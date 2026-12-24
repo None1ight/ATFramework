@@ -25,6 +25,10 @@ namespace ATFramework.Battle
         /// </summary>
         internal BattlePreview Preview;
         /// <summary>
+        /// 策略预演出的延迟落地、下次就绪与通用排程代价；Commit 时回传给排程策略。
+        /// </summary>
+        internal BattleSchedulePreview SchedulePreview;
+        /// <summary>
         /// 候选效果阶段展开的直接结果；延迟行动只在估计副本落地，正式完成时重新计算。
         /// </summary>
         internal List<BattleEffectOutcome> Effects = new List<BattleEffectOutcome>();

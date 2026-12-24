@@ -404,7 +404,7 @@ internal static partial class Program
         features.Contributions.Clear();
         features.Invalidate();
         copy.Random.ReserveContext();
-        copy.Timeline.Clear();
+        copy.Entries.Clear();
         Equal(before, FullFingerprint(fixture.World), "复制后的逐层进度、绑定、来源、缓存和排程不影响权威");
         Equal(FeatureLedger(origin), FeatureLedger(sibling), "兄弟副本的全部特性账本保持原值");
         Require(!ReferenceEquals(origin.ActorsById[3].Features.Buffs[0], features.Buffs[0]), "Buff 实例深复制");

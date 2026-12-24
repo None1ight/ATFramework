@@ -190,7 +190,13 @@ namespace ATFramework.Battle
             get;
         }
 
-        /// <summary>每次准入后从当前绝对 AT 起计算的冷却时长，单位为 AT。</summary>
+        /// <summary>双轨冷却描述（支持主刻度 AT 冷却或按生命周期信号冷却）。</summary>
+        public BattleDuration Cooldown
+        {
+            get;
+        }
+
+        /// <summary>每次准入后从当前绝对 AT 起计算的冷却时长，单位为 AT（兼容属性）。</summary>
         public long CooldownAt
         {
             get;
@@ -231,14 +237,20 @@ namespace ATFramework.Battle
             bool oncePerRoot = true,
             bool allowChain = false,
             double radiusMetres = 0,
-            string origin = ""
+            string origin = "",
+            BattleDuration? cooldown = null
         )
         {
+            var resolvedCooldown = cooldown ?? BattleDuration.FromTicks(cooldownAt);
+            var invalidCooldown = resolvedCooldown.Amount < 0
+                || (resolvedCooldown.Mode == BattleDurationMode.LifecycleSignal
+                    && resolvedCooldown.Amount > 0
+                    && resolvedCooldown.SignalKind == BattleLifecycleSignalKind.None);
             if (string.IsNullOrWhiteSpace(ruleId)
                 || !Enum.IsDefined(typeof(BattleReactionTrigger), trigger)
                 || !Enum.IsDefined(typeof(BattleReactionTarget), target)
                 || probabilityBp < 0 || probabilityBp > 10000 || charges < -1
-                || cooldownAt < 0 || double.IsNaN(radiusMetres) || double.IsInfinity(radiusMetres)
+                || cooldownAt < 0 || invalidCooldown || double.IsNaN(radiusMetres) || double.IsInfinity(radiusMetres)
                 || radiusMetres < 0 || (target == BattleReactionTarget.EnemiesNearOwner && radiusMetres == 0))
             {
                 throw new BattlePreparationException((origin ?? "") + ": 反应规则配置非法: " + ruleId);
@@ -274,7 +286,8 @@ namespace ATFramework.Battle
             Priority = priority;
             ProbabilityBp = probabilityBp;
             Charges = charges;
-            CooldownAt = cooldownAt;
+            Cooldown = resolvedCooldown;
+            CooldownAt = resolvedCooldown.Mode == BattleDurationMode.TimelineTicks ? resolvedCooldown.Amount : cooldownAt;
             OncePerRoot = oncePerRoot;
             AllowChain = allowChain;
             RadiusMetres = radiusMetres;

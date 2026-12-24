@@ -145,21 +145,38 @@ namespace ATFramework.Battle
         /// </summary>
         internal IBattleSpace Space => _world.Space;
 
+        /// <summary>本场绑定的排程策略标识（如 "AT"、"Round"）。</summary>
+        public string SchedulePolicyId => _world.SchedulePolicy.PolicyId;
+
         /// <summary>
-        /// 冻结效果注册表、校验初态并建立角色和初始就绪排程，返回一场独立战斗。
+        /// 冻结效果注册表、校验初态并建立角色和初始排程，返回一场独立战斗。
         /// 开战即满足胜负时保留初始结束批次，交由首次 Advance 取出。
         /// </summary>
         /// <param name="space">本场空间查询依赖；Runtime 不负责释放它。</param>
         /// <param name="effects">外部扩展及内置效果注册；创建时冻结映射，之后注册变化不影响本场。</param>
+        /// <param name="schedulePolicy">可选的排程策略；为空时默认使用 AtSchedulePolicy。</param>
         /// <exception cref="BattlePreparationException">定义、初态、空间站位或排程准备失败。</exception>
         /// <param name="initial">本场冻结定义及完整角色初态；重试应重用同一基准值。</param>
         public static BattleRuntime Create(
             BattleInitialSnapshot initial,
             IBattleSpace space,
-            BattleEffectRegistry effects = null
+            BattleEffectRegistry effects = null,
+            IBattleSchedulePolicy schedulePolicy = null
         )
         {
-            return new BattleRuntime(BattleWorld.Create(initial, space, effects));
+            return new BattleRuntime(BattleWorld.Create(initial, space, effects, schedulePolicy));
+        }
+
+        /// <summary>请求当前排程策略在当前主刻度插入一条紧急行动（如大招插队、1 More）。</summary>
+        public bool TryInsertImmediate(int actorId, long? actionId = null, string tag = "")
+        {
+            return _world.TryInsertImmediate(actorId, actionId, tag);
+        }
+
+        /// <summary>请求当前排程策略调整指定角色排程进度（如拉条/推条）。</summary>
+        public bool TryAdjustProgress(int actorId, long deltaOrBp)
+        {
+            return _world.TryAdjustProgress(actorId, deltaOrBp);
         }
 
         /// <summary>

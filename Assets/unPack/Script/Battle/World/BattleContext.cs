@@ -43,6 +43,18 @@ namespace ATFramework.Battle
         /// 开战时冻结的效果处理器映射；组件只据此分发计算，不在运行中增删注册。
         /// </summary>
         internal BattleEffectRegistry Effects => _world.Effects;
+        /// <summary>
+        /// 本场绑定的无状态排程策略（默认为 AtSchedulePolicy）。
+        /// </summary>
+        internal IBattleSchedulePolicy SchedulePolicy => _world.SchedulePolicy;
+        /// <summary>
+        /// 当前数据版本的排程策略私有状态。
+        /// </summary>
+        internal IBattleScheduleState ScheduleState => _data.ScheduleState;
+        /// <summary>
+        /// 当前数据版本开放的广义决策窗口；非等待决策阶段为空。
+        /// </summary>
+        internal BattleDecisionWindow DecisionWindow => _data.DecisionWindow;
 
         /// <summary>读取指定角色当前候选内的来源贡献，只由属性与上下文结算使用。</summary>
         internal IReadOnlyList<BattleActorContribution> Contributions(int actorId)
@@ -119,39 +131,56 @@ namespace ATFramework.Battle
         }
 
         /// <summary>
-        /// 直接核对本数据版本的排程身份，不构造角色快照，也不向调用者暴露可写状态。
-        /// 就绪、吟唱、旧状态周期与 Buff 周期和到期分别使用各自的时间及代次门禁。
+        /// 直接核对本数据版本的广义排程条目有效性，不构造角色快照，也不向调用者暴露可写状态。
+        /// 就绪、吟唱、旧状态周期、Buff 周期/到期、紧急插队、批量行动与信号各自走精确门禁。
         /// </summary>
-        internal bool IsTimelineEntryValid(BattleTimelineItem entry)
+        internal bool IsTimelineEntryValid(BattleTimelineEntry entry)
         {
-            if (!_data.ActorsById.TryGetValue(entry.ActorId, out var actor) || !actor.Alive)
+            if (entry.Kind == BattleTimelineEntryKind.LifecycleSignal)
+            {
+                return true;
+            }
+
+            if (!_data.ActorsById.TryGetValue(entry.OwnerId, out var actor) || !actor.Alive)
             {
                 return false;
             }
 
-            if (entry.Kind == BattleTimelineKind.ActorReady)
+            if (entry.Kind == BattleTimelineEntryKind.Immediate)
             {
-                return actor.ReadyGeneration == entry.ReadyGeneration && actor.ReadyAt == entry.At;
+                return true;
             }
 
-            if (entry.Kind == BattleTimelineKind.CastComplete)
+            if (entry.Kind == BattleTimelineEntryKind.BatchAction)
+            {
+                return entry.InstanceId.HasValue
+                    && _data.PendingBatchIntents.TryGetValue(entry.InstanceId.Value, out var batch)
+                    && batch.ActorId == entry.OwnerId;
+            }
+
+            if (entry.Kind == BattleTimelineEntryKind.ActorReady)
+            {
+                return actor.ReadyGeneration == entry.Generation && actor.ReadyAt == entry.Tick;
+            }
+
+            if (entry.Kind == BattleTimelineEntryKind.CastComplete)
             {
                 return actor.Cast != null && actor.Cast.ActionId == entry.ActionId
-                    && actor.Cast.ResolveAt == entry.At;
+                    && actor.Cast.ResolveAt == entry.Tick;
             }
 
-            if (!entry.StatusInstanceId.HasValue)
+            if (!entry.InstanceId.HasValue)
             {
                 return false;
             }
 
-            if (entry.Kind == BattleTimelineKind.StatusTick)
+            if (entry.Kind == BattleTimelineEntryKind.StatusTick)
             {
                 foreach (var status in actor.Statuses)
                 {
-                    if (status.InstanceId == entry.StatusInstanceId.Value)
+                    if (status.InstanceId == entry.InstanceId.Value)
                     {
-                        return status.RemainingTicks > 0 && status.NextTickAt == entry.At;
+                        return status.RemainingTicks > 0 && status.NextTickAt == entry.Tick;
                     }
                 }
 
@@ -160,22 +189,41 @@ namespace ATFramework.Battle
 
             foreach (var instance in actor.Features.Buffs)
             {
-                if (instance.InstanceId != entry.StatusInstanceId.Value)
+                if (instance.InstanceId != entry.InstanceId.Value)
                 {
                     continue;
                 }
 
-                if (entry.Kind == BattleTimelineKind.BuffTick)
+                if (entry.Kind == BattleTimelineEntryKind.BuffTick)
                 {
-                    return instance.RemainingTicks > 0 && instance.NextTickAt == entry.At
-                        && (!instance.ExpiresAt.HasValue || entry.At <= instance.ExpiresAt.Value);
+                    return instance.RemainingTicks > 0 && instance.NextTickAt == entry.Tick
+                        && (!instance.ExpiresAt.HasValue || entry.Tick <= instance.ExpiresAt.Value);
                 }
 
-                return entry.Kind == BattleTimelineKind.BuffExpire && instance.ExpiresAt == entry.At
-                    && instance.ExpiryGeneration == entry.ReadyGeneration;
+                return entry.Kind == BattleTimelineEntryKind.BuffExpire && instance.ExpiresAt == entry.Tick
+                    && instance.ExpiryGeneration == entry.Generation;
             }
 
             return false;
+        }
+
+        /// <summary>返回当前数据版本中全部仍有效且已按五元组排序的时间轴条目。</summary>
+        internal List<BattleTimelineEntry> ValidEntries()
+        {
+            var valid = new List<BattleTimelineEntry>();
+            if (Phase != BattlePhase.Ended)
+            {
+                foreach (var entry in _data.Entries)
+                {
+                    if (IsTimelineEntryValid(entry))
+                    {
+                        valid.Add(entry);
+                    }
+                }
+            }
+
+            valid.Sort(BattleTimelineEntry.Compare);
+            return valid;
         }
 
         /// <summary>
@@ -205,19 +253,18 @@ namespace ATFramework.Battle
         /// </remarks>
         internal BattleViewSnapshot Snapshot()
         {
-            var timeline = new List<BattleTimelineItem>();
-            if (Phase != BattlePhase.Ended)
+            var entries = ValidEntries();
+            var legacyTimeline = new List<BattleTimelineItem>(entries.Count);
+            foreach (var entry in entries)
             {
-                foreach (var entry in _data.Timeline)
+                var legacy = entry.ToLegacyItem();
+                if (legacy != null)
                 {
-                    if (Get<BattleTimelineComponent>().IsValid(this, entry))
-                    {
-                        timeline.Add(entry);
-                    }
+                    legacyTimeline.Add(legacy);
                 }
             }
 
-            timeline.Sort(BattleTimelineComponent.CompareEntries);
+            var turnOrder = SchedulePolicy.BuildTurnOrderPreview(new BattleScheduleReadContextAdapter(this));
             return new BattleViewSnapshot(
                 Initial.Definition,
                 Phase,
@@ -226,7 +273,7 @@ namespace ATFramework.Battle
                 DecisionActorId,
                 DecisionToken,
                 Actors(),
-                timeline,
+                legacyTimeline,
                 _data.Result,
                 _data.Fault,
                 _data.ActionId,
@@ -238,7 +285,10 @@ namespace ATFramework.Battle
                 _data.Random.State,
                 _data.Random.Increment,
                 checked((long)_data.Random.WordsConsumed),
-                checked((long)_data.Random.ReservedContexts)
+                checked((long)_data.Random.ReservedContexts),
+                _data.DecisionWindow,
+                entries,
+                turnOrder
             );
         }
 

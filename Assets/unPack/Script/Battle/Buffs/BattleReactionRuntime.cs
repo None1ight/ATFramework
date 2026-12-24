@@ -284,7 +284,7 @@ namespace ATFramework.Battle
                     continue;
                 }
 
-                if (binding.ReadyAt > context.At)
+                if (binding.ReadyAt > context.At || binding.RemainingCooldownSignals > 0)
                 {
                     context.Work.Skip("CooldownActive");
                     continue;
@@ -339,7 +339,14 @@ namespace ATFramework.Battle
                     binding.RemainingCharges--;
                 }
 
-                binding.ReadyAt = checked(context.At + rule.CooldownAt);
+                if (rule.Cooldown.Mode == BattleDurationMode.LifecycleSignal && rule.Cooldown.Amount > 0)
+                {
+                    binding.RemainingCooldownSignals = rule.Cooldown.Amount;
+                }
+                else
+                {
+                    binding.ReadyAt = checked(context.At + rule.CooldownAt);
+                }
                 if (uses > 0)
                 {
                     uses--;

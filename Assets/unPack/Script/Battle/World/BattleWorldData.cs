@@ -18,9 +18,26 @@ namespace ATFramework.Battle
         /// </summary>
         internal readonly Dictionary<int, BattleActorState> ActorsById = new Dictionary<int, BattleActorState>();
         /// <summary>
-        /// 尚未取出的 AT 条目；排程组件追加，推进时排序并惰性丢弃已失效条目。
+        /// 尚未取出的广义有序时间轴条目；排程组件与策略追加，推进时按五元组排序并惰性丢弃已失效条目。
         /// </summary>
-        internal readonly List<BattleTimelineItem> Timeline = new List<BattleTimelineItem>();
+        internal readonly List<BattleTimelineEntry> Entries = new List<BattleTimelineEntry>();
+        /// <summary>
+        /// 排程策略私有的可变状态，随 Fork 深拷贝。
+        /// </summary>
+        internal IBattleScheduleState ScheduleState;
+        /// <summary>
+        /// 当前开放给外部的广义决策窗口；等待决策阶段非空，提交或关窗时更新。
+        /// </summary>
+        internal BattleDecisionWindow DecisionWindow;
+        /// <summary>
+        /// 模式 C（CollectBatch）暂存意图的自增序号。
+        /// </summary>
+        internal long BatchIntentSequence;
+        /// <summary>
+        /// 模式 C（CollectBatch）暂存但尚未执行的意图索引，随 Fork 深拷贝。
+        /// </summary>
+        internal readonly Dictionary<long, BattlePendingBatchIntent> PendingBatchIntents =
+            new Dictionary<long, BattlePendingBatchIntent>();
         /// <summary>
         /// 战斗推进阶段；开战、决策、提交、胜负或故障处理修改，用于限制下一次核心调用。
         /// </summary>
@@ -116,6 +133,9 @@ namespace ATFramework.Battle
                 CombatFactSequence = CombatFactSequence,
                 LastCombatFacts = LastCombatFacts,
                 Random = Random?.Clone(),
+                ScheduleState = ScheduleState?.Clone(),
+                DecisionWindow = DecisionWindow,
+                BatchIntentSequence = BatchIntentSequence,
                 DecisionActorId = DecisionActorId,
                 DecisionToken = DecisionToken,
                 // 定义、结果及事实批次均为不可变对象；复制待交付槽位，消费槽位不会影响另一份数据。
@@ -132,7 +152,12 @@ namespace ATFramework.Battle
                 copy.ActorsById.Add(actorCopy.Definition.ActorId, actorCopy);
             }
 
-            copy.Timeline.AddRange(Timeline); // 时间轴条目不可变，列表本身独立。
+            copy.Entries.AddRange(Entries); // 时间轴条目不可变，列表本身独立。
+            foreach (var pair in PendingBatchIntents)
+            {
+                copy.PendingBatchIntents.Add(pair.Key, pair.Value.Copy());
+            }
+
             return copy;
         }
     }

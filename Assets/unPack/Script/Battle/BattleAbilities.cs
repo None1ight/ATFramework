@@ -189,33 +189,49 @@ namespace ATFramework.Battle
         }
     }
 
-    /// <summary>能力的基础 AT 代价；提交时由运行时结合角色速度与移动消耗计算绝对调度时间。</summary>
+    /// <summary>能力的时间与蓄力代价；支持轨道 A（AT 刻度）与轨道 B（生命周期信号）双轨表达。</summary>
     public sealed class BattleTimingDefinition
     {
-        /// <summary>行动结束后的基础恢复 AT；提交时与移动 AT 相加后按速度折算。</summary>
-        public long RecoveryAt
+        /// <summary>行动结束后的基础恢复代价（AT 制为恢复基础 AT；大回合制可为 0 或信号）。</summary>
+        public BattleDuration Recovery
         {
             get;
         }
-        /// <summary>延迟能力的基础吟唱 AT；与恢复阶段分别按速度折算。</summary>
-        public long CastAt
+
+        /// <summary>延迟能力的吟唱或蓄力代价（AT 制为刻度，大回合制可为 TurnEnd / RoundEnd 信号次数）。</summary>
+        public BattleDuration Cast
         {
             get;
         }
-        /// <summary>为真时先安排吟唱完成条目；正数 CastAt 自动启用延迟，零时长也可显式延迟。</summary>
+
+        /// <summary>行动结束后的基础恢复 AT（兼容属性；非刻度模式返回 0）。</summary>
+        public long RecoveryAt => Recovery.Mode == BattleDurationMode.TimelineTicks ? Recovery.Amount : 0;
+
+        /// <summary>延迟能力的基础吟唱 AT（兼容属性；非刻度模式返回 0）。</summary>
+        public long CastAt => Cast.Mode == BattleDurationMode.TimelineTicks ? Cast.Amount : 0;
+
+        /// <summary>为真时先安排吟唱或蓄力等待落地；正数 Cast 自动启用延迟，零时长也可显式延迟。</summary>
         public bool IsDelayed
         {
             get;
         }
 
         /// <summary>
-        /// 记录基础时间代价；正吟唱时间自动标记为延迟能力，合法区间由准备阶段检查。
+        /// 记录基础 AT 时间代价；正吟唱时间自动标记为延迟能力，合法区间由准备阶段检查。
         /// </summary>
         public BattleTimingDefinition(long recoveryAt, long castAt = 0, bool delayed = false)
+            : this(BattleDuration.FromTicks(recoveryAt), BattleDuration.FromTicks(castAt), delayed)
         {
-            RecoveryAt = recoveryAt;
-            CastAt = castAt;
-            IsDelayed = delayed || castAt > 0;
+        }
+
+        /// <summary>
+        /// 使用广义双轨寿命描述记录恢复与吟唱代价；非零 Cast 自动标记为延迟能力。
+        /// </summary>
+        public BattleTimingDefinition(BattleDuration recovery, BattleDuration cast, bool delayed = false)
+        {
+            Recovery = recovery;
+            Cast = cast;
+            IsDelayed = delayed || cast.Amount > 0;
         }
     }
 

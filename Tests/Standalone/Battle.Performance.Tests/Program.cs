@@ -917,7 +917,7 @@ internal static class Program
         var initialFingerprint = fixture.Fingerprint();
         var fork = data.Fork();
         var isolated = !ReferenceEquals(data, fork) && !ReferenceEquals(data.Actors, fork.Actors)
-            && !ReferenceEquals(data.Timeline, fork.Timeline) && !ReferenceEquals(data.Random, fork.Random);
+            && !ReferenceEquals(data.Entries, fork.Entries) && !ReferenceEquals(data.Random, fork.Random);
         for (var index = 0; index < data.Actors.Count; index++)
         {
             var original = data.Actors[index];
@@ -977,7 +977,7 @@ internal static class Program
             "移动 Evaluate 的零治疗计数标记必须恰好执行一次");
         Require(initialFingerprint == fixture.Fingerprint(), "候选审计改变了权威状态");
         workloads.Row(load.Name, load.Actors, load.Buffs, load.Layers, load.Modifiers, load.Bindings,
-            load.PermanentModifiers, data.Timeline.Count, modifierCount, numericFallbacks,
+            load.PermanentModifiers, data.Entries.Count, modifierCount, numericFallbacks,
             preview.Candidate.CombatFacts.Count, reactions, fullRecomputations, fullNumericFallbacks,
             maximumIntermediateBits,
             unchanged, isolated, "recompute_detail 为独立审计；完整候选数值统计见独立 numerics 构建；Wait 含零治疗计数效果");
@@ -1114,7 +1114,7 @@ internal static class Program
         var ability = new[] { RefreshAbility, ReplaceAbility, RemoveAbility, RestoreAbility }[ordinal];
         var result = fixture.Runtime.Submit(BattleActionIntent.UseAbility(actor, data.DecisionToken.Value, ability));
         retentionWork.Row(fixture.Load.Name, round, phase, root, actor, ability, result.Accepted,
-            result.RejectCode, fixture.Data.Timeline.Count, fixture.Data.ActionId, fixture.Data.Random.ReservedContexts);
+            result.RejectCode, fixture.Data.Entries.Count, fixture.Data.ActionId, fixture.Data.Random.ReservedContexts);
         Require(result.Accepted, "压力根失败: " + ability + " " + result.RejectCode + " " + result.Preview.Message);
         progress.Operations[ordinal]++;
     }
@@ -1170,15 +1170,15 @@ internal static class Program
         var cached = actors.Count(actor => actor.Features.CachedAttributes != null);
         var statuses = actors.Sum(actor => actor.Statuses.Count);
         var casts = actors.Count(actor => actor.Cast != null);
-        var valid = data.Timeline.Count(item => fixture.World.Get<BattleTimelineComponent>().IsValid(
+        var valid = data.Entries.Count(item => fixture.World.Get<BattleTimelineComponent>().IsValid(
             fixture.World.Read(), item));
         var alive = retired.Count(item => item.IsAlive);
         var counts = string.Join("/", actors.Count, buffs, layers, modifiers, bindings, contributions,
             cached, valid, statuses, casts, data.LastCombatFacts.Count);
-        var result = new Retained(bytes, counts, alive, data.Timeline.Count - valid);
+        var result = new Retained(bytes, counts, alive, data.Entries.Count - valid);
         retention.Row(fixture.Load.Name, round, roots, bytes, memory.HeapSizeBytes, memory.FragmentedBytes,
             memory.TotalCommittedBytes, actors.Count, buffs, layers, modifiers, bindings, contributions,
-            cached, data.Timeline.Count, valid, data.Timeline.Count - valid, statuses, casts,
+            cached, data.Entries.Count, valid, data.Entries.Count - valid, statuses, casts,
             data.LastCombatFacts.Count, alive, progress.CleanupRoots, fixture.SeedApplications,
             progress.Operations[0], progress.Operations[1], progress.Operations[2], progress.Operations[3],
             (Process.GetCurrentProcess().TotalProcessorTime - cpuBefore).TotalMilliseconds,
@@ -1760,7 +1760,7 @@ internal static class Program
                     var validEntries = 0;
                     var timeline = World.Get<BattleTimelineComponent>();
                     var read = World.Read();
-                    foreach (var entry in Data.Timeline)
+                    foreach (var entry in Data.Entries)
                     {
                         if (timeline.IsValid(read, entry))
                         {

@@ -58,7 +58,9 @@ namespace ATFramework.Battle
         /// <summary>旧火球入口，映射到内置 fireball 能力。</summary>
         Fireball,
         /// <summary>通用能力入口，实际规则由 AbilityId 对应定义决定。</summary>
-        UseAbility
+        UseAbility,
+        /// <summary>模式 B 持续窗口下显式结束当前回合或阵营阶段的控制意图。</summary>
+        EndWindow
     }
 
     /// <summary>从玩家方视角描述的战斗结果。</summary>
@@ -743,6 +745,14 @@ namespace ATFramework.Battle
         {
             return new BattleActionIntent(actorId, decisionToken, abilityId, destination, targetActorId, groundTarget);
         }
+
+        /// <summary>
+        /// 创建显式结束当前持续决策窗口的控制意图；仅当窗口 AllowEndWindow 为真时合法。
+        /// </summary>
+        public static BattleActionIntent EndWindow(int actorId, long decisionToken)
+        {
+            return new BattleActionIntent(actorId, decisionToken, BattleCommandKind.EndWindow);
+        }
     }
 
     /// <summary>
@@ -827,6 +837,11 @@ namespace ATFramework.Battle
         {
             get;
         }
+        /// <summary>调度策略计算的通用排程代价指标（AT 制为总 AT 耗时，大回合制为延迟或 0）。</summary>
+        public long ScheduleCost
+        {
+            get;
+        }
         /// <summary>若提交被接纳将扣除的能力 EP。</summary>
         public int EpCost
         {
@@ -886,7 +901,8 @@ namespace ATFramework.Battle
             IEnumerable<BattleEffectOutcome> effects = null,
             BattleCandidatePreview candidate = null,
             BattleCandidatePreview conditionalEstimate = null,
-            BattleCandidateFailure failure = null
+            BattleCandidateFailure failure = null,
+            long scheduleCost = 0
         )
         {
             RejectCode = code;
@@ -896,6 +912,7 @@ namespace ATFramework.Battle
             Path = Frozen.Copy(path);
             PathLength = pathLength;
             MovementAtCost = movementAtCost;
+            ScheduleCost = scheduleCost;
             EpCost = epCost;
             ResolveAt = resolveAt;
             NextReadyAt = nextReadyAt;
@@ -931,7 +948,8 @@ namespace ATFramework.Battle
             effects,
             candidate,
             conditionalEstimate,
-            plan.Failure
+            plan.Failure,
+            plan.ScheduleCost
         )
         {
         }
@@ -1195,6 +1213,21 @@ namespace ATFramework.Battle
         {
             get;
         }
+        /// <summary>当前开放的广义决策窗口（支持单人、持续多动与全员盲选）；非决策阶段为空。</summary>
+        public BattleDecisionWindow DecisionWindow
+        {
+            get;
+        }
+        /// <summary>捕获时仍有效的广义五元组时间轴条目列表。</summary>
+        public IReadOnlyList<BattleTimelineEntry> Entries
+        {
+            get;
+        }
+        /// <summary>由排程策略生成的通用 UI 行动顺序预览列表。</summary>
+        public IReadOnlyList<BattleTurnOrderEntry> TurnOrder
+        {
+            get;
+        }
         /// <summary>捕获时可观察的时间轴投影只读列表；其内容不授予调用方排程修改权。</summary>
         public IReadOnlyList<BattleTimelineItem> Timeline
         {
@@ -1259,17 +1292,23 @@ namespace ATFramework.Battle
             ulong randomState = 0,
             ulong randomIncrement = 0,
             long randomWordsConsumed = 0,
-            long randomContextsReserved = 0
+            long randomContextsReserved = 0,
+            BattleDecisionWindow decisionWindow = null,
+            IEnumerable<BattleTimelineEntry> entries = null,
+            IEnumerable<BattleTurnOrderEntry> turnOrder = null
         )
         {
             Definition = definition;
             Phase = phase;
             At = at;
             StateRevision = revision;
-            DecisionActorId = decisionActorId;
-            DecisionToken = decisionToken;
+            DecisionWindow = decisionWindow;
+            DecisionActorId = decisionWindow != null ? decisionWindow.PrimaryActorId : decisionActorId;
+            DecisionToken = decisionWindow != null ? decisionWindow.DecisionToken : decisionToken;
             Actors = Frozen.Copy(actors);
             Timeline = Frozen.Copy(timeline);
+            Entries = Frozen.Copy(entries);
+            TurnOrder = Frozen.Copy(turnOrder);
             Result = result;
             Fault = fault ?? "";
             LastActionId = actionId;

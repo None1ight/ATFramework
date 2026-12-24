@@ -25,6 +25,8 @@ namespace ATFramework.HotUpdate.Battle
         private IBattleDecisionPlanner decisionPlanner;
         /// <summary>本绑定使用的效果注册表，创建与重试时传入核心。</summary>
         private BattleEffectRegistry effects;
+        /// <summary>本绑定使用的排程策略；为空时默认回退到 AtSchedulePolicy.Default。</summary>
+        private IBattleSchedulePolicy schedulePolicy;
         /// <summary>同步请求执行门禁，阻止外部端口回调递归推进。</summary>
         private bool accepting;
         /// <summary>同步通知深度，通知期间拒绝新的战斗输入。</summary>
@@ -77,7 +79,7 @@ namespace ATFramework.HotUpdate.Battle
 
         /// <summary>释放旧绑定后接纳空间、表现和规划器，重入夺走绑定时停止接管。</summary>
         public void Bind(IBattleSpace value, IBattlePlayback player, IBattleDecisionPlanner decisionPlanner = null,
-            BattleEffectRegistry effects = null)
+            BattleEffectRegistry effects = null, IBattleSchedulePolicy schedulePolicy = null)
         {
             if (value == null)
             {
@@ -100,6 +102,7 @@ namespace ATFramework.HotUpdate.Battle
             playback = player;
             this.decisionPlanner = decisionPlanner ?? new DefaultBattleDecisionPlanner();
             this.effects = effects;
+            this.schedulePolicy = schedulePolicy;
             Phase = BattleSessionPhase.Ready;
             Diagnostic = "";
             var binding = BindingId;
@@ -163,7 +166,7 @@ namespace ATFramework.HotUpdate.Battle
                 BattleRuntime created;
                 try
                 {
-                    created = BattleRuntime.Create(initial, preparingSpace, effects);
+                    created = BattleRuntime.Create(initial, preparingSpace, effects, schedulePolicy);
                 }
                 catch (Exception error)
                 {
@@ -765,6 +768,7 @@ namespace ATFramework.HotUpdate.Battle
             runtime = null;
             decisionPlanner = null;
             effects = null;
+            schedulePolicy = null;
             cachedSnapshot = null;
             InitialSnapshot = null;
             pendingAiPlan = null;

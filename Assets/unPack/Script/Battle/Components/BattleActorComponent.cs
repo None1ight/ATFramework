@@ -172,6 +172,8 @@ namespace ATFramework.Battle
                     || state.AppliedAt != previous.AppliedAt || state.ExpiresAt != previous.ExpiresAt
                     || state.ExpiryGeneration != previous.ExpiryGeneration || state.NextTickAt != previous.NextTickAt
                     || state.RemainingTicks != previous.RemainingTicks || state.RemainingUses != previous.RemainingUses
+                    || state.RemainingSignalDuration != previous.RemainingSignalDuration
+                    || state.RemainingSignalTickInterval != previous.RemainingSignalTickInterval
                     || state.Layers.Count != previous.Layers.Count)
                 {
                     return false;
@@ -348,6 +350,48 @@ namespace ATFramework.Battle
         }
 
         /// <summary>
+        /// 为轨道 B（信号驱动）延迟行动建立待落地容器，按订阅信号次数倒计时触发落地。
+        /// </summary>
+        internal void StartSignalCast(
+            BattleExecutionContext context,
+            int actorId,
+            long actionId,
+            BattleAbilityDefinition ability,
+            BattleActionIntent intent,
+            BattleLifecycleSignalKind signalKind,
+            long signalCount,
+            List<BattleEvent> events
+        )
+        {
+            var actor = context.Data.ActorsById[actorId];
+            var actorBeforeCast = View(actor);
+            actor.Cast = new BattlePendingCast
+            {
+                ActionId = actionId,
+                ResolveAt = context.At,
+                RemainingCastSignals = signalCount,
+                CastSignalKind = signalKind,
+                Ability = ability,
+                TargetActorId = intent.TargetActorId,
+                GroundTarget = intent.GroundTarget,
+                Random = context.Random.Clone()
+            };
+            events.Add(
+                context.Event(
+                    new BattleActionPayload(
+                        BattleEventKind.CastStarted,
+                        actorId,
+                        ability.AbilityId,
+                        actorBeforeCast,
+                        View(actor),
+                        intent.TargetActorId,
+                        intent.GroundTarget
+                    )
+                )
+            );
+        }
+
+        /// <summary>
         /// 读取当前事务角色的待落地吟唱，供行动组件在同一调用栈内完成落地。
         /// </summary>
         /// <remarks>返回可变容器引用，调用者不得跨事务缓存；有效 CastComplete 条目已保证它存在。</remarks>
@@ -397,6 +441,59 @@ namespace ATFramework.Battle
             return actor.ReadyGeneration;
         }
 
+        /// <summary>递增角色就绪代数并清空 ReadyAt，使该角色尚未执行的旧就绪条目全部失效。</summary>
+        internal void InvalidateReady(BattleExecutionContext context, int actorId)
+        {
+            var actor = context.Data.ActorsById[actorId];
+            actor.ReadyGeneration = checked(actor.ReadyGeneration + 1);
+            actor.ReadyAt = null;
+        }
+
+        /// <summary>
+        /// 按广义三模式窗口开放或刷新决策权：递增全局决策令牌，清理对应角色的 ReadyAt 并发布 DecisionOpened。
+        /// 单人模式保持与原 OpenDecision 完全一致的事件载荷与字段投影。
+        /// </summary>
+        internal void OpenDecisionWindow(
+            BattleExecutionContext context,
+            BattleWindowCommitMode mode,
+            IReadOnlyList<int> allowedActorIds,
+            bool allowEndWindow,
+            IReadOnlyList<int> submittedActorIds,
+            string label,
+            List<BattleEvent> events
+        )
+        {
+            if (allowedActorIds == null || allowedActorIds.Count == 0)
+            {
+                throw new ArgumentException("决策窗口至少需要一名合法角色", nameof(allowedActorIds));
+            }
+
+            foreach (var id in allowedActorIds)
+            {
+                context.Data.ActorsById[id].ReadyAt = null;
+            }
+
+            context.Data.DecisionSequence = checked(context.Data.DecisionSequence + 1);
+            var token = context.Data.DecisionSequence;
+            var window = new BattleDecisionWindow(
+                token,
+                mode,
+                allowedActorIds,
+                allowEndWindow,
+                submittedActorIds,
+                label
+            );
+            context.Data.DecisionWindow = window;
+            context.Data.DecisionActorId = window.PrimaryActorId;
+            context.Data.DecisionToken = token;
+            context.Data.Phase = BattlePhase.AwaitDecision;
+
+            var notifyActorId = window.PrimaryActorId ?? allowedActorIds[0];
+            events.Add(
+                context.Event(new BattleDecisionOpenedPayload(notifyActorId, View(context.Data.ActorsById[notifyActorId]), token))
+            );
+        }
+
         /// <summary>
         /// 消费有效角色就绪条目：先解除上一轮防御，再清空 ReadyAt 并分配新的决策令牌。
         /// 随后进入 AwaitDecision 并发布角色快照；旧输入即使 ActorId 相同也无法匹配新令牌。
@@ -415,14 +512,14 @@ namespace ATFramework.Battle
                 SetDefense(context, actorId, false, null, events);
             }
 
-            // 令牌来自全场递增序列，不用 ActorId 或 ReadyGeneration 代替决策身份。
-            actor.ReadyAt = null;
-            context.Data.DecisionActorId = actorId;
-            context.Data.DecisionSequence = checked(context.Data.DecisionSequence + 1);
-            context.Data.DecisionToken = context.Data.DecisionSequence;
-            context.Data.Phase = BattlePhase.AwaitDecision;
-            events.Add(
-                context.Event(new BattleDecisionOpenedPayload(actorId, View(actor), context.Data.DecisionToken.Value))
+            OpenDecisionWindow(
+                context,
+                BattleWindowCommitMode.ImmediateSingle,
+                new[] { actorId },
+                false,
+                null,
+                "",
+                events
             );
         }
 

@@ -80,11 +80,12 @@ namespace ATFramework.Battle
                 context.Get<BattleTimelineComponent>().AddEntry(
                     context,
                     instance.ExpiresAt.Value,
-                    BattleTimelineKind.BuffExpire,
+                    BattleTimelinePriority.Expire,
+                    0,
+                    BattleTimelineEntryKind.BuffExpire,
                     targetId,
-                    null,
                     instance.ExpiryGeneration,
-                    instance.InstanceId);
+                    instanceId: instance.InstanceId);
             }
 
             if ((result.Kind == BattleBuffApplyKind.Applied || result.Kind == BattleBuffApplyKind.Replaced)
@@ -94,11 +95,12 @@ namespace ATFramework.Battle
                 context.Get<BattleTimelineComponent>().AddEntry(
                     context,
                     instance.NextTickAt.Value,
-                    BattleTimelineKind.BuffTick,
-                    targetId,
-                    null,
+                    BattleTimelinePriority.PeriodicTick,
                     0,
-                    instance.InstanceId);
+                    BattleTimelineEntryKind.BuffTick,
+                    targetId,
+                    0,
+                    instanceId: instance.InstanceId);
             }
 
             events.Add(context.Event(new BattleBuffChangedPayload(
@@ -108,6 +110,7 @@ namespace ATFramework.Battle
                 new BattleBuffSnapshot(instance),
                 result.Kind,
                 "Applied"), origin));
+            NotifyAttributeChanged(context, targetId, events);
             CompactTimeline(context);
             return result;
         }
@@ -162,6 +165,7 @@ namespace ATFramework.Battle
                 null,
                 BattleBuffApplyKind.Applied,
                 "SourceReleased:" + sourceHandle), origin));
+            NotifyAttributeChanged(context, targetId, events);
             CompactTimeline(context);
         }
 
@@ -186,9 +190,9 @@ namespace ATFramework.Battle
         /// 对 Buff 周期和到期条目，委托当前只读上下文核对存活、实例、时间和代次。
         /// 直接读取底层状态而不创建快照；周期仍允许在到期 AT 执行最后一跳，其他种类不由本入口接纳。
         /// </summary>
-        internal static bool IsValid(BattleReadContext context, BattleTimelineItem item)
+        internal static bool IsValid(BattleReadContext context, BattleTimelineEntry item)
         {
-            return (item.Kind == BattleTimelineKind.BuffTick || item.Kind == BattleTimelineKind.BuffExpire)
+            return (item.Kind == BattleTimelineEntryKind.BuffTick || item.Kind == BattleTimelineEntryKind.BuffExpire)
                 && context.IsTimelineEntryValid(item);
         }
 
@@ -282,9 +286,19 @@ namespace ATFramework.Battle
             }
 
             instance.RemainingTicks--;
-            instance.NextTickAt = instance.RemainingTicks > 0
-                ? checked(context.At + instance.Definition.TickIntervalAt)
-                : (long?)null;
+            if (instance.Definition.TickSchedule.Mode == BattleDurationMode.TimelineTicks)
+            {
+                instance.NextTickAt = instance.RemainingTicks > 0
+                    ? checked(context.At + instance.Definition.TickSchedule.Amount)
+                    : (long?)null;
+            }
+            else if (instance.Definition.TickSchedule.Mode == BattleDurationMode.LifecycleSignal)
+            {
+                instance.RemainingSignalTickInterval = instance.RemainingTicks > 0
+                    ? instance.Definition.TickSchedule.Amount
+                    : (long?)null;
+            }
+
             context.Get<BattleResolutionComponent>().ApplyOutcomes(
                 context,
                 instance.SourceActorId ?? actorId,
@@ -301,12 +315,112 @@ namespace ATFramework.Battle
                 context.Get<BattleTimelineComponent>().AddEntry(
                     context,
                     instance.NextTickAt.Value,
-                    BattleTimelineKind.BuffTick,
-                    actorId,
-                    null,
+                    BattleTimelinePriority.PeriodicTick,
                     0,
-                    instanceId);
+                    BattleTimelineEntryKind.BuffTick,
+                    actorId,
+                    0,
+                    instanceId: instanceId);
             }
+        }
+
+        /// <summary>
+        /// 响应广播的生命周期信号：按稳定角色和实例顺序推进轨道 B（信号驱动）的
+        /// Buff 周期跳、Buff 到期移除与反应冷却递减。
+        /// </summary>
+        internal static void OnSignal(
+            BattleExecutionContext context,
+            BattleLifecycleSignal signal,
+            List<BattleEvent> events
+        )
+        {
+            foreach (var actor in context.Data.Actors)
+            {
+                if (!actor.Alive)
+                {
+                    continue;
+                }
+
+                var actorId = actor.Definition.ActorId;
+                var team = actor.Definition.Team;
+
+                // 先递减反应冷却信号计数。
+                foreach (var binding in actor.Features.Bindings)
+                {
+                    if (binding.RemainingCooldownSignals > 0
+                        && binding.Rule.Cooldown.Mode == BattleDurationMode.LifecycleSignal
+                        && signal.Matches(binding.Rule.Cooldown.SignalKind, actorId, team))
+                    {
+                        binding.RemainingCooldownSignals--;
+                    }
+                }
+
+                // 快照当前 Buff 实例列表，防止周期结算或移除期间修改集合。
+                var instances = new List<BattleBuffInstanceState>(actor.Features.Buffs);
+                foreach (var instance in instances)
+                {
+                    if (!actor.Alive || actor.Features.Find(instance.InstanceId) == null)
+                    {
+                        continue;
+                    }
+
+                    // 轨道 B 周期先于同信号到期执行（与轨道 A 同刻 Tick 先于 Expire 一致）。
+                    if (instance.RemainingTicks > 0
+                        && instance.RemainingSignalTickInterval.HasValue
+                        && instance.Definition.TickSchedule.Mode == BattleDurationMode.LifecycleSignal
+                        && signal.Matches(instance.Definition.TickSchedule.SignalKind, actorId, team))
+                    {
+                        instance.RemainingSignalTickInterval = instance.RemainingSignalTickInterval.Value - 1;
+                        if (instance.RemainingSignalTickInterval.Value <= 0)
+                        {
+                            var previousWork = context.Work;
+                            if (context.Work == null)
+                            {
+                                context.Work = new BattleWorkBudget(
+                                    "signal-tick:" + signal.Kind + ":" + instance.InstanceId + ":" + context.At,
+                                    context.Initial.Definition.Version);
+                            }
+
+                            Tick(context, actorId, instance.InstanceId, events);
+                            context.Work = previousWork;
+                        }
+                    }
+
+                    if (!actor.Alive || actor.Features.Find(instance.InstanceId) == null)
+                    {
+                        continue;
+                    }
+
+                    if (instance.RemainingSignalDuration.HasValue
+                        && instance.Definition.Duration.Mode == BattleDurationMode.LifecycleSignal
+                        && signal.Matches(instance.Definition.Duration.SignalKind, actorId, team))
+                    {
+                        instance.RemainingSignalDuration = instance.RemainingSignalDuration.Value - 1;
+                        if (instance.RemainingSignalDuration.Value <= 0)
+                        {
+                            Expire(context, actorId, instance.InstanceId, events);
+                        }
+                    }
+                }
+            }
+        }
+
+        /// <summary>通知排程策略角色属性已变化，供动态速度排序策略决定是否原地重排。</summary>
+        private static void NotifyAttributeChanged(
+            BattleExecutionContext context,
+            int actorId,
+            List<BattleEvent> events
+        )
+        {
+            if (context.Phase == BattlePhase.Ended || !context.Data.ActorsById[actorId].Alive)
+            {
+                return;
+            }
+
+            context.SchedulePolicy.OnActorAttributeChanged(
+                new BattleScheduleExecutionContextAdapter(context, events),
+                actorId
+            );
         }
 
         /// <summary>
@@ -341,9 +455,9 @@ namespace ATFramework.Battle
         /// </summary>
         internal static void CompactTimeline(BattleExecutionContext context)
         {
-            if (context.Data.Timeline.Count > context.Data.Actors.Count * 8 + 64)
+            if (context.Data.Entries.Count > context.Data.Actors.Count * 8 + 64)
             {
-                context.Data.Timeline.RemoveAll(item => !context.Get<BattleTimelineComponent>().IsValid(context, item));
+                context.Data.Entries.RemoveAll(item => !context.Get<BattleTimelineComponent>().IsValid(context, item));
             }
         }
 
@@ -386,6 +500,10 @@ namespace ATFramework.Battle
                 removed,
                 BattleBuffApplyKind.Applied,
                 reason), origin));
+            if (!string.Equals(reason, "Death", StringComparison.Ordinal))
+            {
+                NotifyAttributeChanged(context, actor.Definition.ActorId, events);
+            }
         }
     }
 

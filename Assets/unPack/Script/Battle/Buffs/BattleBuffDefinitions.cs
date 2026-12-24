@@ -63,6 +63,18 @@ namespace ATFramework.Battle
             get;
         }
 
+        /// <summary>双轨寿命描述（支持轴刻度、生命周期信号、事件次数、来源持有与永久）。</summary>
+        public BattleDuration Duration
+        {
+            get;
+        }
+
+        /// <summary>双轨周期触发节奏描述（支持按主刻度间隔或按生命周期信号间隔）。</summary>
+        public BattleDuration TickSchedule
+        {
+            get;
+        }
+
         /// <summary>实例使用绝对 AT、显式释放或事件使用次数结束的方式。</summary>
         public BattleBuffDurationKind DurationKind
         {
@@ -195,7 +207,9 @@ namespace ATFramework.Battle
             IEnumerable<BattleEffectDefinition> tickEffects = null,
             IEnumerable<BattleReactionRule> reactions = null,
             IEnumerable<BattleContextRule> contextRules = null,
-            string origin = ""
+            string origin = "",
+            BattleDuration? duration = null,
+            BattleDuration? tickSchedule = null
         )
         {
             if (string.IsNullOrWhiteSpace(buffId))
@@ -203,30 +217,49 @@ namespace ATFramework.Battle
                 throw new ArgumentException("BuffId 不能为空", nameof(buffId));
             }
 
+            var resolvedDuration = duration ?? ToDuration(durationKind, durationAt, eventUses);
+            var resolvedTickSchedule = tickSchedule ?? BattleDuration.FromTicks(tickIntervalAt);
+            var validDuration = resolvedDuration.Mode == BattleDurationMode.LifecycleSignal
+                ? resolvedDuration.Amount > 0 && resolvedDuration.SignalKind != BattleLifecycleSignalKind.None
+                : resolvedDuration.Mode == BattleDurationMode.TimelineTicks
+                    ? resolvedDuration.Amount > 0
+                    : resolvedDuration.Mode == BattleDurationMode.EventUses
+                        ? resolvedDuration.Amount > 0
+                        : true;
+            var hasTickSchedule = resolvedTickSchedule.Mode == BattleDurationMode.LifecycleSignal
+                ? resolvedTickSchedule.Amount > 0 && resolvedTickSchedule.SignalKind != BattleLifecycleSignalKind.None
+                : resolvedTickSchedule.Amount > 0;
+            var invalidTickSchedule = resolvedTickSchedule.Amount < 0
+                || (resolvedTickSchedule.Mode == BattleDurationMode.LifecycleSignal
+                    && resolvedTickSchedule.Amount > 0
+                    && resolvedTickSchedule.SignalKind == BattleLifecycleSignalKind.None);
+
             if (!Enum.IsDefined(typeof(BattleBuffDurationKind), durationKind)
                 || !Enum.IsDefined(typeof(BattleBuffStackPolicy), stackPolicy)
                 || !Enum.IsDefined(typeof(BattleBuffSourceRead), sourceRead)
                 || maxLayers < 1 || maxLayers > BattleFeatureLimits.MaxLayersPerBuff
-                || durationAt < 0 || (durationKind == BattleBuffDurationKind.FixedAt && durationAt == 0)
-                || tickIntervalAt < 0 || tickCount < 0
-                || ((tickIntervalAt > 0) != (tickCount > 0))
-                || eventUses < 0 || (durationKind == BattleBuffDurationKind.EventUses && eventUses == 0))
+                || durationAt < 0 || !validDuration
+                || tickIntervalAt < 0 || tickCount < 0 || invalidTickSchedule
+                || (hasTickSchedule != (tickCount > 0))
+                || eventUses < 0 || (resolvedDuration.Mode == BattleDurationMode.EventUses && resolvedDuration.Amount == 0))
             {
                 throw new BattlePreparationException(origin + ": Buff 持续、层数或周期配置非法: " + buffId);
             }
 
             BuffId = buffId;
             Origin = origin ?? "";
+            Duration = resolvedDuration;
+            TickSchedule = resolvedTickSchedule;
             DurationKind = durationKind;
-            DurationAt = durationAt;
+            DurationAt = resolvedDuration.Mode == BattleDurationMode.TimelineTicks ? resolvedDuration.Amount : durationAt;
             StackPolicy = stackPolicy;
             MaxLayers = maxLayers;
             ExclusiveGroup = exclusiveGroup ?? "";
             Priority = priority;
             SourceRead = sourceRead;
-            TickIntervalAt = tickIntervalAt;
+            TickIntervalAt = resolvedTickSchedule.Mode == BattleDurationMode.TimelineTicks ? resolvedTickSchedule.Amount : tickIntervalAt;
             TickCount = tickCount;
-            EventUses = eventUses;
+            EventUses = resolvedDuration.Mode == BattleDurationMode.EventUses ? checked((int)resolvedDuration.Amount) : eventUses;
             Modifiers = Frozen.Copy(modifiers ?? Array.Empty<BattleAttributeModifier>());
             Tags = Frozen.Copy(tags ?? Array.Empty<string>());
             GrantedAbilities = Frozen.Copy(grantedAbilities ?? Array.Empty<string>());
@@ -246,6 +279,22 @@ namespace ATFramework.Battle
             if ((TickEffects.Count > 0) != (TickCount > 0))
             {
                 throw new BattlePreparationException(Origin + ": 周期效果与周期次数必须同时声明: " + BuffId);
+            }
+        }
+
+        /// <summary>将旧持续种类与标量转换为统一的 BattleDuration 描述。</summary>
+        private static BattleDuration ToDuration(BattleBuffDurationKind kind, long durationAt, int eventUses)
+        {
+            switch (kind)
+            {
+                case BattleBuffDurationKind.FixedAt:
+                    return BattleDuration.FromTicks(durationAt);
+                case BattleBuffDurationKind.SourceHeld:
+                    return BattleDuration.SourceHeld();
+                case BattleBuffDurationKind.EventUses:
+                    return BattleDuration.FromEventUses(eventUses);
+                default:
+                    return BattleDuration.Infinite();
             }
         }
 

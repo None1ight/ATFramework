@@ -127,6 +127,18 @@ namespace ATFramework.Battle
             get;
         }
 
+        /// <summary>轨道 B（信号驱动）剩余持续信号次数；非信号模式为空。</summary>
+        public long? RemainingSignalDuration
+        {
+            get;
+        }
+
+        /// <summary>轨道 B（信号驱动）距离下一次周期触发的剩余信号次数；非信号周期为空。</summary>
+        public long? RemainingSignalTickInterval
+        {
+            get;
+        }
+
         /// <summary>事件持续方式剩余的规则准入预算；负一表示不限制。</summary>
         public int RemainingUses
         {
@@ -153,6 +165,8 @@ namespace ATFramework.Battle
             ExpiresAt = state.ExpiresAt;
             NextTickAt = state.NextTickAt;
             RemainingTicks = state.RemainingTicks;
+            RemainingSignalDuration = state.RemainingSignalDuration;
+            RemainingSignalTickInterval = state.RemainingSignalTickInterval;
             RemainingUses = state.RemainingUses;
             Layers = Frozen.Copy(state.Layers);
         }
@@ -203,6 +217,12 @@ namespace ATFramework.Battle
         /// <summary>合法周期每执行一次递减的剩余跳数，刷新及追加层不补回。</summary>
         internal int RemainingTicks;
 
+        /// <summary>轨道 B（信号驱动）剩余持续信号次数，收到匹配信号递减；刷新重置。</summary>
+        internal long? RemainingSignalDuration;
+
+        /// <summary>轨道 B（信号驱动）距离下一次周期跳的剩余信号次数，归零时触发周期并重置。</summary>
+        internal long? RemainingSignalTickInterval;
+
         /// <summary>任一所属规则准入时消费的实例预算，负一表示无次数限制。</summary>
         internal int RemainingUses;
 
@@ -227,6 +247,8 @@ namespace ATFramework.Battle
                 ExpiryGeneration = ExpiryGeneration,
                 NextTickAt = NextTickAt,
                 RemainingTicks = RemainingTicks,
+                RemainingSignalDuration = RemainingSignalDuration,
+                RemainingSignalTickInterval = RemainingSignalTickInterval,
                 RemainingUses = RemainingUses
             };
             copy.Layers.AddRange(Layers);
@@ -257,6 +279,9 @@ namespace ATFramework.Battle
 
         /// <summary>下一次允许准入的绝对 AT，准入成功后按规则冷却时长更新。</summary>
         internal long ReadyAt;
+
+        /// <summary>轨道 B（信号驱动）剩余冷却信号次数；为零表示冷却完毕。</summary>
+        internal long RemainingCooldownSignals;
 
         /// <summary>复制次数及冷却等值状态，字符串和不可变规则引用可安全共享。</summary>
         internal BattleReactionBindingState Copy()
@@ -501,11 +526,19 @@ namespace ATFramework.Battle
                 return result;
             }
 
-            long? expiresAt = definition.DurationKind == BattleBuffDurationKind.FixedAt
-                ? checked(at + definition.DurationAt)
+            long? expiresAt = definition.Duration.Mode == BattleDurationMode.TimelineTicks
+                ? checked(at + definition.Duration.Amount)
+                : (long?)null;
+            long? signalDuration = definition.Duration.Mode == BattleDurationMode.LifecycleSignal
+                ? definition.Duration.Amount
                 : (long?)null;
             long? firstTickAt = create && definition.TickCount > 0
-                ? checked(at + definition.TickIntervalAt)
+                && definition.TickSchedule.Mode == BattleDurationMode.TimelineTicks
+                ? checked(at + definition.TickSchedule.Amount)
+                : (long?)null;
+            long? firstSignalTick = create && definition.TickCount > 0
+                && definition.TickSchedule.Mode == BattleDurationMode.LifecycleSignal
+                ? definition.TickSchedule.Amount
                 : (long?)null;
             foreach (var removal in removals)
             {
@@ -529,8 +562,9 @@ namespace ATFramework.Battle
                     AbilityId = abilityId ?? "",
                     AppliedAt = at,
                     RemainingTicks = definition.TickCount,
-                    RemainingUses = definition.DurationKind == BattleBuffDurationKind.EventUses
-                        ? definition.EventUses
+                    RemainingSignalTickInterval = firstSignalTick,
+                    RemainingUses = definition.Duration.Mode == BattleDurationMode.EventUses
+                        ? checked((int)definition.Duration.Amount)
                         : -1,
                     NextTickAt = firstTickAt
                 };
@@ -539,6 +573,7 @@ namespace ATFramework.Battle
             }
 
             instanceState.ExpiresAt = expiresAt;
+            instanceState.RemainingSignalDuration = signalDuration;
             instanceState.ExpiryGeneration = checked(instanceState.ExpiryGeneration + 1);
             for (var layerIndex = 0; layerIndex < layersToAdd; layerIndex++)
             {
@@ -581,7 +616,7 @@ namespace ATFramework.Battle
             var removed = Contributions.RemoveAll(contribution => contribution.SourceHandle == sourceHandle) > 0;
             Bindings.RemoveAll(binding => binding.SourceHandle == sourceHandle);
             var held = Buffs.FindAll(instance => instance.ApplicationSourceHandle == sourceHandle
-                && instance.Definition.DurationKind == BattleBuffDurationKind.SourceHeld);
+                && instance.Definition.Duration.Mode == BattleDurationMode.SourceHeld);
             foreach (var instance in held)
             {
                 Remove(instance.InstanceId);

@@ -89,7 +89,7 @@ namespace ATFramework.Application
 
         /// <summary>解绑旧端口并接纳新端口；若有旧 Run 尝试则先显式 Abandon。</summary>
         void Bind(IBattleSpace space, IBattlePlayback playback, IBattleDecisionPlanner decisionPlanner = null,
-            BattleEffectRegistry effects = null);
+            BattleEffectRegistry effects = null, IBattleSchedulePolicy schedulePolicy = null);
 
         /// <summary>兼容独立战斗入口，由会话创建 Runtime，不参与 Run 持久资源交接。</summary>
         BattleSessionReply Begin(BattleInitialSnapshot initial);

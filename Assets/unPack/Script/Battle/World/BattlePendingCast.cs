@@ -11,9 +11,17 @@ namespace ATFramework.Battle
         /// </summary>
         internal long ActionId;
         /// <summary>
-        /// 本次吟唱落地的绝对 AT；创建时冻结，并与时间轴条目的 AT 共同校验身份。
+        /// 本次吟唱落地的绝对主刻度（轨道 A）；信号驱动蓄力时为起手时的主刻度。
         /// </summary>
         internal long ResolveAt;
+        /// <summary>
+        /// 轨道 B（信号驱动蓄力）等待的剩余生命周期信号次数；轨道 A 固定为空。
+        /// </summary>
+        internal long? RemainingCastSignals;
+        /// <summary>
+        /// 轨道 B 订阅的信号种类；轨道 A 为 None。
+        /// </summary>
+        internal BattleLifecycleSignalKind CastSignalKind;
         /// <summary>
         /// 本场冻结的能力定义；落地时重新展开其中效果，Fork 可共享该引用。
         /// </summary>
