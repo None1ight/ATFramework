@@ -18,6 +18,7 @@
     <Compile Include="../../../Assets/unPack/Script/Unity/Battle/Content/BattleRunContentAdapter.cs" Link="BattleRunContentAdapter.cs" />
     <Compile Include="../../../Assets/unPack/Script/Unity/Battle/Verification/BattleContentRunScenarios.cs" Link="BattleContentRunScenarios.cs" />
     <Compile Include="../../../Assets/unPack/Script/Unity/Battle/Verification/BattleDemoBuffScenarios.cs" Link="BattleDemoBuffScenarios.cs" />
+    <Compile Include="../../../Assets/unPack/Script/Unity/Battle/Verification/BattleDualTimelineDemoScenarios.cs" Link="BattleDualTimelineDemoScenarios.cs" />
     <Compile Include="Program.cs" />
   </ItemGroup>
 </Project>

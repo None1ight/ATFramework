@@ -18,6 +18,8 @@ namespace ATFramework.Unity.Battle.Demo
         [HideInInspector] public int SchemaVersion;
         public bool UseLubanContent;
         public string ContentEncounterId = "demo.2v2";
+        [Tooltip("切换到大回合制（RoundSchedulePolicy）演示时使用的遭遇 ID。")]
+        public string RoundContentEncounterId = "demo.2v2.round";
         // 可选直接资源引用；为空时由表现资源句柄加载默认目录。
         [Tooltip("为空时加载统一默认表现目录；仅存资源映射，不在此复制导表数值。")]
         public ActorPresentationCatalog ActorPresentations;

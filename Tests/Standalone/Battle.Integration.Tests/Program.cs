@@ -14,7 +14,10 @@ internal static class Program
             ? Path.GetFullPath("Assets/unPack/Script/BattleContent/Generated/Resources/BattleContent")
             : Path.GetFullPath(arguments[0]);
         var failed = 0;
-        var names = BattleContentRunScenarios.Names.Concat(BattleDemoBuffScenarios.Names).ToArray();
+        var names = BattleContentRunScenarios.Names
+            .Concat(BattleDemoBuffScenarios.Names)
+            .Concat(BattleDualTimelineDemoScenarios.Names)
+            .ToArray();
         foreach (var name in names)
         {
             try
@@ -23,6 +26,10 @@ internal static class Program
                 if (BattleDemoBuffScenarios.Names.Contains(name))
                 {
                     BattleDemoBuffScenarios.Run(name, content);
+                }
+                else if (BattleDualTimelineDemoScenarios.Names.Contains(name))
+                {
+                    BattleDualTimelineDemoScenarios.Run(name, content);
                 }
                 else
                 {
@@ -38,7 +45,7 @@ internal static class Program
         }
 
         Console.WriteLine((names.Length - failed) + "/"
-            + names.Length + " real-content Run and Demo Buff integration scenarios passed.");
+            + names.Length + " real-content Run, Demo Buff and Dual-Timeline integration scenarios passed.");
         return failed == 0 ? 0 : 1;
     }
 }

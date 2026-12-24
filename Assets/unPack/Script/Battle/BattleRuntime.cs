@@ -147,7 +147,7 @@ namespace ATFramework.Battle
         /// </summary>
         /// <param name="space">本场空间查询依赖；Runtime 不负责释放它。</param>
         /// <param name="effects">外部扩展及内置效果注册；创建时冻结映射，之后注册变化不影响本场。</param>
-        /// <param name="schedulePolicy">可选的排程策略；为空时默认使用 AtSchedulePolicy。</param>
+        /// <param name="schedulePolicy">可选的排程策略；为空时按 Rules.TimelineMode 自动解析（默认 AT）。</param>
         /// <exception cref="BattlePreparationException">定义、初态、空间站位或排程准备失败。</exception>
         /// <param name="initial">本场冻结定义及完整角色初态；重试应重用同一基准值。</param>
         public static BattleRuntime Create(

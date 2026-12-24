@@ -20,7 +20,9 @@
       "demo.guard",
       "demo.thorns",
       "demo.armorbreak",
-      "demo.berserk"
+      "demo.berserk",
+      "demo.battlecry.round",
+      "demo.haste.round"
     ],
     "presentationId": "H01"
   },

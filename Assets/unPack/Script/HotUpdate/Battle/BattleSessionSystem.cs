@@ -25,7 +25,7 @@ namespace ATFramework.HotUpdate.Battle
         private IBattleDecisionPlanner decisionPlanner;
         /// <summary>本绑定使用的效果注册表，创建与重试时传入核心。</summary>
         private BattleEffectRegistry effects;
-        /// <summary>本绑定使用的排程策略；为空时默认回退到 AtSchedulePolicy.Default。</summary>
+        /// <summary>本绑定显式指定的排程策略；为空时按每场 Rules.TimelineMode 自动解析（默认 AT）。</summary>
         private IBattleSchedulePolicy schedulePolicy;
         /// <summary>同步请求执行门禁，阻止外部端口回调递归推进。</summary>
         private bool accepting;

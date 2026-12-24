@@ -260,7 +260,7 @@ internal static partial class ContentTests
 
     private static void FrozenFeatures(BattleFrozenContent content)
     {
-        Equal(12, content.Buffs.Definitions.Count, "原四种、新增七种 Demo Buff 及迁移后的 sample.poison 均已适配");
+        Equal(14, content.Buffs.Definitions.Count, "原四种、七种 AT Demo Buff、迁移后的 sample.poison 及两种 Round Demo Buff 均已适配");
         Equal(3, content.Relics.Count, "Relic 等级已适配");
         Equal(3, content.Buffs.Get("sample.burn").TickCount, "周期次数");
         var poison = content.Buffs.Get("sample.poison");

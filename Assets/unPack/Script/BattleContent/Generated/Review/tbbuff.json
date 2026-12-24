@@ -460,5 +460,87 @@
         "unit": "Bp"
       }
     ]
+  },
+  {
+    "id": "demo.battlecry.round",
+    "durationAt": 2,
+    "intervalAt": 0,
+    "maxStacks": 3,
+    "mergeScope": "PerSource",
+    "sourceRead": "SnapshotOnApply",
+    "mods": [],
+    "tags": [
+      "demo.buff",
+      "battlecry"
+    ],
+    "grantAbilities": [
+      "demo.empowered.strike"
+    ],
+    "onApply": [],
+    "tick": [],
+    "reactions": [],
+    "contextRules": [],
+    "durationKind": "FixedAt",
+    "stackPolicy": "StackAndRefresh",
+    "exclusiveGroup": "",
+    "priority": 0,
+    "tickCount": 0,
+    "eventUses": 0,
+    "blockedByTags": [],
+    "durationMode": "LifecycleSignal",
+    "durationSignal": "TurnEnd",
+    "onApplyBaseValue": 0,
+    "onApplyScaleBp": 10000,
+    "onApplyStacks": 1,
+    "tickBaseValue": 0,
+    "tickScaleBp": 10000,
+    "inlineMods": [
+      {
+        "attribute": "Attack",
+        "operation": "AddRateBp",
+        "value": 3000,
+        "unit": "Bp"
+      }
+    ]
+  },
+  {
+    "id": "demo.haste.round",
+    "durationAt": 2,
+    "intervalAt": 0,
+    "maxStacks": 1,
+    "mergeScope": "PerSource",
+    "sourceRead": "SnapshotOnApply",
+    "mods": [],
+    "tags": [
+      "demo.buff",
+      "haste"
+    ],
+    "grantAbilities": [],
+    "onApply": [],
+    "tick": [],
+    "reactions": [],
+    "contextRules": [],
+    "durationKind": "FixedAt",
+    "stackPolicy": "Refresh",
+    "exclusiveGroup": "",
+    "priority": 0,
+    "tickCount": 0,
+    "eventUses": 0,
+    "blockedByTags": [],
+    "durationMode": "LifecycleSignal",
+    "durationSignal": "TurnEnd",
+    "onApplyBaseValue": 0,
+    "onApplyScaleBp": 10000,
+    "onApplyStacks": 1,
+    "tickBaseValue": 0,
+    "tickScaleBp": 10000,
+    "inlineMods": [
+      {
+        "attribute": "Speed",
+        "operation": "Flat",
+        "value": 40,
+        "unit": "Integer"
+      }
+    ]
   }
 ]

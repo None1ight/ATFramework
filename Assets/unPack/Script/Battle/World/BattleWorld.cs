@@ -48,7 +48,7 @@ namespace ATFramework.Battle
             get;
         }
         /// <summary>
-        /// 本场绑定的无状态排程策略；构造时固定，默认使用 AtSchedulePolicy。
+        /// 本场绑定的无状态排程策略；构造时按显式策略或 BattleRules.TimelineMode 固定解析。
         /// </summary>
         internal IBattleSchedulePolicy SchedulePolicy
         {
@@ -69,7 +69,10 @@ namespace ATFramework.Battle
             Initial = initial;
             Space = space;
             Effects = effects;
-            SchedulePolicy = schedulePolicy ?? AtSchedulePolicy.Instance;
+            SchedulePolicy = BattleSchedulePolicyRegistry.Resolve(
+                initial.Definition.Rules.TimelineMode,
+                schedulePolicy
+            );
             _data = new BattleWorldData
             {
                 At = initial.At,

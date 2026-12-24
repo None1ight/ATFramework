@@ -88,7 +88,7 @@ namespace ATFramework.Battle.Content
             foreach (var rule in _tables.TbBattleRules.DataList)
             {
                 var path = new RecordPath("BattleRules", rule.Id);
-                Require(rule.TimelineMode == "AT" || rule.TimelineMode == "Round",
+                Require(BattleSchedulePolicyRegistry.IsBuiltInMode(rule.TimelineMode),
                     "UnsupportedValue", path, "timelineMode", "timelineMode 仅支持 AT 或 Round");
                 At(rule.InitialReadyBase, path, "initialReadyBase");
                 Distance(rule.MovementAtPerMeter, path, "movementAtPerMeter");

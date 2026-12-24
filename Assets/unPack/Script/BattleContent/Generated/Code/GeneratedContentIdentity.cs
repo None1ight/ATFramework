@@ -2,6 +2,6 @@ namespace ATFramework.Battle.Content.Generated
 {
     public static class GeneratedContentIdentity
     {
-        public const string ContentHash = "7087f559559cd0a0c59f049c7e8145624795f5574ff6470644dfa029d7379499";
+        public const string ContentHash = "31a5bf2a59a2d2a9438080265972db121fb1850e4de9ebb06d92a072c7b1c2c6";
     }
 }

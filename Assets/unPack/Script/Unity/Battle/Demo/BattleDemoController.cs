@@ -60,6 +60,23 @@ namespace ATFramework.Unity.Battle.Demo
         // Inspector 或 Configure 提供的源配置；只在准备或完整重置时捕获，运行中不直接作为本场规则。
         [SerializeField]
         private BattleDemoConfiguration configuration;
+        // 运行期通过 F6 或调试接口临时切换的遭遇 ID 覆盖值；不回写源配置资产，完整重置时按此选择模式。
+        private string timelineEncounterOverride;
+
+        /// <summary>当前生效的时间线模式标识（如 "AT" 或 "Round"）。</summary>
+        public string ActiveTimelineMode
+        {
+            get
+            {
+                if (run != null && activeConfiguration != null)
+                {
+                    return run.Catalog.GetEncounter(activeConfiguration.ContentEncounterId).Initial.Definition.Rules.TimelineMode;
+                }
+
+                return BattleSchedulePolicyRegistry.AtModeId;
+            }
+        }
+
         // 准备阶段创建的配置副本；遭遇协调器建立前提供冻结值，实际采用的副本由控制器销毁。
         private BattleDemoConfiguration preparedConfiguration;
         // 新 Run 显式捕获的根种子；Inspector 后续修改只影响完整重置，不影响当前遭遇与 Retry。
@@ -459,6 +476,11 @@ namespace ATFramework.Unity.Battle.Demo
             if (region)
             {
                 region.ApplyTo(capturedConfiguration);
+            }
+
+            if (!string.IsNullOrWhiteSpace(timelineEncounterOverride))
+            {
+                capturedConfiguration.ContentEncounterId = timelineEncounterOverride;
             }
 
             try
@@ -1200,6 +1222,12 @@ namespace ATFramework.Unity.Battle.Demo
                 return;
             }
 
+            if (keys != null && keys.f6Key.wasPressedThisFrame)
+            {
+                DebugToggleTimelineMode();
+                return;
+            }
+
             if (keys != null && keys.fKey.wasPressedThisFrame && TryTravelToExit())
             {
                 return;
@@ -1576,6 +1604,67 @@ namespace ATFramework.Unity.Battle.Demo
             actors[actorId].SetPosition(point);
             exploration.ResetTrail();
             Physics.SyncTransforms();
+            return true;
+        }
+
+        /// <summary>
+        /// 在 AT 跑条制（demo.2v2）与大回合制（demo.2v2.round）之间一键切换演示模式。
+        /// 仅覆盖运行期遭遇 ID 并走正式事务重置，不修改硬盘上的配置资产。
+        /// </summary>
+        public bool DebugToggleTimelineMode()
+        {
+            var nextMode = string.Equals(ActiveTimelineMode, BattleSchedulePolicyRegistry.RoundModeId, StringComparison.Ordinal)
+                ? BattleSchedulePolicyRegistry.AtModeId
+                : BattleSchedulePolicyRegistry.RoundModeId;
+            return DebugSwitchTimelineMode(nextMode);
+        }
+
+        /// <summary>
+        /// 按内置时间线模式标识（"AT" 或 "Round"）切换当前 Demo 的配置遭遇并立即重置生效。
+        /// </summary>
+        public bool DebugSwitchTimelineMode(string timelineMode)
+        {
+            if (!GameplayReady || !configuration || !configuration.UseLubanContent)
+            {
+                return false;
+            }
+
+            if (!BattleSchedulePolicyRegistry.IsBuiltInMode(timelineMode))
+            {
+                return false;
+            }
+
+            var targetEncounterId = string.Equals(timelineMode, BattleSchedulePolicyRegistry.RoundModeId, StringComparison.Ordinal)
+                ? configuration.RoundContentEncounterId
+                : configuration.ContentEncounterId;
+            if (string.IsNullOrWhiteSpace(targetEncounterId))
+            {
+                return false;
+            }
+
+            var previousOverride = timelineEncounterOverride;
+            timelineEncounterOverride = targetEncounterId;
+            try
+            {
+                DebugResetDemo();
+            }
+            catch
+            {
+                timelineEncounterOverride = previousOverride;
+                throw;
+            }
+
+            if (activeConfiguration == null
+                || !string.Equals(activeConfiguration.ContentEncounterId, targetEncounterId, StringComparison.Ordinal))
+            {
+                timelineEncounterOverride = previousOverride;
+                return false;
+            }
+
+            var modeLabel = string.Equals(ActiveTimelineMode, BattleSchedulePolicyRegistry.RoundModeId, StringComparison.Ordinal)
+                ? "Round 大回合制"
+                : "AT 跑条制";
+            SetMessage("已切换时间线模式：" + modeLabel + "（" + targetEncounterId + "，按 F6 随时切换）");
             return true;
         }
 
