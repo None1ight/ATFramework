@@ -126,21 +126,20 @@ namespace ATFramework.Battle.Content
 
             var encounters = new Dictionary<string, BattleInitialSnapshot>(StringComparer.Ordinal);
             var identities = new Dictionary<string, IReadOnlyDictionary<int, BattleContentActorIdentity>>(StringComparer.Ordinal);
-            foreach (var encounter in tables.TbEncounter.DataList)
+            foreach (var encounter in BattleEncounterPresets.All)
             {
                 var rules = BattleRulesPresets.Resolve(encounter.RulesId);
                 var actors = new List<ActorDefinition>();
                 var states = new List<ActorInitialState>();
                 var encounterIdentities = new Dictionary<int, BattleContentActorIdentity>();
-                foreach (var spawnId in encounter.Spawns)
+                foreach (var spawn in encounter.Spawns)
                 {
-                    var spawn = tables.TbSpawn.Get(spawnId);
                     var actor = tables.TbActor.Get(spawn.TemplateId);
                     actors.Add(new ActorDefinition(
-                        spawn.ActorId, actor.Name, (BattleTeam)spawn.Team, actor.MaxHp, actor.MaxEp,
+                        spawn.ActorId, actor.Name, spawn.Team, actor.MaxHp, actor.MaxEp,
                         actor.Attack, actor.MagicAttack, actor.Defense, actor.MagicDefense, actor.Speed,
                         actor.MovementMeters, actor.AttackRangeMeters, radius: actor.RadiusMeters,
-                        aiStrategy: (BattleAiStrategy)spawn.AiStrategy, abilities: new List<string>(actor.Abilities)
+                        aiStrategy: spawn.AiStrategy, abilities: new List<string>(actor.Abilities)
                     ));
                     states.Add(new ActorInitialState(
                         spawn.ActorId, new BattlePoint(spawn.XMeters, spawn.ZMeters), spawn.Hp, spawn.Ep,
@@ -162,7 +161,7 @@ namespace ATFramework.Battle.Content
                 }
 
                 encounters.Add(encounter.Id, new BattleInitialSnapshot(
-                    definition, states, (BattleOpening)encounter.Opening, encounter.LeaderActorId, encounter.At,
+                    definition, states, encounter.Opening, encounter.LeaderActorId, encounter.At,
                     contentHash + "/" + encounter.Id
                 ));
                 identities.Add(encounter.Id, new ReadOnlyDictionary<int, BattleContentActorIdentity>(encounterIdentities));

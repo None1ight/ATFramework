@@ -16,8 +16,6 @@ public partial class Tables
     public TbActor TbActor {get; }
     public TbActorProfile TbActorProfile {get; }
     public TbAbility TbAbility {get; }
-    public TbSpawn TbSpawn {get; }
-    public TbEncounter TbEncounter {get; }
     public TbBuff TbBuff {get; }
     public TbRelic TbRelic {get; }
 
@@ -26,8 +24,6 @@ public partial class Tables
         TbActor = new TbActor(loader("tbactor"));
         TbActorProfile = new TbActorProfile(loader("tbactorprofile"));
         TbAbility = new TbAbility(loader("tbability"));
-        TbSpawn = new TbSpawn(loader("tbspawn"));
-        TbEncounter = new TbEncounter(loader("tbencounter"));
         TbBuff = new TbBuff(loader("tbbuff"));
         TbRelic = new TbRelic(loader("tbrelic"));
         ResolveRef();
@@ -38,8 +34,6 @@ public partial class Tables
         TbActor.ResolveRef(this);
         TbActorProfile.ResolveRef(this);
         TbAbility.ResolveRef(this);
-        TbSpawn.ResolveRef(this);
-        TbEncounter.ResolveRef(this);
         TbBuff.ResolveRef(this);
         TbRelic.ResolveRef(this);
     }

@@ -34,23 +34,6 @@
     "cell": "O13"
   },
   {
-    "id": "empty-template",
-    "stage": "Structure",
-    "code": "MissingReference",
-    "table": "Spawn",
-    "record": "demo.h02",
-    "field": "templateId",
-    "edits": [
-      [
-        "Spawn",
-        "demo.h02",
-        "templateId",
-        ""
-      ]
-    ],
-    "cell": "D6"
-  },
-  {
     "id": "unknown-effect",
     "stage": "Structure",
     "code": "UnknownBean",

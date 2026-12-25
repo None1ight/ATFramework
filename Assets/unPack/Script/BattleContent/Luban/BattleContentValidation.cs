@@ -64,64 +64,49 @@ namespace ATFramework.Battle.Content
                 Effects(ability.Effects, path, "effects");
             }
 
-            foreach (var spawn in _tables.TbSpawn.DataList)
-            {
-                var path = new RecordPath("Spawn", spawn.Id);
-                Reference(spawn.TemplateId, _tables.TbActor.DataMap, path, "templateId", "Actor");
-                Number(spawn.ActorId > 0, path, "actorId");
-                Require(Enum.IsDefined(typeof(Team), spawn.Team), "InvalidTeam", path, "team", "未知阵营");
-                Require(Enum.IsDefined(typeof(AiStrategy), spawn.AiStrategy), "InvalidAiStrategy", path, "aiStrategy", "未知 AI 策略");
-                Coordinate(spawn.XMeters, path, "xMeters");
-                Coordinate(spawn.ZMeters, path, "zMeters");
-                Coordinate(spawn.FacingX, path, "facingX");
-                Coordinate(spawn.FacingZ, path, "facingZ");
-                Number(spawn.FacingX != 0 || spawn.FacingZ != 0, path, "facingX");
-                Number(spawn.ReadyAt >= -1 && spawn.ReadyAt <= MaximumAt, path, "readyAt");
-                var actor = _tables.TbActor.GetOrDefault(spawn.TemplateId);
-                if (actor != null)
-                {
-                    Number(spawn.Hp >= 0 && spawn.Hp <= actor.MaxHp, path, "hp");
-                    Number(spawn.Ep >= 0 && spawn.Ep <= actor.MaxEp, path, "ep");
-                }
-            }
-
-            foreach (var encounter in _tables.TbEncounter.DataList)
+            foreach (var encounter in BattleEncounterPresets.All)
             {
                 var path = new RecordPath("Encounter", encounter.Id);
                 var hasRules = BattleRulesPresets.TryResolve(encounter.RulesId, out var rule);
                 Require(hasRules, "MissingReference", path, "rulesId", "未知战斗规则预设：" + encounter.RulesId);
-                References(encounter.Spawns, _tables.TbSpawn.DataMap, path, "spawns", "Spawn");
-                Require(Enum.IsDefined(typeof(Opening), encounter.Opening), "InvalidOpening", path, "opening", "未知开局策略");
                 At(encounter.At, path, "at");
                 Number(encounter.RunSeed >= 0, path, "runSeed");
                 Number(encounter.EncounterOrdinal >= 0, path, "encounterOrdinal");
                 var actorIds = new HashSet<int>();
-                var teams = new HashSet<Team>();
-                foreach (var spawnId in encounter.Spawns)
+                var teams = new HashSet<BattleTeam>();
+                foreach (var spawn in encounter.Spawns)
                 {
-                    var spawn = _tables.TbSpawn.GetOrDefault(spawnId);
-                    if (spawn == null)
-                    {
-                        continue;
-                    }
-
-                    Require(actorIds.Add(spawn.ActorId), "DuplicateActorId", new RecordPath("Spawn", spawnId),
+                    var spawnPath = new RecordPath("Spawn", spawn.Id);
+                    Reference(spawn.TemplateId, _tables.TbActor.DataMap, spawnPath, "templateId", "Actor");
+                    Number(spawn.ActorId > 0, spawnPath, "actorId");
+                    Coordinate(spawn.XMeters, spawnPath, "xMeters");
+                    Coordinate(spawn.ZMeters, spawnPath, "zMeters");
+                    Coordinate(spawn.FacingX, spawnPath, "facingX");
+                    Coordinate(spawn.FacingZ, spawnPath, "facingZ");
+                    Number(spawn.FacingX != 0 || spawn.FacingZ != 0, spawnPath, "facingX");
+                    Number(spawn.ReadyAt >= -1 && spawn.ReadyAt <= MaximumAt, spawnPath, "readyAt");
+                    Require(actorIds.Add(spawn.ActorId), "DuplicateActorId", spawnPath,
                         "actorId", "同遭遇的 ActorId 必须唯一");
                     teams.Add(spawn.Team);
                     Require(spawn.ReadyAt == -1 || spawn.ReadyAt >= encounter.At,
-                        "InvalidAt", new RecordPath("Spawn", spawnId), "readyAt", "绝对就绪 AT 不能早于遭遇 AT");
-                    Require(encounter.Opening != Opening.FixedFixture || spawn.ReadyAt >= 0,
-                        "MissingReadyAt", new RecordPath("Spawn", spawnId), "readyAt", "固定局面必须指定绝对就绪 AT");
+                        "InvalidAt", spawnPath, "readyAt", "绝对就绪 AT 不能早于遭遇 AT");
+                    Require(encounter.Opening != BattleOpening.FixedFixture || spawn.ReadyAt >= 0,
+                        "MissingReadyAt", spawnPath, "readyAt", "固定局面必须指定绝对就绪 AT");
                     var actor = _tables.TbActor.GetOrDefault(spawn.TemplateId);
-                    if (actor != null && rule != null)
+                    if (actor != null)
                     {
-                        var movementAt = Math.Ceiling(actor.MovementMeters * rule.MovementAtPerMetre);
-                        Require(Finite(movementAt) && movementAt < MaximumAt, "InvalidAt", new RecordPath("Actor", actor.Id),
-                            "movementMeters", "移动预算与 AT 每米的组合溢出");
+                        Number(spawn.Hp >= 0 && spawn.Hp <= actor.MaxHp, spawnPath, "hp");
+                        Number(spawn.Ep >= 0 && spawn.Ep <= actor.MaxEp, spawnPath, "ep");
+                        if (rule != null)
+                        {
+                            var movementAt = Math.Ceiling(actor.MovementMeters * rule.MovementAtPerMetre);
+                            Require(Finite(movementAt) && movementAt < MaximumAt, "InvalidAt", new RecordPath("Actor", actor.Id),
+                                "movementMeters", "移动预算与 AT 每米的组合溢出");
+                        }
                     }
                 }
 
-                Require(teams.Contains(Team.Player) && teams.Contains(Team.Enemy), "MissingTeam", path, "spawns", "必须包含双方角色");
+                Require(teams.Contains(BattleTeam.Player) && teams.Contains(BattleTeam.Enemy), "MissingTeam", path, "spawns", "必须包含双方角色");
                 Require(actorIds.Contains(encounter.LeaderActorId), "MissingLeader", path, "leaderActorId", "领队必须出场");
             }
 

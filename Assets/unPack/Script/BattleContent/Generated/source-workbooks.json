@@ -1,11 +1,9 @@
 {
   "Workbooks": {
-    "Ability技能配置表.xlsx": "9213a39f28fdf798113c57177a038275cccf4a65eb3a85961e08434d02218b04",
-    "ActorProfile角色档案配置表.xlsx": "f21131ffe0b55fc38c2025b18b16a8a9c113b115353769dd37ced40bff4eba20",
-    "Actor角色配置表.xlsx": "1fe429ed15ffb1a47766737a32fb3a6b5acab19b2d122ced83e0e9e533ebb7ec",
-    "Buff配置表.xlsx": "85466b3bff6d861f1aee0624a2a2e85c6084fab8737eea0cf61352ff744ae229",
-    "Encounter战斗遭遇配置表.xlsx": "180209970871538fab9d508de61a1ce7a4c09549b5939bf539c62dc3a5568676",
-    "Relic遗物配置表.xlsx": "199b01d9ba9d8856e8803e4aca5e49426ed3a1928a680fa68fea2d45ee75bfb9",
-    "Spawn出场配置表.xlsx": "24b086132eadb6301b746a550caf94f52f829971f17e4cf8c7346205978cd7fd"
+    "Ability技能配置表.xlsx": "3b220d6f4c354873f7af6100d6d5cf82c7bd5263fe2c70850c797fdc30720e01",
+    "ActorProfile角色档案配置表.xlsx": "f98937a16d117a9f10e4b026abd7ae1595e56eddd3008fe6a59408d3835b01df",
+    "Actor角色配置表.xlsx": "4238ead260fdd4f4cb26befbe5fe290f6482f5635a10e01727dd15cc87dfeb2a",
+    "Buff配置表.xlsx": "dcfe54f573de96dd6b41695e219a54e56ac7698ee87c25343a210ffaedba74cc",
+    "Relic遗物配置表.xlsx": "c4fa738f5c91842c084c3facf340f89730df97cb0adf82da16bedba2c7dea2d0"
   }
 }
