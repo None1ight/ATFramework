@@ -18,6 +18,16 @@ public sealed partial class ActorRecord : Luban.BeanBase
     {
         Id = _buf.ReadString();
         Name = _buf.ReadString();
+        Kind = (ActorKind)_buf.ReadInt();
+        Faction = (ActorFaction)_buf.ReadInt();
+        DefaultControl = (ActorControlMode)_buf.ReadInt();
+        Movement = _buf.ReadBool();
+        Combat = _buf.ReadBool();
+        Interaction = _buf.ReadBool();
+        PresentationId = _buf.ReadString();
+        AiStrategy = (AiStrategy)_buf.ReadInt();
+        WalkSpeedMetersPerSecond = _buf.ReadDouble();
+        InteractionKey = _buf.ReadString();
         MaxHp = _buf.ReadInt();
         MaxEp = _buf.ReadInt();
         Attack = _buf.ReadInt();
@@ -29,7 +39,6 @@ public sealed partial class ActorRecord : Luban.BeanBase
         AttackRangeMeters = _buf.ReadDouble();
         RadiusMeters = _buf.ReadDouble();
         {int n0 = _buf.ReadSize(); Abilities = new System.Collections.Generic.List<string>(n0);for(var i0 = 0 ; i0 < n0 ; i0++) { string _e0;  _e0 = _buf.ReadString(); Abilities.Add(_e0);}}
-        PresentationId = _buf.ReadString();
     }
 
     public static ActorRecord DeserializeActorRecord(ByteBuf _buf)
@@ -38,13 +47,53 @@ public sealed partial class ActorRecord : Luban.BeanBase
     }
 
     /// <summary>
-    /// 战斗模板ID
+    /// 角色ID
     /// </summary>
     public readonly string Id;
     /// <summary>
-    /// 战斗名称
+    /// 显示名称
     /// </summary>
     public readonly string Name;
+    /// <summary>
+    /// 角色类别
+    /// </summary>
+    public readonly ActorKind Kind;
+    /// <summary>
+    /// 所属阵营
+    /// </summary>
+    public readonly ActorFaction Faction;
+    /// <summary>
+    /// 默认控制
+    /// </summary>
+    public readonly ActorControlMode DefaultControl;
+    /// <summary>
+    /// 允许移动
+    /// </summary>
+    public readonly bool Movement;
+    /// <summary>
+    /// 参与战斗
+    /// </summary>
+    public readonly bool Combat;
+    /// <summary>
+    /// 允许交互
+    /// </summary>
+    public readonly bool Interaction;
+    /// <summary>
+    /// 表现资源ID
+    /// </summary>
+    public readonly string PresentationId;
+    /// <summary>
+    /// AI策略
+    /// </summary>
+    public readonly AiStrategy AiStrategy;
+    /// <summary>
+    /// 探索移速(m/s)
+    /// </summary>
+    public readonly double WalkSpeedMetersPerSecond;
+    /// <summary>
+    /// 交互内容键
+    /// </summary>
+    public readonly string InteractionKey;
     /// <summary>
     /// 生命上限
     /// </summary>
@@ -90,10 +139,6 @@ public sealed partial class ActorRecord : Luban.BeanBase
     /// </summary>
     public readonly System.Collections.Generic.List<string> Abilities;
     public System.Collections.Generic.List<AbilityRecord> Abilities_Ref;
-    /// <summary>
-    /// 表现资源ID
-    /// </summary>
-    public readonly string PresentationId;
    
     public const int __ID__ = -1605460346;
     public override int GetTypeId() => __ID__;
@@ -110,6 +155,16 @@ public sealed partial class ActorRecord : Luban.BeanBase
         return "{ "
         + "id:" + Id + ","
         + "name:" + Name + ","
+        + "kind:" + Kind + ","
+        + "faction:" + Faction + ","
+        + "defaultControl:" + DefaultControl + ","
+        + "movement:" + Movement + ","
+        + "combat:" + Combat + ","
+        + "interaction:" + Interaction + ","
+        + "presentationId:" + PresentationId + ","
+        + "aiStrategy:" + AiStrategy + ","
+        + "walkSpeedMetersPerSecond:" + WalkSpeedMetersPerSecond + ","
+        + "interactionKey:" + InteractionKey + ","
         + "maxHp:" + MaxHp + ","
         + "maxEp:" + MaxEp + ","
         + "attack:" + Attack + ","
@@ -121,7 +176,6 @@ public sealed partial class ActorRecord : Luban.BeanBase
         + "attackRangeMeters:" + AttackRangeMeters + ","
         + "radiusMeters:" + RadiusMeters + ","
         + "abilities:" + Luban.StringUtil.CollectionToString(Abilities) + ","
-        + "presentationId:" + PresentationId + ","
         + "}";
     }
 }

@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
-"""Actor 工作台的工作簿桥接器；唯一数值源仍为 Content/Battle/Data 的 Excel。"""
+"""Actor 工作台的工作簿桥接器；唯一权威源为 Content/Battle/Data/Actor角色配置表.xlsx。"""
 
 import argparse
-import ctypes
-import errno
 import hashlib
 import io
 import json
@@ -24,10 +22,34 @@ import platform_fs
 ROOT = Path(__file__).resolve().parents[2]
 SHEET_NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 NS = {"s": SHEET_NS}
+ACTOR_WORKBOOK_NAME = "Actor角色配置表.xlsx"
+ACTOR_WORKBOOK_REL = "Data/" + ACTOR_WORKBOOK_NAME
+PROFILE_SHEET_FIELDS = (
+    "id", "name", "kind", "faction", "defaultControl", "movement", "combat", "interaction",
+    "presentationId", "aiStrategy", "walkSpeedMetersPerSecond", "interactionKey",
+)
+COMBAT_SHEET_FIELDS = (
+    "maxHp", "maxEp", "attack", "magicAttack", "defense", "magicDefense", "speed",
+    "movementMeters", "attackRangeMeters", "radiusMeters", "abilities",
+)
+ALL_SHEET_FIELDS = PROFILE_SHEET_FIELDS + COMBAT_SHEET_FIELDS
 PROFILE_FIELDS = (
     "id", "name", "kind", "faction", "defaultControl", "movement", "combat", "interaction",
     "presentationId", "battleTemplateId", "aiStrategy", "walkSpeedMetersPerSecond", "interactionKey",
 )
+DEFAULT_NON_COMBAT_VALUES = {
+    "maxHp": "0",
+    "maxEp": "0",
+    "attack": "0",
+    "magicAttack": "0",
+    "defense": "0",
+    "magicDefense": "0",
+    "speed": "0",
+    "movementMeters": "0",
+    "attackRangeMeters": "0",
+    "radiusMeters": "0",
+    "abilities": "",
+}
 BOOLEAN_FIELDS = {"movement", "combat", "interaction"}
 ENUM_FIELDS = {
     "kind": ("Character", "Npc", "Enemy", "Boss"),
@@ -43,8 +65,8 @@ class AuthoringFailure(ValueError):
         super().__init__(message)
         self.recovery_paths = list(recovery_paths or [])
         self.diagnostic = {
-            "Code": code, "Message": message, "Table": "ActorProfile", "RecordId": record,
-            "FieldPath": field, "Workbook": "Data/ActorProfile角色档案配置表.xlsx", "Worksheet": "ActorProfile",
+            "Code": code, "Message": message, "Table": "Actor", "RecordId": record,
+            "FieldPath": field, "Workbook": ACTOR_WORKBOOK_REL, "Worksheet": "Actor",
         }
 
 
@@ -59,7 +81,11 @@ def column_name(index):
 def table_records(path):
     unused_sheet, rows = battle_export.read_sheet(path)
     headers = next(row for row in rows if row.get(1, ("", ""))[1] == "##var")
-    fields = {column: text for column, (unused_address, text) in headers.items() if column > 1 and text}
+    columns = [(column, text) for column, (unused_address, text) in headers.items() if column > 1 and text]
+    field_names = [field for unused_column, field in columns]
+    if len(field_names) != len(ALL_SHEET_FIELDS) or set(field_names) != set(ALL_SHEET_FIELDS):
+        raise AuthoringFailure("InvalidFields", "Actor 的 ##var 必须完整且不重复地列出当前字段")
+    fields = dict(columns)
     id_column = next(column for column, field in fields.items() if field == "id")
     records = []
     for row in rows:
@@ -74,7 +100,7 @@ def source_state(input_root):
     inputs.update({"schema/" + key: value for key, value in battle_export.files_digest(input_root / "Schemas").items()})
     inputs["luban.conf"] = battle_export.digest(input_root / "luban.conf")
     revision = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
-    return revision, inputs["data/ActorProfile角色档案配置表.xlsx"]
+    return revision, inputs["data/" + ACTOR_WORKBOOK_NAME]
 
 
 def source_revision(input_root):
@@ -82,29 +108,42 @@ def source_revision(input_root):
 
 
 def read_profiles(source):
-    profiles = table_records(source)
-    for profile in profiles:
-        for field in BOOLEAN_FIELDS:
-            token = profile[field].lower()
-            if token not in ("true", "false", "1", "0"):
-                raise AuthoringFailure("InvalidBoolean", "布尔值必须是 true/false", profile["id"], field)
-            profile[field] = token in ("true", "1")
-        profile["walkSpeedMetersPerSecond"] = float(profile["walkSpeedMetersPerSecond"])
+    rows = table_records(source)
+    profiles = []
+    for raw in rows:
+        profile = {}
+        for field in PROFILE_SHEET_FIELDS:
+            value = raw[field]
+            if field in BOOLEAN_FIELDS:
+                token = value.lower()
+                if token not in ("true", "false", "1", "0"):
+                    raise AuthoringFailure("InvalidBoolean", "布尔值必须是 true/false", raw["id"], field)
+                profile[field] = token in ("true", "1")
+            elif field == "walkSpeedMetersPerSecond":
+                profile[field] = float(value)
+            else:
+                profile[field] = value
+        profile["battleTemplateId"] = profile["id"] if profile["combat"] else ""
+        profiles.append(profile)
     return profiles
 
 
 def snapshot(input_root, message="已读取角色配置源"):
     # 前后摘要一致才返回快照，避免外部 Excel 正在保存时混合两批依赖。
     before = source_revision(input_root)
-    profiles = read_profiles(input_root / "Data/ActorProfile角色档案配置表.xlsx")
-    battle_templates = table_records(input_root / "Data/Actor角色配置表.xlsx")
+    actor_path = input_root / ACTOR_WORKBOOK_REL
+    profiles = read_profiles(actor_path)
+    battle_templates = [
+        {"id": row["id"], "name": row["name"], "presentationId": row["presentationId"]}
+        for row in profiles if row["combat"]
+    ]
     after = source_revision(input_root)
     if before != after:
         raise AuthoringFailure("SourceChanged", "读取期间配置源变化，请重新读取")
     return {
         "success": True, "message": message, "revision": after, "profiles": profiles,
         "battleTemplates": battle_templates,
-        "presentations": sorted({record["presentationId"] for record in profiles + battle_templates}),
+        "presentations": sorted({record["presentationId"] for record in profiles}),
         "diagnostics": [],
     }
 
@@ -115,7 +154,7 @@ def validate_profiles(profiles, battle_ids):
     known = set()
     for record in profiles:
         if not isinstance(record, dict) or set(record) != set(PROFILE_FIELDS):
-            raise AuthoringFailure("InvalidFields", "ActorProfile 字段与当前 schema 不一致")
+            raise AuthoringFailure("InvalidFields", "Actor 协议字段与当前 schema 不一致")
         identity = record["id"]
         for field in PROFILE_FIELDS:
             value = record[field]
@@ -168,14 +207,34 @@ def first_sheet_member(archive):
     return target.lstrip("/") if target.startswith("/") else "xl/" + target
 
 
+def resolve_combat_columns(profile, existing_by_id):
+    """在写回统一 Actor 表时无损保留既有战斗数值列；新增战斗行从指定模板复制战斗列。"""
+    if not profile["combat"]:
+        return dict(DEFAULT_NON_COMBAT_VALUES)
+    template_id = profile.get("battleTemplateId", "")
+    own = existing_by_id.get(profile["id"])
+    source_row = None
+    if template_id and template_id in existing_by_id:
+        source_row = existing_by_id[template_id]
+    elif own is not None:
+        source_row = own
+    if source_row is None:
+        raise AuthoringFailure("MissingReference", "战斗模板不存在", profile["id"], "battleTemplateId")
+    return {field: source_row.get(field, DEFAULT_NON_COMBAT_VALUES[field]) for field in COMBAT_SHEET_FIELDS}
+
+
 def write_profiles(source, destination, profiles):
-    """只替换 ActorProfile 首表的数据块；保留其他 ZIP 成员、全部 ## 表头行和首条记录的单元格样式。"""
-    unused_sheet, rows = battle_export.read_sheet(source)
+    """只替换 Actor 首表的数据块；保留其他 ZIP 成员、全部 ## 表头行、既有战斗数值列与单元格样式。"""
+    raw_bytes = source.read() if hasattr(source, "read") else Path(source).read_bytes()
+    existing_rows = table_records(io.BytesIO(raw_bytes))
+    existing_by_id = {row["id"]: row for row in existing_rows}
+
+    unused_sheet, rows = battle_export.read_sheet(io.BytesIO(raw_bytes))
     headers = next(row for row in rows if row.get(1, ("", ""))[1] == "##var")
     columns = [(column, text) for column, (unused_address, text) in headers.items() if column > 1 and text]
     fields = [field for unused_column, field in columns]
-    if len(fields) != len(PROFILE_FIELDS) or set(fields) != set(PROFILE_FIELDS):
-        raise AuthoringFailure("InvalidFields", "ActorProfile 的 ##var 必须完整且不重复地列出当前字段")
+    if len(fields) != len(ALL_SHEET_FIELDS) or set(fields) != set(ALL_SHEET_FIELDS):
+        raise AuthoringFailure("InvalidFields", "Actor 的 ##var 必须完整且不重复地列出当前字段")
     header_row_count = 0
     for row in rows:
         if row.get(1, ("", ""))[1].startswith("##"):
@@ -183,7 +242,7 @@ def write_profiles(source, destination, profiles):
         else:
             break
     header_row_count = max(header_row_count, 3)
-    with zipfile.ZipFile(source) as original:
+    with zipfile.ZipFile(io.BytesIO(raw_bytes)) as original:
         member = first_sheet_member(original)
         sheet = ET.fromstring(original.read(member))
         data = sheet.find("s:sheetData", NS)
@@ -202,6 +261,8 @@ def write_profiles(source, destination, profiles):
                 styles.setdefault(column, cell.attrib.get("s"))
             data.remove(row)
         for row_number, profile in enumerate(profiles, header_row_count + 1):
+            merged = {field: profile[field] for field in PROFILE_SHEET_FIELDS}
+            merged.update(resolve_combat_columns(profile, existing_by_id))
             row_attrs = {"r": str(row_number)}
             if data_row_height is not None:
                 row_attrs["ht"] = data_row_height
@@ -209,7 +270,7 @@ def write_profiles(source, destination, profiles):
             row = ET.SubElement(data, "{" + SHEET_NS + "}row", row_attrs)
             inline_cell(row, 1, row_number, "", styles.get(1))
             for column, field in sorted(columns):
-                inline_cell(row, column, row_number, profile[field], styles.get(column))
+                inline_cell(row, column, row_number, merged[field], styles.get(column))
         dimension = sheet.find("s:dimension", NS)
         if dimension is not None:
             dimension.attrib["ref"] = "A1:" + column_name(max(column for column, unused_field in columns)) + str(max(header_row_count, len(profiles) + header_row_count))
@@ -226,9 +287,12 @@ def verify_roundtrip(candidate, profiles):
     for expected, actual in zip(profiles, reread):
         if set(actual) != set(expected):
             raise AuthoringFailure("WriteVerification", "工作簿往返字段集合不一致，旧文件保留", expected["id"])
-        for field in PROFILE_FIELDS:
+        for field in PROFILE_SHEET_FIELDS:
             if actual[field] != expected[field]:
                 raise AuthoringFailure("WriteVerification", "工作簿往返字段值不一致，旧文件保留", expected["id"], field)
+        expected_bt = expected["id"] if expected["combat"] else ""
+        if actual["battleTemplateId"] != expected_bt:
+            raise AuthoringFailure("WriteVerification", "工作簿往返战斗模板衍生值不一致，旧文件保留", expected["id"], "battleTemplateId")
 
 
 def atomic_exchange(candidate, source):
@@ -243,9 +307,10 @@ def save(input_root, request):
     if not isinstance(request, dict) or request.get("revision") != revision:
         raise AuthoringFailure("SourceConflict", "Excel 或 schema 已被外部修改，请重新读取并合并草稿后保存")
     profiles = request.get("profiles")
-    battle_ids = {record["id"] for record in table_records(input_root / "Data/Actor角色配置表.xlsx")}
+    source = input_root / ACTOR_WORKBOOK_REL
+    existing_profiles = read_profiles(source)
+    battle_ids = {record["id"] for record in existing_profiles if record["combat"]}
     validate_profiles(profiles, battle_ids)
-    source = input_root / "Data/ActorProfile角色档案配置表.xlsx"
     original = source.read_bytes()
     if hashlib.sha256(original).hexdigest() != expected_digest:
         raise AuthoringFailure("SourceConflict", "读取期间工作簿变化，旧文件保留")
@@ -305,31 +370,6 @@ def run_export(input_root, output_root, publish):
             "log": result.stdout[-16000:],
         })
         return response
-
-
-def create_seed_workbook(destination, schema_path, profiles):
-    """仅用于首次建立新表，不覆盖已有设计师工作簿。"""
-    schema = ET.parse(schema_path).getroot()
-    fields = schema.find("bean[@name='ActorProfileRecord']").findall("var")
-    worksheet = ET.Element("{" + SHEET_NS + "}worksheet")
-    views = ET.SubElement(worksheet, "{" + SHEET_NS + "}sheetViews")
-    view = ET.SubElement(views, "{" + SHEET_NS + "}sheetView", {"workbookViewId": "0"})
-    ET.SubElement(view, "{" + SHEET_NS + "}pane", {"ySplit": "3", "topLeftCell": "B4", "state": "frozen"})
-    data = ET.SubElement(worksheet, "{" + SHEET_NS + "}sheetData")
-    matrix = [["##var"] + [field.attrib["name"] for field in fields],
-              ["##type"] + [field.attrib["type"] for field in fields],
-              ["##desc"] + [field.attrib["name"] for field in fields]]
-    matrix += [[""] + [profile[field] for field in PROFILE_FIELDS] for profile in profiles]
-    for row_number, values in enumerate(matrix, 1):
-        row = ET.SubElement(data, "{" + SHEET_NS + "}row", {"r": str(row_number)})
-        for column, value in enumerate(values, 1):
-            inline_cell(row, column, row_number, value)
-    with zipfile.ZipFile(destination, "x", zipfile.ZIP_DEFLATED) as output:
-        output.writestr("[Content_Types].xml", '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>')
-        output.writestr("_rels/.rels", '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>')
-        output.writestr("xl/workbook.xml", '<workbook xmlns="' + SHEET_NS + '" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="ActorProfile" sheetId="1" r:id="rId1"/></sheets></workbook>')
-        output.writestr("xl/_rels/workbook.xml.rels", '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>')
-        output.writestr("xl/worksheets/sheet1.xml", ET.tostring(worksheet, encoding="utf-8", xml_declaration=True))
 
 
 def main():

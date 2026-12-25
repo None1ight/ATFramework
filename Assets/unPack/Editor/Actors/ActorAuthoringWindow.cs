@@ -13,7 +13,7 @@ namespace ATFramework.Editor.Actors
     /// </summary>
     public sealed partial class ActorAuthoringWindow : EditorWindow
     {
-        private const string ProfileWorkbook = "Content/Battle/Data/ActorProfile角色档案配置表.xlsx";
+        private const string ProfileWorkbook = "Content/Battle/Data/Actor角色配置表.xlsx";
         private const string BattleWorkbook = "Content/Battle/Data/Actor角色配置表.xlsx";
 
         // 角色工作簿草稿和保存基线，随窗口序列化保留。
@@ -160,7 +160,7 @@ namespace ATFramework.Editor.Actors
             hasUnsavedChanges = HasDrafts || ActorAuthoringBridge.IsBusy;
             saveChangesMessage = ActorAuthoringBridge.IsBusy
                 ? "Actor 后台作业仍在运行，请等待结果后再关闭窗口。"
-                : "存在未保存的 Actor 配置或表现绑定。保存会分别写入 ActorProfile角色档案配置表.xlsx 与表现目录；不会自动导出。";
+                : "存在未保存的 Actor 配置或表现绑定。保存会分别写入 Actor角色配置表.xlsx 与表现目录；不会自动导出。";
         }
 
         /// <summary>

@@ -48,10 +48,10 @@ LEFT_ALIGN_FIELDS = {
     "blockedByTags", "dependencies", "extraParams",
 }
 
-# 全部 11 张表的完整中文列标题（供 ## 行与 C# XML 注释共用）
+# 全部 4 张核心数值表的完整中文列标题（供 ## 行与 C# XML 注释共用）
 FIELD_ZH = {
-    "ActorProfile": {
-        "id": "角色档案ID",
+    "Actor": {
+        "id": "角色ID",
         "name": "显示名称",
         "kind": "角色类别",
         "faction": "所属阵营",
@@ -60,14 +60,9 @@ FIELD_ZH = {
         "combat": "参与战斗",
         "interaction": "允许交互",
         "presentationId": "表现资源ID",
-        "battleTemplateId": "战斗模板ID",
         "aiStrategy": "AI策略",
         "walkSpeedMetersPerSecond": "探索移速(m/s)",
         "interactionKey": "交互内容键",
-    },
-    "Actor": {
-        "id": "战斗模板ID",
-        "name": "战斗名称",
         "maxHp": "生命上限",
         "maxEp": "能量上限",
         "attack": "物理攻击",
@@ -79,7 +74,6 @@ FIELD_ZH = {
         "attackRangeMeters": "攻击射程(m)",
         "radiusMeters": "占位半径(m)",
         "abilities": "已授予技能列表",
-        "presentationId": "表现资源ID",
     },
     "Ability": {
         "id": "技能ID",

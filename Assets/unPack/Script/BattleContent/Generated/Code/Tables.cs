@@ -14,7 +14,6 @@ namespace ATFramework.Battle.Content.Generated
 public partial class Tables
 {
     public TbActor TbActor {get; }
-    public TbActorProfile TbActorProfile {get; }
     public TbAbility TbAbility {get; }
     public TbBuff TbBuff {get; }
     public TbRelic TbRelic {get; }
@@ -22,7 +21,6 @@ public partial class Tables
     public Tables(System.Func<string, ByteBuf> loader)
     {
         TbActor = new TbActor(loader("tbactor"));
-        TbActorProfile = new TbActorProfile(loader("tbactorprofile"));
         TbAbility = new TbAbility(loader("tbability"));
         TbBuff = new TbBuff(loader("tbbuff"));
         TbRelic = new TbRelic(loader("tbrelic"));
@@ -32,7 +30,6 @@ public partial class Tables
     private void ResolveRef()
     {
         TbActor.ResolveRef(this);
-        TbActorProfile.ResolveRef(this);
         TbAbility.ResolveRef(this);
         TbBuff.ResolveRef(this);
         TbRelic.ResolveRef(this);

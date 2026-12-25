@@ -152,7 +152,7 @@ namespace ATFramework.Editor.Actors
         {
             if (!IsLoaded)
             {
-                throw new InvalidOperationException("尚未读取 ActorProfile角色档案配置表.xlsx。");
+                throw new InvalidOperationException("尚未读取 Actor角色配置表.xlsx。");
             }
 
             return JsonUtility.ToJson(new ActorAuthoringSaveRequest

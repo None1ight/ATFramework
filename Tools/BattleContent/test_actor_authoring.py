@@ -41,7 +41,7 @@ class ActorAuthoringTests(unittest.TestCase):
         return exit_code, json.loads(output.getvalue())
 
     def rewrite_sheet(self, transform):
-        source = self.input / "Data/ActorProfile角色档案配置表.xlsx"
+        source = self.input / bridge.ACTOR_WORKBOOK_REL
         with zipfile.ZipFile(source) as workbook:
             member = bridge.first_sheet_member(workbook)
             sheet = ET.fromstring(workbook.read(member))
@@ -59,7 +59,7 @@ class ActorAuthoringTests(unittest.TestCase):
                 for cell in row:
                     address = cell.attrib["r"]
                     column = bridge.battle_export.cell_column(address)
-                    column = {2: 20, 3: 10, 10: 3}.get(column, column)
+                    column = {2: 30, 3: 28, 10: 3}.get(column, column)
                     row_number = "".join(char for char in address if char.isdigit())
                     cell.attrib["r"] = bridge.column_name(column) + row_number
                 row[:] = sorted(row, key=lambda cell: bridge.battle_export.cell_column(cell.attrib["r"]))
@@ -71,9 +71,9 @@ class ActorAuthoringTests(unittest.TestCase):
         request["profiles"][0].update(name="按表头保存", presentationId="H02", walkSpeedMetersPerSecond=2.125)
         after = bridge.save(self.input, request)
         self.assertEqual(request["profiles"], after["profiles"])
-        unused_sheet, rows = bridge.battle_export.read_sheet(self.input / "Data/ActorProfile角色档案配置表.xlsx")
-        self.assertEqual("id", rows[0][20][1])
-        self.assertEqual("name", rows[0][10][1])
+        unused_sheet, rows = bridge.battle_export.read_sheet(self.input / bridge.ACTOR_WORKBOOK_REL)
+        self.assertEqual("id", rows[0][30][1])
+        self.assertEqual("name", rows[0][28][1])
         self.assertEqual("presentationId", rows[0][3][1])
 
     def test_invalid_var_header_preserves_original(self):
@@ -82,7 +82,7 @@ class ActorAuthoringTests(unittest.TestCase):
             headers[2].find("s:is/s:t", bridge.NS).text = "id"
 
         self.rewrite_sheet(duplicate_field)
-        source = self.input / "Data/ActorProfile角色档案配置表.xlsx"
+        source = self.input / bridge.ACTOR_WORKBOOK_REL
         before = source.read_bytes()
         request = self.request()
         request["revision"] = bridge.source_revision(self.input)
@@ -93,10 +93,10 @@ class ActorAuthoringTests(unittest.TestCase):
         self.assertEqual([], list(self.root.glob(".actor-save-*")))
 
     def test_roundtrip_verifies_each_field_before_exchange(self):
-        source = self.input / "Data/ActorProfile角色档案配置表.xlsx"
+        source = self.input / bridge.ACTOR_WORKBOOK_REL
         before = source.read_bytes()
         original_writer = bridge.write_profiles
-        for field in bridge.PROFILE_FIELDS:
+        for field in bridge.PROFILE_SHEET_FIELDS:
             with self.subTest(field=field):
                 def corrupt(source_file, candidate, profiles):
                     changed = copy.deepcopy(profiles)
@@ -119,7 +119,7 @@ class ActorAuthoringTests(unittest.TestCase):
                 self.assertEqual([], list(self.root.glob(".actor-save-*")))
 
     def test_normal_save_retains_exact_displaced_bytes_and_reports_path(self):
-        source = self.input / "Data/ActorProfile角色档案配置表.xlsx"
+        source = self.input / bridge.ACTOR_WORKBOOK_REL
         before = source.read_bytes()
         request = self.request()
         request["profiles"][0]["name"] = "正常保存"
@@ -133,7 +133,7 @@ class ActorAuthoringTests(unittest.TestCase):
         self.assertFalse(displaced.is_relative_to(self.input))
 
     def test_external_replacement_after_final_check_returns_conflict_and_retains_bytes(self):
-        source = self.input / "Data/ActorProfile角色档案配置表.xlsx"
+        source = self.input / bridge.ACTOR_WORKBOOK_REL
         request = self.request()
         request["profiles"][0]["name"] = "工作台草稿"
         external_profiles = copy.deepcopy(self.original["profiles"])
@@ -158,7 +158,7 @@ class ActorAuthoringTests(unittest.TestCase):
         self.assertEqual(request["profiles"], bridge.read_profiles(source))
 
     def test_replacement_during_capture_cannot_change_expected_baseline(self):
-        source = self.input / "Data/ActorProfile角色档案配置表.xlsx"
+        source = self.input / bridge.ACTOR_WORKBOOK_REL
         external_profiles = copy.deepcopy(self.original["profiles"])
         external_profiles[0]["name"] = "捕获期间的外部保存"
         external = self.root / "external.xlsx"
@@ -181,7 +181,7 @@ class ActorAuthoringTests(unittest.TestCase):
         exchange.assert_not_called()
 
     def test_conflict_does_not_rollback_over_a_later_external_save(self):
-        source = self.input / "Data/ActorProfile角色档案配置表.xlsx"
+        source = self.input / bridge.ACTOR_WORKBOOK_REL
         external_profiles = copy.deepcopy(self.original["profiles"])
         external_profiles[0]["name"] = "交换前的外部保存"
         external = self.root / "external.xlsx"
@@ -207,7 +207,7 @@ class ActorAuthoringTests(unittest.TestCase):
         self.assertEqual(later_bytes, source.read_bytes())
 
     def test_exchange_failure_preserves_source_without_replace_fallback(self):
-        source = self.input / "Data/ActorProfile角色档案配置表.xlsx"
+        source = self.input / bridge.ACTOR_WORKBOOK_REL
         before = source.read_bytes()
         for error_number in (errno.ENOTSUP, errno.ENOSYS, errno.EINVAL, errno.EXDEV, errno.EACCES):
             with self.subTest(errno=error_number), \
@@ -221,7 +221,7 @@ class ActorAuthoringTests(unittest.TestCase):
                 replace.assert_not_called()
 
     def test_post_exchange_failure_preserves_displaced_and_reports_paths(self):
-        source = self.input / "Data/ActorProfile角色档案配置表.xlsx"
+        source = self.input / bridge.ACTOR_WORKBOOK_REL
         before = source.read_bytes()
         for failure in (OSError("读取暂时失败"), bridge.AuthoringFailure("SourceChanged", "依赖变化")):
             request = bridge.snapshot(self.input)
@@ -295,10 +295,10 @@ class ActorAuthoringTests(unittest.TestCase):
         self.assertEqual(duplicate, next(item for item in after["profiles"] if item["id"] == "npc.designer"))
         self.assertFalse(any(item["id"] == "boss.ruins" for item in after["profiles"]))
         changed = bridge.battle_export.files_digest(self.input / "Data")
-        self.assertEqual(["ActorProfile角色档案配置表.xlsx"], [name for name in before if before[name] != changed[name]])
+        self.assertEqual([bridge.ACTOR_WORKBOOK_NAME], [name for name in before if before[name] != changed[name]])
 
     def test_external_excel_change_rejects_stale_draft(self):
-        source = self.input / "Data/ActorProfile角色档案配置表.xlsx"
+        source = self.input / bridge.ACTOR_WORKBOOK_REL
         request = self.request()
         external = self.request()
         external["profiles"][0]["name"] = "外部修改"
@@ -310,7 +310,7 @@ class ActorAuthoringTests(unittest.TestCase):
         self.assertEqual(external_bytes, source.read_bytes())
 
     def test_dependency_change_also_invalidates_draft(self):
-        source = self.input / "Data/Actor角色配置表.xlsx"
+        source = self.input / "Data/Ability技能配置表.xlsx"
         with zipfile.ZipFile(source, "a") as workbook:
             workbook.writestr("actor-test-change.txt", "external")
         with self.assertRaises(bridge.AuthoringFailure) as error:
@@ -318,7 +318,7 @@ class ActorAuthoringTests(unittest.TestCase):
         self.assertEqual("SourceConflict", error.exception.diagnostic["Code"])
 
     def test_invalid_reference_and_nan_preserve_previous_source(self):
-        source = self.input / "Data/ActorProfile角色档案配置表.xlsx"
+        source = self.input / bridge.ACTOR_WORKBOOK_REL
         before = source.read_bytes()
         request = self.request()
         request["profiles"][0]["battleTemplateId"] = "missing"
@@ -332,7 +332,7 @@ class ActorAuthoringTests(unittest.TestCase):
         self.assertEqual(before, source.read_bytes())
 
     def test_non_sheet_zip_members_preserved(self):
-        source = self.input / "Data/ActorProfile角色档案配置表.xlsx"
+        source = self.input / bridge.ACTOR_WORKBOOK_REL
         with zipfile.ZipFile(source, "a") as workbook:
             workbook.writestr("customXml/author-note.xml", "<note>请保留设计说明</note>")
         snapshot = bridge.snapshot(self.input)
@@ -357,10 +357,12 @@ class ActorAuthoringTests(unittest.TestCase):
         output = self.root / "Published"
         exported = bridge.run_export(self.input, output, True)
         self.assertTrue(exported["success"], exported)
-        review = json.loads((output / "Review/tbactorprofile.json").read_text(encoding="utf-8"))
+        review = json.loads((output / "Review/tbactor.json").read_text(encoding="utf-8"))
         edited = next(item for item in review if item["id"] == "npc.villager")
         self.assertEqual("可视化编辑后的村民", edited["name"])
         self.assertEqual(2.75, edited["walkSpeedMetersPerSecond"])
+        hero = next(item for item in review if item["id"] == "hero.front")
+        self.assertEqual(160, hero["maxHp"])
         before = bridge.battle_export.files_digest(output)
         broken = self.input / "Schemas/battle.xml"
         broken.write_text("<invalid")

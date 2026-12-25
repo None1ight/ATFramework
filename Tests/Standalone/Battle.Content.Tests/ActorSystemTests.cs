@@ -143,7 +143,7 @@ internal static partial class ContentTests
         var registry = new ActorRegistry(content.Actors);
         var actor = registry.Spawn("hero.mage", 205);
         tables.TbActor.Get("hero.mage").Abilities.Clear();
-        tables.TbActorProfile.DataList.Clear();
+        tables.TbActor.DataList.Clear();
         var definition = content.CreateBattleActor(actor, 205, BattleTeam.Player);
         Require(definition.Abilities.Contains("vigor"), "冻结战斗能力不受生成表改动影响");
         Equal(6, content.Actors.Templates.Count, "冻结目录不与生成表共享容器");
@@ -205,8 +205,8 @@ internal static partial class ContentTests
 
     private static void ActorCoordinates(BattleFrozenContent content)
     {
-        var source = content.FindSource("ActorProfile", "npc.villager", "interactionKey");
-        Equal("Data/ActorProfile角色档案配置表.xlsx", source.Workbook, "工作簿来源");
+        var source = content.FindSource("Actor", "npc.villager", "interactionKey");
+        Equal("Data/Actor角色配置表.xlsx", source.Workbook, "工作簿来源");
         Require(source.Cell.Length > 0, "保留A1坐标");
     }
 }

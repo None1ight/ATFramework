@@ -5,13 +5,6 @@
   <enum name="ActorKind"><var name="Character" value="0"/><var name="Npc" value="1"/><var name="Enemy" value="2"/><var name="Boss" value="3"/></enum>
   <enum name="ActorFaction"><var name="Player" value="0"/><var name="Neutral" value="1"/><var name="Enemy" value="2"/></enum>
   <enum name="ActorControlMode"><var name="None" value="0"/><var name="Player" value="1"/><var name="Follow" value="2"/><var name="AI" value="3"/></enum>
-  <bean name="ActorProfileRecord">
-    <var name="id" type="string"/><var name="name" type="string"/>
-    <var name="kind" type="ActorKind"/><var name="faction" type="ActorFaction"/><var name="defaultControl" type="ActorControlMode"/>
-    <var name="movement" type="bool"/><var name="combat" type="bool"/><var name="interaction" type="bool"/>
-    <var name="presentationId" type="string"/><var name="battleTemplateId" type="string#(ref=TbActor?)"/>
-    <var name="aiStrategy" type="AiStrategy"/><var name="walkSpeedMetersPerSecond" type="double"/><var name="interactionKey" type="string"/>
-  </bean>
   <bean name="Effect" sep=","/>
   <bean name="PhysicalDamage" parent="Effect" sep=","/>
   <bean name="MagicDamage" parent="Effect" sep=","/>
@@ -27,11 +20,15 @@
   </bean>
   <bean name="ActorRecord">
     <var name="id" type="string"/><var name="name" type="string"/>
+    <var name="kind" type="ActorKind"/><var name="faction" type="ActorFaction"/><var name="defaultControl" type="ActorControlMode"/>
+    <var name="movement" type="bool"/><var name="combat" type="bool"/><var name="interaction" type="bool"/>
+    <var name="presentationId" type="string"/><var name="aiStrategy" type="AiStrategy"/>
+    <var name="walkSpeedMetersPerSecond" type="double"/><var name="interactionKey" type="string"/>
     <var name="maxHp" type="int"/><var name="maxEp" type="int"/>
     <var name="attack" type="int"/><var name="magicAttack" type="int"/>
     <var name="defense" type="int"/><var name="magicDefense" type="int"/><var name="speed" type="int"/>
     <var name="movementMeters" type="double"/><var name="attackRangeMeters" type="double"/><var name="radiusMeters" type="double"/>
-    <var name="abilities" type="(list#sep=,),string#(ref=TbAbility)"/><var name="presentationId" type="string"/>
+    <var name="abilities" type="(list#sep=,),string#(ref=TbAbility)"/>
   </bean>
   <bean name="AbilityRecord">
     <var name="id" type="string"/><var name="name" type="string"/><var name="targetKind" type="TargetKind"/>
@@ -64,7 +61,6 @@
     <var name="inlineMods" type="list,InlineModifier"/>
   </bean>
   <table name="TbActor" value="ActorRecord" input="Actor角色配置表.xlsx" mode="map" index="id"/>
-  <table name="TbActorProfile" value="ActorProfileRecord" input="ActorProfile角色档案配置表.xlsx" mode="map" index="id"/>
   <table name="TbAbility" value="AbilityRecord" input="Ability技能配置表.xlsx" mode="map" index="id"/>
   <table name="TbBuff" value="BuffRecord" input="Buff配置表.xlsx" mode="map" index="id"/>
   <table name="TbRelic" value="RelicRecord" input="Relic遗物配置表.xlsx" mode="map" index="id"/>

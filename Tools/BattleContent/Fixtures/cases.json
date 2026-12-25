@@ -14,7 +14,7 @@
         "attack,missing.ability"
       ]
     ],
-    "cell": "N6"
+    "cell": "X6"
   },
   {
     "id": "missing-buff",
@@ -99,7 +99,7 @@
         2147483648
       ]
     ],
-    "cell": "F5"
+    "cell": "P5"
   },
   {
     "id": "invalid-enum",

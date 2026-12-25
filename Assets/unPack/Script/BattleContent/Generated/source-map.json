@@ -4418,7 +4418,215 @@
       "Worksheet": "Ability"
     },
     {
-      "Cell": "N7",
+      "Cell": "X10",
+      "FieldPath": "abilities",
+      "RecordId": "boss.ruins",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "X10",
+      "FieldPath": "abilities[0]",
+      "RecordId": "boss.ruins",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "X10",
+      "FieldPath": "abilities[1]",
+      "RecordId": "boss.ruins",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "X10",
+      "FieldPath": "abilities[2]",
+      "RecordId": "boss.ruins",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "K10",
+      "FieldPath": "aiStrategy",
+      "RecordId": "boss.ruins",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "P10",
+      "FieldPath": "attack",
+      "RecordId": "boss.ruins",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "V10",
+      "FieldPath": "attackRangeMeters",
+      "RecordId": "boss.ruins",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "H10",
+      "FieldPath": "combat",
+      "RecordId": "boss.ruins",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "F10",
+      "FieldPath": "defaultControl",
+      "RecordId": "boss.ruins",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "R10",
+      "FieldPath": "defense",
+      "RecordId": "boss.ruins",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "E10",
+      "FieldPath": "faction",
+      "RecordId": "boss.ruins",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "B10",
+      "FieldPath": "id",
+      "RecordId": "boss.ruins",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "I10",
+      "FieldPath": "interaction",
+      "RecordId": "boss.ruins",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "M10",
+      "FieldPath": "interactionKey",
+      "RecordId": "boss.ruins",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "D10",
+      "FieldPath": "kind",
+      "RecordId": "boss.ruins",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "Q10",
+      "FieldPath": "magicAttack",
+      "RecordId": "boss.ruins",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "S10",
+      "FieldPath": "magicDefense",
+      "RecordId": "boss.ruins",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "O10",
+      "FieldPath": "maxEp",
+      "RecordId": "boss.ruins",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "N10",
+      "FieldPath": "maxHp",
+      "RecordId": "boss.ruins",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "G10",
+      "FieldPath": "movement",
+      "RecordId": "boss.ruins",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "U10",
+      "FieldPath": "movementMeters",
+      "RecordId": "boss.ruins",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "C10",
+      "FieldPath": "name",
+      "RecordId": "boss.ruins",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "J10",
+      "FieldPath": "presentationId",
+      "RecordId": "boss.ruins",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "W10",
+      "FieldPath": "radiusMeters",
+      "RecordId": "boss.ruins",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "T10",
+      "FieldPath": "speed",
+      "RecordId": "boss.ruins",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "L10",
+      "FieldPath": "walkSpeedMetersPerSecond",
+      "RecordId": "boss.ruins",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "X7",
       "FieldPath": "abilities",
       "RecordId": "enemy.front",
       "Table": "Actor",
@@ -4426,7 +4634,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N7",
+      "Cell": "X7",
       "FieldPath": "abilities[0]",
       "RecordId": "enemy.front",
       "Table": "Actor",
@@ -4434,7 +4642,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N7",
+      "Cell": "X7",
       "FieldPath": "abilities[1]",
       "RecordId": "enemy.front",
       "Table": "Actor",
@@ -4442,7 +4650,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N7",
+      "Cell": "X7",
       "FieldPath": "abilities[2]",
       "RecordId": "enemy.front",
       "Table": "Actor",
@@ -4450,7 +4658,15 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "F7",
+      "Cell": "K7",
+      "FieldPath": "aiStrategy",
+      "RecordId": "enemy.front",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "P7",
       "FieldPath": "attack",
       "RecordId": "enemy.front",
       "Table": "Actor",
@@ -4458,7 +4674,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "L7",
+      "Cell": "V7",
       "FieldPath": "attackRangeMeters",
       "RecordId": "enemy.front",
       "Table": "Actor",
@@ -4467,7 +4683,31 @@
     },
     {
       "Cell": "H7",
+      "FieldPath": "combat",
+      "RecordId": "enemy.front",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "F7",
+      "FieldPath": "defaultControl",
+      "RecordId": "enemy.front",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "R7",
       "FieldPath": "defense",
+      "RecordId": "enemy.front",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "E7",
+      "FieldPath": "faction",
       "RecordId": "enemy.front",
       "Table": "Actor",
       "Workbook": "Data/Actor角色配置表.xlsx",
@@ -4482,24 +4722,16 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "G7",
-      "FieldPath": "magicAttack",
-      "RecordId": "enemy.front",
-      "Table": "Actor",
-      "Workbook": "Data/Actor角色配置表.xlsx",
-      "Worksheet": "Actor"
-    },
-    {
       "Cell": "I7",
-      "FieldPath": "magicDefense",
+      "FieldPath": "interaction",
       "RecordId": "enemy.front",
       "Table": "Actor",
       "Workbook": "Data/Actor角色配置表.xlsx",
       "Worksheet": "Actor"
     },
     {
-      "Cell": "E7",
-      "FieldPath": "maxEp",
+      "Cell": "M7",
+      "FieldPath": "interactionKey",
       "RecordId": "enemy.front",
       "Table": "Actor",
       "Workbook": "Data/Actor角色配置表.xlsx",
@@ -4507,23 +4739,23 @@
     },
     {
       "Cell": "D7",
-      "FieldPath": "maxHp",
+      "FieldPath": "kind",
       "RecordId": "enemy.front",
       "Table": "Actor",
       "Workbook": "Data/Actor角色配置表.xlsx",
       "Worksheet": "Actor"
     },
     {
-      "Cell": "K7",
-      "FieldPath": "movementMeters",
+      "Cell": "Q7",
+      "FieldPath": "magicAttack",
       "RecordId": "enemy.front",
       "Table": "Actor",
       "Workbook": "Data/Actor角色配置表.xlsx",
       "Worksheet": "Actor"
     },
     {
-      "Cell": "C7",
-      "FieldPath": "name",
+      "Cell": "S7",
+      "FieldPath": "magicDefense",
       "RecordId": "enemy.front",
       "Table": "Actor",
       "Workbook": "Data/Actor角色配置表.xlsx",
@@ -4531,15 +4763,39 @@
     },
     {
       "Cell": "O7",
-      "FieldPath": "presentationId",
+      "FieldPath": "maxEp",
       "RecordId": "enemy.front",
       "Table": "Actor",
       "Workbook": "Data/Actor角色配置表.xlsx",
       "Worksheet": "Actor"
     },
     {
-      "Cell": "M7",
-      "FieldPath": "radiusMeters",
+      "Cell": "N7",
+      "FieldPath": "maxHp",
+      "RecordId": "enemy.front",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "G7",
+      "FieldPath": "movement",
+      "RecordId": "enemy.front",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "U7",
+      "FieldPath": "movementMeters",
+      "RecordId": "enemy.front",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "C7",
+      "FieldPath": "name",
       "RecordId": "enemy.front",
       "Table": "Actor",
       "Workbook": "Data/Actor角色配置表.xlsx",
@@ -4547,6 +4803,22 @@
     },
     {
       "Cell": "J7",
+      "FieldPath": "presentationId",
+      "RecordId": "enemy.front",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "W7",
+      "FieldPath": "radiusMeters",
+      "RecordId": "enemy.front",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "T7",
       "FieldPath": "speed",
       "RecordId": "enemy.front",
       "Table": "Actor",
@@ -4554,7 +4826,15 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N8",
+      "Cell": "L7",
+      "FieldPath": "walkSpeedMetersPerSecond",
+      "RecordId": "enemy.front",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "X8",
       "FieldPath": "abilities",
       "RecordId": "enemy.ranged",
       "Table": "Actor",
@@ -4562,7 +4842,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N8",
+      "Cell": "X8",
       "FieldPath": "abilities[0]",
       "RecordId": "enemy.ranged",
       "Table": "Actor",
@@ -4570,7 +4850,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N8",
+      "Cell": "X8",
       "FieldPath": "abilities[1]",
       "RecordId": "enemy.ranged",
       "Table": "Actor",
@@ -4578,7 +4858,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N8",
+      "Cell": "X8",
       "FieldPath": "abilities[2]",
       "RecordId": "enemy.ranged",
       "Table": "Actor",
@@ -4586,7 +4866,15 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "F8",
+      "Cell": "K8",
+      "FieldPath": "aiStrategy",
+      "RecordId": "enemy.ranged",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "P8",
       "FieldPath": "attack",
       "RecordId": "enemy.ranged",
       "Table": "Actor",
@@ -4594,7 +4882,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "L8",
+      "Cell": "V8",
       "FieldPath": "attackRangeMeters",
       "RecordId": "enemy.ranged",
       "Table": "Actor",
@@ -4603,7 +4891,31 @@
     },
     {
       "Cell": "H8",
+      "FieldPath": "combat",
+      "RecordId": "enemy.ranged",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "F8",
+      "FieldPath": "defaultControl",
+      "RecordId": "enemy.ranged",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "R8",
       "FieldPath": "defense",
+      "RecordId": "enemy.ranged",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "E8",
+      "FieldPath": "faction",
       "RecordId": "enemy.ranged",
       "Table": "Actor",
       "Workbook": "Data/Actor角色配置表.xlsx",
@@ -4618,24 +4930,16 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "G8",
-      "FieldPath": "magicAttack",
-      "RecordId": "enemy.ranged",
-      "Table": "Actor",
-      "Workbook": "Data/Actor角色配置表.xlsx",
-      "Worksheet": "Actor"
-    },
-    {
       "Cell": "I8",
-      "FieldPath": "magicDefense",
+      "FieldPath": "interaction",
       "RecordId": "enemy.ranged",
       "Table": "Actor",
       "Workbook": "Data/Actor角色配置表.xlsx",
       "Worksheet": "Actor"
     },
     {
-      "Cell": "E8",
-      "FieldPath": "maxEp",
+      "Cell": "M8",
+      "FieldPath": "interactionKey",
       "RecordId": "enemy.ranged",
       "Table": "Actor",
       "Workbook": "Data/Actor角色配置表.xlsx",
@@ -4643,23 +4947,23 @@
     },
     {
       "Cell": "D8",
-      "FieldPath": "maxHp",
+      "FieldPath": "kind",
       "RecordId": "enemy.ranged",
       "Table": "Actor",
       "Workbook": "Data/Actor角色配置表.xlsx",
       "Worksheet": "Actor"
     },
     {
-      "Cell": "K8",
-      "FieldPath": "movementMeters",
+      "Cell": "Q8",
+      "FieldPath": "magicAttack",
       "RecordId": "enemy.ranged",
       "Table": "Actor",
       "Workbook": "Data/Actor角色配置表.xlsx",
       "Worksheet": "Actor"
     },
     {
-      "Cell": "C8",
-      "FieldPath": "name",
+      "Cell": "S8",
+      "FieldPath": "magicDefense",
       "RecordId": "enemy.ranged",
       "Table": "Actor",
       "Workbook": "Data/Actor角色配置表.xlsx",
@@ -4667,15 +4971,39 @@
     },
     {
       "Cell": "O8",
-      "FieldPath": "presentationId",
+      "FieldPath": "maxEp",
       "RecordId": "enemy.ranged",
       "Table": "Actor",
       "Workbook": "Data/Actor角色配置表.xlsx",
       "Worksheet": "Actor"
     },
     {
-      "Cell": "M8",
-      "FieldPath": "radiusMeters",
+      "Cell": "N8",
+      "FieldPath": "maxHp",
+      "RecordId": "enemy.ranged",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "G8",
+      "FieldPath": "movement",
+      "RecordId": "enemy.ranged",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "U8",
+      "FieldPath": "movementMeters",
+      "RecordId": "enemy.ranged",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "C8",
+      "FieldPath": "name",
       "RecordId": "enemy.ranged",
       "Table": "Actor",
       "Workbook": "Data/Actor角色配置表.xlsx",
@@ -4683,6 +5011,22 @@
     },
     {
       "Cell": "J8",
+      "FieldPath": "presentationId",
+      "RecordId": "enemy.ranged",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "W8",
+      "FieldPath": "radiusMeters",
+      "RecordId": "enemy.ranged",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "T8",
       "FieldPath": "speed",
       "RecordId": "enemy.ranged",
       "Table": "Actor",
@@ -4690,7 +5034,15 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N5",
+      "Cell": "L8",
+      "FieldPath": "walkSpeedMetersPerSecond",
+      "RecordId": "enemy.ranged",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "X5",
       "FieldPath": "abilities",
       "RecordId": "hero.front",
       "Table": "Actor",
@@ -4698,7 +5050,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N5",
+      "Cell": "X5",
       "FieldPath": "abilities[0]",
       "RecordId": "hero.front",
       "Table": "Actor",
@@ -4706,7 +5058,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N5",
+      "Cell": "X5",
       "FieldPath": "abilities[1]",
       "RecordId": "hero.front",
       "Table": "Actor",
@@ -4714,7 +5066,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N5",
+      "Cell": "X5",
       "FieldPath": "abilities[2]",
       "RecordId": "hero.front",
       "Table": "Actor",
@@ -4722,7 +5074,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N5",
+      "Cell": "X5",
       "FieldPath": "abilities[3]",
       "RecordId": "hero.front",
       "Table": "Actor",
@@ -4730,7 +5082,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N5",
+      "Cell": "X5",
       "FieldPath": "abilities[4]",
       "RecordId": "hero.front",
       "Table": "Actor",
@@ -4738,7 +5090,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N5",
+      "Cell": "X5",
       "FieldPath": "abilities[5]",
       "RecordId": "hero.front",
       "Table": "Actor",
@@ -4746,7 +5098,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N5",
+      "Cell": "X5",
       "FieldPath": "abilities[6]",
       "RecordId": "hero.front",
       "Table": "Actor",
@@ -4754,7 +5106,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N5",
+      "Cell": "X5",
       "FieldPath": "abilities[7]",
       "RecordId": "hero.front",
       "Table": "Actor",
@@ -4762,7 +5114,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N5",
+      "Cell": "X5",
       "FieldPath": "abilities[8]",
       "RecordId": "hero.front",
       "Table": "Actor",
@@ -4770,7 +5122,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N5",
+      "Cell": "X5",
       "FieldPath": "abilities[9]",
       "RecordId": "hero.front",
       "Table": "Actor",
@@ -4778,7 +5130,15 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "F5",
+      "Cell": "K5",
+      "FieldPath": "aiStrategy",
+      "RecordId": "hero.front",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "P5",
       "FieldPath": "attack",
       "RecordId": "hero.front",
       "Table": "Actor",
@@ -4786,7 +5146,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "L5",
+      "Cell": "V5",
       "FieldPath": "attackRangeMeters",
       "RecordId": "hero.front",
       "Table": "Actor",
@@ -4795,7 +5155,31 @@
     },
     {
       "Cell": "H5",
+      "FieldPath": "combat",
+      "RecordId": "hero.front",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "F5",
+      "FieldPath": "defaultControl",
+      "RecordId": "hero.front",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "R5",
       "FieldPath": "defense",
+      "RecordId": "hero.front",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "E5",
+      "FieldPath": "faction",
       "RecordId": "hero.front",
       "Table": "Actor",
       "Workbook": "Data/Actor角色配置表.xlsx",
@@ -4810,24 +5194,16 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "G5",
-      "FieldPath": "magicAttack",
-      "RecordId": "hero.front",
-      "Table": "Actor",
-      "Workbook": "Data/Actor角色配置表.xlsx",
-      "Worksheet": "Actor"
-    },
-    {
       "Cell": "I5",
-      "FieldPath": "magicDefense",
+      "FieldPath": "interaction",
       "RecordId": "hero.front",
       "Table": "Actor",
       "Workbook": "Data/Actor角色配置表.xlsx",
       "Worksheet": "Actor"
     },
     {
-      "Cell": "E5",
-      "FieldPath": "maxEp",
+      "Cell": "M5",
+      "FieldPath": "interactionKey",
       "RecordId": "hero.front",
       "Table": "Actor",
       "Workbook": "Data/Actor角色配置表.xlsx",
@@ -4835,23 +5211,23 @@
     },
     {
       "Cell": "D5",
-      "FieldPath": "maxHp",
+      "FieldPath": "kind",
       "RecordId": "hero.front",
       "Table": "Actor",
       "Workbook": "Data/Actor角色配置表.xlsx",
       "Worksheet": "Actor"
     },
     {
-      "Cell": "K5",
-      "FieldPath": "movementMeters",
+      "Cell": "Q5",
+      "FieldPath": "magicAttack",
       "RecordId": "hero.front",
       "Table": "Actor",
       "Workbook": "Data/Actor角色配置表.xlsx",
       "Worksheet": "Actor"
     },
     {
-      "Cell": "C5",
-      "FieldPath": "name",
+      "Cell": "S5",
+      "FieldPath": "magicDefense",
       "RecordId": "hero.front",
       "Table": "Actor",
       "Workbook": "Data/Actor角色配置表.xlsx",
@@ -4859,15 +5235,39 @@
     },
     {
       "Cell": "O5",
-      "FieldPath": "presentationId",
+      "FieldPath": "maxEp",
       "RecordId": "hero.front",
       "Table": "Actor",
       "Workbook": "Data/Actor角色配置表.xlsx",
       "Worksheet": "Actor"
     },
     {
-      "Cell": "M5",
-      "FieldPath": "radiusMeters",
+      "Cell": "N5",
+      "FieldPath": "maxHp",
+      "RecordId": "hero.front",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "G5",
+      "FieldPath": "movement",
+      "RecordId": "hero.front",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "U5",
+      "FieldPath": "movementMeters",
+      "RecordId": "hero.front",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "C5",
+      "FieldPath": "name",
       "RecordId": "hero.front",
       "Table": "Actor",
       "Workbook": "Data/Actor角色配置表.xlsx",
@@ -4875,6 +5275,22 @@
     },
     {
       "Cell": "J5",
+      "FieldPath": "presentationId",
+      "RecordId": "hero.front",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "W5",
+      "FieldPath": "radiusMeters",
+      "RecordId": "hero.front",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "T5",
       "FieldPath": "speed",
       "RecordId": "hero.front",
       "Table": "Actor",
@@ -4882,7 +5298,15 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N6",
+      "Cell": "L5",
+      "FieldPath": "walkSpeedMetersPerSecond",
+      "RecordId": "hero.front",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "X6",
       "FieldPath": "abilities",
       "RecordId": "hero.mage",
       "Table": "Actor",
@@ -4890,7 +5314,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N6",
+      "Cell": "X6",
       "FieldPath": "abilities[0]",
       "RecordId": "hero.mage",
       "Table": "Actor",
@@ -4898,7 +5322,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N6",
+      "Cell": "X6",
       "FieldPath": "abilities[10]",
       "RecordId": "hero.mage",
       "Table": "Actor",
@@ -4906,7 +5330,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N6",
+      "Cell": "X6",
       "FieldPath": "abilities[11]",
       "RecordId": "hero.mage",
       "Table": "Actor",
@@ -4914,7 +5338,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N6",
+      "Cell": "X6",
       "FieldPath": "abilities[12]",
       "RecordId": "hero.mage",
       "Table": "Actor",
@@ -4922,7 +5346,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N6",
+      "Cell": "X6",
       "FieldPath": "abilities[13]",
       "RecordId": "hero.mage",
       "Table": "Actor",
@@ -4930,7 +5354,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N6",
+      "Cell": "X6",
       "FieldPath": "abilities[14]",
       "RecordId": "hero.mage",
       "Table": "Actor",
@@ -4938,7 +5362,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N6",
+      "Cell": "X6",
       "FieldPath": "abilities[15]",
       "RecordId": "hero.mage",
       "Table": "Actor",
@@ -4946,7 +5370,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N6",
+      "Cell": "X6",
       "FieldPath": "abilities[16]",
       "RecordId": "hero.mage",
       "Table": "Actor",
@@ -4954,7 +5378,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N6",
+      "Cell": "X6",
       "FieldPath": "abilities[1]",
       "RecordId": "hero.mage",
       "Table": "Actor",
@@ -4962,7 +5386,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N6",
+      "Cell": "X6",
       "FieldPath": "abilities[2]",
       "RecordId": "hero.mage",
       "Table": "Actor",
@@ -4970,7 +5394,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N6",
+      "Cell": "X6",
       "FieldPath": "abilities[3]",
       "RecordId": "hero.mage",
       "Table": "Actor",
@@ -4978,7 +5402,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N6",
+      "Cell": "X6",
       "FieldPath": "abilities[4]",
       "RecordId": "hero.mage",
       "Table": "Actor",
@@ -4986,7 +5410,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N6",
+      "Cell": "X6",
       "FieldPath": "abilities[5]",
       "RecordId": "hero.mage",
       "Table": "Actor",
@@ -4994,7 +5418,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N6",
+      "Cell": "X6",
       "FieldPath": "abilities[6]",
       "RecordId": "hero.mage",
       "Table": "Actor",
@@ -5002,7 +5426,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N6",
+      "Cell": "X6",
       "FieldPath": "abilities[7]",
       "RecordId": "hero.mage",
       "Table": "Actor",
@@ -5010,7 +5434,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N6",
+      "Cell": "X6",
       "FieldPath": "abilities[8]",
       "RecordId": "hero.mage",
       "Table": "Actor",
@@ -5018,7 +5442,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "N6",
+      "Cell": "X6",
       "FieldPath": "abilities[9]",
       "RecordId": "hero.mage",
       "Table": "Actor",
@@ -5026,7 +5450,15 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "F6",
+      "Cell": "K6",
+      "FieldPath": "aiStrategy",
+      "RecordId": "hero.mage",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "P6",
       "FieldPath": "attack",
       "RecordId": "hero.mage",
       "Table": "Actor",
@@ -5034,7 +5466,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "L6",
+      "Cell": "V6",
       "FieldPath": "attackRangeMeters",
       "RecordId": "hero.mage",
       "Table": "Actor",
@@ -5043,7 +5475,31 @@
     },
     {
       "Cell": "H6",
+      "FieldPath": "combat",
+      "RecordId": "hero.mage",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "F6",
+      "FieldPath": "defaultControl",
+      "RecordId": "hero.mage",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "R6",
       "FieldPath": "defense",
+      "RecordId": "hero.mage",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "E6",
+      "FieldPath": "faction",
       "RecordId": "hero.mage",
       "Table": "Actor",
       "Workbook": "Data/Actor角色配置表.xlsx",
@@ -5058,24 +5514,16 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "G6",
-      "FieldPath": "magicAttack",
-      "RecordId": "hero.mage",
-      "Table": "Actor",
-      "Workbook": "Data/Actor角色配置表.xlsx",
-      "Worksheet": "Actor"
-    },
-    {
       "Cell": "I6",
-      "FieldPath": "magicDefense",
+      "FieldPath": "interaction",
       "RecordId": "hero.mage",
       "Table": "Actor",
       "Workbook": "Data/Actor角色配置表.xlsx",
       "Worksheet": "Actor"
     },
     {
-      "Cell": "E6",
-      "FieldPath": "maxEp",
+      "Cell": "M6",
+      "FieldPath": "interactionKey",
       "RecordId": "hero.mage",
       "Table": "Actor",
       "Workbook": "Data/Actor角色配置表.xlsx",
@@ -5083,6 +5531,38 @@
     },
     {
       "Cell": "D6",
+      "FieldPath": "kind",
+      "RecordId": "hero.mage",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "Q6",
+      "FieldPath": "magicAttack",
+      "RecordId": "hero.mage",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "S6",
+      "FieldPath": "magicDefense",
+      "RecordId": "hero.mage",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "O6",
+      "FieldPath": "maxEp",
+      "RecordId": "hero.mage",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "N6",
       "FieldPath": "maxHp",
       "RecordId": "hero.mage",
       "Table": "Actor",
@@ -5090,7 +5570,15 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "K6",
+      "Cell": "G6",
+      "FieldPath": "movement",
+      "RecordId": "hero.mage",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "U6",
       "FieldPath": "movementMeters",
       "RecordId": "hero.mage",
       "Table": "Actor",
@@ -5106,7 +5594,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "O6",
+      "Cell": "J6",
       "FieldPath": "presentationId",
       "RecordId": "hero.mage",
       "Table": "Actor",
@@ -5114,7 +5602,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "M6",
+      "Cell": "W6",
       "FieldPath": "radiusMeters",
       "RecordId": "hero.mage",
       "Table": "Actor",
@@ -5122,7 +5610,7 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "J6",
+      "Cell": "T6",
       "FieldPath": "speed",
       "RecordId": "hero.mage",
       "Table": "Actor",
@@ -5130,628 +5618,196 @@
       "Worksheet": "Actor"
     },
     {
-      "Cell": "L10",
-      "FieldPath": "aiStrategy",
-      "RecordId": "boss.ruins",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "K10",
-      "FieldPath": "battleTemplateId",
-      "RecordId": "boss.ruins",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "H10",
-      "FieldPath": "combat",
-      "RecordId": "boss.ruins",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "F10",
-      "FieldPath": "defaultControl",
-      "RecordId": "boss.ruins",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "E10",
-      "FieldPath": "faction",
-      "RecordId": "boss.ruins",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "B10",
-      "FieldPath": "id",
-      "RecordId": "boss.ruins",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "I10",
-      "FieldPath": "interaction",
-      "RecordId": "boss.ruins",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "N10",
-      "FieldPath": "interactionKey",
-      "RecordId": "boss.ruins",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "D10",
-      "FieldPath": "kind",
-      "RecordId": "boss.ruins",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "G10",
-      "FieldPath": "movement",
-      "RecordId": "boss.ruins",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "C10",
-      "FieldPath": "name",
-      "RecordId": "boss.ruins",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "J10",
-      "FieldPath": "presentationId",
-      "RecordId": "boss.ruins",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "M10",
-      "FieldPath": "walkSpeedMetersPerSecond",
-      "RecordId": "boss.ruins",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "L7",
-      "FieldPath": "aiStrategy",
-      "RecordId": "enemy.front",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "K7",
-      "FieldPath": "battleTemplateId",
-      "RecordId": "enemy.front",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "H7",
-      "FieldPath": "combat",
-      "RecordId": "enemy.front",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "F7",
-      "FieldPath": "defaultControl",
-      "RecordId": "enemy.front",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "E7",
-      "FieldPath": "faction",
-      "RecordId": "enemy.front",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "B7",
-      "FieldPath": "id",
-      "RecordId": "enemy.front",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "I7",
-      "FieldPath": "interaction",
-      "RecordId": "enemy.front",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "N7",
-      "FieldPath": "interactionKey",
-      "RecordId": "enemy.front",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "D7",
-      "FieldPath": "kind",
-      "RecordId": "enemy.front",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "G7",
-      "FieldPath": "movement",
-      "RecordId": "enemy.front",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "C7",
-      "FieldPath": "name",
-      "RecordId": "enemy.front",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "J7",
-      "FieldPath": "presentationId",
-      "RecordId": "enemy.front",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "M7",
-      "FieldPath": "walkSpeedMetersPerSecond",
-      "RecordId": "enemy.front",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "L8",
-      "FieldPath": "aiStrategy",
-      "RecordId": "enemy.ranged",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "K8",
-      "FieldPath": "battleTemplateId",
-      "RecordId": "enemy.ranged",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "H8",
-      "FieldPath": "combat",
-      "RecordId": "enemy.ranged",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "F8",
-      "FieldPath": "defaultControl",
-      "RecordId": "enemy.ranged",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "E8",
-      "FieldPath": "faction",
-      "RecordId": "enemy.ranged",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "B8",
-      "FieldPath": "id",
-      "RecordId": "enemy.ranged",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "I8",
-      "FieldPath": "interaction",
-      "RecordId": "enemy.ranged",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "N8",
-      "FieldPath": "interactionKey",
-      "RecordId": "enemy.ranged",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "D8",
-      "FieldPath": "kind",
-      "RecordId": "enemy.ranged",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "G8",
-      "FieldPath": "movement",
-      "RecordId": "enemy.ranged",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "C8",
-      "FieldPath": "name",
-      "RecordId": "enemy.ranged",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "J8",
-      "FieldPath": "presentationId",
-      "RecordId": "enemy.ranged",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "M8",
-      "FieldPath": "walkSpeedMetersPerSecond",
-      "RecordId": "enemy.ranged",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "L5",
-      "FieldPath": "aiStrategy",
-      "RecordId": "hero.front",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "K5",
-      "FieldPath": "battleTemplateId",
-      "RecordId": "hero.front",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "H5",
-      "FieldPath": "combat",
-      "RecordId": "hero.front",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "F5",
-      "FieldPath": "defaultControl",
-      "RecordId": "hero.front",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "E5",
-      "FieldPath": "faction",
-      "RecordId": "hero.front",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "B5",
-      "FieldPath": "id",
-      "RecordId": "hero.front",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "I5",
-      "FieldPath": "interaction",
-      "RecordId": "hero.front",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "N5",
-      "FieldPath": "interactionKey",
-      "RecordId": "hero.front",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "D5",
-      "FieldPath": "kind",
-      "RecordId": "hero.front",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "G5",
-      "FieldPath": "movement",
-      "RecordId": "hero.front",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "C5",
-      "FieldPath": "name",
-      "RecordId": "hero.front",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "J5",
-      "FieldPath": "presentationId",
-      "RecordId": "hero.front",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "M5",
-      "FieldPath": "walkSpeedMetersPerSecond",
-      "RecordId": "hero.front",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
       "Cell": "L6",
-      "FieldPath": "aiStrategy",
-      "RecordId": "hero.mage",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "K6",
-      "FieldPath": "battleTemplateId",
-      "RecordId": "hero.mage",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "H6",
-      "FieldPath": "combat",
-      "RecordId": "hero.mage",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "F6",
-      "FieldPath": "defaultControl",
-      "RecordId": "hero.mage",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "E6",
-      "FieldPath": "faction",
-      "RecordId": "hero.mage",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "B6",
-      "FieldPath": "id",
-      "RecordId": "hero.mage",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "I6",
-      "FieldPath": "interaction",
-      "RecordId": "hero.mage",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "N6",
-      "FieldPath": "interactionKey",
-      "RecordId": "hero.mage",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "D6",
-      "FieldPath": "kind",
-      "RecordId": "hero.mage",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "G6",
-      "FieldPath": "movement",
-      "RecordId": "hero.mage",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "C6",
-      "FieldPath": "name",
-      "RecordId": "hero.mage",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "J6",
-      "FieldPath": "presentationId",
-      "RecordId": "hero.mage",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
-    },
-    {
-      "Cell": "M6",
       "FieldPath": "walkSpeedMetersPerSecond",
       "RecordId": "hero.mage",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
     },
     {
-      "Cell": "L9",
-      "FieldPath": "aiStrategy",
+      "Cell": "X9",
+      "FieldPath": "abilities",
       "RecordId": "npc.villager",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
     },
     {
       "Cell": "K9",
-      "FieldPath": "battleTemplateId",
+      "FieldPath": "aiStrategy",
       "RecordId": "npc.villager",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "P9",
+      "FieldPath": "attack",
+      "RecordId": "npc.villager",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "V9",
+      "FieldPath": "attackRangeMeters",
+      "RecordId": "npc.villager",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
     },
     {
       "Cell": "H9",
       "FieldPath": "combat",
       "RecordId": "npc.villager",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
     },
     {
       "Cell": "F9",
       "FieldPath": "defaultControl",
       "RecordId": "npc.villager",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "R9",
+      "FieldPath": "defense",
+      "RecordId": "npc.villager",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
     },
     {
       "Cell": "E9",
       "FieldPath": "faction",
       "RecordId": "npc.villager",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
     },
     {
       "Cell": "B9",
       "FieldPath": "id",
       "RecordId": "npc.villager",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
     },
     {
       "Cell": "I9",
       "FieldPath": "interaction",
       "RecordId": "npc.villager",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
     },
     {
-      "Cell": "N9",
+      "Cell": "M9",
       "FieldPath": "interactionKey",
       "RecordId": "npc.villager",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
     },
     {
       "Cell": "D9",
       "FieldPath": "kind",
       "RecordId": "npc.villager",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "Q9",
+      "FieldPath": "magicAttack",
+      "RecordId": "npc.villager",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "S9",
+      "FieldPath": "magicDefense",
+      "RecordId": "npc.villager",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "O9",
+      "FieldPath": "maxEp",
+      "RecordId": "npc.villager",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "N9",
+      "FieldPath": "maxHp",
+      "RecordId": "npc.villager",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
     },
     {
       "Cell": "G9",
       "FieldPath": "movement",
       "RecordId": "npc.villager",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "U9",
+      "FieldPath": "movementMeters",
+      "RecordId": "npc.villager",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
     },
     {
       "Cell": "C9",
       "FieldPath": "name",
       "RecordId": "npc.villager",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
     },
     {
       "Cell": "J9",
       "FieldPath": "presentationId",
       "RecordId": "npc.villager",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
     },
     {
-      "Cell": "M9",
+      "Cell": "W9",
+      "FieldPath": "radiusMeters",
+      "RecordId": "npc.villager",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "T9",
+      "FieldPath": "speed",
+      "RecordId": "npc.villager",
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
+    },
+    {
+      "Cell": "L9",
       "FieldPath": "walkSpeedMetersPerSecond",
       "RecordId": "npc.villager",
-      "Table": "ActorProfile",
-      "Workbook": "Data/ActorProfile角色档案配置表.xlsx",
-      "Worksheet": "ActorProfile"
+      "Table": "Actor",
+      "Workbook": "Data/Actor角色配置表.xlsx",
+      "Worksheet": "Actor"
     },
     {
       "Cell": "S15",

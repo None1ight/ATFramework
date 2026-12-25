@@ -1,5 +1,5 @@
 {
-  "ContentHash": "04493876e7c3843db1d99ca072b960d2ad3aa7480680397e186586d4d36bfc07",
+  "ContentHash": "37ff1870e25d63226c7c6400091b2196f30c7dc534c023267b7d785163a9d16f",
   "DerivedFiles": [
     "Bin/contentidentity.bytes",
     "Code/GeneratedContentIdentity.cs",
@@ -15,13 +15,13 @@
       "ActorTemplate.cs": "5801d8c741c8ef82dec42f6ba9d8134d74e8ddf083d93af6ddc49b2e18016de0"
     },
     "Adapter": {
-      "ActorContentProfiles.cs": "fa53f9831bfe0cef0a93bc2c5507dc1e2e14df97316e45029c9a2e7b7038cb4f",
+      "ActorContentProfiles.cs": "7c4cc4adf0dfb315df79aa07f40df14e344ba1ae5f7e0a7c96b3cab9c9708930",
       "BattleBuiltinRuleCatalog.cs": "183f579e3f107c89099c50ddc596ef9e36f7b118fd3beca64bff6ca8e7b587aa",
       "BattleContentDiagnostic.cs": "75e68013359bb6303aed6e8461b6e143584e5eea43af0d2873230588431323d6",
       "BattleContentFeatureValidation.cs": "85cb04d47e846a56ca628c503862360ac28908d5c2803b4a2c47bdd29d220892",
       "BattleContentFeatures.cs": "9d1315ccb14163b3a1e1d4d5228e0717eaa8718d9e09d210296b576074a98422",
       "BattleContentLoader.cs": "52e0cbe82165b8ac4fdbe1079b987825c690a8a81cf3bac85bdbd3a2c859f5ea",
-      "BattleContentValidation.cs": "e5137804a17c9e62a1ab44d5cd148cc7819036c20e1385a34e921ecd84179382",
+      "BattleContentValidation.cs": "12948a393ec76cbb178e8fdc0a4a53aa1fdceb1f1e00e645365c2ce29081dd0d",
       "BattleEncounterPresets.cs": "6eddea7867481264c09bcadbdbb0744cb92801782d3c1cc6c31e520156de1ff2",
       "BattleFrozenContent.cs": "cd073fec8658a056ad5c1c9436fddb01dc57cfc85a851d46812993e4e659a68b",
       "BattleRulesPresets.cs": "3fc633a110266d590a2d51f111c2f35084b84be91d446ea9601d285d07f0f105"
@@ -31,49 +31,44 @@
     "Generated": {
       "ATFramework.Battle.Content.LubanGenerated.asmdef": "8a17b162b05cb9bcea8c40eeeb402d78b8951083271182389ce31d0c17f55ad8",
       "Bin/tbability.bytes": "0e0692d964109d3c58c29d7cafd7f3be0b7af64f78816bf6f6243fd6a5a52151",
-      "Bin/tbactor.bytes": "186b63dff5a24430f39856a827535e80abc28036f8a20d4f5c94db344b0f3407",
-      "Bin/tbactorprofile.bytes": "450b7d900e0923408f126ebcd72efd86e20e66824441b3e8d384f2fc5e20170b",
+      "Bin/tbactor.bytes": "e07b065e72d236ffe1ea535745db29544adbc3467b9e71a04561b9cdd2aee95b",
       "Bin/tbbuff.bytes": "ed8d07997ccadd19464a37a5664001db21f22dd45e7c575fe77ec9049c8e02ad",
       "Bin/tbrelic.bytes": "3ae6e56bbe229fe3bb862eecb0a8095739934c992f12e03ebf1917556b49fc53",
       "Code/AbilityRecord.cs": "eda485db4c3731bc41d09f44fc7b91b83a3e9d5db7669678a60c5899800dd3a4",
       "Code/ActorControlMode.cs": "0595c4d42e9e1b3133eb0aa08b1d111a1abe8dfc1cc2964ab2b6005661a53022",
       "Code/ActorFaction.cs": "f3efd96432741b686ede108a90011e39326a0677999bc30c6ca3a6f162c61c6d",
       "Code/ActorKind.cs": "c419ce5c4db372a953b9830fb6b895fb806ed335652f10bd59af14bd403285c4",
-      "Code/ActorProfileRecord.cs": "3634645c86f76451fffd2e20cffb021e52fe2ac2896cbcca593cc81c58b8bafa",
-      "Code/ActorRecord.cs": "c7de22973c5139c6ac9a9f5604242f8935d00e5e931e6ac0c46e11e1dab90ad9",
+      "Code/ActorRecord.cs": "d1058d315da15d783ff1a4b1eb64b57db4ec6f7ee7a0663f641a927e859bd046",
       "Code/AiStrategy.cs": "7c42e418b64ca19579f7b9b1146302782ae4d0bb50e179b416d70f27061287b1",
       "Code/ApplyBuff.cs": "c7ed35d45fa1ec6b5007f8464148ca721e7ba42c7c6c7db2b58d5d11994c695c",
       "Code/BuffRecord.cs": "1273ad3361206cda35ad0840daa4fe6823ff998a8c69ed738368c6a64035d4a6",
       "Code/Defend.cs": "9c3d2e56bb2947f2ff2d47c00576bb3fd1f1627db1272ec1e24ae9204e89d28c",
       "Code/DirectDamage.cs": "e796730d320d34b170fa3a003dd6aa6add638ca5525392eaaa343877da27e029",
       "Code/Effect.cs": "ab96c60fb1162024a01bbdb15a82b426df86fcb923df893c956e4f472a82bbdc",
-      "Code/GeneratedContentCoordinates.cs": "018e3a358af4d8c1698e6f7b4162f03662d58bee86a2f3a6cdbc4713dbd10693",
+      "Code/GeneratedContentCoordinates.cs": "64361f0e272feaa0a78f45bb392b7107a114759a9c3ccb45d9b719cf26bde654",
       "Code/Heal.cs": "5d0315af7dd71ea7b881eb9720852f64f8d52c0ad010f0ede406136c6f67e60c",
       "Code/InlineModifier.cs": "ffb7c0649be9911eb4b155d7d51e7b765d0a4bda3e79548d16d687ecf8e949ea",
       "Code/MagicDamage.cs": "7e6d898279d117c881f7f347bf5bd3f61016869cbfc306b12a58546442d086e2",
       "Code/PhysicalDamage.cs": "99d4aafcaf791b3fe484e0a9aec97bf4c0d8a2366c9cc863bb8f3d849633e1dd",
       "Code/RelicRecord.cs": "d0c94c182853502787b586cea4d2ec617dba7f6abe8a823483fd56e24f07e274",
       "Code/RemoveBuff.cs": "08221ac5132f022d1761ebea42732f4e1069934e5e5f29c16e637e95ae72c65c",
-      "Code/Tables.cs": "b1d7874eca30aac72916891054bac8f6f22ef0a726acf4f6bc87be5b193ea06b",
+      "Code/Tables.cs": "e8bc35dee95a9c66601ed083cf3903e195c57669faa2fe1f3a1e3e7f2dcaecbe",
       "Code/TargetKind.cs": "b0b9e96515a1677e9b6f11b3688510ee4949ca64339e287d10a23a1f34624315",
       "Code/TbAbility.cs": "eeb7828e0cf95c240421646197c20697ba37b566e2993a635f6059de1af81ba3",
       "Code/TbActor.cs": "7a1687214dd2ae0ddbf22c65a54d64503e9ad91fb10168d11d050cf915488ac2",
-      "Code/TbActorProfile.cs": "8fc6b8a7cb4d287eb7747e7c9417cca148970260298f57f08ea4982e15947ebc",
       "Code/TbBuff.cs": "d4ffc047510ac9ab24a9a8cf2e021d83c035e55bbcaa746ff24111e436f0ef3b",
       "Code/TbRelic.cs": "8d7800f31a7c73347006121984579f77c9241bf072c3740af2f83aa7414ee21b",
       "Code/UnsupportedEffect.cs": "7fd1f577a696b2ade5d7d6ecaa4fdb61c42f7a58f59e0965e6da89bf0ca84d53",
       "Resources/BattleContent/tbability.bytes": "0e0692d964109d3c58c29d7cafd7f3be0b7af64f78816bf6f6243fd6a5a52151",
-      "Resources/BattleContent/tbactor.bytes": "186b63dff5a24430f39856a827535e80abc28036f8a20d4f5c94db344b0f3407",
-      "Resources/BattleContent/tbactorprofile.bytes": "450b7d900e0923408f126ebcd72efd86e20e66824441b3e8d384f2fc5e20170b",
+      "Resources/BattleContent/tbactor.bytes": "e07b065e72d236ffe1ea535745db29544adbc3467b9e71a04561b9cdd2aee95b",
       "Resources/BattleContent/tbbuff.bytes": "ed8d07997ccadd19464a37a5664001db21f22dd45e7c575fe77ec9049c8e02ad",
       "Resources/BattleContent/tbrelic.bytes": "3ae6e56bbe229fe3bb862eecb0a8095739934c992f12e03ebf1917556b49fc53",
       "Review/tbability.json": "915c2b17470d0d0579d79a2d488f84b2532f619f9417dedb295f30833ef24d4c",
-      "Review/tbactor.json": "5e1f2f4ade49180f4ca5c12f42f94051b50d366e8e80a0b26d8c704299e44924",
-      "Review/tbactorprofile.json": "e78ac62daffe4a813db23f4e5b1c0cff2b360e5603cadd564455f63f6e482b91",
+      "Review/tbactor.json": "49c293dbe1968a4756af03bc6462ad8dd71319875e9a43e911241b8eba4a9f26",
       "Review/tbbuff.json": "4a304d2f64d70c833b7a598b94b5b739f9d41a4610e6a8b6c16321b6957b6e99",
       "Review/tbrelic.json": "a537582e6ae3661a0c92af42161861363f7530e25010bb8f55afadc84df48dc7",
-      "source-map.csv": "fb9af94d7b5e666086d5e019daae5db29a62f8214d65ffbd84a48d0d3993e0f4",
-      "source-map.json": "a8b808b19d0120c3245ad75ff44923730a62b0046a86b017a276c138ee86ae84"
+      "source-map.csv": "10df09d5a394ecf8662dad58b342bd525cc404125fd01b192fd6f387da0cb75e",
+      "source-map.json": "a0dc2fa50f78747b1111718e8e019081d54b82c102567cba1b30bf60a12e8341"
     },
     "Runtime": {
       "BeanBase.cs": "54b94dd3bb369b619dc6f44fde263ebcc18aac31038ae777df017ea6f97f1038",
@@ -81,7 +76,7 @@
       "StringUtil.cs": "44fa6b481d463c8f1a0222baf8bd3b20e009a2eae433a1435dd39103b1e94797"
     },
     "Schema": {
-      "battle.xml": "207cc4a46a45ce4a761ef9f7c83ffa917d6ad8963e37f0711fe19e7e9e5fcada"
+      "battle.xml": "a84ed54e8de0bc208ed400d352bd2cf31b30dba5d34ef38669311f99ced7797a"
     },
     "Tool": {
       "CommandLine.dll": "8a55501cd1a1590a4bd93a17c6fdd2c01a0ed5bff1aea9036bdc78d98c9a3fad",

@@ -29,20 +29,45 @@ namespace ATFramework.Battle.Content
             foreach (var actor in _tables.TbActor.DataList)
             {
                 var path = new RecordPath("Actor", actor.Id);
-                Number(actor.MaxHp > 0, path, "maxHp");
-                Number(actor.MaxEp >= 0, path, "maxEp");
-                Number(actor.Attack >= 0, path, "attack");
-                Number(actor.MagicAttack >= 0, path, "magicAttack");
-                Number(actor.Defense >= 0, path, "defense");
-                Number(actor.MagicDefense >= 0, path, "magicDefense");
-                Number(actor.Speed > 0, path, "speed");
-                Distance(actor.MovementMeters, path, "movementMeters");
-                Distance(actor.AttackRangeMeters, path, "attackRangeMeters");
-                Distance(actor.RadiusMeters, path, "radiusMeters");
-                Number(actor.RadiusMeters > 0, path, "radiusMeters");
+                Require(!string.IsNullOrWhiteSpace(actor.Name), "InvalidValue", path, "name", "角色名称不能为空");
                 Require(!string.IsNullOrWhiteSpace(actor.PresentationId), "MissingPresentation", path, "presentationId", "必须指定表现 ID");
-                References(actor.Abilities, _tables.TbAbility.DataMap, path, "abilities", "Ability");
-                Require(actor.Abilities.Count > 0, "InvalidAbilityGrant", path, "abilities", "角色必须显式授予能力");
+                Require(Enum.IsDefined(typeof(ActorKind), actor.Kind), "InvalidValue", path, "kind", "未知角色类别");
+                Require(Enum.IsDefined(typeof(ActorFaction), actor.Faction), "InvalidValue", path, "faction", "未知角色阵营");
+                Require(Enum.IsDefined(typeof(ActorControlMode), actor.DefaultControl), "InvalidValue", path, "defaultControl", "未知默认控制方式");
+                Require(Enum.IsDefined(typeof(AiStrategy), actor.AiStrategy), "InvalidAiStrategy", path, "aiStrategy", "未知 AI 策略");
+                Distance(actor.WalkSpeedMetersPerSecond, path, "walkSpeedMetersPerSecond");
+                Require(!actor.Movement || actor.WalkSpeedMetersPerSecond > 0, "InvalidValue", path, "walkSpeedMetersPerSecond", "移动角色的行走速度必须大于零");
+                Require(actor.Interaction == !string.IsNullOrWhiteSpace(actor.InteractionKey), "InvalidValue", path, "interactionKey", "交互能力与交互内容键必须同时启用或同时为空");
+                if (actor.Combat)
+                {
+                    Number(actor.MaxHp > 0, path, "maxHp");
+                    Number(actor.MaxEp >= 0, path, "maxEp");
+                    Number(actor.Attack >= 0, path, "attack");
+                    Number(actor.MagicAttack >= 0, path, "magicAttack");
+                    Number(actor.Defense >= 0, path, "defense");
+                    Number(actor.MagicDefense >= 0, path, "magicDefense");
+                    Number(actor.Speed > 0, path, "speed");
+                    Distance(actor.MovementMeters, path, "movementMeters");
+                    Distance(actor.AttackRangeMeters, path, "attackRangeMeters");
+                    Distance(actor.RadiusMeters, path, "radiusMeters");
+                    Number(actor.RadiusMeters > 0, path, "radiusMeters");
+                    References(actor.Abilities, _tables.TbAbility.DataMap, path, "abilities", "Ability");
+                    Require(actor.Abilities.Count > 0, "InvalidAbilityGrant", path, "abilities", "战斗角色必须显式授予能力");
+                }
+                else
+                {
+                    Number(actor.MaxHp >= 0, path, "maxHp");
+                    Number(actor.MaxEp >= 0, path, "maxEp");
+                    Number(actor.Attack >= 0, path, "attack");
+                    Number(actor.MagicAttack >= 0, path, "magicAttack");
+                    Number(actor.Defense >= 0, path, "defense");
+                    Number(actor.MagicDefense >= 0, path, "magicDefense");
+                    Number(actor.Speed >= 0, path, "speed");
+                    Distance(actor.MovementMeters, path, "movementMeters");
+                    Distance(actor.AttackRangeMeters, path, "attackRangeMeters");
+                    Distance(actor.RadiusMeters, path, "radiusMeters");
+                    References(actor.Abilities, _tables.TbAbility.DataMap, path, "abilities", "Ability");
+                }
             }
 
             foreach (var ability in _tables.TbAbility.DataList)
@@ -95,6 +120,7 @@ namespace ATFramework.Battle.Content
                     var actor = _tables.TbActor.GetOrDefault(spawn.TemplateId);
                     if (actor != null)
                     {
+                        Require(actor.Combat, "InvalidValue", spawnPath, "templateId", "遭遇出场角色必须启用战斗能力");
                         Number(spawn.Hp >= 0 && spawn.Hp <= actor.MaxHp, spawnPath, "hp");
                         Number(spawn.Ep >= 0 && spawn.Ep <= actor.MaxEp, spawnPath, "ep");
                         if (rule != null)
