@@ -965,21 +965,25 @@ namespace ATFramework.Unity.Battle.Verification
                         index == 7 ? BattleBuffStackPolicy.Replace : BattleBuffStackPolicy.StackAndRefresh,
                         3, tickIntervalAt: BuffDurationAt / 2, tickCount: 2,
                         modifiers: new[] { Modifier(index, id) }, tags: new[] { "perf.active" },
-                        tickEffects: new[] { BattleEffectDefinition.FromSpec(new BattleHealSpec(1)) },
+                        tickEffects: new[] { BattleEffectDefinition.FromSpec(new BattleHealSpec()) },
                         reactions: new[] { new BattleReactionRule("perf.rule." + index + ".0",
                             BattleReactionTrigger.DamageDealt, BattleReactionTarget.Self,
-                            new[] { BattleEffectDefinition.FromSpec(new BattleHealSpec(1)) }) }));
-                    seedEffects.Add(BattleEffectDefinition.FromSpec(new BattleApplyBuffSpec(id, 3)));
+                            new[] { BattleEffectDefinition.FromSpec(new BattleHealSpec()) },
+                            parameters: new BattleEffectParameters(baseValue: 1)) },
+                        tickParameters: new BattleEffectParameters(baseValue: 1)));
+                    seedEffects.Add(BattleEffectDefinition.FromSpec(new BattleApplyBuffSpec(id)));
                 }
 
                 var abilities = new List<BattleAbilityDefinition>(BattleBuiltInAbilities.Create());
                 var waitIndex = abilities.FindIndex(ability => ability.AbilityId == BattleAbilityIds.Wait);
                 var wait = abilities[waitIndex];
                 abilities[waitIndex] = new BattleAbilityDefinition(wait.AbilityId, wait.DisplayName,
-                    wait.Targeting, wait.Timing, new[] { BattleEffectDefinition.FromSpec(new BattleHealSpec(0)) }, wait.EpCost);
+                    wait.Targeting, wait.Timing, new[] { BattleEffectDefinition.FromSpec(new BattleHealSpec()) }, wait.EpCost,
+                    parameters: new BattleEffectParameters(baseValue: 0));
                 abilities.Add(new BattleAbilityDefinition(SeedAbility, SeedAbility,
                     new BattleTargetingDefinition(BattleTargetKind.Self, BattleTargetRelation.Self),
-                    new BattleTimingDefinition(100), seedEffects));
+                    new BattleTimingDefinition(100), seedEffects,
+                    parameters: new BattleEffectParameters(stacks: 3)));
                 var actors = new List<ActorDefinition>();
                 var initial = new List<ActorInitialState>();
                 var contributions = new List<BattleActorContribution>();

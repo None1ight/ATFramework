@@ -68,9 +68,10 @@ namespace ATFramework.Unity.Battle.Demo
         {
             get
             {
-                if (run != null && activeConfiguration != null)
+                var activeRun = Run;
+                if (activeRun != null && activeConfiguration != null)
                 {
-                    return run.Catalog.GetEncounter(activeConfiguration.ContentEncounterId).Initial.Definition.Rules.TimelineMode;
+                    return activeRun.Catalog.GetEncounter(activeConfiguration.ContentEncounterId).Initial.Definition.Rules.TimelineMode;
                 }
 
                 return BattleSchedulePolicyRegistry.AtModeId;

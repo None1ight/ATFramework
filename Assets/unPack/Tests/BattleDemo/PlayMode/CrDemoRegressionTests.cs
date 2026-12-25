@@ -1,8 +1,9 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections;
-using ATFramework.Unity.Battle.Demo;
 using ATFramework.Application;
+using ATFramework.Battle;
+using ATFramework.Unity.Battle.Demo;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
