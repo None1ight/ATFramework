@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ATFramework.Presentation;
 using UnityEngine;
 
 namespace ATFramework.Unity.Actors
@@ -14,6 +15,8 @@ namespace ATFramework.Unity.Actors
         public const string DefaultAssetPath = "Assets/BasePack/Configs/Actors/ActorPresentations.asset";
 
         // 资产中的唯一资源绑定列表；创建宿主时复制为冻结索引。
+        [Header("角色表现资源映射")]
+        [InspectorLabel("表现绑定列表")]
         public ActorPresentationBinding[] Bindings = Array.Empty<ActorPresentationBinding>();
 
         /// <summary>

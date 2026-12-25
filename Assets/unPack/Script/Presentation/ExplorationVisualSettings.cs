@@ -18,35 +18,58 @@ namespace ATFramework.Presentation
         public static readonly Vector2 DefaultMaximumFocusXZ = new Vector2(8, 4.5f);
 
         [Header("镜头：角度为度，距离为米")]
+        [InspectorLabel("镜头俯仰角（度）")]
         [Range(15, 50)] public float CameraPitchDegrees = DefaultCameraPitchDegrees;
+        [InspectorLabel("垂直视野 FOV（度）")]
         [Range(20, 60)] public float VerticalFieldOfViewDegrees = DefaultVerticalFieldOfViewDegrees;
+        [InspectorLabel("跟随距离（米）")]
         [Min(4)] public float FollowDistanceMeters = DefaultFollowDistanceMeters;
+        [InspectorLabel("构图偏移（米）")]
         public Vector3 FramingOffsetMeters = DefaultFramingOffsetMeters;
+        [InspectorLabel("跟随死区（米）")]
         public Vector2 FollowDeadZoneMeters = DefaultFollowDeadZoneMeters;
+        [InspectorLabel("跟随平滑时长（秒）")]
         [Min(0.01f)] public float FollowSmoothTimeSeconds = DefaultFollowSmoothTimeSeconds;
+        [InspectorLabel("焦点最小边界（XZ）")]
         public Vector2 MinimumFocusXZ = DefaultMinimumFocusXZ;
+        [InspectorLabel("焦点最大边界（XZ）")]
         public Vector2 MaximumFocusXZ = DefaultMaximumFocusXZ;
 
         [Header("Bokeh 景深：独立于镜头 FOV 的美术参数")]
+        [InspectorLabel("景深焦距（毫米）")]
         [Range(1, 300)] public float DepthOfFieldFocalLengthMillimeters = 200;
+        [InspectorLabel("景深光圈（F 值）")]
         [Range(1, 32)] public float DepthOfFieldApertureFNumber = 2;
+        [InspectorLabel("光圈叶片数")]
         [Range(3, 9)] public int DepthOfFieldBladeCount = 6;
+        [InspectorLabel("后处理 Volume 优先级")]
         public float PostProcessingPriority = 10;
 
         [Header("Spine 角色：轮廓深度与阴影")]
+        [InspectorLabel("Spine 插槽深度间距（米）")]
         [Tooltip("负值使后绘制的部件更靠近相机，避免写深度时共面闪烁或缺块。单位：米。")]
         [Range(-0.1f, 0)] public float SpineSlotDepthSpacingMeters = DefaultSpineSlotDepthSpacingMeters;
+        [InspectorLabel("角色深度透明裁剪阈值")]
         [Range(0, 1)] public float CharacterDepthAlphaCutoff = 0.05f;
+        [InspectorLabel("角色阴影透明裁剪阈值")]
         [Range(0, 1)] public float CharacterShadowAlphaCutoff = 0.1f;
 
         [Header("环境光、雾与太阳光")]
+        [InspectorLabel("环境光颜色")]
         public Color AmbientLightColor = new Color(0.60f, 0.65f, 0.67f);
+        [InspectorLabel("雾效颜色")]
         public Color FogColor = new Color(0.22f, 0.36f, 0.32f);
+        [InspectorLabel("雾效起始距离（米）")]
         [Min(0)] public float FogStartDistanceMeters = 30;
+        [InspectorLabel("雾效结束距离（米）")]
         [Min(0)] public float FogEndDistanceMeters = 55;
+        [InspectorLabel("太阳光强度")]
         [Min(0)] public float SunlightIntensity = 1.4f;
+        [InspectorLabel("太阳光颜色")]
         public Color SunlightColor = Color.white;
+        [InspectorLabel("太阳光欧拉角（度）")]
         public Vector3 SunlightEulerDegrees = new Vector3(50, -35, 0);
+        [InspectorLabel("相机远裁面距离（米）")]
         [Min(1)] public float CameraFarClipDistanceMeters = 100;
 
         /// <summary>在生成场景或绑定镜头之前拒绝非法配置，避免写入 NaN 或反向边界。</summary>

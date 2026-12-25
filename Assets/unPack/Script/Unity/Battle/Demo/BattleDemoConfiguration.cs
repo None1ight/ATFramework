@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using ATFramework.Battle;
 using ATFramework.Battle.Content;
+using ATFramework.Presentation;
 using UnityEngine;
 using ATFramework.Unity.Battle.Space;
 using ATFramework.Unity.Battle.Content;
@@ -16,14 +17,22 @@ namespace ATFramework.Unity.Battle.Demo
     {
         public const int CurrentSchemaVersion = 1;
         [HideInInspector] public int SchemaVersion;
+        [Header("内容源与双模式遭遇")]
+        [InspectorLabel("使用 LuBan 导表配置")]
         public bool UseLubanContent;
+        [InspectorLabel("默认遭遇 ID（AT 跑条制）")]
         public string ContentEncounterId = "demo.2v2";
+        [InspectorLabel("大回合遭遇 ID（Round 制）")]
         [Tooltip("切换到大回合制（RoundSchedulePolicy）演示时使用的遭遇 ID。")]
         public string RoundContentEncounterId = "demo.2v2.round";
+
+        [Header("角色表现与场景资源引用")]
         // 可选直接资源引用；为空时由表现资源句柄加载默认目录。
+        [InspectorLabel("角色表现目录资产")]
         [Tooltip("为空时加载统一默认表现目录；仅存资源映射，不在此复制导表数值。")]
         public ActorPresentationCatalog ActorPresentations;
         // 显式出生身份配置；不从战斗模板的第一条匹配结果推断 Profile。
+        [InspectorLabel("出生槽位档案绑定")]
         [Tooltip("明确指定出生槽位使用的 Profile，同一战斗模板的普通敌人与 Boss 不能靠首条匹配区分。")]
         public BattleDemoActorProfileBinding[] ActorProfiles =
         {
@@ -48,10 +57,17 @@ namespace ATFramework.Unity.Battle.Demo
                 ProfileId = "enemy.ranged"
             }
         };
+        [InspectorLabel("旧夹具角色预制体列表")]
         public GameObject[] ActorPrefabs = new GameObject[4];
+        [InspectorLabel("战斗 UI 面板预制体")]
         public GameObject PanelPrefab;
+        [InspectorLabel("地面标记材质")]
         public Material MarkerMaterial;
+        [InspectorLabel("可达范围地表材质")]
         public Material SurfaceMaterial;
+
+        [Header("旧 C# 夹具阵容与规则调参（关闭导表时生效）")]
+        [InspectorLabel("默认四人阵容调参")]
         public BattleDemoActorTuning[] Actors =
         {
             new BattleDemoActorTuning(1, "H01 蕾姆", BattleTeam.Player, 160, 0, 30, 0, 8, 6, 100, 5, 1.2f),
@@ -59,39 +75,100 @@ namespace ATFramework.Unity.Battle.Demo
             new BattleDemoActorTuning(3, "E01 怜", BattleTeam.Enemy, 100, 0, 22, 0, 6, 5, 110, 4.5f, 1.2f),
             new BattleDemoActorTuning(4, "E02 拉姆", BattleTeam.Enemy, 90, 0, 20, 0, 4, 4, 95, 4, 5, aiStrategy: BattleAiStrategy.StationaryFirst)
         };
+        [InspectorLabel("火球 EP 消耗")]
         public int FireballEp = 12;
+        [InspectorLabel("每米移动基础 AT")]
         public float MovementAtPerMetre = 10;
-        public int FireballBaseDamage = 10, FireballMagicNumerator = 12, FireballMagicDenominator = 10;
+        [InspectorLabel("火球基础伤害")]
+        public int FireballBaseDamage = 10;
+        [InspectorLabel("火球魔攻倍率分子")]
+        public int FireballMagicNumerator = 12;
+        [InspectorLabel("火球魔攻倍率分母")]
+        public int FireballMagicDenominator = 10;
+        [InspectorLabel("防御姿态减伤除数")]
         public int DefenseDamageDivisor = 2;
-        public float FireballRange = 6, FireballRadius = 2.5f;
-        public long FireballCast = 50, FireballRecovery = 120;
-        public long AttackRecovery = 100, DefendRecovery = 60, WaitRecovery = 40;
+        [InspectorLabel("火球射程（米）")]
+        public float FireballRange = 6;
+        [InspectorLabel("火球范围半径（米）")]
+        public float FireballRadius = 2.5f;
+        [InspectorLabel("火球吟唱 AT")]
+        public long FireballCast = 50;
+        [InspectorLabel("火球硬直 AT")]
+        public long FireballRecovery = 120;
+        [InspectorLabel("普攻硬直 AT")]
+        public long AttackRecovery = 100;
+        [InspectorLabel("防御硬直 AT")]
+        public long DefendRecovery = 60;
+        [InspectorLabel("待机硬直 AT")]
+        public long WaitRecovery = 40;
+
+        [Header("探索出生点、巡逻与交互")]
+        [InspectorLabel("领队出生坐标（XZ）")]
         public Vector2 LeaderSpawn = new Vector2(-10, 0);
+        [InspectorLabel("跟随队友出生坐标（XZ）")]
         public Vector2 FollowerSpawn = new Vector2(-11.2f, 0);
+        [InspectorLabel("敌人 1 出生坐标（XZ）")]
         public Vector2 EnemyOneSpawn = new Vector2(5, -1);
+        [InspectorLabel("敌人 2 出生坐标（XZ）")]
         public Vector2 EnemyTwoSpawn = new Vector2(7, 2);
+        [InspectorLabel("调查点坐标（XZ）")]
         public Vector2 InvestigationPoint = new Vector2(-8, -4);
+        [InspectorLabel("调查触发半径（米）")]
         public float InvestigationRadius = 1.5f;
+        [InspectorLabel("遇敌接触半径（米）")]
         public float ContactDistance = 0.8f;
+        [InspectorLabel("队友跟随间距（米）")]
         public float FollowDistance = 1.2f;
+        [InspectorLabel("敌人巡逻速度（米/秒）")]
         public float EnemySpeed = 2;
-        public float WalkSpeed = 2.5f, RunSpeed = 4, FollowerSpeed = 4;
-        public float EnemyChaseDistance = 4, EnemyPatrolArrivalDistance = 0.15f;
-        public Vector2 EnemyPatrolStart = new Vector2(5, -1), EnemyPatrolEnd = new Vector2(5, 2);
-        public float FailedEncounterSuppressionSeconds = 1, ContactReleaseMargin = 0.05f;
-        public float FollowerRecoveryDistance = 6, FollowerRecoverySeconds = 2;
-        public float DeploymentPlayerPathLimit = 3, DeploymentGridSpacing = 2;
+        [InspectorLabel("探索步行速度（米/秒）")]
+        public float WalkSpeed = 2.5f;
+        [InspectorLabel("探索奔跑速度（米/秒）")]
+        public float RunSpeed = 4;
+        [InspectorLabel("队友跟随速度（米/秒）")]
+        public float FollowerSpeed = 4;
+        [InspectorLabel("敌人追击距离（米）")]
+        public float EnemyChaseDistance = 4;
+        [InspectorLabel("敌人巡逻到达容差（米）")]
+        public float EnemyPatrolArrivalDistance = 0.15f;
+        [InspectorLabel("敌人巡逻起点（XZ）")]
+        public Vector2 EnemyPatrolStart = new Vector2(5, -1);
+        [InspectorLabel("敌人巡逻终点（XZ）")]
+        public Vector2 EnemyPatrolEnd = new Vector2(5, 2);
+        [InspectorLabel("败北后遇敌保护时长（秒）")]
+        public float FailedEncounterSuppressionSeconds = 1;
+        [InspectorLabel("解除遇敌接触缓冲（米）")]
+        public float ContactReleaseMargin = 0.05f;
+        [InspectorLabel("队友拉回阈值距离（米）")]
+        public float FollowerRecoveryDistance = 6;
+        [InspectorLabel("队友卡住拉回时长（秒）")]
+        public float FollowerRecoverySeconds = 2;
+
+        [Header("战斗展开、挥刀与播放节奏")]
+        [InspectorLabel("开战展开路径上限（米）")]
+        public float DeploymentPlayerPathLimit = 3;
+        [InspectorLabel("开战展开网格步长（米）")]
+        public float DeploymentGridSpacing = 2;
+        [InspectorLabel("先制挥刀判定半角（度）")]
         public float AttackHalfAngleDegrees = 60;
+        [InspectorLabel("入场展开动画时长（秒）")]
         public float EntryDuration = 0.55f;
+        [InspectorLabel("战斗表现移动速度（米/秒）")]
         public float PlaybackSpeed = 6;
+        [InspectorLabel("回合试走移动速度（米/秒）")]
         [Tooltip("玩家决策试走和圆心移动速度，米/秒；不是行动表现速度。")]
         public float TacticalMoveSpeed = 4;
+        [InspectorLabel("探索挥刀总时长（秒）")]
         public float AttackDuration = 0.6f;
+        [InspectorLabel("挥刀命中窗口起点（秒）")]
         public float AttackWindowStart = 0.18f;
+        [InspectorLabel("挥刀命中窗口终点（秒）")]
         public float AttackWindowEnd = 0.30f;
+        [InspectorLabel("探索挥刀攻击距离（米）")]
         public float AttackRange = 1.8f;
         private BattleAbilityDefinition[] additionalAbilities = Array.Empty<BattleAbilityDefinition>();
         private BattleBuffDefinition[] additionalBuffs = Array.Empty<BattleBuffDefinition>();
+        [InspectorLabel("开战展开偏移候选点列表")]
         public Vector2[] DeploymentOffsets =
         {
             new Vector2(-1.2f, 0), new Vector2(0, -1.2f), new Vector2(0, 1.2f),
@@ -292,22 +369,46 @@ namespace ATFramework.Unity.Battle.Demo
     public sealed class BattleDemoActorProfileBinding
     {
         // 遭遇定义中的实例出生槽位。
+        [InspectorLabel("出生槽位编号")]
         public int ActorId;
         // 本次出生明确选择的通用模板标识。
+        [InspectorLabel("角色档案 ID")]
         public string ProfileId;
     }
 
     [Serializable]
     public sealed class BattleDemoActorTuning
     {
+        [InspectorLabel("角色编号")]
         public int ActorId;
+        [InspectorLabel("显示名称")]
         public string DisplayName;
+        [InspectorLabel("所属阵营")]
         public BattleTeam Team;
-        public int MaxHp, MaxEp, Attack, MagicAttack, Defense, MagicDefense, Speed;
-        public float MovementBudget, AttackRange;
+        [InspectorLabel("最大生命")]
+        public int MaxHp;
+        [InspectorLabel("最大能量（EP）")]
+        public int MaxEp;
+        [InspectorLabel("物理攻击")]
+        public int Attack;
+        [InspectorLabel("魔法攻击")]
+        public int MagicAttack;
+        [InspectorLabel("物理防御")]
+        public int Defense;
+        [InspectorLabel("魔法防御")]
+        public int MagicDefense;
+        [InspectorLabel("行动速度")]
+        public int Speed;
+        [InspectorLabel("移动预算（米）")]
+        public float MovementBudget;
+        [InspectorLabel("普攻射程（米）")]
+        public float AttackRange;
+        [InspectorLabel("可用火球")]
         public bool CanUseFireball;
+        [InspectorLabel("额外授予技能 ID 列表")]
         [Tooltip("在基础行动外授予的技能 ID；从冻结目录读取名称、目标规则和表现键。")]
         public string[] AdditionalAbilityIds = Array.Empty<string>();
+        [InspectorLabel("AI 策略")]
         public BattleAiStrategy AiStrategy;
         public BattleDemoActorTuning(int id, string name, BattleTeam team, int hp, int ep, int attack, int magic,
             int defense, int magicDefense, int speed, float move, float range, bool fireball = false, BattleAiStrategy aiStrategy = BattleAiStrategy.FullCandidates)
