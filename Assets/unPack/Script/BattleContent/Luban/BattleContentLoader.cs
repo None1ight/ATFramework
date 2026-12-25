@@ -128,13 +128,7 @@ namespace ATFramework.Battle.Content
             var identities = new Dictionary<string, IReadOnlyDictionary<int, BattleContentActorIdentity>>(StringComparer.Ordinal);
             foreach (var encounter in tables.TbEncounter.DataList)
             {
-                var rule = tables.TbBattleRules.Get(encounter.RulesId);
-                var rules = new BattleRules(
-                    rule.InitialReadyBase,
-                    rule.MovementAtPerMeter,
-                    rule.DefenseDamageDivisor,
-                    rule.TimelineMode
-                );
+                var rules = BattleRulesPresets.Resolve(encounter.RulesId);
                 var actors = new List<ActorDefinition>();
                 var states = new List<ActorInitialState>();
                 var encounterIdentities = new Dictionary<int, BattleContentActorIdentity>();

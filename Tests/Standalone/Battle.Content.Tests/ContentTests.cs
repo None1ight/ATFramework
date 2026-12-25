@@ -74,7 +74,7 @@ internal static partial class ContentTests
         Require(typeof(RemoveBuff).GetField("BuffId").IsPublic && typeof(RemoveBuff).GetField("RequiredTag").IsPublic
             && typeof(RemoveBuff).GetField("SourceKey").IsPublic, "移除选择器跨程序集公开");
         Equal(64, GeneratedContentIdentity.ContentHash.Length, "身份字段跨程序集公开");
-        Equal(10, GeneratedContentCoordinates.DataHashes.Count, "数据摘要字段跨程序集公开");
+        Equal(9, GeneratedContentCoordinates.DataHashes.Count, "数据摘要字段跨程序集公开");
         Require(GeneratedContentCoordinates.Rows.Length > 0, "来源坐标字段跨程序集公开");
     }
 

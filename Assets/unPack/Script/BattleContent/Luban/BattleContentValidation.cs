@@ -85,26 +85,11 @@ namespace ATFramework.Battle.Content
                 }
             }
 
-            foreach (var rule in _tables.TbBattleRules.DataList)
-            {
-                var path = new RecordPath("BattleRules", rule.Id);
-                Require(BattleSchedulePolicyRegistry.IsBuiltInMode(rule.TimelineMode),
-                    "UnsupportedValue", path, "timelineMode", "timelineMode 仅支持 AT 或 Round");
-                At(rule.InitialReadyBase, path, "initialReadyBase");
-                Distance(rule.MovementAtPerMeter, path, "movementAtPerMeter");
-                Number(rule.DefenseDamageDivisor > 0, path, "defenseDamageDivisor");
-                Require(rule.FeatureProfile == "legacy-v1" || rule.FeatureProfile == "buff-v1",
-                    "UnsupportedRuntimeProfile", path, "featureProfile", "仅支持 legacy-v1 和 buff-v1");
-                Require(rule.MaxWaves == 0, "UnsupportedRuntimeBudget", path, "maxWaves", "当前运行时尚未接入该预算");
-                Require(rule.MaxWorkItems == 0, "UnsupportedRuntimeBudget", path, "maxWorkItems", "当前运行时尚未接入该预算");
-                Require(rule.MaxReactionDepth == 0 || rule.MaxReactionDepth == BattleFeatureLimits.MaxReactionDepth,
-                    "UnsupportedRuntimeBudget", path, "maxReactionDepth", "只能使用核心固定预算或 0 表示采用固定预算");
-            }
-
             foreach (var encounter in _tables.TbEncounter.DataList)
             {
                 var path = new RecordPath("Encounter", encounter.Id);
-                Reference(encounter.RulesId, _tables.TbBattleRules.DataMap, path, "rulesId", "BattleRules");
+                var hasRules = BattleRulesPresets.TryResolve(encounter.RulesId, out var rule);
+                Require(hasRules, "MissingReference", path, "rulesId", "未知战斗规则预设：" + encounter.RulesId);
                 References(encounter.Spawns, _tables.TbSpawn.DataMap, path, "spawns", "Spawn");
                 Require(Enum.IsDefined(typeof(Opening), encounter.Opening), "InvalidOpening", path, "opening", "未知开局策略");
                 At(encounter.At, path, "at");
@@ -128,10 +113,9 @@ namespace ATFramework.Battle.Content
                     Require(encounter.Opening != Opening.FixedFixture || spawn.ReadyAt >= 0,
                         "MissingReadyAt", new RecordPath("Spawn", spawnId), "readyAt", "固定局面必须指定绝对就绪 AT");
                     var actor = _tables.TbActor.GetOrDefault(spawn.TemplateId);
-                    var rule = _tables.TbBattleRules.GetOrDefault(encounter.RulesId);
                     if (actor != null && rule != null)
                     {
-                        var movementAt = Math.Ceiling(actor.MovementMeters * rule.MovementAtPerMeter);
+                        var movementAt = Math.Ceiling(actor.MovementMeters * rule.MovementAtPerMetre);
                         Require(Finite(movementAt) && movementAt < MaximumAt, "InvalidAt", new RecordPath("Actor", actor.Id),
                             "movementMeters", "移动预算与 AT 每米的组合溢出");
                     }

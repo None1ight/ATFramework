@@ -18,7 +18,6 @@ public sealed partial class EncounterRecord : Luban.BeanBase
     {
         Id = _buf.ReadString();
         RulesId = _buf.ReadString();
-        RulesId_Ref = null;
         Opening = (Opening)_buf.ReadInt();
         LeaderActorId = _buf.ReadInt();
         At = _buf.ReadLong();
@@ -37,10 +36,9 @@ public sealed partial class EncounterRecord : Luban.BeanBase
     /// </summary>
     public readonly string Id;
     /// <summary>
-    /// 战斗规则ID
+    /// 战斗规则预设
     /// </summary>
     public readonly string RulesId;
-    public RulesRecord RulesId_Ref;
     /// <summary>
     /// 开场方式
     /// </summary>
@@ -72,7 +70,6 @@ public sealed partial class EncounterRecord : Luban.BeanBase
 
     public  void ResolveRef(Tables tables)
     {
-        RulesId_Ref = tables.TbBattleRules.GetOrDefault(RulesId);
         Spawns_Ref = new System.Collections.Generic.List<SpawnRecord>();
         foreach (var _v in Spawns) { Spawns_Ref.Add(tables.TbSpawn.GetOrDefault(_v)); }
 

@@ -50,16 +50,10 @@
     <var name="facingX" type="double"/><var name="facingZ" type="double"/><var name="aiStrategy" type="AiStrategy"/>
   </bean>
   <bean name="EncounterRecord">
-    <var name="id" type="string"/><var name="rulesId" type="string#(ref=TbBattleRules)"/>
+    <var name="id" type="string"/><var name="rulesId" type="string"/>
     <var name="opening" type="Opening"/><var name="leaderActorId" type="int"/><var name="at" type="long"/>
     <var name="spawns" type="(list#sep=,),string#(ref=TbSpawn)"/>
     <var name="runSeed" type="long"/><var name="encounterOrdinal" type="int"/>
-  </bean>
-  <bean name="RulesRecord">
-    <var name="id" type="string"/><var name="timelineMode" type="string"/>
-    <var name="initialReadyBase" type="long"/><var name="movementAtPerMeter" type="double"/>
-    <var name="defenseDamageDivisor" type="int"/><var name="featureProfile" type="string"/>
-    <var name="maxWaves" type="int"/><var name="maxWorkItems" type="int"/><var name="maxReactionDepth" type="int"/>
   </bean>
   <bean name="BuffRecord">
     <var name="id" type="string"/><var name="durationAt" type="long"/><var name="intervalAt" type="long"/>
@@ -110,7 +104,6 @@
   <table name="TbAbility" value="AbilityRecord" input="Ability技能配置表.xlsx" mode="map" index="id"/>
   <table name="TbSpawn" value="SpawnRecord" input="Spawn出场配置表.xlsx" mode="map" index="id"/>
   <table name="TbEncounter" value="EncounterRecord" input="Encounter战斗遭遇配置表.xlsx" mode="map" index="id"/>
-  <table name="TbBattleRules" value="RulesRecord" input="BattleRules战斗规则配置表.xlsx" mode="map" index="id"/>
   <table name="TbBuff" value="BuffRecord" input="Buff配置表.xlsx" mode="map" index="id"/>
   <table name="TbContextRule" value="ContextRuleRecord" input="ContextRule上下文规则配置表.xlsx" mode="map" index="id"/>
   <table name="TbReactionRule" value="ReactionRuleRecord" input="ReactionRule反应规则配置表.xlsx" mode="map" index="id"/>
