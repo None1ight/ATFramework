@@ -250,8 +250,6 @@ def source_map(input_root, schema):
                 elif field in ("abilities", "spawns", "mods", "reactions", "contextRules", "grantAbilities", "dependencies", "tags", "blockedByTags"):
                     for index, unused in enumerate(value.split(",") if value else []):
                         entries.append(dict(base, FieldPath=f"{field}[{index}]"))
-                elif field == "condition":
-                    condition_paths(value, "condition", base, schema, entries)
             for field, sub_cols in expanded_groups.items():
                 first_col = sub_cols[0][0]
                 first_addr = row.get(first_col, ("", ""))[0] or (col_label(first_col) + row_number)
@@ -271,61 +269,6 @@ def source_map(input_root, schema):
                                             Workbook="Data/" + workbook_name, Worksheet=sheet, Cell=c_addr))
         raw_records[table_name] = table_records
     return sorted(entries, key=lambda entry: (entry["Table"], entry["RecordId"], entry["FieldPath"])), raw_records
-
-
-def condition_fields(value, prefix, schema):
-    beans = {item.attrib["name"]: item for item in schema.findall("bean")}
-    tokens = value.split(",")
-    cursor = 0
-    fields = []
-    errors = []
-
-    def visit(path, depth):
-        nonlocal cursor
-        fields.append((path + ".$type", "", ""))
-        if cursor >= len(tokens) or depth > 32:
-            errors.append(("InvalidBeanShape", path, "Condition 数据不足或嵌套超过 32 层"))
-            return False
-        name = tokens[cursor]
-        cursor += 1
-        bean = beans.get(name)
-        if bean is None or bean.attrib.get("parent") != "Condition":
-            errors.append(("UnknownBean", path + ".$type", "未知 Condition Bean：" + name))
-            return False
-        for child in bean.findall("var"):
-            field = path + "." + child.attrib["name"]
-            data_type = child.attrib["type"]
-            fields.append((field, "", ""))
-            if data_type == "Condition":
-                if not visit(field, depth + 1):
-                    return False
-            elif data_type.endswith(",Condition"):
-                index = 0
-                while cursor < len(tokens) and tokens[cursor] != "}":
-                    if not visit(field + f"[{index}]", depth + 1):
-                        return False
-                    index += 1
-                if cursor >= len(tokens):
-                    errors.append(("InvalidBeanShape", field, "Condition 列表缺少结束标记 }"))
-                    return False
-                cursor += 1
-            elif cursor < len(tokens) and tokens[cursor] != "}":
-                fields.append((field, data_type, tokens[cursor]))
-                cursor += 1
-            else:
-                errors.append(("InvalidBeanShape", field, "Condition 参数数量不匹配"))
-                return False
-        return True
-
-    if visit(prefix, 0) and cursor != len(tokens):
-        errors.append(("InvalidBeanShape", prefix, "Condition 参数数量不匹配"))
-    return fields, errors
-
-
-def condition_paths(value, prefix, base, schema, entries):
-    fields, unused = condition_fields(value, prefix, schema)
-    for field in sorted({field for field, data_type, token in fields}):
-        entries.append(dict(base, FieldPath=field))
 
 
 def diagnostic(code, table, record, field, message, sources, chain=None):
@@ -416,8 +359,6 @@ def structural_errors(schema, records, sources):
                                 continue
                             for child, token in zip(children, tokens):
                                 scalar_error(child.attrib["type"], token, table_name, identity, prefix + "." + child.attrib["name"], sources, errors)
-                if data_type.split("#", 1)[0] == "Condition":
-                    condition_errors(value, table_name, identity, field, schema, sources, errors)
                 scalar_error(data_type, value, table_name, identity, field, sources, errors)
                 if data_type in enums and value not in enums[data_type]:
                     errors.append(diagnostic("InvalidEnum", table_name, identity, field, f"未知 {data_type}：{value}", sources))
@@ -440,14 +381,6 @@ def scalar_error(data_type, value, table, identity, field, sources, errors):
                 raise ValueError()
     except ValueError:
         errors.append(diagnostic("InvalidScalar", table, identity, field, f"无法解析 {data_type}：{value}", sources))
-
-
-def condition_errors(value, table, identity, prefix, schema, sources, errors):
-    fields, problems = condition_fields(value, prefix, schema)
-    for code, field, message in problems:
-        errors.append(diagnostic(code, table, identity, field, message, sources))
-    for field, data_type, token in fields:
-        scalar_error(data_type, token, table, identity, field, sources, errors)
 
 
 def field_reference(definition):

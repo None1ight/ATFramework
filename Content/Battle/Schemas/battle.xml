@@ -61,7 +61,7 @@
     <var name="tags" type="(list#sep=,),string"/>
     <var name="grantAbilities" type="(list#sep=,),string#(ref=TbAbility)"/>
     <var name="onApply" type="(list#sep=|),Effect"/><var name="tick" type="(list#sep=|),Effect"/>
-    <var name="reactions" type="(list#sep=,),string#(ref=TbReactionRule)"/><var name="contextRules" type="(list#sep=,),string#(ref=TbContextRule)"/>
+    <var name="reactions" type="(list#sep=,),string"/><var name="contextRules" type="(list#sep=,),string"/>
     <var name="stackPolicy" type="string"/>
     <var name="exclusiveGroup" type="string"/><var name="priority" type="int"/>
     <var name="tickCount" type="int"/><var name="eventUses" type="int"/><var name="blockedByTags" type="(list#sep=,),string"/>
@@ -70,31 +70,9 @@
     <var name="tickBaseValue" type="int"/><var name="tickScaleBp" type="int"/>
     <var name="inlineMods" type="list,InlineModifier"/>
   </bean>
-  <bean name="Condition"/>
-  <bean name="Always" parent="Condition" sep=","/>
-  <bean name="AttributeThreshold" parent="Condition" sep=","><var name="attribute" type="string"/><var name="comparison" type="string"/><var name="value" type="long"/></bean>
-  <bean name="ResourceThreshold" parent="Condition" sep=","><var name="resource" type="string"/><var name="thresholdBp" type="int"/><var name="actor" type="string"/><var name="moment" type="string"/></bean>
-  <bean name="HasTag" parent="Condition" sep=","><var name="tag" type="string"/><var name="actor" type="string"/><var name="moment" type="string"/></bean>
-  <bean name="EventAmount" parent="Condition" sep=","><var name="minimum" type="int"/></bean>
-  <bean name="All" parent="Condition"><var name="children" type="(list),Condition"/></bean>
-  <bean name="Any" parent="Condition"><var name="children" type="(list),Condition"/></bean>
-  <bean name="Not" parent="Condition"><var name="child" type="Condition"/></bean>
-  <bean name="ContextRuleRecord">
-    <var name="id" type="string"/><var name="condition" type="Condition#(sep=,)"/><var name="priority" type="int"/>
-    <var name="damageBp" type="int"/><var name="healBp" type="int"/>
-    <var name="incoming" type="bool"/><var name="abilityId" type="string"/>
-  </bean>
-  <bean name="ReactionRuleRecord">
-    <var name="id" type="string"/><var name="eventKind" type="string"/><var name="condition" type="Condition#(sep=,)"/>
-    <var name="probabilityBp" type="int"/><var name="maximumCount" type="int"/><var name="cooldownAt" type="long"/>
-    <var name="target" type="string"/><var name="effects" type="(list#sep=|),Effect"/><var name="allowChain" type="bool"/>
-    <var name="priority" type="int"/><var name="oncePerRoot" type="bool"/><var name="radiusMeters" type="double"/>
-    <var name="baseValue" type="int"/><var name="scaleBp" type="int"/><var name="stacks" type="int"/>
-    <var name="cooldownMode" type="string"/><var name="cooldownSignal" type="string"/>
-  </bean>
   <bean name="RelicRecord">
     <var name="id" type="string"/><var name="level" type="int"/>
-    <var name="contextRules" type="(list#sep=,),string#(ref=TbContextRule)"/><var name="reactions" type="(list#sep=,),string#(ref=TbReactionRule)"/>
+    <var name="contextRules" type="(list#sep=,),string"/><var name="reactions" type="(list#sep=,),string"/>
     <var name="onEnter" type="(list#sep=|),Effect"/><var name="grantAbilities" type="(list#sep=,),string#(ref=TbAbility)"/>
     <var name="relicId" type="string"/><var name="tags" type="(list#sep=,),string"/>
     <var name="inlineMods" type="list,InlineModifier"/>
@@ -105,7 +83,5 @@
   <table name="TbSpawn" value="SpawnRecord" input="Spawn出场配置表.xlsx" mode="map" index="id"/>
   <table name="TbEncounter" value="EncounterRecord" input="Encounter战斗遭遇配置表.xlsx" mode="map" index="id"/>
   <table name="TbBuff" value="BuffRecord" input="Buff配置表.xlsx" mode="map" index="id"/>
-  <table name="TbContextRule" value="ContextRuleRecord" input="ContextRule上下文规则配置表.xlsx" mode="map" index="id"/>
-  <table name="TbReactionRule" value="ReactionRuleRecord" input="ReactionRule反应规则配置表.xlsx" mode="map" index="id"/>
   <table name="TbRelic" value="RelicRecord" input="Relic遗物配置表.xlsx" mode="map" index="id"/>
 </module>

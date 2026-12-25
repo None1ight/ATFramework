@@ -56,42 +56,18 @@ namespace ATFramework.Battle.Content
     /// <summary>在准备阶段按依赖顺序解析新内容，冻结后不再持有生成表对象。</summary>
     internal sealed class BattleContentFeatures
     {
-        /// <summary>供 Buff 和遗物共享的不可变反应规则。</summary>
-        internal readonly Dictionary<string, BattleReactionRule> Reactions =
-            new Dictionary<string, BattleReactionRule>(StringComparer.Ordinal);
-        /// <summary>供 Buff 和遗物共享的不可变结算规则。</summary>
-        internal readonly Dictionary<string, BattleContextRule> ContextRules =
-            new Dictionary<string, BattleContextRule>(StringComparer.Ordinal);
+        /// <summary>供 Buff 和遗物共享的不可变内置反应规则目录。</summary>
+        internal IReadOnlyDictionary<string, BattleReactionRule> Reactions => BattleBuiltinRuleCatalog.ReactionRules;
+        /// <summary>供 Buff 和遗物共享的不可变内置结算规则目录。</summary>
+        internal IReadOnlyDictionary<string, BattleContextRule> ContextRules => BattleBuiltinRuleCatalog.ContextRules;
         /// <summary>本次内容身份下可施加的 Buff 目录。</summary>
         internal readonly BattleBuffCatalog Buffs;
         /// <summary>所有已校验的遗物等级快照。</summary>
         internal readonly IReadOnlyList<BattleContentRelicLevel> Relics;
 
-        /// <summary>依次转换 Reaction、ContextRule、Buff 和 Relic，保留每项来源坐标。</summary>
+        /// <summary>依次转换 Buff 和 Relic，并绑定内置规则目录中的反应与上下文规则。</summary>
         internal BattleContentFeatures(Tables tables, BattleContentValidation validation)
         {
-            foreach (var record in tables.TbReactionRule.DataList)
-            {
-                var reactionEffects = BattleContentLoader.ConvertEffects(record.Effects);
-                var reactionParameters = new BattleEffectParameters(record.BaseValue, record.ScaleBp, record.Stacks);
-                var cooldown = ResolveDuration(record.CooldownMode, record.CooldownSignal, record.CooldownAt, 0);
-                Reactions.Add(record.Id, new BattleReactionRule(
-                    record.Id, (BattleReactionTrigger)Enum.Parse(typeof(BattleReactionTrigger), record.EventKind),
-                    (BattleReactionTarget)Enum.Parse(typeof(BattleReactionTarget), record.Target),
-                    reactionEffects, Conditions(record.Condition), record.Priority,
-                    record.ProbabilityBp, record.MaximumCount, record.CooldownAt, record.OncePerRoot,
-                    record.AllowChain, record.RadiusMeters, Origin(validation.Source("ReactionRule", record.Id, "effects")),
-                    cooldown: cooldown,
-                    parameters: reactionParameters));
-            }
-
-            foreach (var record in tables.TbContextRule.DataList)
-            {
-                ContextRules.Add(record.Id, new BattleContextRule(record.Id, record.DamageBp, record.Incoming,
-                    record.AbilityId, record.Priority, Conditions(record.Condition),
-                    Origin(validation.Source("ContextRule", record.Id, "condition"))));
-            }
-
             var buffs = new List<BattleBuffDefinition>();
             foreach (var record in tables.TbBuff.DataList)
             {
@@ -199,7 +175,7 @@ namespace ATFramework.Battle.Content
         }
 
         /// <summary>按引用声明顺序复制已经校验存在的定义，避免共享生成列表。</summary>
-        internal IReadOnlyList<T> Select<T>(IEnumerable<string> ids, IDictionary<string, T> definitions)
+        internal IReadOnlyList<T> Select<T>(IEnumerable<string> ids, IReadOnlyDictionary<string, T> definitions)
         {
             var result = new List<T>();
             foreach (var id in ids)
@@ -208,41 +184,6 @@ namespace ATFramework.Battle.Content
             }
 
             return new ReadOnlyCollection<T>(result);
-        }
-
-        /// <summary>将核心已支持的条件转换为不可变的全满足条件序列。</summary>
-        private static IReadOnlyList<BattleFactCondition> Conditions(Condition condition)
-        {
-            var result = new List<BattleFactCondition>();
-            AddConditions(condition, result);
-            return new ReadOnlyCollection<BattleFactCondition>(result);
-        }
-
-        /// <summary>展开 All 的子条件；Any 等不能等价表达的类型必须先在校验阶段拒绝。</summary>
-        private static void AddConditions(Condition condition, List<BattleFactCondition> result)
-        {
-            switch (condition)
-            {
-                case Always unused:
-                    break;
-                case HasTag tag:
-                    result.Add(new BattleFactCondition((BattleObservationActor)Enum.Parse(typeof(BattleObservationActor), tag.Actor),
-                        (BattleObservationMoment)Enum.Parse(typeof(BattleObservationMoment), tag.Moment), requiredTag: tag.Tag));
-                    break;
-                case ResourceThreshold resource:
-                    result.Add(new BattleFactCondition((BattleObservationActor)Enum.Parse(typeof(BattleObservationActor), resource.Actor),
-                        (BattleObservationMoment)Enum.Parse(typeof(BattleObservationMoment), resource.Moment),
-                        hpBelowBp: resource.ThresholdBp));
-                    break;
-                case All all:
-                    foreach (var child in all.Children)
-                    {
-                        AddConditions(child, result);
-                    }
-                    break;
-                default:
-                    throw new InvalidOperationException("未通过校验的条件进入冻结阶段");
-            }
         }
 
         /// <summary>为领域规则保留可显示的逻辑路径和工作簿坐标。</summary>

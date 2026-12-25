@@ -19,8 +19,6 @@ public partial class Tables
     public TbSpawn TbSpawn {get; }
     public TbEncounter TbEncounter {get; }
     public TbBuff TbBuff {get; }
-    public TbContextRule TbContextRule {get; }
-    public TbReactionRule TbReactionRule {get; }
     public TbRelic TbRelic {get; }
 
     public Tables(System.Func<string, ByteBuf> loader)
@@ -31,8 +29,6 @@ public partial class Tables
         TbSpawn = new TbSpawn(loader("tbspawn"));
         TbEncounter = new TbEncounter(loader("tbencounter"));
         TbBuff = new TbBuff(loader("tbbuff"));
-        TbContextRule = new TbContextRule(loader("tbcontextrule"));
-        TbReactionRule = new TbReactionRule(loader("tbreactionrule"));
         TbRelic = new TbRelic(loader("tbrelic"));
         ResolveRef();
     }
@@ -45,8 +41,6 @@ public partial class Tables
         TbSpawn.ResolveRef(this);
         TbEncounter.ResolveRef(this);
         TbBuff.ResolveRef(this);
-        TbContextRule.ResolveRef(this);
-        TbReactionRule.ResolveRef(this);
         TbRelic.ResolveRef(this);
     }
 }

@@ -35,8 +35,8 @@ namespace ATFramework.Battle.Content
                 Number(buff.EventUses >= 0 && (buff.DurationMode != "EventUses" || buff.EventUses > 0), path, "eventUses");
                 ValidateInlineModifiers(buff.InlineMods, path, "inlineMods");
                 References(buff.GrantAbilities, _tables.TbAbility.DataMap, path, "grantAbilities", "Ability");
-                References(buff.Reactions, _tables.TbReactionRule.DataMap, path, "reactions", "ReactionRule");
-                References(buff.ContextRules, _tables.TbContextRule.DataMap, path, "contextRules", "ContextRule");
+                References(buff.Reactions, BattleBuiltinRuleCatalog.ReactionRules, path, "reactions", "ReactionRule");
+                References(buff.ContextRules, BattleBuiltinRuleCatalog.ContextRules, path, "contextRules", "ContextRule");
                 Effects(buff.OnApply, path, "onApply");
                 Effects(buff.Tick, path, "tick");
                 Number(buff.OnApplyBaseValue >= 0, path, "onApplyBaseValue");
@@ -48,46 +48,6 @@ namespace ATFramework.Battle.Content
                 Number(buff.Reactions.Count <= BattleFeatureLimits.MaxBindingsPerActor, path, "reactions");
             }
 
-            foreach (var rule in _tables.TbReactionRule.DataList)
-            {
-                var path = new RecordPath("ReactionRule", rule.Id);
-                EnumValue<BattleReactionTrigger>(rule.EventKind, path, "eventKind");
-                EnumValue<BattleReactionTarget>(rule.Target, path, "target");
-                Require(rule.ProbabilityBp >= 0 && rule.ProbabilityBp <= 10000,
-                    "InvalidBasisPoints", path, "probabilityBp", "概率必须为 0..10000 BP");
-                Number(rule.MaximumCount >= -1, path, "maximumCount");
-                At(rule.CooldownAt, path, "cooldownAt");
-                if (!string.IsNullOrWhiteSpace(rule.CooldownMode))
-                {
-                    EnumValue<BattleDurationMode>(rule.CooldownMode, path, "cooldownMode");
-                }
-                if (!string.IsNullOrWhiteSpace(rule.CooldownSignal))
-                {
-                    EnumValue<BattleLifecycleSignalKind>(rule.CooldownSignal, path, "cooldownSignal");
-                }
-                Number(rule.BaseValue >= 0, path, "baseValue");
-                Number(rule.ScaleBp >= 0, path, "scaleBp");
-                Number(rule.Stacks > 0 && rule.Stacks <= BattleFeatureLimits.MaxLayersPerBuff, path, "stacks");
-                Distance(rule.RadiusMeters, path, "radiusMeters");
-                Number(rule.Target != "EnemiesNearOwner" || rule.RadiusMeters > 0, path, "radiusMeters");
-                Condition(rule.Condition, path, "condition", false);
-                Effects(rule.Effects, path, "effects");
-                Number(rule.Effects.Count > 0, path, "effects");
-            }
-
-            foreach (var rule in _tables.TbContextRule.DataList)
-            {
-                var path = new RecordPath("ContextRule", rule.Id);
-                Number(rule.DamageBp >= 0, path, "damageBp");
-                Require(rule.HealBp == 10000, "UnsupportedContextRule", path, "healBp", "当前核心上下文仅修饰伤害，治疗必须为 10000 BP");
-                if (rule.AbilityId != "")
-                {
-                    Reference(rule.AbilityId, _tables.TbAbility.DataMap, path, "abilityId", "Ability");
-                }
-
-                Condition(rule.Condition, path, "condition", true);
-            }
-
             var relicLevels = new HashSet<string>(StringComparer.Ordinal);
             foreach (var relic in _tables.TbRelic.DataList)
             {
@@ -96,8 +56,8 @@ namespace ATFramework.Battle.Content
                 Number(relic.Level > 0, path, "level");
                 Require(relicLevels.Add(relic.RelicId + "/" + relic.Level), "DuplicateRelicLevel", path, "level", "遗物等级重复");
                 ValidateInlineModifiers(relic.InlineMods, path, "inlineMods");
-                References(relic.ContextRules, _tables.TbContextRule.DataMap, path, "contextRules", "ContextRule");
-                References(relic.Reactions, _tables.TbReactionRule.DataMap, path, "reactions", "ReactionRule");
+                References(relic.ContextRules, BattleBuiltinRuleCatalog.ContextRules, path, "contextRules", "ContextRule");
+                References(relic.Reactions, BattleBuiltinRuleCatalog.ReactionRules, path, "reactions", "ReactionRule");
                 References(relic.GrantAbilities, _tables.TbAbility.DataMap, path, "grantAbilities", "Ability");
                 Effects(relic.OnEnter, path, "onEnter");
                 Require(relic.OnEnter.Count == 0, "UnsupportedRelicOnEnter", path, "onEnter", "当前 Run/Core 没有入场效果执行入口，拒绝忽略");
@@ -131,47 +91,6 @@ namespace ATFramework.Battle.Content
                 && Enum.GetName(typeof(T), parsed) == value;
             Require(valid, "UnsupportedValue", path, field, "未支持的 " + typeof(T).Name + "：" + value);
             return valid;
-        }
-
-        /// <summary>递归检查条件及观察时机，只允许当前核心能够无损表达的组合。</summary>
-        private void Condition(Condition condition, RecordPath path, string field, bool contextRule)
-        {
-            switch (condition)
-            {
-                case Always unused:
-                    break;
-                case HasTag tag:
-                    Require(!string.IsNullOrWhiteSpace(tag.Tag), "InvalidTag", path, field + ".tag", "标签不能为空");
-                    EnumValue<BattleObservationActor>(tag.Actor, path, field + ".actor");
-                    EnumValue<BattleObservationMoment>(tag.Moment, path, field + ".moment");
-                    Require(!contextRule || tag.Moment == "Before",
-                        "UnsupportedObservation", path, field + ".moment", "上下文只能观察本波 Before");
-                    break;
-                case ResourceThreshold resource:
-                    Require(resource.ThresholdBp >= 0 && resource.ThresholdBp <= 10000,
-                        "InvalidBasisPoints", path, field + ".thresholdBp", "资源阈值必须为 0..10000 BP");
-                    Require(resource.Resource == "Hp", "UnsupportedCondition", path, field + ".resource", "当前核心仅支持 Hp 低于阈值");
-                    EnumValue<BattleObservationActor>(resource.Actor, path, field + ".actor");
-                    EnumValue<BattleObservationMoment>(resource.Moment, path, field + ".moment");
-                    Require(!contextRule || resource.Moment == "Before",
-                        "UnsupportedObservation", path, field + ".moment", "上下文只能观察本波 Before");
-                    break;
-                case All all:
-                    for (var index = 0; index < all.Children.Count; index++)
-                    {
-                        Condition(all.Children[index], path, field + ".children[" + index + "]", contextRule);
-                    }
-                    break;
-                case AttributeThreshold attribute:
-                case EventAmount amount:
-                case Any any:
-                case Not negation:
-                    Require(false, "UnsupportedCondition", path, field + ".$type", "当前核心不能表达该条件，拒绝近似转换");
-                    break;
-                default:
-                    Require(false, "UnknownBean", path, field + ".$type", "未知 Condition Bean");
-                    break;
-            }
         }
     }
 }

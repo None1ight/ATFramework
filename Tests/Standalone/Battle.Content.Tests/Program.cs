@@ -17,11 +17,6 @@ internal static class Program
             return ContentTests.Smoke(arguments[1], arguments[2], arguments[3], int.Parse(arguments[4]));
         }
 
-        if (arguments.Length >= 3 && arguments[0] == "conditions")
-        {
-            return ContentTests.ConditionSmoke(arguments[1], arguments[2]);
-        }
-
         if (arguments.Length >= 3 && arguments[0] == "remove-buff")
         {
             return ContentTests.RemoveBuffSmoke(arguments[1], arguments[2]);
@@ -51,7 +46,7 @@ internal static class Program
             }
         }
 
-        Console.Error.WriteLine("使用 validate|test|conditions|remove-buff <Generated目录> <结果JSON> 或 smoke <Generated目录> <结果JSON> <能力ID> <预期伤害>");
+        Console.Error.WriteLine("使用 validate|test|remove-buff <Generated目录> <结果JSON> 或 smoke <Generated目录> <结果JSON> <能力ID> <预期伤害>");
         return 2;
     }
 

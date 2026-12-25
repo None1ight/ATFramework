@@ -44,12 +44,10 @@ public sealed partial class RelicRecord : Luban.BeanBase
     /// 关联上下文规则
     /// </summary>
     public readonly System.Collections.Generic.List<string> ContextRules;
-    public System.Collections.Generic.List<ContextRuleRecord> ContextRules_Ref;
     /// <summary>
     /// 关联反应规则
     /// </summary>
     public readonly System.Collections.Generic.List<string> Reactions;
-    public System.Collections.Generic.List<ReactionRuleRecord> Reactions_Ref;
     /// <summary>
     /// 入场触发效果
     /// </summary>
@@ -77,12 +75,6 @@ public sealed partial class RelicRecord : Luban.BeanBase
 
     public  void ResolveRef(Tables tables)
     {
-        ContextRules_Ref = new System.Collections.Generic.List<ContextRuleRecord>();
-        foreach (var _v in ContextRules) { ContextRules_Ref.Add(tables.TbContextRule.GetOrDefault(_v)); }
-
-        Reactions_Ref = new System.Collections.Generic.List<ReactionRuleRecord>();
-        foreach (var _v in Reactions) { Reactions_Ref.Add(tables.TbReactionRule.GetOrDefault(_v)); }
-
         foreach (var _e in OnEnter) { _e?.ResolveRef(tables); }
         GrantAbilities_Ref = new System.Collections.Generic.List<AbilityRecord>();
         foreach (var _v in GrantAbilities) { GrantAbilities_Ref.Add(tables.TbAbility.GetOrDefault(_v)); }

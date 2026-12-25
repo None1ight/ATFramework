@@ -153,89 +153,38 @@
     "cell": "D7"
   },
   {
-    "id": "invalid-probability",
+    "id": "missing-reaction-rule",
     "stage": "Adapter",
-    "code": "InvalidBasisPoints",
-    "table": "ReactionRule",
-    "record": "sample.crit.burn",
-    "field": "probabilityBp",
+    "code": "MissingReference",
+    "table": "Buff",
+    "record": "sample.retaliation",
+    "field": "reactions[0]",
     "edits": [
       [
-        "ReactionRule",
-        "sample.crit.burn",
-        "probabilityBp",
-        10001
+        "Buff",
+        "sample.retaliation",
+        "reactions",
+        "missing.reaction"
       ]
     ],
-    "cell": "E6"
+    "cell": "L9"
   },
   {
-    "id": "invalid-condition-bp",
+    "id": "missing-context-rule",
     "stage": "Adapter",
-    "code": "InvalidBasisPoints",
-    "table": "ReactionRule",
-    "record": "sample.heal.on.hit",
-    "field": "condition.thresholdBp",
+    "code": "MissingReference",
+    "table": "Relic",
+    "record": "ember.charm.1",
+    "field": "contextRules[0]",
     "edits": [
       [
-        "ReactionRule",
-        "sample.heal.on.hit",
-        "condition",
-        "ResourceThreshold,Hp,-1,Owner,After"
+        "Relic",
+        "ember.charm.1",
+        "contextRules",
+        "missing.context"
       ]
     ],
-    "cell": "D5"
-  },
-  {
-    "id": "unknown-condition",
-    "stage": "Structure",
-    "code": "UnknownBean",
-    "table": "ContextRule",
-    "record": "sample.burn.multiplier",
-    "field": "condition.children[1].$type",
-    "edits": [
-      [
-        "ContextRule",
-        "sample.burn.multiplier",
-        "condition",
-        "All,Always,ScriptCondition,}"
-      ]
-    ],
-    "cell": "C5"
-  },
-  {
-    "id": "condition-shape",
-    "stage": "Structure",
-    "code": "InvalidBeanShape",
-    "table": "ContextRule",
-    "record": "sample.burn.multiplier",
-    "field": "condition.children",
-    "edits": [
-      [
-        "ContextRule",
-        "sample.burn.multiplier",
-        "condition",
-        "All,Always"
-      ]
-    ],
-    "cell": "C5"
-  },
-  {
-    "id": "condition-scalar",
-    "stage": "Structure",
-    "code": "InvalidScalar",
-    "table": "ContextRule",
-    "record": "sample.burn.multiplier",
-    "field": "condition.children[0].thresholdBp",
-    "edits": [
-      [
-        "ContextRule",
-        "sample.burn.multiplier",
-        "condition",
-        "All,ResourceThreshold,Hp,not-an-int,Target,Before,}"
-      ]
-    ],
-    "cell": "C5"
+    "cell": "D8"
   },
   {
     "id": "shared-layer-pool",
@@ -255,57 +204,6 @@
     "cell": "F6"
   },
   {
-    "id": "unsupported-condition",
-    "stage": "Adapter",
-    "code": "UnsupportedCondition",
-    "table": "ContextRule",
-    "record": "sample.burn.multiplier",
-    "field": "condition.$type",
-    "edits": [
-      [
-        "ContextRule",
-        "sample.burn.multiplier",
-        "condition",
-        "EventAmount,1"
-      ]
-    ],
-    "cell": "C5"
-  },
-  {
-    "id": "unsupported-any",
-    "stage": "Adapter",
-    "code": "UnsupportedCondition",
-    "table": "ContextRule",
-    "record": "sample.burn.multiplier",
-    "field": "condition.$type",
-    "edits": [
-      [
-        "ContextRule",
-        "sample.burn.multiplier",
-        "condition",
-        "Any,Always,HasTag,burning,Target,Before,}"
-      ]
-    ],
-    "cell": "C5"
-  },
-  {
-    "id": "unsupported-not",
-    "stage": "Adapter",
-    "code": "UnsupportedCondition",
-    "table": "ContextRule",
-    "record": "sample.burn.multiplier",
-    "field": "condition.$type",
-    "edits": [
-      [
-        "ContextRule",
-        "sample.burn.multiplier",
-        "condition",
-        "Not,Always"
-      ]
-    ],
-    "cell": "C5"
-  },
-  {
     "id": "unsupported-relic-entry",
     "stage": "Adapter",
     "code": "UnsupportedRelicOnEnter",
@@ -321,35 +219,6 @@
       ]
     ],
     "cell": "F8"
-  },
-  {
-    "id": "unsupported-heal-context",
-    "stage": "Adapter",
-    "code": "UnsupportedContextRule",
-    "table": "ContextRule",
-    "record": "sample.burn.multiplier",
-    "field": "healBp",
-    "edits": [
-      [
-        "ContextRule",
-        "sample.burn.multiplier",
-        "healBp",
-        15000
-      ]
-    ],
-    "cell": "F5"
-  },
-  {
-    "id": "condition-all",
-    "success": true,
-    "edits": [
-      [
-        "ContextRule",
-        "sample.burn.multiplier",
-        "condition",
-        "All,HasTag,burning,Target,Before,ResourceThreshold,Hp,10000,Target,Before,}"
-      ]
-    ]
   },
   {
     "id": "designer-copy",

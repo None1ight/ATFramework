@@ -190,7 +190,7 @@ namespace ATFramework.Battle.Content
 
         /// <summary>检查引用列表的目标存在且不重复，为每一项保存独立的字段下标。</summary>
         private void References<T>(
-            IReadOnlyList<string> references, IDictionary<string, T> values, RecordPath path, string field, string target)
+            IReadOnlyList<string> references, IReadOnlyDictionary<string, T> values, RecordPath path, string field, string target)
         {
             var seen = new HashSet<string>(StringComparer.Ordinal);
             for (var index = 0; index < references.Count; index++)
@@ -202,7 +202,7 @@ namespace ATFramework.Battle.Content
         }
 
         /// <summary>检查单个稳定 ID，并在缺失时提供从使用处到目标表的引用链。</summary>
-        private void Reference<T>(string id, IDictionary<string, T> values, RecordPath path, string field, string target)
+        private void Reference<T>(string id, IReadOnlyDictionary<string, T> values, RecordPath path, string field, string target)
         {
             if (id == null || !values.ContainsKey(id))
             {

@@ -113,13 +113,6 @@ def main():
                                                ["smoke", str(destination), str(smoke), "bolt.designer", "13"])
                     require(result.returncode == 0, result.stdout[-3000:] + (smoke.read_text(encoding="utf-8") if smoke.exists() else ""))
                     return json.loads(smoke.read_text(encoding="utf-8"))
-                if item["id"] == "condition-all":
-                    smoke = results / "conditions.json"
-                    smoke.unlink(missing_ok=True)
-                    result = run_content_tests(destination, cache / "conditions-build",
-                                               ["conditions", str(destination), str(smoke)])
-                    require(result.returncode == 0, result.stdout[-3000:])
-                    return json.loads(smoke.read_text(encoding="utf-8"))
                 if item["id"] in ("remove-buff-sources", "remove-buff-source-only"):
                     smoke = results / (item["id"] + ".json")
                     result = run_content_tests(destination, cache / (item["id"] + "-build"),
@@ -178,7 +171,8 @@ def main():
                               "check", str(ROOT), "--scope", str(scope), "--json", str(report)])
             require(checked.returncode == 0, checked.stdout[-3000:])
             value = json.loads(report.read_text(encoding="utf-8"))
-            require(value["fileCount"] == 7 and not value["diagnostics"], "自有适配器风格检查不通过")
+            expected_files = len(list((ROOT / "Assets/unPack/Script/BattleContent/Luban").glob("*.cs")))
+            require(value["fileCount"] == expected_files and not value["diagnostics"], "自有适配器风格检查不通过")
             return {"FileCount": value["fileCount"], "Problems": len(value["diagnostics"])}
 
         check("CONTENT/AdapterStyle", style)

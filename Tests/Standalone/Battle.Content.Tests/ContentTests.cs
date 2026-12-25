@@ -74,7 +74,7 @@ internal static partial class ContentTests
         Require(typeof(RemoveBuff).GetField("BuffId").IsPublic && typeof(RemoveBuff).GetField("RequiredTag").IsPublic
             && typeof(RemoveBuff).GetField("SourceKey").IsPublic, "移除选择器跨程序集公开");
         Equal(64, GeneratedContentIdentity.ContentHash.Length, "身份字段跨程序集公开");
-        Equal(9, GeneratedContentCoordinates.DataHashes.Count, "数据摘要字段跨程序集公开");
+        Equal(7, GeneratedContentCoordinates.DataHashes.Count, "数据摘要字段跨程序集公开");
         Require(GeneratedContentCoordinates.Rows.Length > 0, "来源坐标字段跨程序集公开");
     }
 
@@ -106,33 +106,6 @@ internal static partial class ContentTests
             };
             Require(chain.All(item => item.Cell.Length > 0), "完整 Actor → Ability → Effect 来源坐标");
             Program.Write(report, new { Success = true, content.ContentHash, AbilityId = abilityId, Expected = expected, Actual = actual, Chain = chain });
-            return 0;
-        }
-        catch (Exception exception)
-        {
-            Program.Write(report, new { Success = false, Detail = exception.ToString() });
-            return 1;
-        }
-    }
-
-    /// <summary>使用真实重导的 All Bean 验证两个子条件同时生效，不将合取近似为单条件。</summary>
-    internal static int ConditionSmoke(string directory, string report)
-    {
-        try
-        {
-            var content = Program.Load(directory);
-            var relic = content.GetRelicLevel("ember.charm", 1).CreateContribution(2, "hero.mage", "ember-conditions");
-            Equal(2, relic.ContextRules[0].Conditions.Count, "All 的两个叶条件完整冻结");
-            var tagSource = BattleSourceIdentity.Environment("content-test/all-burning");
-            var targetTag = new BattleActorContribution(3, tagSource, tagSource.Key, tags: new[] { "burning" });
-            var runtime = Ready(content, new[] { relic, targetTag });
-            Act(runtime, "bolt", 3);
-            var firstHp = runtime.ReadSnapshot().GetActor(3).Hp;
-            Equal(90, firstHp, "满血不满足资源阈值，即使有标签也不增伤");
-            Act(runtime, "bolt", 3);
-            var secondHp = runtime.ReadSnapshot().GetActor(3).Hp;
-            Equal(75, secondHp, "受伤且有标签时两个条件共同命中，第二次伤害为15");
-            Program.Write(report, new { Success = true, content.ContentHash, Conditions = 2, FirstHp = firstHp, SecondHp = secondHp });
             return 0;
         }
         catch (Exception exception)
@@ -174,7 +147,6 @@ internal static partial class ContentTests
         Equal("Q9", source.Cell, "宿主数值列坐标");
         Equal("hero.mage", content.ActorIdentities["demo.2v2"][2].TemplateId, "模板 ID");
         Require(content.FindSource("Actor", "hero.mage", "abilities[4]").Cell.Length > 0, "Actor 引用的列表坐标");
-        Require(content.FindSource("ReactionRule", "sample.heal.on.hit", "condition.thresholdBp").Cell.Length > 0, "条件 Bean 坐标");
         Equal("AC6", content.FindSource("Buff", "sample.fury", "inlineMods[0].value").Cell, "内联属性修饰数值子列坐标");
     }
 
@@ -187,7 +159,6 @@ internal static partial class ContentTests
         tables.TbAbility.Get("bolt").Effects.Clear();
         tables.TbBuff.Get("sample.fury").InlineMods.Clear();
         tables.TbBuff.Get("sample.fury").Tags.Clear();
-        tables.TbReactionRule.Get("sample.heal.on.hit").Effects.Clear();
         tables.TbRelic.Get("attack.charm.1").InlineMods.Clear();
         tables.TbAbility.DataMap.Clear();
         tables.TbActor.DataList.Clear();

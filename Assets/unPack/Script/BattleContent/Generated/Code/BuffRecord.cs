@@ -94,12 +94,10 @@ public sealed partial class BuffRecord : Luban.BeanBase
     /// 关联反应规则
     /// </summary>
     public readonly System.Collections.Generic.List<string> Reactions;
-    public System.Collections.Generic.List<ReactionRuleRecord> Reactions_Ref;
     /// <summary>
     /// 关联上下文规则
     /// </summary>
     public readonly System.Collections.Generic.List<string> ContextRules;
-    public System.Collections.Generic.List<ContextRuleRecord> ContextRules_Ref;
     /// <summary>
     /// 叠层策略
     /// </summary>
@@ -167,12 +165,6 @@ public sealed partial class BuffRecord : Luban.BeanBase
 
         foreach (var _e in OnApply) { _e?.ResolveRef(tables); }
         foreach (var _e in Tick) { _e?.ResolveRef(tables); }
-        Reactions_Ref = new System.Collections.Generic.List<ReactionRuleRecord>();
-        foreach (var _v in Reactions) { Reactions_Ref.Add(tables.TbReactionRule.GetOrDefault(_v)); }
-
-        ContextRules_Ref = new System.Collections.Generic.List<ContextRuleRecord>();
-        foreach (var _v in ContextRules) { ContextRules_Ref.Add(tables.TbContextRule.GetOrDefault(_v)); }
-
         foreach (var _e in InlineMods) { _e?.ResolveRef(tables); }
     }
 
