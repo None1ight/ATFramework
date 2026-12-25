@@ -6,7 +6,6 @@
     "maxStacks": 3,
     "mergeScope": "PerSource",
     "sourceRead": "SnapshotOnApply",
-    "mods": [],
     "tags": [
       "empowered"
     ],
@@ -17,7 +16,6 @@
     "tick": [],
     "reactions": [],
     "contextRules": [],
-    "durationKind": "FixedAt",
     "stackPolicy": "StackAndRefresh",
     "exclusiveGroup": "",
     "priority": 0,
@@ -49,7 +47,6 @@
     "maxStacks": 2,
     "mergeScope": "PerSource",
     "sourceRead": "SnapshotOnApply",
-    "mods": [],
     "tags": [
       "burning",
       "demo.debuff"
@@ -63,7 +60,6 @@
     ],
     "reactions": [],
     "contextRules": [],
-    "durationKind": "FixedAt",
     "stackPolicy": "StackAndRefresh",
     "exclusiveGroup": "",
     "priority": 0,
@@ -88,7 +84,6 @@
     "maxStacks": 2,
     "mergeScope": "PerSource",
     "sourceRead": "SnapshotOnApply",
-    "mods": [],
     "tags": [
       "demo.debuff"
     ],
@@ -101,7 +96,6 @@
     ],
     "reactions": [],
     "contextRules": [],
-    "durationKind": "FixedAt",
     "stackPolicy": "Independent",
     "exclusiveGroup": "",
     "priority": 0,
@@ -124,7 +118,6 @@
     "maxStacks": 1,
     "mergeScope": "PerSource",
     "sourceRead": "SnapshotOnApply",
-    "mods": [],
     "tags": [
       "retaliating"
     ],
@@ -137,7 +130,6 @@
     "contextRules": [
       "sample.burn.multiplier"
     ],
-    "durationKind": "Infinite",
     "stackPolicy": "Refresh",
     "exclusiveGroup": "",
     "priority": 0,
@@ -160,7 +152,6 @@
     "maxStacks": 1,
     "mergeScope": "PerSource",
     "sourceRead": "SnapshotOnApply",
-    "mods": [],
     "tags": [
       "vigor"
     ],
@@ -169,7 +160,6 @@
     "tick": [],
     "reactions": [],
     "contextRules": [],
-    "durationKind": "Infinite",
     "stackPolicy": "Refresh",
     "exclusiveGroup": "",
     "priority": 0,
@@ -199,7 +189,6 @@
     "maxStacks": 3,
     "mergeScope": "PerSource",
     "sourceRead": "SnapshotOnApply",
-    "mods": [],
     "tags": [
       "demo.buff",
       "battlecry"
@@ -211,7 +200,6 @@
     "tick": [],
     "reactions": [],
     "contextRules": [],
-    "durationKind": "FixedAt",
     "stackPolicy": "StackAndRefresh",
     "exclusiveGroup": "",
     "priority": 0,
@@ -241,7 +229,6 @@
     "maxStacks": 1,
     "mergeScope": "PerSource",
     "sourceRead": "SnapshotOnApply",
-    "mods": [],
     "tags": [
       "demo.buff",
       "guarded"
@@ -253,7 +240,6 @@
     "contextRules": [
       "demo.guard.incoming"
     ],
-    "durationKind": "FixedAt",
     "stackPolicy": "Refresh",
     "exclusiveGroup": "",
     "priority": 0,
@@ -276,7 +262,6 @@
     "maxStacks": 1,
     "mergeScope": "PerSource",
     "sourceRead": "SnapshotOnApply",
-    "mods": [],
     "tags": [
       "demo.buff",
       "thorns"
@@ -288,7 +273,6 @@
       "demo.thorns.on.hit"
     ],
     "contextRules": [],
-    "durationKind": "FixedAt",
     "stackPolicy": "Refresh",
     "exclusiveGroup": "",
     "priority": 0,
@@ -311,7 +295,6 @@
     "maxStacks": 1,
     "mergeScope": "PerSource",
     "sourceRead": "SnapshotOnApply",
-    "mods": [],
     "tags": [
       "demo.buff",
       "regenerating"
@@ -325,7 +308,6 @@
     ],
     "reactions": [],
     "contextRules": [],
-    "durationKind": "FixedAt",
     "stackPolicy": "Refresh",
     "exclusiveGroup": "",
     "priority": 0,
@@ -348,7 +330,6 @@
     "maxStacks": 1,
     "mergeScope": "PerSource",
     "sourceRead": "SnapshotOnApply",
-    "mods": [],
     "tags": [
       "demo.debuff",
       "armorbroken"
@@ -358,7 +339,6 @@
     "tick": [],
     "reactions": [],
     "contextRules": [],
-    "durationKind": "FixedAt",
     "stackPolicy": "Refresh",
     "exclusiveGroup": "",
     "priority": 0,
@@ -388,7 +368,6 @@
     "maxStacks": 1,
     "mergeScope": "PerSource",
     "sourceRead": "SnapshotOnApply",
-    "mods": [],
     "tags": [
       "demo.debuff",
       "weakened"
@@ -398,7 +377,6 @@
     "tick": [],
     "reactions": [],
     "contextRules": [],
-    "durationKind": "FixedAt",
     "stackPolicy": "Refresh",
     "exclusiveGroup": "",
     "priority": 0,
@@ -428,7 +406,6 @@
     "maxStacks": 1,
     "mergeScope": "PerSource",
     "sourceRead": "SnapshotOnApply",
-    "mods": [],
     "tags": [
       "demo.debuff",
       "slowed"
@@ -438,7 +415,6 @@
     "tick": [],
     "reactions": [],
     "contextRules": [],
-    "durationKind": "FixedAt",
     "stackPolicy": "Refresh",
     "exclusiveGroup": "",
     "priority": 0,
@@ -468,7 +444,6 @@
     "maxStacks": 3,
     "mergeScope": "PerSource",
     "sourceRead": "SnapshotOnApply",
-    "mods": [],
     "tags": [
       "demo.buff",
       "battlecry"
@@ -480,7 +455,6 @@
     "tick": [],
     "reactions": [],
     "contextRules": [],
-    "durationKind": "FixedAt",
     "stackPolicy": "StackAndRefresh",
     "exclusiveGroup": "",
     "priority": 0,
@@ -510,7 +484,6 @@
     "maxStacks": 1,
     "mergeScope": "PerSource",
     "sourceRead": "SnapshotOnApply",
-    "mods": [],
     "tags": [
       "demo.buff",
       "haste"
@@ -520,7 +493,6 @@
     "tick": [],
     "reactions": [],
     "contextRules": [],
-    "durationKind": "FixedAt",
     "stackPolicy": "Refresh",
     "exclusiveGroup": "",
     "priority": 0,

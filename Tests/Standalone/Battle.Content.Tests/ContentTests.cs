@@ -74,7 +74,7 @@ internal static partial class ContentTests
         Require(typeof(RemoveBuff).GetField("BuffId").IsPublic && typeof(RemoveBuff).GetField("RequiredTag").IsPublic
             && typeof(RemoveBuff).GetField("SourceKey").IsPublic, "移除选择器跨程序集公开");
         Equal(64, GeneratedContentIdentity.ContentHash.Length, "身份字段跨程序集公开");
-        Equal(11, GeneratedContentCoordinates.DataHashes.Count, "数据摘要字段跨程序集公开");
+        Equal(10, GeneratedContentCoordinates.DataHashes.Count, "数据摘要字段跨程序集公开");
         Require(GeneratedContentCoordinates.Rows.Length > 0, "来源坐标字段跨程序集公开");
     }
 
@@ -175,7 +175,7 @@ internal static partial class ContentTests
         Equal("hero.mage", content.ActorIdentities["demo.2v2"][2].TemplateId, "模板 ID");
         Require(content.FindSource("Actor", "hero.mage", "abilities[4]").Cell.Length > 0, "Actor 引用的列表坐标");
         Require(content.FindSource("ReactionRule", "sample.heal.on.hit", "condition.thresholdBp").Cell.Length > 0, "条件 Bean 坐标");
-        Equal("AE6", content.FindSource("Buff", "sample.fury", "inlineMods[0].value").Cell, "内联属性修饰数值子列坐标");
+        Equal("AC6", content.FindSource("Buff", "sample.fury", "inlineMods[0].value").Cell, "内联属性修饰数值子列坐标");
     }
 
     private static void GeneratedMutation(string directory)
@@ -185,11 +185,9 @@ internal static partial class ContentTests
         var runtime = Ready(content);
         tables.TbActor.Get("hero.mage").Abilities.Clear();
         tables.TbAbility.Get("bolt").Effects.Clear();
-        tables.TbBuff.Get("sample.fury").Mods.Clear();
         tables.TbBuff.Get("sample.fury").InlineMods.Clear();
         tables.TbBuff.Get("sample.fury").Tags.Clear();
         tables.TbReactionRule.Get("sample.heal.on.hit").Effects.Clear();
-        tables.TbRelic.Get("attack.charm.1").Mods.Clear();
         tables.TbRelic.Get("attack.charm.1").InlineMods.Clear();
         tables.TbAbility.DataMap.Clear();
         tables.TbActor.DataList.Clear();
@@ -212,7 +210,7 @@ internal static partial class ContentTests
             loads++;
             return buffers[name];
         });
-        Equal(12, loads, "11 表及身份加载一次");
+        Equal(buffers.Count, loads, "全部表及身份加载一次");
         foreach (var buffer in buffers.Values)
         {
             Array.Clear(buffer, 0, buffer.Length);
@@ -220,7 +218,7 @@ internal static partial class ContentTests
 
         Damage(content, "bolt", 10);
         content.CreateInitial("demo.2v2");
-        Equal(12, loads, "开局与重试不重新查询外部字节");
+        Equal(buffers.Count, loads, "开局与重试不重新查询外部字节");
     }
 
     private static void InputArray(BattleFrozenContent content)

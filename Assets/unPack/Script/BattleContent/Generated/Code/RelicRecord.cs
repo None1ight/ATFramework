@@ -18,7 +18,6 @@ public sealed partial class RelicRecord : Luban.BeanBase
     {
         Id = _buf.ReadString();
         Level = _buf.ReadInt();
-        {int n0 = _buf.ReadSize(); Mods = new System.Collections.Generic.List<string>(n0);for(var i0 = 0 ; i0 < n0 ; i0++) { string _e0;  _e0 = _buf.ReadString(); Mods.Add(_e0);}}
         {int n0 = _buf.ReadSize(); ContextRules = new System.Collections.Generic.List<string>(n0);for(var i0 = 0 ; i0 < n0 ; i0++) { string _e0;  _e0 = _buf.ReadString(); ContextRules.Add(_e0);}}
         {int n0 = _buf.ReadSize(); Reactions = new System.Collections.Generic.List<string>(n0);for(var i0 = 0 ; i0 < n0 ; i0++) { string _e0;  _e0 = _buf.ReadString(); Reactions.Add(_e0);}}
         {int n0 = _buf.ReadSize(); OnEnter = new System.Collections.Generic.List<Effect>(n0);for(var i0 = 0 ; i0 < n0 ; i0++) { Effect _e0;  _e0 = global::ATFramework.Battle.Content.Generated.Effect.DeserializeEffect(_buf); OnEnter.Add(_e0);}}
@@ -41,11 +40,6 @@ public sealed partial class RelicRecord : Luban.BeanBase
     /// 等级
     /// </summary>
     public readonly int Level;
-    /// <summary>
-    /// 引用修改器列表
-    /// </summary>
-    public readonly System.Collections.Generic.List<string> Mods;
-    public System.Collections.Generic.List<ModifierRecord> Mods_Ref;
     /// <summary>
     /// 关联上下文规则
     /// </summary>
@@ -83,9 +77,6 @@ public sealed partial class RelicRecord : Luban.BeanBase
 
     public  void ResolveRef(Tables tables)
     {
-        Mods_Ref = new System.Collections.Generic.List<ModifierRecord>();
-        foreach (var _v in Mods) { Mods_Ref.Add(tables.TbModifier.GetOrDefault(_v)); }
-
         ContextRules_Ref = new System.Collections.Generic.List<ContextRuleRecord>();
         foreach (var _v in ContextRules) { ContextRules_Ref.Add(tables.TbContextRule.GetOrDefault(_v)); }
 
@@ -104,7 +95,6 @@ public sealed partial class RelicRecord : Luban.BeanBase
         return "{ "
         + "id:" + Id + ","
         + "level:" + Level + ","
-        + "mods:" + Luban.StringUtil.CollectionToString(Mods) + ","
         + "contextRules:" + Luban.StringUtil.CollectionToString(ContextRules) + ","
         + "reactions:" + Luban.StringUtil.CollectionToString(Reactions) + ","
         + "onEnter:" + Luban.StringUtil.CollectionToString(OnEnter) + ","

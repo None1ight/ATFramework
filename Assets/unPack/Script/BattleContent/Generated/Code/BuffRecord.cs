@@ -22,14 +22,12 @@ public sealed partial class BuffRecord : Luban.BeanBase
         MaxStacks = _buf.ReadInt();
         MergeScope = _buf.ReadString();
         SourceRead = _buf.ReadString();
-        {int n0 = _buf.ReadSize(); Mods = new System.Collections.Generic.List<string>(n0);for(var i0 = 0 ; i0 < n0 ; i0++) { string _e0;  _e0 = _buf.ReadString(); Mods.Add(_e0);}}
         {int n0 = _buf.ReadSize(); Tags = new System.Collections.Generic.List<string>(n0);for(var i0 = 0 ; i0 < n0 ; i0++) { string _e0;  _e0 = _buf.ReadString(); Tags.Add(_e0);}}
         {int n0 = _buf.ReadSize(); GrantAbilities = new System.Collections.Generic.List<string>(n0);for(var i0 = 0 ; i0 < n0 ; i0++) { string _e0;  _e0 = _buf.ReadString(); GrantAbilities.Add(_e0);}}
         {int n0 = _buf.ReadSize(); OnApply = new System.Collections.Generic.List<Effect>(n0);for(var i0 = 0 ; i0 < n0 ; i0++) { Effect _e0;  _e0 = global::ATFramework.Battle.Content.Generated.Effect.DeserializeEffect(_buf); OnApply.Add(_e0);}}
         {int n0 = _buf.ReadSize(); Tick = new System.Collections.Generic.List<Effect>(n0);for(var i0 = 0 ; i0 < n0 ; i0++) { Effect _e0;  _e0 = global::ATFramework.Battle.Content.Generated.Effect.DeserializeEffect(_buf); Tick.Add(_e0);}}
         {int n0 = _buf.ReadSize(); Reactions = new System.Collections.Generic.List<string>(n0);for(var i0 = 0 ; i0 < n0 ; i0++) { string _e0;  _e0 = _buf.ReadString(); Reactions.Add(_e0);}}
         {int n0 = _buf.ReadSize(); ContextRules = new System.Collections.Generic.List<string>(n0);for(var i0 = 0 ; i0 < n0 ; i0++) { string _e0;  _e0 = _buf.ReadString(); ContextRules.Add(_e0);}}
-        DurationKind = _buf.ReadString();
         StackPolicy = _buf.ReadString();
         ExclusiveGroup = _buf.ReadString();
         Priority = _buf.ReadInt();
@@ -76,11 +74,6 @@ public sealed partial class BuffRecord : Luban.BeanBase
     /// </summary>
     public readonly string SourceRead;
     /// <summary>
-    /// 引用修改器列表
-    /// </summary>
-    public readonly System.Collections.Generic.List<string> Mods;
-    public System.Collections.Generic.List<ModifierRecord> Mods_Ref;
-    /// <summary>
     /// 附带标签
     /// </summary>
     public readonly System.Collections.Generic.List<string> Tags;
@@ -107,10 +100,6 @@ public sealed partial class BuffRecord : Luban.BeanBase
     /// </summary>
     public readonly System.Collections.Generic.List<string> ContextRules;
     public System.Collections.Generic.List<ContextRuleRecord> ContextRules_Ref;
-    /// <summary>
-    /// 持续类型
-    /// </summary>
-    public readonly string DurationKind;
     /// <summary>
     /// 叠层策略
     /// </summary>
@@ -173,9 +162,6 @@ public sealed partial class BuffRecord : Luban.BeanBase
 
     public  void ResolveRef(Tables tables)
     {
-        Mods_Ref = new System.Collections.Generic.List<ModifierRecord>();
-        foreach (var _v in Mods) { Mods_Ref.Add(tables.TbModifier.GetOrDefault(_v)); }
-
         GrantAbilities_Ref = new System.Collections.Generic.List<AbilityRecord>();
         foreach (var _v in GrantAbilities) { GrantAbilities_Ref.Add(tables.TbAbility.GetOrDefault(_v)); }
 
@@ -199,14 +185,12 @@ public sealed partial class BuffRecord : Luban.BeanBase
         + "maxStacks:" + MaxStacks + ","
         + "mergeScope:" + MergeScope + ","
         + "sourceRead:" + SourceRead + ","
-        + "mods:" + Luban.StringUtil.CollectionToString(Mods) + ","
         + "tags:" + Luban.StringUtil.CollectionToString(Tags) + ","
         + "grantAbilities:" + Luban.StringUtil.CollectionToString(GrantAbilities) + ","
         + "onApply:" + Luban.StringUtil.CollectionToString(OnApply) + ","
         + "tick:" + Luban.StringUtil.CollectionToString(Tick) + ","
         + "reactions:" + Luban.StringUtil.CollectionToString(Reactions) + ","
         + "contextRules:" + Luban.StringUtil.CollectionToString(ContextRules) + ","
-        + "durationKind:" + DurationKind + ","
         + "stackPolicy:" + StackPolicy + ","
         + "exclusiveGroup:" + ExclusiveGroup + ","
         + "priority:" + Priority + ","

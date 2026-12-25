@@ -61,20 +61,14 @@
     <var name="defenseDamageDivisor" type="int"/><var name="featureProfile" type="string"/>
     <var name="maxWaves" type="int"/><var name="maxWorkItems" type="int"/><var name="maxReactionDepth" type="int"/>
   </bean>
-  <bean name="ModifierRecord">
-    <var name="id" type="string"/><var name="attribute" type="string"/><var name="operation" type="string"/>
-    <var name="value" type="long"/><var name="dependencies" type="(list#sep=,),string#(ref=TbModifier)"/>
-    <var name="unit" type="string"/><var name="metresValue" type="double"/><var name="sourceAttribute" type="string"/>
-    <var name="coefficientBp" type="long"/><var name="priority" type="int"/>
-  </bean>
   <bean name="BuffRecord">
     <var name="id" type="string"/><var name="durationAt" type="long"/><var name="intervalAt" type="long"/>
     <var name="maxStacks" type="int"/><var name="mergeScope" type="string"/><var name="sourceRead" type="string"/>
-    <var name="mods" type="(list#sep=,),string#(ref=TbModifier)"/><var name="tags" type="(list#sep=,),string"/>
+    <var name="tags" type="(list#sep=,),string"/>
     <var name="grantAbilities" type="(list#sep=,),string#(ref=TbAbility)"/>
     <var name="onApply" type="(list#sep=|),Effect"/><var name="tick" type="(list#sep=|),Effect"/>
     <var name="reactions" type="(list#sep=,),string#(ref=TbReactionRule)"/><var name="contextRules" type="(list#sep=,),string#(ref=TbContextRule)"/>
-    <var name="durationKind" type="string"/><var name="stackPolicy" type="string"/>
+    <var name="stackPolicy" type="string"/>
     <var name="exclusiveGroup" type="string"/><var name="priority" type="int"/>
     <var name="tickCount" type="int"/><var name="eventUses" type="int"/><var name="blockedByTags" type="(list#sep=,),string"/>
     <var name="durationMode" type="string"/><var name="durationSignal" type="string"/>
@@ -105,7 +99,7 @@
     <var name="cooldownMode" type="string"/><var name="cooldownSignal" type="string"/>
   </bean>
   <bean name="RelicRecord">
-    <var name="id" type="string"/><var name="level" type="int"/><var name="mods" type="(list#sep=,),string#(ref=TbModifier)"/>
+    <var name="id" type="string"/><var name="level" type="int"/>
     <var name="contextRules" type="(list#sep=,),string#(ref=TbContextRule)"/><var name="reactions" type="(list#sep=,),string#(ref=TbReactionRule)"/>
     <var name="onEnter" type="(list#sep=|),Effect"/><var name="grantAbilities" type="(list#sep=,),string#(ref=TbAbility)"/>
     <var name="relicId" type="string"/><var name="tags" type="(list#sep=,),string"/>
@@ -117,7 +111,6 @@
   <table name="TbSpawn" value="SpawnRecord" input="Spawn出场配置表.xlsx" mode="map" index="id"/>
   <table name="TbEncounter" value="EncounterRecord" input="Encounter战斗遭遇配置表.xlsx" mode="map" index="id"/>
   <table name="TbBattleRules" value="RulesRecord" input="BattleRules战斗规则配置表.xlsx" mode="map" index="id"/>
-  <table name="TbModifier" value="ModifierRecord" input="Modifier属性修改器配置表.xlsx" mode="map" index="id"/>
   <table name="TbBuff" value="BuffRecord" input="Buff配置表.xlsx" mode="map" index="id"/>
   <table name="TbContextRule" value="ContextRuleRecord" input="ContextRule上下文规则配置表.xlsx" mode="map" index="id"/>
   <table name="TbReactionRule" value="ReactionRuleRecord" input="ReactionRule反应规则配置表.xlsx" mode="map" index="id"/>

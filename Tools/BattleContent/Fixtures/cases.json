@@ -238,23 +238,6 @@
     "cell": "C5"
   },
   {
-    "id": "missing-modifier",
-    "stage": "Structure",
-    "code": "MissingReference",
-    "table": "Buff",
-    "record": "sample.fury",
-    "field": "mods[0]",
-    "edits": [
-      [
-        "Buff",
-        "sample.fury",
-        "mods",
-        "missing.modifier"
-      ]
-    ],
-    "cell": "H6"
-  },
-  {
     "id": "shared-layer-pool",
     "stage": "Adapter",
     "code": "UnsupportedMergeScope",
@@ -337,7 +320,7 @@
         "DirectDamage"
       ]
     ],
-    "cell": "G8"
+    "cell": "F8"
   },
   {
     "id": "unsupported-heal-context",
@@ -355,58 +338,6 @@
       ]
     ],
     "cell": "F5"
-  },
-  {
-    "id": "invalid-unit",
-    "stage": "Adapter",
-    "code": "InvalidUnit",
-    "table": "Modifier",
-    "record": "movement.flat.1m",
-    "field": "unit",
-    "edits": [
-      [
-        "Modifier",
-        "movement.flat.1m",
-        "unit",
-        "Integer"
-      ]
-    ],
-    "cell": "G10"
-  },
-  {
-    "id": "dependency-cycle",
-    "stage": "Adapter",
-    "code": "DependencyCycle",
-    "table": "Modifier",
-    "record": "attack.flat.10",
-    "field": "sourceAttribute",
-    "edits": [
-      [
-        "Modifier",
-        "attack.flat.10",
-        "unit",
-        "Derived"
-      ],
-      [
-        "Modifier",
-        "attack.flat.10",
-        "value",
-        0
-      ],
-      [
-        "Modifier",
-        "attack.flat.10",
-        "sourceAttribute",
-        "Defense"
-      ],
-      [
-        "Modifier",
-        "attack.flat.10",
-        "coefficientBp",
-        10000
-      ]
-    ],
-    "cell": "I5"
   },
   {
     "id": "condition-all",

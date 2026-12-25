@@ -10,85 +10,41 @@ namespace ATFramework.Battle.Content
         /// <summary>聚合新表的准备错误，并以完整记录和字段坐标报告未实现能力。</summary>
         private void ValidateFeatures()
         {
-            foreach (var modifier in _tables.TbModifier.DataList)
-            {
-                var path = new RecordPath("Modifier", modifier.Id);
-                var hasAttribute = EnumValue<BattleAttributeId>(modifier.Attribute, path, "attribute");
-                EnumValue<BattleModifierOperation>(modifier.Operation, path, "operation");
-                References(modifier.Dependencies, _tables.TbModifier.DataMap, path, "dependencies", "Modifier");
-                Require(modifier.Unit == "Integer" || modifier.Unit == "Metres" || modifier.Unit == "Bp" || modifier.Unit == "Derived",
-                    "InvalidUnit", path, "unit", "必须显式声明 Integer / Metres / Bp / Derived");
-                var metres = hasAttribute && (modifier.Attribute == "MovementBudget" || modifier.Attribute == "AttackRange");
-                var rate = modifier.Operation == "AddRateBp" || modifier.Operation == "MultiplyBp";
-                Require(!rate || modifier.Unit == "Bp", "InvalidUnit", path, "unit", "比率操作必须使用 BP 单位");
-                Require(rate || modifier.Unit == (metres ? "Metres" : "Integer") || modifier.Unit == "Derived",
-                    "InvalidUnit", path, "unit", "平加和覆盖必须匹配属性单位");
-                Number(modifier.Operation != "MultiplyBp" || modifier.Value >= 0, path, "value");
-                Require(Finite(modifier.MetresValue), "InvalidUnit", path, "metresValue", "米制贡献必须有限");
-                if (modifier.Unit == "Derived")
-                {
-                    EnumValue<BattleAttributeId>(modifier.SourceAttribute, path, "sourceAttribute");
-                    Require(!metres && modifier.SourceAttribute != "MovementBudget" && modifier.SourceAttribute != "AttackRange"
-                        && modifier.Operation == "Flat", "UnsupportedModifier", path, "sourceAttribute", "派生只支持本角色整数属性 Flat");
-                    Require(modifier.Value == 0 && modifier.MetresValue == 0, "InvalidUnit", path, "value", "派生使用 coefficientBp，禁止额外常量被忽略");
-                }
-                else
-                {
-                    Require(modifier.Dependencies.Count == 0 && modifier.SourceAttribute == "" && modifier.CoefficientBp == 0,
-                        "UnsupportedDependency", path, "sourceAttribute", "只有 Derived 可以声明实时依赖");
-                    Require(modifier.Unit == "Metres" || modifier.MetresValue == 0, "InvalidUnit", path, "metresValue", "非米制操作不能携带米制值");
-                    Require(modifier.Unit != "Metres" || modifier.Value == 0, "InvalidUnit", path, "value", "米制操作只能使用 metresValue");
-                }
-
-                foreach (var dependency in modifier.Dependencies)
-                {
-                    var target = _tables.TbModifier.GetOrDefault(dependency);
-                    Require(target == null || target.Attribute == modifier.SourceAttribute, "InvalidDependency", path,
-                        "dependencies", "依赖记录的目标属性必须等于 sourceAttribute");
-                }
-            }
-
-            var visited = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var modifier in _tables.TbModifier.DataList)
-            {
-                VisitModifier(modifier.Id, new HashSet<string>(StringComparer.Ordinal), visited, new List<string>());
-            }
-
             foreach (var buff in _tables.TbBuff.DataList)
             {
                 var path = new RecordPath("Buff", buff.Id);
-                EnumValue<BattleBuffDurationKind>(buff.DurationKind, path, "durationKind");
+                EnumValue<BattleDurationMode>(buff.DurationMode, path, "durationMode");
+                if (!string.IsNullOrWhiteSpace(buff.DurationSignal))
+                {
+                    EnumValue<BattleLifecycleSignalKind>(buff.DurationSignal, path, "durationSignal");
+                }
+
                 EnumValue<BattleBuffStackPolicy>(buff.StackPolicy, path, "stackPolicy");
                 EnumValue<BattleBuffSourceRead>(buff.SourceRead, path, "sourceRead");
                 Require(buff.MergeScope == "PerSource", "UnsupportedMergeScope", path, "mergeScope", "首版只支持每来源独立层池");
                 At(buff.DurationAt, path, "durationAt");
                 At(buff.IntervalAt, path, "intervalAt");
-                Number(buff.DurationKind != "FixedAt" || buff.DurationAt > 0, path, "durationAt");
+                var timed = buff.DurationMode == "TimelineTicks" || buff.DurationMode == "LifecycleSignal";
+                Number(!timed || buff.DurationAt > 0, path, "durationAt");
+                Require(buff.DurationMode != "LifecycleSignal"
+                    || (!string.IsNullOrWhiteSpace(buff.DurationSignal) && buff.DurationSignal != "None"),
+                    "UnsupportedValue", path, "durationSignal", "LifecycleSignal 必须指定非 None 到期信号");
                 Number(buff.MaxStacks > 0 && buff.MaxStacks <= BattleFeatureLimits.MaxLayersPerBuff, path, "maxStacks");
                 Number(buff.TickCount >= 0 && ((buff.IntervalAt > 0) == (buff.TickCount > 0)), path, "tickCount");
                 Number(buff.TickCount <= 0 || buff.IntervalAt <= MaximumAt / buff.TickCount, path, "intervalAt");
-                Number(buff.EventUses >= 0 && (buff.DurationKind != "EventUses" || buff.EventUses > 0), path, "eventUses");
-                References(buff.Mods, _tables.TbModifier.DataMap, path, "mods", "Modifier");
+                Number(buff.EventUses >= 0 && (buff.DurationMode != "EventUses" || buff.EventUses > 0), path, "eventUses");
                 ValidateInlineModifiers(buff.InlineMods, path, "inlineMods");
                 References(buff.GrantAbilities, _tables.TbAbility.DataMap, path, "grantAbilities", "Ability");
                 References(buff.Reactions, _tables.TbReactionRule.DataMap, path, "reactions", "ReactionRule");
                 References(buff.ContextRules, _tables.TbContextRule.DataMap, path, "contextRules", "ContextRule");
                 Effects(buff.OnApply, path, "onApply");
                 Effects(buff.Tick, path, "tick");
-                if (!string.IsNullOrWhiteSpace(buff.DurationMode))
-                {
-                    EnumValue<BattleDurationMode>(buff.DurationMode, path, "durationMode");
-                }
-                if (!string.IsNullOrWhiteSpace(buff.DurationSignal))
-                {
-                    EnumValue<BattleLifecycleSignalKind>(buff.DurationSignal, path, "durationSignal");
-                }
                 Number(buff.OnApplyBaseValue >= 0, path, "onApplyBaseValue");
                 Number(buff.OnApplyScaleBp >= 0, path, "onApplyScaleBp");
                 Number(buff.OnApplyStacks > 0 && buff.OnApplyStacks <= BattleFeatureLimits.MaxLayersPerBuff, path, "onApplyStacks");
                 Number(buff.TickBaseValue >= 0, path, "tickBaseValue");
                 Number(buff.TickScaleBp >= 0, path, "tickScaleBp");
-                Number(buff.Mods.Count + buff.InlineMods.Count <= BattleFeatureLimits.MaxModifiersPerActor / Math.Max(1, buff.MaxStacks), path, "mods");
+                Number(buff.InlineMods.Count <= BattleFeatureLimits.MaxModifiersPerActor / Math.Max(1, buff.MaxStacks), path, "inlineMods");
                 Number(buff.Reactions.Count <= BattleFeatureLimits.MaxBindingsPerActor, path, "reactions");
             }
 
@@ -139,7 +95,6 @@ namespace ATFramework.Battle.Content
                 Require(!string.IsNullOrWhiteSpace(relic.RelicId), "InvalidRelicId", path, "relicId", "遗物需要跨等级稳定 ID");
                 Number(relic.Level > 0, path, "level");
                 Require(relicLevels.Add(relic.RelicId + "/" + relic.Level), "DuplicateRelicLevel", path, "level", "遗物等级重复");
-                References(relic.Mods, _tables.TbModifier.DataMap, path, "mods", "Modifier");
                 ValidateInlineModifiers(relic.InlineMods, path, "inlineMods");
                 References(relic.ContextRules, _tables.TbContextRule.DataMap, path, "contextRules", "ContextRule");
                 References(relic.Reactions, _tables.TbReactionRule.DataMap, path, "reactions", "ReactionRule");
@@ -161,7 +116,7 @@ namespace ATFramework.Battle.Content
                 Require(item.Unit == "Integer" || item.Unit == "Bp",
                     "InvalidUnit", path, prefix + ".unit", "内联修改器仅支持 Integer 或 Bp 单位");
                 var metres = hasAttribute && (item.Attribute == "MovementBudget" || item.Attribute == "AttackRange");
-                Require(!metres, "InvalidUnit", path, prefix + ".attribute", "米制属性修改请使用 Modifier 表");
+                Require(!metres, "InvalidUnit", path, prefix + ".attribute", "内联表暂不支持米制属性修改");
                 var rate = item.Operation == "AddRateBp" || item.Operation == "MultiplyBp";
                 Require(!rate || item.Unit == "Bp", "InvalidUnit", path, prefix + ".unit", "比率操作必须使用 BP 单位");
                 Require(rate || item.Unit == "Integer", "InvalidUnit", path, prefix + ".unit", "平加与覆盖必须使用 Integer 单位");
@@ -176,35 +131,6 @@ namespace ATFramework.Battle.Content
                 && Enum.GetName(typeof(T), parsed) == value;
             Require(valid, "UnsupportedValue", path, field, "未支持的 " + typeof(T).Name + "：" + value);
             return valid;
-        }
-
-        /// <summary>按派生属性的实际依赖遍历，报告包含全部中间记录的环路链。</summary>
-        private void VisitModifier(string id, HashSet<string> visiting, HashSet<string> visited, List<string> chain)
-        {
-            if (visited.Contains(id) || !_tables.TbModifier.DataMap.TryGetValue(id, out var modifier))
-            {
-                return;
-            }
-
-            if (!visiting.Add(id))
-            {
-                var loop = new List<string>(chain) { "Modifier/" + id + "/sourceAttribute" };
-                _errors.Add(Diagnostic("DependencyCycle", new RecordPath("Modifier", id), "sourceAttribute", "实时属性依赖环", loop));
-                return;
-            }
-
-            chain.Add("Modifier/" + id + "/sourceAttribute");
-            foreach (var candidate in _tables.TbModifier.DataList)
-            {
-                if (modifier.Unit == "Derived" && candidate.Attribute == modifier.SourceAttribute)
-                {
-                    VisitModifier(candidate.Id, visiting, visited, chain);
-                }
-            }
-
-            chain.RemoveAt(chain.Count - 1);
-            visiting.Remove(id);
-            visited.Add(id);
         }
 
         /// <summary>递归检查条件及观察时机，只允许当前核心能够无损表达的组合。</summary>

@@ -2,7 +2,6 @@
   {
     "id": "attack.charm.1",
     "level": 1,
-    "mods": [],
     "contextRules": [],
     "reactions": [],
     "onEnter": [],
@@ -23,7 +22,6 @@
   {
     "id": "attack.charm.2",
     "level": 2,
-    "mods": [],
     "contextRules": [],
     "reactions": [],
     "onEnter": [],
@@ -44,7 +42,6 @@
   {
     "id": "ember.charm.1",
     "level": 1,
-    "mods": [],
     "contextRules": [
       "sample.burn.multiplier"
     ],

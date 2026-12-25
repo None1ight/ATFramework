@@ -19,7 +19,6 @@ public partial class Tables
     public TbSpawn TbSpawn {get; }
     public TbEncounter TbEncounter {get; }
     public TbBattleRules TbBattleRules {get; }
-    public TbModifier TbModifier {get; }
     public TbBuff TbBuff {get; }
     public TbContextRule TbContextRule {get; }
     public TbReactionRule TbReactionRule {get; }
@@ -33,7 +32,6 @@ public partial class Tables
         TbSpawn = new TbSpawn(loader("tbspawn"));
         TbEncounter = new TbEncounter(loader("tbencounter"));
         TbBattleRules = new TbBattleRules(loader("tbbattlerules"));
-        TbModifier = new TbModifier(loader("tbmodifier"));
         TbBuff = new TbBuff(loader("tbbuff"));
         TbContextRule = new TbContextRule(loader("tbcontextrule"));
         TbReactionRule = new TbReactionRule(loader("tbreactionrule"));
@@ -49,7 +47,6 @@ public partial class Tables
         TbSpawn.ResolveRef(this);
         TbEncounter.ResolveRef(this);
         TbBattleRules.ResolveRef(this);
-        TbModifier.ResolveRef(this);
         TbBuff.ResolveRef(this);
         TbContextRule.ResolveRef(this);
         TbReactionRule.ResolveRef(this);
